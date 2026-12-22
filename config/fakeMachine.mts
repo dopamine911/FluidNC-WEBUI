@@ -83,7 +83,11 @@ const fileRoute = (drive: Drive) => async (c: Context) => {
     if (!inside(resolve(base, `./${mypath}`))) return c.text("bad path", 400)
     const uploads = [body["myfiles"] ?? []].flat().filter((f): f is File => f instanceof File)
     for (const file of uploads) {
-        const fullpath = resolve(base, `./${mypath}`, file.name)
+        // The WebUI names each file with its full path on the drive ("/sub/x.gcode"); a plain name
+        // ("x.gcode") goes into the request's folder. Either way the guard below keeps it inside the drive.
+        const fullpath = file.name.startsWith("/")
+            ? resolve(base, `.${file.name}`)
+            : resolve(base, `./${mypath}`, file.name)
         if (!inside(fullpath)) return c.text("bad path", 400)
         console.log(`[server]upload ${fullpath}`)
         writeFileSync(fullpath, Buffer.from(await file.arrayBuffer()))
