@@ -35,9 +35,16 @@ npm ci
 npm run dev
 ```
 
-Starts the fake FluidNC machine (`config/server.js`, ports 8080 and 8090) and the Vite dev server at
-http://localhost:8088. To develop against a real board or a simulator instead, forward it to port 8080
-(and its WebSocket to 8090, the page port + 2) and run only `npm run front`.
+Starts the Vite dev server at http://localhost:8088 with a fake FluidNC machine inside it
+(`config/fakeMachine.mts`: canned answers, WebSocket on port 8090, the page port + 2). Uploaded files
+land in `server/CNC/FluidNC/Flash` and `SD`.
+
+```
+npm run dev:sim
+```
+
+Same dev server without the fake machine: requests go to port 8080 and the WebSocket to 8090. Forward a
+real board or the FluidNC simulator there first (in this project: `firmware/sim/webui-sim.sh dev`).
 
 ### Check and test
 

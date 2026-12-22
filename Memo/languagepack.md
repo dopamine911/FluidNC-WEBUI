@@ -40,7 +40,7 @@ This script is used to compare current language pack content against the templat
 npm run check target=languages/printerpack/lang-fr.json reference=languages/printerpack/en.json
 
 > ESP3D-WEBUI@3.0.0 check
-> node ./config/checkpack.js "target=languages/printerpack/lang-fr.json" "reference=languages/printerpack/en.json"
+> node ./config/checkpack.mts "target=languages/printerpack/lang-fr.json" "reference=languages/printerpack/en.json"
 
 Comparing files
 

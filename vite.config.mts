@@ -5,6 +5,7 @@ import { defineConfig, type Plugin, lazyPlugins } from "vite-plus"
 import preact from "@preact/preset-vite"
 import { viteSingleFile } from "vite-plugin-singlefile"
 import { visualizer } from "rollup-plugin-visualizer"
+import { fakeMachine } from "./config/fakeMachine.mts"
 
 // The controller serves one file, dist/index.html.gz, from its small flash
 // filesystem, so the build inlines all JS and CSS into index.html and gzips it.
@@ -58,7 +59,6 @@ export default defineConfig(({ mode }) => ({
         ignorePatterns: [
             "dist/**",
             "server/**",
-            "config/**",
             "extensions/**",
             "extensions_samples/**",
             "themes_samples/**",
@@ -142,6 +142,8 @@ export default defineConfig(({ mode }) => ({
         preact(),
         viteSingleFile(),
         gzipIndexHtml(),
+        // `npm run dev`: the fake machine answers the page's requests (config/fakeMachine.mts)
+        mode === "development" && fakeMachine(),
         // `npm run analyze` writes a treemap of what is in the bundle
         mode === "analyze" &&
             visualizer({
@@ -176,11 +178,9 @@ export default defineConfig(({ mode }) => ({
     },
     server: {
         port: 8088,
-        // Everything that is not a Vite or source path goes to the machine:
-        // `npm run server` (fake machine on 8080), or the simulator / a board forwarded there.
+        // `npm run dev:sim`: everything that is not a Vite or source path goes to port 8080:
+        // the FluidNC simulator (firmware/sim/webui-sim.sh dev) or a board forwarded there.
         // The WebUI opens its WebSocket on the page port + 2 (8090) by itself, not through this proxy.
-        proxy: {
-            "^/(?!$|index\\.html|src/|node_modules/|@)": "http://localhost:8080",
-        },
+        proxy: mode === "sim" ? { "^/(?!$|index\\.html|src/|node_modules/|@)": "http://localhost:8080" } : undefined,
     },
 }))
