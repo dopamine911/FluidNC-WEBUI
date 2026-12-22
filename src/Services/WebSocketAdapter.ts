@@ -92,13 +92,12 @@ export class WebSocketAdapter {
     /**
      * Writes data to the WebSocket
      */
-    async write(data: Buffer | string): Promise<void> {
+    async write(data: string): Promise<void> {
         if (!this.isOpen()) {
             throw new Error("WebSocket is not connected")
         }
 
-        const stringData = typeof data === "string" ? data : data.toString()
-        this.ws.send(stringData)
+        this.ws.send(data)
         return Promise.resolve()
     }
 

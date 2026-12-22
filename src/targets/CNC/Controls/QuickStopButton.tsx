@@ -16,7 +16,7 @@ QuickStopButton.tsx - ESP3D WebUI component file
  Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 */
 
-import { TargetedMouseEvent } from "preact"
+import type { TargetedMouseEvent } from "preact"
 import { AlertCircle } from "preact-feather"
 import { useTargetCommands } from "../../../hooks"
 import { useUiContextFn } from "../../../contexts"

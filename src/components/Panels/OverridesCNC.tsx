@@ -16,8 +16,8 @@ SpindleCNC.js - ESP3D WebUI component file
  Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 */
 
-import { Fragment, TargetedMouseEvent } from "preact"
-import type { FunctionalComponent } from "preact"
+import { Fragment } from "preact"
+import type { FunctionalComponent, TargetedMouseEvent } from "preact"
 import { T } from "../Translations"
 import { Repeat } from "preact-feather"
 import { useUiContextFn } from "../../contexts"
@@ -59,6 +59,7 @@ const OverridesControls: FunctionalComponent = () => {
                                 </div>
                             )
                         }
+                        return null
                     })}
                 </div>
             )}

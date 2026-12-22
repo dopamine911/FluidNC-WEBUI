@@ -20,7 +20,7 @@
 import { sortedFilesList, formatStatus, filterResultFiles } from "../../../components/Helpers"
 import { canProcessFile } from "../../helpers"
 import { useUiContextFn } from "../../../contexts"
-import { CmdCommand, UrlCommand } from "../../../types/files.types"
+import type { CmdCommand, UrlCommand } from "../../../types/files.types"
 
 const capabilities = {
     Process: (path: string, filename: string): boolean => {

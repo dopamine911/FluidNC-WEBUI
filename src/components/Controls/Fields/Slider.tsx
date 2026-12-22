@@ -17,7 +17,8 @@
  Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 */
 
-import { Fragment, FunctionalComponent, TargetedEvent } from "preact"
+import type { FunctionalComponent, TargetedEvent } from "preact"
+import { Fragment } from "preact"
 import { useEffect } from "preact/hooks"
 import { useUiContextFn, useSettingsContext } from "../../../contexts"
 import { generateDependIds, checkDependencies } from "../../Helpers"

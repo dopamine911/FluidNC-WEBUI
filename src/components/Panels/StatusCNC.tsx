@@ -16,8 +16,8 @@
  Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 */
 
-import { Fragment, TargetedMouseEvent } from "preact"
-import type { FunctionalComponent, VNode } from "preact"
+import { Fragment } from "preact"
+import type { FunctionalComponent, VNode, TargetedMouseEvent } from "preact"
 import { T } from "../Translations"
 import { useUiContextFn } from "../../contexts"
 import { useTargetContext, variablesList } from "../../targets"
@@ -256,6 +256,7 @@ const StatusPanel: FunctionalComponent = () => {
                                                 </Button>
                                             )
                                     }
+                                    return null
                                 })}
                             </div>
                         </div>

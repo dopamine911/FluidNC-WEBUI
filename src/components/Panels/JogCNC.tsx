@@ -90,9 +90,11 @@ const PositionsControls = ({ onWPosClick }: PositionsControlsProps) => {
                                         </div>
                                     )
                                 }
+                                return null
                             })}
                         </div>
                     )
+                return null
             })}
         </Fragment>
     )
@@ -385,6 +387,7 @@ const JogPanel = () => {
                                                 </div>
                                             </li>
                                         )
+                                    return null
                                 })}
                             </ul>
                         </div>
@@ -463,6 +466,7 @@ const JogPanel = () => {
                                         </div>
                                     )
                                 }
+                                return null
                             })}
                             {/* XY Distance Selector */}
                             <div class="m-1 p-2 jog-buttons-container">
@@ -725,6 +729,7 @@ const JogPanel = () => {
                                                 {letter}
                                             </option>
                                         )
+                                    return null
                                 })}
                             </select>
                         </div>

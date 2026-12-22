@@ -16,7 +16,7 @@
  Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 */
 
-import { FunctionalComponent, TargetedMouseEvent } from "preact"
+import type { FunctionalComponent, TargetedMouseEvent } from "preact"
 import { useEffect } from "preact/hooks"
 import { useUiContextFn, useModalsContext } from "../../../contexts"
 import { ButtonImg } from "../../Controls"

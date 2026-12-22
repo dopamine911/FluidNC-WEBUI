@@ -16,13 +16,14 @@
  License along with This code; if not, write to the Free Software
  Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 */
-import { createContext, FunctionalComponent, ComponentChildren } from "preact"
+import type { FunctionalComponent, ComponentChildren } from "preact"
+import { createContext } from "preact"
 import { useRef, useContext } from "preact/hooks"
 
 // Type definitions
 interface PollingItem {
     id: string
-    interval: NodeJS.Timeout
+    interval: number
 }
 
 // Settings object types

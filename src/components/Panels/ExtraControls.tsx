@@ -16,7 +16,7 @@
  Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 */
 
-import { TargetedMouseEvent } from "preact"
+import type { TargetedMouseEvent } from "preact"
 import type { FunctionalComponent } from "preact"
 import { useState } from "preact/hooks"
 import { T } from "../Translations"
@@ -101,6 +101,7 @@ const ExtraControls: FunctionalComponent = () => {
                                 <div class="extra-control-value">{element}</div>
                             </div>
                         )
+                    return null
                 })}
             {useUiContextFn.getValue("showflowratectrls") &&
                 flowRate.current.map((element: any, index: number) => {
@@ -112,6 +113,7 @@ const ExtraControls: FunctionalComponent = () => {
                                 <div class="extra-control-value">{element}</div>
                             </div>
                         )
+                    return null
                 })}
             {useUiContextFn.getValue("showspeedctrls") &&
                 feedRate.current.map((element: any, index: number) => {
@@ -123,6 +125,7 @@ const ExtraControls: FunctionalComponent = () => {
                                 <div class="extra-control-value">{element}</div>
                             </div>
                         )
+                    return null
                 })}
             {useUiContextFn.getValue("showsensorctrls") &&
                 sensor.S.map((element: any, index: number) => {

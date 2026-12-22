@@ -17,7 +17,8 @@
  License along with This code; if not, write to the Free Software
  Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 */
-import { Fragment, TargetedMouseEvent } from "preact"
+import type { TargetedMouseEvent } from "preact"
+import { Fragment } from "preact"
 import { useState, useEffect } from "preact/hooks"
 import { useToastsContext, useUiContextFn } from "../../contexts"
 import { ButtonImg, Loading } from "../../components/Controls"
@@ -27,7 +28,8 @@ import { Save } from "preact-feather"
 import { T } from "../../components/Translations"
 import WifiStats from "./WifiStats"
 import { getWebSocketService } from "../../hooks/useWebSocketService"
-import { GetSettingsCommand, Settings } from "../../Services/Commands/GetSettingsCommand"
+import type { Settings } from "../../Services/Commands/GetSettingsCommand"
+import { GetSettingsCommand } from "../../Services/Commands/GetSettingsCommand"
 import { Command } from "../../Services/Commands/Command"
 import { useTargetCommands } from "../../hooks"
 

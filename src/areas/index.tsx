@@ -17,7 +17,8 @@
  License along with This code; if not, write to the Free Software
  Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 */
-import { Fragment, FunctionalComponent, render, TargetedEvent } from "preact"
+import type { FunctionalComponent, TargetedEvent } from "preact"
+import { Fragment, render } from "preact"
 import { Menu } from "./menu"
 import { iconsFeather } from "../components/Images"
 import { machineSettings } from "../targets"

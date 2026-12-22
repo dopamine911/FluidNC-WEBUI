@@ -19,7 +19,7 @@ importHelper.ts - ESP3D WebUI helper file
  Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 */
 
-import { FeaturesStructure } from "./formatHelper"
+import type { FeaturesStructure } from "./formatHelper"
 
 // Import structure mirrors the export structure
 export interface ImportEntry {

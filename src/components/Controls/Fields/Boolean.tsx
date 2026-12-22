@@ -17,14 +17,14 @@
  Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 */
 
-import { FunctionalComponent, TargetedEvent } from "preact"
+import type { FunctionalComponent, TargetedEvent } from "preact"
 import { useEffect } from "preact/hooks"
 import { useUiContextFn, useSettingsContext } from "../../../contexts"
 import { generateDependIds, checkDependencies } from "../../Helpers"
 import type { DependencyCondition } from "../../../types/dependencies.types"
 
 import { T } from "./../../Translations"
-import { Validation } from "./FormGroup"
+import type { Validation } from "./FormGroup"
 
 /*
  * Local const

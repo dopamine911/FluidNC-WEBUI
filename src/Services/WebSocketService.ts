@@ -1,10 +1,11 @@
-import { WebSocketAdapter } from "./WebSocketAdapter"
+import type { WebSocketAdapter } from "./WebSocketAdapter"
 import { sleep } from "../../src/utils"
-import { Command, CommandState } from "./Commands/Command"
+import type { Command } from "./Commands/Command"
+import { CommandState } from "./Commands/Command"
 import type { Toast } from "../../src/contexts/ToastsContext"
 
+import type { NotificationHandler } from "./NotificationHandlers"
 import {
-    NotificationHandler,
     parseNotification,
     parseError,
     createConnectionErrorToast,
@@ -52,14 +53,14 @@ export class WebSocketService {
     private reconnectAttempts: number = 0
     private maxReconnectAttempts: number = 4
     private baseRetryDelayMs: number = 2000
-    private reconnectTimeoutId: NodeJS.Timeout | undefined
+    private reconnectTimeoutId: number | undefined
     private isManualDisconnect: boolean = false
 
     // Notification handler (optional)
     private notificationHandler: NotificationHandler | undefined
 
     // Ping/keep-alive settings
-    private pingIntervalId: NodeJS.Timeout | undefined
+    private pingIntervalId: number | undefined
     private pingDelayMs: number = 5000 // 5 seconds
     private isPingPaused: boolean = false
     private sessionId: string | undefined
@@ -366,14 +367,13 @@ export class WebSocketService {
     /**
      * Writes raw data to the controller
      */
-    async write(data: string | Buffer): Promise<void> {
+    async write(data: string): Promise<void> {
         // Wait for other commands to finish
         while (this.commands.length > 0) {
             await sleep(100)
         }
 
-        const stringData = typeof data === "string" ? data : data.toString()
-        await this.wsAdapter.write(stringData)
+        await this.wsAdapter.write(data)
         await sleep(100)
     }
 
@@ -396,7 +396,7 @@ export class WebSocketService {
 
         this.commands.push(command)
         const result = new Promise<T>((resolve, reject) => {
-            let timer: NodeJS.Timeout | undefined
+            let timer: number | undefined
             if (timeoutMs > 0) {
                 timer = setTimeout(() => {
                     this._removeCommand(command)
