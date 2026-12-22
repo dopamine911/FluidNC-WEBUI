@@ -3,6 +3,7 @@ import { readFileSync, writeFileSync } from "node:fs"
 import { resolve } from "node:path"
 import { defineConfig, type Plugin, lazyPlugins } from "vite-plus"
 import preact from "@preact/preset-vite"
+import tailwindcss from "@tailwindcss/vite"
 import { viteSingleFile } from "vite-plugin-singlefile"
 import { visualizer } from "rollup-plugin-visualizer"
 import { fakeMachine } from "./config/fakeMachine.mts"
@@ -140,6 +141,7 @@ export default defineConfig(({ mode }) => ({
     },
     plugins: lazyPlugins(() => [
         preact(),
+        tailwindcss(),
         viteSingleFile(),
         gzipIndexHtml(),
         // `npm run dev`: the fake machine answers the page's requests (config/fakeMachine.mts)
