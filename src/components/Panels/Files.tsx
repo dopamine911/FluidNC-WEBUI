@@ -137,10 +137,10 @@ const FilesPanel: FunctionalComponent = () => {
                                 </span>
                             </span>
                         </div>
-                        <div class="input-group m-2">
+                        <div class="tw:flex tw:items-center m-2">
                             <div>
                                 <select
-                                    class="form-select"
+                                    class="tw:select tw:w-auto"
                                     onChange={(e) => actions.onSelectFS(e)}
                                     value={state.fileSystem}>
                                     {files.supported.map((element: any) => {

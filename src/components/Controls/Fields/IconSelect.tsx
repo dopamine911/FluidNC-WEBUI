@@ -82,7 +82,7 @@ const IconSelect: FunctionalComponent<IconSelectProps> = ({ value, setValue }) =
         if (setValue) setValue(null, true)
     }, [value])
     return (
-        <div class={`input-group  `}>
+        <div>
             <ButtonImg m1 min2rem icon={controlIcon} onClick={showList} />
         </div>
     )

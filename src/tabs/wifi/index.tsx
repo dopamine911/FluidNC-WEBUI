@@ -520,7 +520,7 @@ const WifiTab = () => {
 
                                             {/* Static IP Settings */}
                                             {stationIpMode === "Static" && (
-                                                <div className="form-group">
+                                                <div className="tw:mb-2">
                                                     <div
                                                         style={{
                                                             display: "flex",
@@ -533,7 +533,7 @@ const WifiTab = () => {
                                                                 flex: "1 1 auto",
                                                                 minWidth: "200px",
                                                             }}>
-                                                            <label class="form-label">IP Address</label>
+                                                            <label class="tw:block tw:py-1">IP Address</label>
                                                             <Input
                                                                 id="ip_sta"
                                                                 type="text"
@@ -548,7 +548,7 @@ const WifiTab = () => {
                                                                 flex: "1 1 auto",
                                                                 minWidth: "200px",
                                                             }}>
-                                                            <label class="form-label">Gateway</label>
+                                                            <label class="tw:block tw:py-1">Gateway</label>
                                                             <Input
                                                                 id="gateway_sta"
                                                                 type="text"
@@ -563,7 +563,7 @@ const WifiTab = () => {
                                                                 flex: "1 1 100%",
                                                                 minWidth: "200px",
                                                             }}>
-                                                            <label class="form-label">Netmask</label>
+                                                            <label class="tw:block tw:py-1">Netmask</label>
                                                             <Input
                                                                 id="netmask_sta"
                                                                 type="text"

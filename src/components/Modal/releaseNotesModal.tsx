@@ -187,16 +187,16 @@ const showReleaseNotesModal = ({ modals, releases, githubUrl }: ReleaseNotesModa
             content: (
                 <div class="text-left">
                     {/* Prerelease toggle */}
-                    <div class="form-group mb-3">
-                        <label class="form-checkbox">
+                    <div class="mb-3">
+                        <label class="tw:inline-flex tw:items-center tw:gap-2 tw:cursor-pointer">
                             <input
                                 type="checkbox"
+                                class="tw:checkbox tw:checkbox-primary tw:checkbox-sm"
                                 onChange={(e) => {
                                     showPrereleases = (e.target as HTMLInputElement).checked
                                     updateReleasesList()
                                 }}
                             />
-                            <i class="form-icon"></i>
                             Show pre-release versions
                         </label>
                     </div>

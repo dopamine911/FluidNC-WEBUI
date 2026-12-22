@@ -293,25 +293,17 @@ const TerminalPanel: FunctionalComponent = () => {
                     </span>
                 </span>
             </div>
-            <div class="input-group m-2">
+            <div class="tw:flex tw:join m-2">
                 <input
                     type="text"
-                    class="form-input"
+                    class="tw:input tw:join-item tw:flex-1"
                     onInput={onInput}
                     onKeyUp={onKeyUp}
                     ref={inputRef}
                     value={terminal.input.current as unknown as string}
                     placeholder={T("S80")}
                 />
-                <ButtonImg
-                    group
-                    sm
-                    ltooltip
-                    data-tooltip={T("S82")}
-                    label={T("S81")}
-                    icon={<Send />}
-                    onClick={onSend}
-                />
+                <ButtonImg group ltooltip data-tooltip={T("S82")} label={T("S81")} icon={<Send />} onClick={onSend} />
             </div>
             <div class="show-low">
                 <ButtonImg class=" m-2" icon={<ChevronLeft />} onClick={historyPrev} />

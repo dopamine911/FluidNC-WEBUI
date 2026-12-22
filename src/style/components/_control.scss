@@ -117,8 +117,7 @@ input[type="range"]::-ms-thumb {
     margin-left: -0.5rem;
 }
 
-.slider-ctrl label,
-span.input-group-addon {
+.slider-ctrl label {
     color: #000;
 }
 
@@ -372,19 +371,6 @@ span.input-group-addon {
     border-radius: 5px;
 }
 
-.clearShortkey,
-.passwordReveal {
-    color: #c0c0c0;
-    cursor: pointer;
-    margin-top: -0.22rem !important;
-    margin-right: 0.9rem !important;
-}
-
-.clearShortkey:hover,
-.passwordReveal:hover {
-    color: blue;
-}
-
 .align-top {
     align-items: top !important;
     -ms-flex-align: top !important;
@@ -392,14 +378,6 @@ span.input-group-addon {
 
 a label {
     cursor: pointer;
-}
-
-.flex-wrap .form-label {
-    margin-right: 10px;
-}
-
-.form-select {
-    color: #000;
 }
 
 .notification-line {
@@ -423,16 +401,6 @@ a label {
 .tooltip > span {
     pointer-events: none;
 }
-.form-group-inline {
-    margin-bottom: 0.4rem;
-}
-
-.form-group .form-label,
-.form-switch {
-    cursor: pointer;
-    user-select: none;
-}
-
 .has-modification svg {
     color: $warning-color;
 }
@@ -445,116 +413,9 @@ a label {
     color: $success-color;
 }
 
-.has-modification label,
-.has-modification .form-input-hint,
-.is-modified + .form-input-hint {
+// not the daisyUI input wrapper (Fields/Input.tsx renders <label class="tw:input">): its text stays normal
+.has-modification label:not(.tw\:input) {
     color: $warning-color;
-}
-
-.has-modification .form-input,
-.form-input.is-modified,
-.has-modification .form-select,
-.form-select.is-modified {
-    background: #fffaf7;
-    border-color: $warning-color;
-}
-
-.has-modification .form-input:focus,
-.form-input.is-modified:focus,
-.has-modification .form-select:focus,
-.form-select.is-modified:focus {
-    box-shadow: 0 0 0 0.1rem rgba(232, 86, 0, 0.2);
-}
-
-.has-modification .form-checkbox .form-icon,
-.form-checkbox.is-modified .form-icon,
-.has-modification .form-radio .form-icon,
-.form-radio.is-modified .form-icon,
-.has-modification .form-switch .form-icon,
-.form-switch.is-modified .form-icon {
-    border-color: $warning-color;
-}
-
-.has-modification .form-checkbox input:checked + .form-icon,
-.form-checkbox.is-modified input:checked + .form-icon,
-.has-modification .form-radio input:checked + .form-icon,
-.form-radio.is-modified input:checked + .form-icon,
-.has-modification .form-switch input:checked + .form-icon,
-.form-switch.is-modified input:checked + .form-icon {
-    background: $warning-color;
-    border-color: $warning-color;
-}
-
-.has-modification .form-checkbox input:focus + .form-icon,
-.form-checkbox.is-modified input:focus + .form-icon,
-.has-modification .form-radio input:focus + .form-icon,
-.form-radio.is-modified input:focus + .form-icon,
-.has-modification .form-switch input:focus + .form-icon,
-.form-switch.is-modified input:focus + .form-icon {
-    border-color: $warning-color;
-    box-shadow: 0 0 0 0.1rem rgba(232, 86, 0, 0.2);
-}
-
-.has-modification .form-checkbox input:indeterminate + .form-icon,
-.form-checkbox.is-modified input:indeterminate + .form-icon {
-    background: $warning-color;
-    border-color: $warning-color;
-}
-
-.has-button-submit .form-input {
-    border-radius: 0.2rem !important;
-}
-
-.has-modification {
-    .has-button-submit .form-input {
-        border-top-right-radius: 0px !important;
-        border-bottom-right-radius: 0px !important;
-    }
-}
-
-.flatbtn {
-    input[type="radio"] {
-        display: none;
-        &:not(:disabled) ~ label {
-            cursor: pointer;
-        }
-        &:disabled ~ label {
-            color: hsla(150, 5%, 75%, 1);
-            border-color: hsla(150, 5%, 75%, 1);
-            box-shadow: none;
-            cursor: not-allowed;
-        }
-    }
-    label {
-        font-size: 0.8rem;
-        height: 1.8rem;
-        line-height: 1.8rem;
-        display: block;
-        background: white;
-        border: 0.05rem solid #005b96;
-        border-top: 0em;
-        text-align: center;
-        color: #005b96;
-        position: relative;
-        min-width: 2rem;
-    }
-
-    input[type="radio"]:active + label {
-        background: blue;
-        color: white;
-    }
-    input[type="radio"]:checked + label {
-        background: #005b96;
-        color: white;
-    }
-    .last-button {
-        border-radius: 0px 0px 5px 5px;
-    }
-}
-
-.nested-button {
-    color: blue;
-    background-color: #f1f1fc;
 }
 
 .insensitive {
@@ -584,11 +445,6 @@ a label {
 
 .button-mininal {
     min-width: 2.5rem;
-}
-
-.icon-clear,
-.icon-reveal {
-    margin-top: 0.15rem;
 }
 
 .iframe-container {

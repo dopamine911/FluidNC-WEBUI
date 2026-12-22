@@ -66,10 +66,9 @@ const PickUp: FunctionalComponent<PickUpProps> = ({ label: _label = "", id = "",
     }, [value])
 
     return (
-        <div class={`input-group ${inline ? "column" : ""} `}>
+        <div class={inline ? "column" : ""}>
             <span
-                class="form-input"
-                style="cursor: pointer;"
+                class="tw:input tw:w-full tw:cursor-pointer"
                 onClick={(e: TargetedMouseEvent<HTMLSpanElement>) => {
                     useUiContextFn.haptic()
                     e.currentTarget.blur()

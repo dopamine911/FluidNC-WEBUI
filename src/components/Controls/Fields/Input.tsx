@@ -27,6 +27,7 @@ import { showModal } from "../../Modal"
 import { useUiContextFn, useSettingsContext, useModalsContext } from "../../../contexts"
 import { generateDependIds, checkDependencies } from "../../Helpers"
 import type { DependencyCondition } from "../../../types/dependencies.types"
+import { controlState } from "./state"
 
 interface RevealProps {
     applyTo: { current: HTMLInputElement | null }
@@ -64,6 +65,11 @@ interface InputProps {
     [key: string]: any
 }
 
+// daisyUI input as a wrapper (#31): the <label class="input"> draws the box, the inner <input> and any
+// icon or unit sit inside it
+const inputClass = `tw:input tw:w-full ${controlState}`
+const iconClass = "tw:cursor-pointer tw:text-base-content/40 tw:hover:text-primary"
+
 const Reveal: FunctionalComponent<RevealProps> = ({ applyTo }) => {
     const [reveal, setReveal] = useState(false)
     const clickReveal = () => {
@@ -81,11 +87,11 @@ const Reveal: FunctionalComponent<RevealProps> = ({ applyTo }) => {
         }
     }, [])
     return (
-        <div class="form-icon passwordReveal" onClick={clickReveal}>
+        <div class={iconClass} onClick={clickReveal}>
             {reveal ? (
-                <EyeOff style={{ width: "1rem", height: "1rem" }} class="has-error icon-reveal" />
+                <EyeOff style={{ width: "1rem", height: "1rem" }} />
             ) : (
-                <Eye style={{ width: "1rem", height: "1rem" }} class="has-error icon-reveal" />
+                <Eye style={{ width: "1rem", height: "1rem" }} />
             )}
         </div>
     )
@@ -98,8 +104,8 @@ const ClearText: FunctionalComponent<ClearTextProps> = ({ setValue }) => {
     }
     useEffect(() => {}, [])
     return (
-        <div class="form-icon clearShortkey" onClick={clickClear}>
-            <XCircle style={{ width: "1rem", height: "1rem" }} class="icon-clear" />
+        <div class={iconClass} onClick={clickClear}>
+            <XCircle style={{ width: "1rem", height: "1rem" }} />
         </div>
     )
 }
@@ -167,24 +173,23 @@ const Input: FunctionalComponent<InputProps> = ({
 
     useEffect(() => {
         let visible = checkDependencies(depend, interfaceSettings.current.settings, connectionSettings.current)
-        if (document.getElementById(id)) document.getElementById(id)!.style.display = visible ? "block" : "none"
+        // "" (not "block") when visible: keeps the control's own display
+        if (document.getElementById(id)) document.getElementById(id)!.style.display = visible ? "" : "none"
         if (document.getElementById(`group-${id}`))
             document.getElementById(`group-${id}`)!.style.display = visible ? "block" : "none"
     }, [...dependIds])
-
     useEffect(() => {
         //to update state when import- but why ?
         if (setValue) setValue(null, true)
     }, [value])
     if (shortkey) {
         return (
-            <div class={`has-icon-right ${inline ? "column" : ""}`} {...rest}>
+            <label class={`${inputClass} ${inline ? "column" : ""}`} {...rest}>
                 <input
                     spellcheck={false}
                     autocorrect="off"
                     autocomplete="off"
                     ref={inputref}
-                    class="form-input"
                     {...props}
                     placeholder=""
                     {...rest}
@@ -192,52 +197,51 @@ const Input: FunctionalComponent<InputProps> = ({
                     onKeyDown={onKeyPress}
                 />
                 <ClearText setValue={setValue} />
-            </div>
+            </label>
         )
     }
     if (type === "password")
         return (
-            <div class={`has-icon-right ${inline ? "column" : ""}`} {...rest}>
+            <label class={`${inputClass} ${inline ? "column" : ""}`} {...rest}>
                 <input
                     spellcheck={false}
                     autocorrect="off"
                     autocomplete="off"
                     ref={inputref}
-                    class="form-input"
                     {...props}
                     placeholder=""
                     {...rest}
                     onInput={onInput}
                 />
                 <Reveal applyTo={inputref} />
-            </div>
+            </label>
         )
     if (extra == "dropList") {
         return (
-            <div class={`input-group ${inline ? "column" : ""} `}>
-                <input
-                    spellcheck={false}
-                    autocorrect="off"
-                    autocomplete="off"
-                    lang="en-US"
-                    ref={inputref}
-                    style={width ? `width:${width}` : ""}
-                    class="form-input"
-                    {...props}
-                    placeholder=""
-                    {...rest}
-                    id={id}
-                    onInput={onInput}
-                />
-                {append && (
-                    <span class={`input-group-addon ${appendtooltip}`} data-tooltip={appendtooltipdata}>
-                        {T(append)}
-                    </span>
-                )}
+            <div class={`tw:join tw:w-full ${inline ? "column" : ""} `}>
+                <label class={`${inputClass} tw:join-item`} style={width ? `width:${width}` : ""}>
+                    <input
+                        spellcheck={false}
+                        autocorrect="off"
+                        autocomplete="off"
+                        lang="en-US"
+                        ref={inputref}
+                        {...props}
+                        placeholder=""
+                        {...rest}
+                        id={id}
+                        onInput={onInput}
+                    />
+                    {append && (
+                        <span class={`tw:label ${appendtooltip}`} data-tooltip={appendtooltipdata}>
+                            {T(append)}
+                        </span>
+                    )}
+                </label>
                 {options.length > 0 && (
                     <ButtonImg
-                        class="input-group-btn"
-                        icon={<ChevronDown color="blue" />}
+                        group
+                        icon={<ChevronDown />}
                         data-tooltip={T(help)}
                         onClick={(e: TargetedMouseEvent<HTMLButtonElement>) => {
                             useUiContextFn.haptic()
@@ -276,13 +280,13 @@ const Input: FunctionalComponent<InputProps> = ({
     }
     if (extra == "scan") {
         return (
-            <div class={`input-group ${inline ? "column" : ""} `}>
+            <div class={`tw:join tw:w-full ${inline ? "column" : ""} `}>
                 <input
                     spellcheck={false}
                     autocorrect="off"
                     autocomplete="off"
                     ref={inputref}
-                    class="form-input"
+                    class={`${inputClass} tw:join-item`}
                     {...props}
                     placeholder=""
                     {...rest}
@@ -290,7 +294,7 @@ const Input: FunctionalComponent<InputProps> = ({
                     onInput={onInput}
                 />
                 <ButtonImg
-                    class="input-group-btn nested-button"
+                    group
                     ltooltip
                     data-tooltip={T("S40")}
                     icon={<Search />}
@@ -322,31 +326,24 @@ const Input: FunctionalComponent<InputProps> = ({
             </div>
         )
     }
-    //we can do a better way to remove class by doing a split a fitter on several key name and then join
-    //but this is a quick fix
-    let classAddition = ""
-    if (rest.class) classAddition = rest.class.replace("form-input", "")
     return (
-        <div
-            class={`input-group ${inline ? "column" : ""} ${
-                button ? "has-button-submit" : "no-button-submit"
-            } ${help ? "tooltip" : ""}`}
-            data-tooltip={T(help)}>
-            <input
-                disabled={disabled}
-                spellcheck={false}
-                autocorrect="off"
-                autocomplete="off"
-                class="form-input"
-                {...props}
-                {...rest}
-                onInput={onInput}
-            />
-            {append && (
-                <span class={`input-group-addon  ${appendtooltip} ${classAddition}`} data-tooltip={appendtooltipdata}>
-                    {T(append)}
-                </span>
-            )}
+        <div class={`tw:join tw:w-full ${inline ? "column" : ""} ${help ? "tooltip" : ""}`} data-tooltip={T(help)}>
+            <label class={`${inputClass} tw:join-item`}>
+                <input
+                    disabled={disabled}
+                    spellcheck={false}
+                    autocorrect="off"
+                    autocomplete="off"
+                    {...props}
+                    {...rest}
+                    onInput={onInput}
+                />
+                {append && (
+                    <span class={`tw:label ${appendtooltip}`} data-tooltip={appendtooltipdata}>
+                        {T(append)}
+                    </span>
+                )}
+            </label>
             {button}
         </div>
     )

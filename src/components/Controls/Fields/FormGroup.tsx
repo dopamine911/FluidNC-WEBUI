@@ -18,6 +18,7 @@
 */
 
 import type { FunctionalComponent, ComponentChildren } from "preact"
+import { hintClass } from "./state"
 
 interface Validation {
     valid?: boolean
@@ -48,12 +49,14 @@ const FormGroup: FunctionalComponent<FormGroupProps> = ({
     type,
 }) => {
     const getValidationClass = (validation: Validation | null): string => {
+        // has-modification, has-success, has-error are hooks: the controls and hints (state.ts) colour
+        // by them, and areas/index.tsx sets them by hand on extension fields
         if (validation !== null && validation.valid == true) {
-            if (validation.modified) return `form-group has-modification`
-            if (validation.success) return `form-group has-success`
+            if (validation.modified) return `tw:mb-2 has-modification`
+            if (validation.success) return `tw:mb-2 has-success`
         }
-        if (validation != null && validation.valid == false) return `form-group has-error`
-        return `${inline ? "form-group-inline " : ""} form-group`
+        if (validation != null && validation.valid == false) return `tw:mb-2 has-error`
+        return "tw:mb-2"
     }
     return (
         <div
@@ -65,9 +68,9 @@ const FormGroup: FunctionalComponent<FormGroupProps> = ({
                         class={
                             inline && type == "boolean"
                                 ? "d-none"
-                                : `form-label ${
+                                : `tw:block tw:py-1 tw:cursor-pointer tw:select-none ${
                                       forctrl ? "text-primary" : "text-dark"
-                                  } ${inline ? "column col-auto" : ""}`
+                                  } ${inline ? "column col-auto tw:self-center" : ""}`
                         }
                         htmlFor={forctrl ? forctrl : id}>
                         {label}
@@ -76,9 +79,7 @@ const FormGroup: FunctionalComponent<FormGroupProps> = ({
 
                 {children}
                 {validation && validation.message && (
-                    <div className={`form-input-hint ${inline ? "text-left" : "text-center"}`}>
-                        {validation.message}
-                    </div>
+                    <div className={`${hintClass} ${inline ? "text-left" : "text-center"}`}>{validation.message}</div>
                 )}
             </div>
         </div>
