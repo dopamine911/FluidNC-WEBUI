@@ -415,10 +415,12 @@ const getSensor = (str: string): SensorData[] => {
 
 ////////////////////////////////////////////////////////
 //
-// Reset
+// Reset: the greeting the controller prints when it starts or after Ctrl-X.
+// FluidNC's default ($Start/Message): Grbl 4.1 [FluidNC v4.1.1 (main-5ab6bc50) (wifi) '$' for help]
+// Classic Grbl:                       Grbl 1.1h ['$' for help]
+// A custom $Start/Message without "Grbl <version> [... '$' for help]" is not detected.
 const isReset = (str: string): boolean => {
-    const reg_search = /^Grbl\s[0-9]+.[0-9]+[a-z]+\s\['\$'\sfor\shelp\]/g
-    return reg_search.test(str)
+    return /^Grbl\s\S+\s\[.*'\$'\sfor\shelp\]/.test(str)
 }
 
 ////////////////////////////////////////////////////////

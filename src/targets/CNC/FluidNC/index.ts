@@ -65,14 +65,15 @@ type EventsList = {
 }
 const eventsList: EventsList = {
     evts: {},
+    // Handlers are stored as-is: addObjectItem deep-copies through JSON, which drops functions,
+    // so listeners never ran and every on() call (panels call it on each render) added an empty entry.
     on: (event: string, fn: (...args: any[]) => void) => {
-        if (typeof eventsList.evts[event] === "undefined") {
-            eventsList.evts[event] = []
-        }
-        addObjectItem(eventsList.evts[event], "fn", { fn })
+        const handlers = (eventsList.evts[event] ??= [])
+        if (!handlers.some((handler) => handler.fn === fn)) handlers.push({ fn })
     },
     off: (event: string, fn: (...args: any[]) => void) => {
-        removeObjectItem(eventsList.evts[event], "fn", fn)
+        const handlers = eventsList.evts[event]
+        if (handlers) eventsList.evts[event] = handlers.filter((handler) => handler.fn !== fn)
     },
     emit: (event: string, data: any) => {
         if (eventsList.evts[event])
