@@ -229,8 +229,10 @@ const Navbar = () => {
 
                             {/* daisyUI dropdown: opens while the toggle has focus, closes on blur */}
                             <div class="tw:dropdown tw:dropdown-end">
+                                {/* "dropdown-toggle" is a hook for disableNode (Helpers/components.tsx), which
+                                    sets tabIndex -1 on it while the UI is disabled; no spectre style matches it here */}
                                 <a
-                                    class="btn btn-link no-box feather-icon-container"
+                                    class="btn btn-link no-box dropdown-toggle feather-icon-container"
                                     ref={buttonExtraPage}
                                     role="button"
                                     onClick={(_e: TargetedMouseEvent<HTMLAnchorElement>) => {
