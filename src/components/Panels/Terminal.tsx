@@ -151,7 +151,8 @@ const TerminalPanel: FunctionalComponent = () => {
     const historyPrev = (): void => {
         if (terminal.inputHistory.length > 0 && inputHistoryIndex.current > 0) {
             inputHistoryIndex.current--
-            if (inputRef.current) inputRef.current.value = terminal.inputHistory[inputHistoryIndex.current]
+            // index kept inside the history by the check above
+            if (inputRef.current) inputRef.current.value = terminal.inputHistory[inputHistoryIndex.current] ?? ""
             terminal.input.current = inputRef.current ? inputRef.current.value : ""
         }
     }
@@ -159,7 +160,7 @@ const TerminalPanel: FunctionalComponent = () => {
     const historyNext = (): void => {
         if (terminal.inputHistory.length > 0 && inputHistoryIndex.current < terminal.inputHistory.length - 1) {
             inputHistoryIndex.current++
-            if (inputRef.current) inputRef.current.value = terminal.inputHistory[inputHistoryIndex.current]
+            if (inputRef.current) inputRef.current.value = terminal.inputHistory[inputHistoryIndex.current] ?? ""
             terminal.input.current = inputRef.current ? inputRef.current.value : ""
         } else {
             if (inputRef.current) inputRef.current.value = ""

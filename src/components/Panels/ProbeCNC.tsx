@@ -102,8 +102,9 @@ const ProbeInputField: FunctionalComponent<{ element: ProbeInputElement }> = ({ 
         if (element.type === "select") {
             const options = filterOptions(element.options) ?? []
             if (-1 == options.findIndex((item) => item.value == element.value.current)) {
-                if (options.length > 0) {
-                    element.value.current = options[0].value
+                const [first] = options
+                if (first) {
+                    element.value.current = first.value
                 }
             }
         }

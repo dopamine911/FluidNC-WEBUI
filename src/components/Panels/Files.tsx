@@ -214,10 +214,8 @@ const FilesPanel: FunctionalComponent = () => {
                                             class="file-line file-line-name"
                                             onClick={(e: TargetedMouseEvent<HTMLDivElement>) => {
                                                 useUiContextFn.haptic()
-                                                const newpath = currentPath[state.fileSystem].substring(
-                                                    0,
-                                                    currentPath[state.fileSystem].lastIndexOf("/")
-                                                )
+                                                const path = currentPath[state.fileSystem] ?? "/"
+                                                const newpath = path.substring(0, path.lastIndexOf("/"))
 
                                                 currentPath[state.fileSystem] = newpath.length == 0 ? "/" : newpath
                                                 actions.onRefresh(e, false)
