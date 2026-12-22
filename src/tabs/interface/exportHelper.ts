@@ -67,16 +67,16 @@ function exportPreferencesSection(
     initial_value: boolean = false
 ): { [key: string]: any } {
     const section: { [key: string]: any } = {}
-    for (let key in interfaceSettingsDataSection) {
-        for (let subkey in interfaceSettingsDataSection[key]) {
-            if (interfaceSettingsDataSection[key][subkey].id) {
-                if (interfaceSettingsDataSection[key][subkey].type == "group") {
-                    interfaceSettingsDataSection[key][subkey].value.forEach((element: SettingValue) => {
+    for (const subSection of Object.values(interfaceSettingsDataSection)) {
+        for (const setting of Object.values(subSection)) {
+            if (setting.id) {
+                if (setting.type == "group") {
+                    setting.value.forEach((element: SettingValue) => {
                         section[element.id] = asFile ? element.initial : element.value
                     })
-                } else if (interfaceSettingsDataSection[key][subkey].type == "list") {
+                } else if (setting.type == "list") {
                     const itemsList: any[] = []
-                    interfaceSettingsDataSection[key][subkey].value.forEach((element: any) => {
+                    setting.value.forEach((element: any) => {
                         const item: any = {}
                         item.id = element.id
                         element.value.forEach((setting: SettingValue) => {
@@ -84,12 +84,9 @@ function exportPreferencesSection(
                         })
                         itemsList.push(item)
                     })
-                    section[interfaceSettingsDataSection[key][subkey].id!] = itemsList
+                    section[setting.id] = itemsList
                 } else {
-                    section[interfaceSettingsDataSection[key][subkey].id!] =
-                        asFile || initial_value
-                            ? interfaceSettingsDataSection[key][subkey].initial
-                            : interfaceSettingsDataSection[key][subkey].value
+                    section[setting.id] = asFile || initial_value ? setting.initial : setting.value
                 }
             }
         }

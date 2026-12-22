@@ -360,7 +360,8 @@ const InterfaceTab = () => {
     }
 
     const fileSelected = () => {
-        if (inputFile.current && inputFile.current.files && inputFile.current.files.length > 0) {
+        const file = inputFile.current?.files?.[0]
+        if (file) {
             setIsLoading(true)
             const reader = new FileReader()
             reader.onload = function (e) {
@@ -397,7 +398,7 @@ const InterfaceTab = () => {
                     setIsLoading(false)
                 }
             }
-            reader.readAsText(inputFile.current.files[0])
+            reader.readAsText(file)
         }
     }
 

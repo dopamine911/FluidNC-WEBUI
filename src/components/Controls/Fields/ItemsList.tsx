@@ -156,18 +156,21 @@ const ItemControl: FunctionalComponent<ItemControlProps> = ({
     const { id, value, editionMode } = itemData
     const indexIcon = value.findIndex((element) => element.id == `${id}-icon`)
     const indexName = value.findIndex((element) => element.id == `${id}-name`)
-    const icon = value ? value[indexIcon != -1 ? indexIcon : 0].value : null
-    const name = value ? value[indexName != -1 ? indexName : 0].value : null
+    const icon = value[indexIcon != -1 ? indexIcon : 0]?.value ?? null
+    const name = value[indexName != -1 ? indexName : 0]?.value ?? null
     const controlIcon = iconsList[icon] ? iconsList[icon] : ""
 
     const onEdit = (state: boolean) => {
-        completeList[index].editionMode = state
+        const item = completeList[index]
+        if (!item) return
+        item.editionMode = state
         setValue([...completeList])
     }
     const downItem = (e: TargetedMouseEvent<HTMLButtonElement>) => {
         e.currentTarget.blur()
         useUiContextFn.haptic()
         const item = completeList[index]
+        if (!item) return
         completeList.splice(index, 1)
         completeList.splice(index + 1, 0, item)
         setValue(completeList)
@@ -176,6 +179,7 @@ const ItemControl: FunctionalComponent<ItemControlProps> = ({
         e.currentTarget.blur()
         useUiContextFn.haptic()
         const item = completeList[index]
+        if (!item) return
         completeList.splice(index, 1)
         completeList.splice(index - 1, 0, item)
         setValue(completeList)
@@ -198,11 +202,8 @@ const ItemControl: FunctionalComponent<ItemControlProps> = ({
     if (JSON.stringify(value).includes('"haserror":true'))
         colorStyle = "box-shadow: 0 0 0 .2rem rgba(255, 0, 0, .4);margin-right:0.5rem!important"
 
-    const val = value.findIndex((e) => {
-        return e.name == "key"
-    })
-
-    const labelBtn = val != -1 ? T(name) + (value[val].value.length != 0 ? ` [${value[val].value}]` : "") : T(name)
+    const keyEntry = value.find((e) => e.name == "key")
+    const labelBtn = keyEntry ? T(name) + (keyEntry.value.length != 0 ? ` [${keyEntry.value}]` : "") : T(name)
 
     return (
         <Fragment>

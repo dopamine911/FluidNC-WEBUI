@@ -345,6 +345,7 @@ const About: FunctionalComponent = (): JSX.Element => {
 
         const downloadSelectedRelease = () => {
             const selectedRelease = availableReleases[selectedReleaseIndex]
+            if (!selectedRelease) return
             const githubService = new GitHubService({
                 owner: "michmela44",
                 repo: "ESP3D-WEBUI",
@@ -440,8 +441,8 @@ const About: FunctionalComponent = (): JSX.Element => {
                             onChange={(e) => {
                                 selectedReleaseIndex = parseInt((e.target as HTMLSelectElement).value)
                                 const infoBox = document.getElementById("selected-release-info")
-                                if (infoBox) {
-                                    const selectedRelease = availableReleases[selectedReleaseIndex]
+                                const selectedRelease = availableReleases[selectedReleaseIndex]
+                                if (infoBox && selectedRelease) {
                                     infoBox.innerHTML = `${selectedRelease.tag_name} - Released ${new Date(
                                         selectedRelease.published_at
                                     ).toLocaleDateString()}`
@@ -582,8 +583,7 @@ const About: FunctionalComponent = (): JSX.Element => {
         formData.append("path", useSettingsContextFn.getValue("HostUploadPath"))
         formData.append("createPath", "true")
         if (list.length > 0) {
-            for (let i = 0; i < list.length; i++) {
-                const file = list[i]
+            for (const file of list) {
                 const fileName = renameToIndexHtml && file.name.endsWith(".html.gz") ? "index.html.gz" : file.name
                 const arg = `${useSettingsContextFn.getValue("HostUploadPath") + fileName}S`
                 formData.append(arg, String(file.size))
@@ -638,14 +638,14 @@ const About: FunctionalComponent = (): JSX.Element => {
             toasts.addToast({ content: error, type: "error" })
         }
         const putFile = (i: number): void => {
-            if (i >= files.length) {
+            const file = files[i]
+            if (!file) {
                 if (progressBar.update && typeof progressBar.update === "function") progressBar.update(100)
                 modals.removeModal(modals.getModalIndex("upload"))
                 webSocketService.disconnect("connecting")
                 window.location.reload()
                 return
             }
-            const file = files[i]
             const fileName = renameToIndexHtml && file.name.endsWith(".html.gz") ? "index.html.gz" : file.name
             createNewRequest(
                 uiURL(fileName),
@@ -884,7 +884,7 @@ const About: FunctionalComponent = (): JSX.Element => {
                                                 .replace(/^v/, "")
                                                 .split(/[-_]/)[0] || ""
                                         }
-                                        latest={latestFirmwareRelease.tag_name.replace(/^v/, "").split(/[-_]/)[0]}
+                                        latest={latestFirmwareRelease.tag_name.replace(/^v/, "").split(/[-_]/)[0] ?? ""}
                                     />
                                 )}
                                 <ButtonImg sm mx2 tooltip data-tooltip={T("S20")} icon={<Github />} onClick={onFWGit} />
