@@ -43,6 +43,7 @@ const Toast = ({ index, type = "", children, timeout = 2000, remove }: ToastProp
 
     return (
         <SpectreToast {...{ [type]: true }}>
+            <span>{children}</span>
             <SpectreToast.Close
                 aria-label="Close"
                 onClick={() => {
@@ -51,7 +52,6 @@ const Toast = ({ index, type = "", children, timeout = 2000, remove }: ToastProp
                 }}>
                 ✕
             </SpectreToast.Close>
-            {children}
         </SpectreToast>
     )
 }
@@ -60,7 +60,8 @@ const ToastsContainer = () => {
     const { toasts } = useToastsContext()
     return (
         toasts.toastList && (
-            <div class="toasts-container">
+            // daisyUI toast: fixed top right; above modals and extra-content pages (z-index 9999)
+            <div class="tw:toast tw:toast-top tw:toast-end tw:z-[100000]">
                 {toasts.toastList.map((toast: any) => {
                     const { id, type, content } = toast
                     return (

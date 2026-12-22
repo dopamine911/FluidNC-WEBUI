@@ -36,11 +36,13 @@ type ModalComponent = ReturnType<typeof createComponent> & {
     Footer: ReturnType<typeof createComponent>
 }
 
-const Modal = createComponent("div", "modal", modifiers) as ModalComponent
-Modal.Overlay = createComponent("a", "modal-overlay")
-Modal.Container = createComponent("div", "modal-container")
-Modal.Header = createComponent("div", "modal-header")
-Modal.Body = createComponent("div", "modal-body")
-Modal.Footer = createComponent("div", "modal-footer")
+// daisyUI modal (#31), always open while rendered (ModalsContext adds and removes them). The backdrop
+// must come after the box in the markup (daisyUI's grid puts it behind the box).
+const Modal = createComponent("div", "tw:modal tw:modal-open", modifiers) as ModalComponent
+Modal.Overlay = createComponent("div", "tw:modal-backdrop")
+Modal.Container = createComponent("div", "tw:modal-box")
+Modal.Header = createComponent("div", "tw:flex tw:items-center tw:justify-between tw:gap-2 tw:mb-3")
+Modal.Body = createComponent("div", "")
+Modal.Footer = createComponent("div", "tw:modal-action")
 
 export default Modal

@@ -41,26 +41,19 @@ const ModalContainer: FunctionalComponent<ModalContainerProps> = ({ id }) => {
         disableUI(true)
     }
     return (
-        <div class="modals-container" id={id}>
+        // z-index above #menu (z-index 10000, a flex item of #app) so the top navbar stays under the backdrop
+        <div class="tw:z-[100000]" id={id}>
             {modals.modalList &&
                 modals.modalList.length > 0 &&
                 modals.modalList.map((modal, index) => {
                     return (
-                        <SpectreModal class={`active`} id={`modal-${modal.id}`} key={index} tabIndex="-1">
-                            <SpectreModal.Overlay
-                                aria-label="Close"
-                                onClick={() => {
-                                    useUiContextFn.haptic()
-                                    if (modal.overlay) modals.removeModal(index)
-                                }}
-                            />
+                        <SpectreModal id={`modal-${modal.id}`} key={index} tabIndex="-1">
                             <SpectreModal.Container>
                                 <SpectreModal.Header>
+                                    <div className="tw:text-lg tw:font-bold">{modal.title && modal.title}</div>
                                     <button
                                         className={
-                                            modal.hideclose
-                                                ? "d-none"
-                                                : "tw:btn tw:btn-sm tw:btn-circle tw:btn-ghost float-right"
+                                            modal.hideclose ? "d-none" : "tw:btn tw:btn-sm tw:btn-circle tw:btn-ghost"
                                         }
                                         aria-label="Close"
                                         onClick={() => {
@@ -69,13 +62,19 @@ const ModalContainer: FunctionalComponent<ModalContainerProps> = ({ id }) => {
                                         }}>
                                         ✕
                                     </button>
-                                    <div className="modal-title h5">{modal.title && modal.title}</div>
                                 </SpectreModal.Header>
                                 <SpectreModal.Body>
                                     <div className="content">{modal.content && modal.content}</div>
                                 </SpectreModal.Body>
                                 {modal.footer && <SpectreModal.Footer>{modal.footer}</SpectreModal.Footer>}
                             </SpectreModal.Container>
+                            <SpectreModal.Overlay
+                                aria-label="Close"
+                                onClick={() => {
+                                    useUiContextFn.haptic()
+                                    if (modal.overlay) modals.removeModal(index)
+                                }}
+                            />
                         </SpectreModal>
                     )
                 })}
