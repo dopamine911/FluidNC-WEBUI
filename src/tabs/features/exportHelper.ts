@@ -41,21 +41,17 @@ export interface ExportStructure {
 }
 
 function filterProperties(rawFeatures: FeaturesStructure): ExportStructure {
-    return Object.keys(rawFeatures).reduce((acc, categoryName) => {
-        const category = rawFeatures[categoryName]
-        const subCategories = Object.keys(category).reduce(
-            (acc, subCatName) => {
-                const subCatSettings = category[subCatName].map(({ id, label, initial }) => ({
-                    id,
-                    label,
-                    value: initial,
-                }))
-                return { ...acc, [subCatName]: subCatSettings }
-            },
-            {} as { [key: string]: ExportEntry[] }
-        )
-        return { ...acc, [categoryName]: subCategories }
-    }, {} as ExportStructure)
+    return Object.fromEntries(
+        Object.entries(rawFeatures).map(([categoryName, category]) => [
+            categoryName,
+            Object.fromEntries(
+                Object.entries(category).map(([subCatName, settings]) => [
+                    subCatName,
+                    settings.map(({ id, label, initial }) => ({ id, label, value: initial })),
+                ])
+            ),
+        ])
+    )
 }
 
 function exportFeatures(features: FeaturesStructure): void {

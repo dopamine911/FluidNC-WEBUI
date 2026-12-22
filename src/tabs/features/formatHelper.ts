@@ -49,12 +49,12 @@ const getFieldTypeName = ({
     return "text" //default
 }
 
-const generateFormattedSelectOptionList = (rawOpt: Array<{ [key: string]: string }>): SelectOption[] => {
-    return [...rawOpt].map((opt) => {
-        const key = Object.keys(opt)[0]
-        return { label: key, value: opt[key] }
+// Each raw option is a one-entry object, label → value: [{ "Off": "0" }, { "On": "1" }]
+const generateFormattedSelectOptionList = (rawOpt: Array<{ [key: string]: string }>): SelectOption[] =>
+    rawOpt.flatMap((opt) => {
+        const [first] = Object.entries(opt)
+        return first ? [{ label: first[0], value: first[1] }] : []
     })
-}
 
 const formatSettingItem = (settingItem: RawSettingItem): SettingFieldProps => {
     const { P, T, V, H, O: options, M, S, MS, R, U, E } = settingItem
@@ -88,27 +88,19 @@ const formatSettingItem = (settingItem: RawSettingItem): SettingFieldProps => {
     return settingFieldProps
 }
 
-const formatStructure = (settings: RawSettingItem[]): FeaturesStructure =>
-    settings.reduce((acc, curVal) => {
-        const data = formatSettingItem(curVal)
-        const [section, subSection] = curVal.F.split("/")
-        if (Object.prototype.hasOwnProperty.call(acc, section)) {
-            //if section exist
-            if (Object.prototype.hasOwnProperty.call(acc[section], subSection)) {
-                // if subsection exist
-                const fields = [...acc[section][subSection], data]
-                return {
-                    ...acc,
-                    [section]: { ...acc[section], [subSection]: [...fields] },
-                }
-            }
-            //else add subsection
-            return {
-                ...acc,
-                [section]: { ...acc[section], [subSection]: [data] },
-            }
-        } //add new section
-        return { ...acc, [section]: { [subSection]: [data] } }
-    }, {} as FeaturesStructure)
+// Groups the settings by their "F" field, "Section/Subsection", keeping the controller's order
+const formatStructure = (settings: RawSettingItem[]): FeaturesStructure => {
+    const sections = new Map<string, Map<string, SettingFieldProps[]>>()
+    for (const setting of settings) {
+        // split always returns item 0; an "F" without "/" keeps the old subsection key "undefined"
+        const [section = "", subSection = "undefined"] = setting.F.split("/")
+        let subSections = sections.get(section)
+        if (!subSections) sections.set(section, (subSections = new Map()))
+        let fields = subSections.get(subSection)
+        if (!fields) subSections.set(subSection, (fields = []))
+        fields.push(formatSettingItem(setting))
+    }
+    return Object.fromEntries([...sections].map(([section, subSections]) => [section, Object.fromEntries(subSections)]))
+}
 
 export { formatStructure }
