@@ -79,8 +79,8 @@ function exportPreferencesSection(
                     setting.value.forEach((element: any) => {
                         const item: any = {}
                         item.id = element.id
-                        element.value.forEach((setting: SettingValue) => {
-                            item[setting.name] = asFile ? setting.initial : setting.value
+                        element.value.forEach((field: SettingValue) => {
+                            item[field.name] = asFile ? field.initial : field.value
                         })
                         itemsList.push(item)
                     })
