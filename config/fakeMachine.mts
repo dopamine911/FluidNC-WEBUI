@@ -4,7 +4,7 @@
 // Files uploaded to the fake flash and SD card land in server/CNC/FluidNC/Flash and SD.
 // `npm run dev:sim` (vite.config.mts, mode "sim") leaves this out and proxies to a real machine instead.
 import { mkdirSync, readdirSync, rmSync, statSync, unlinkSync, writeFileSync } from "node:fs"
-import { join, normalize } from "node:path"
+import { join, normalize, resolve, sep } from "node:path"
 import { styleText } from "node:util"
 import { Hono, type Context } from "hono"
 import { getMimeType } from "hono/utils/mime"
@@ -60,7 +60,11 @@ function filesList(mypath: string, drive: Drive): string {
 const fileRoute = (drive: Drive) => async (c: Context) => {
     const action = c.req.query("action")
     let mypath = c.req.query("path")
-    const filepath = normalize(join(storage, drive, mypath ?? "", c.req.query("filename") ?? ""))
+    const base = join(storage, drive)
+    // Paths stay inside the fake drive: refuse "..", here and for uploaded file names below
+    const inside = (p: string) => p === base || p.startsWith(base + sep)
+    const filepath = resolve(base, `./${mypath ?? ""}`, c.req.query("filename") ?? "")
+    if (!inside(filepath)) return c.text("bad path", 400)
     if (action === "deletedir") {
         console.log(`[server]delete directory ${filepath}`)
         rmSync(filepath, { recursive: true, force: true })
@@ -76,9 +80,11 @@ const fileRoute = (drive: Drive) => async (c: Context) => {
         const bodyPath = body["path"]
         mypath = typeof bodyPath === "string" ? (bodyPath === "/" ? "" : bodyPath) + "/" : "/"
     }
+    if (!inside(resolve(base, `./${mypath}`))) return c.text("bad path", 400)
     const uploads = [body["myfiles"] ?? []].flat().filter((f): f is File => f instanceof File)
     for (const file of uploads) {
-        const fullpath = normalize(join(storage, drive, mypath, file.name))
+        const fullpath = resolve(base, `./${mypath}`, file.name)
+        if (!inside(fullpath)) return c.text("bad path", 400)
         console.log(`[server]upload ${fullpath}`)
         writeFileSync(fullpath, Buffer.from(await file.arrayBuffer()))
     }
@@ -133,7 +139,12 @@ export const fakeMachine = (): Plugin => ({
         // closes (and frees port 8090) before the new one listens.
         server.httpServer?.once("listening", () => {
             let currentID = 0
-            wss = new WebSocketServer({ port: WS_PORT })
+            // Same interfaces as the page: localhost unless `--host` is given
+            const host = server.config.server.host
+            wss = new WebSocketServer({
+                port: WS_PORT,
+                host: typeof host === "string" ? host : host ? undefined : "localhost",
+            })
             wss.on("error", (error) => {
                 console.log(wscolor(`[ws] Error: ${error.message}`))
                 if ("code" in error && error.code === "EADDRINUSE")
@@ -210,7 +221,8 @@ function sendSettingsList(sendWS: SendWS) {
         "$Hostname=fluidnc",
         "$Sta/SSID=BlackWidow",
         "$GCode/Echo=OFF",
-        "$Start/Message=Grbl V [FluidNC B (R) H]",
+        // FluidNC's default (src/SettingsDefinitions.cpp): the controller expands \V \B \X \H
+        "$Start/Message=Grbl \\V [FluidNC \\B (\\X) \\H]",
         "$Firmware/Build=",
         "$SD/FallbackCS=-1",
         "$Report/Status=1",
