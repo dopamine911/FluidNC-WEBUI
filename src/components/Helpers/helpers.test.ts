@@ -19,6 +19,12 @@ describe("BitsArray", () => {
         expect(bits.toInt()).toBe(0)
     })
 
+    it("reads bits past the stored ones as 0, like toInt does", () => {
+        const bits = BitsArray.fromInt(1, 2)
+        expect(bits.getBit(5)).toBe(0)
+        expect(bits.toInt()).toBe(1)
+    })
+
     it("reads booleans, 0/1 and '0'/'1' from an array", () => {
         expect(BitsArray.fromArray([true, "0", 1, "", "1"]).toInt()).toBe(0b10101)
     })

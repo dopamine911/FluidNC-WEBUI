@@ -19,8 +19,7 @@ function getCookie(cname: string): string {
     let name = `${cname}=`
     let decodedCookie = decodeURIComponent(document.cookie)
     let ca = decodedCookie.split(";")
-    for (var i = 0; i < ca.length; i++) {
-        var c = ca[i]
+    for (let c of ca) {
         while (c.charAt(0) == " ") {
             c = c.substring(1)
         }
@@ -97,10 +96,7 @@ function isLimitedEnvironment(mode: string): boolean {
         "nmcheck.gnome.org",
     ]
     if (mode != "AP") return false
-    for (let i = 0; i < sitesList.length; i++) {
-        if (document.location.host.indexOf(sitesList[i]) != -1) return true
-    }
-    return false
+    return sitesList.some((site) => document.location.host.includes(site))
 }
 
 export { espHttpURL, uiBase, uiURL, deviceURL, getCookie, isLimitedEnvironment }

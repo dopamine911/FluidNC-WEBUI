@@ -49,9 +49,11 @@ const createComponent =
     ({ is: Tag = is, class: c = "", id = "", ...props }: CreateComponentProps) => {
         const splittedArgs = Object.keys(props).reduce<{ classes: string[]; props: Record<string, any> }>(
             (acc, curr) => {
-                if (Object.keys(classModifier).includes(curr)) {
+                // own keys only: a prop named "constructor" is not a modifier
+                const modifier = Object.hasOwn(classModifier, curr) ? classModifier[curr] : undefined
+                if (modifier !== undefined) {
                     return {
-                        classes: [...acc.classes, classModifier[curr]],
+                        classes: [...acc.classes, modifier],
                         props: acc.props,
                     }
                 }
@@ -73,12 +75,8 @@ const createComponent =
 function disableNode(node: HTMLElement | null, state: boolean, ignore?: string): void {
     if (!node) return
     if (ignore && node.id == ignore) return
-    let nodeList = node.children
-    if (nodeList) {
-        for (var i = 0; i < nodeList.length; i++) {
-            if (!nodeList[i].classList.contains("do-not-disable"))
-                disableNode(nodeList[i] as HTMLElement, state, ignore)
-        }
+    for (const child of node.children) {
+        if (!child.classList.contains("do-not-disable")) disableNode(child as HTMLElement, state, ignore)
     }
     if (state) {
         node.setAttribute("disabled", "true")

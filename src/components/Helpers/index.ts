@@ -38,15 +38,7 @@ import {
     replaceVariables,
     isFloat,
 } from "./strings"
-import {
-    limitArr,
-    mergeJSON,
-    removeEntriesByIDs,
-    splitArrayByLines,
-    addObjectItem,
-    removeObjectItem,
-    BitsArray,
-} from "./arrays"
+import { limitArr, mergeJSON, removeEntriesByIDs, addObjectItem, removeObjectItem, BitsArray } from "./arrays"
 import {
     dispatchToExtensions,
     isFullscreenActive,
@@ -90,7 +82,6 @@ export {
     formatFileSizeToString,
     removeEntriesByIDs,
     sortedFilesList,
-    splitArrayByLines,
     addObjectItem,
     removeObjectItem,
     isFloat,

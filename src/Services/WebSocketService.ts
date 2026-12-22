@@ -267,7 +267,9 @@ export class WebSocketService {
             return
         }
 
-        const messageType = parts[0].toUpperCase()
+        // split always returns at least one item
+        const [first = ""] = parts
+        const messageType = first.toUpperCase()
 
         switch (messageType) {
             case "CURRENTID": {
@@ -320,8 +322,8 @@ export class WebSocketService {
                 // Parse error and call error handler if set
                 const parts = message.split(":")
                 if (parts.length >= 3) {
-                    const errorCode = parts[1]
-                    const errorMessage = parts.slice(2).join(":")
+                    const [, errorCode = "", ...messageParts] = parts
+                    const errorMessage = messageParts.join(":")
 
                     // Call error handler if registered (for aborting HTTP requests, etc.)
                     if (this.errorHandler) {
@@ -347,12 +349,13 @@ export class WebSocketService {
             this.buffer = this.buffer.substring(endLineIndex + 1)
 
             // Check if this is a system message
-            if (this.commands.length) {
-                if (this.commands[0].debugReceive) {
+            const [command] = this.commands
+            if (command) {
+                if (command.debugReceive) {
                     console.log(`<<< ${line}`)
                 }
-                this.commands[0].appendLine(line)
-                if (this.commands[0].state === CommandState.DONE) {
+                command.appendLine(line)
+                if (command.state === CommandState.DONE) {
                     this.commands = this.commands.slice(1)
                 }
             } else {
@@ -549,8 +552,10 @@ export class WebSocketService {
             return
         }
 
-        const timeRemaining = parseInt(parts[1], 10)
-        const maxTime = parseInt(parts[2], 10)
+        // length checked above
+        const [, remaining = "", max = ""] = parts
+        const timeRemaining = parseInt(remaining, 10)
+        const maxTime = parseInt(max, 10)
 
         // Notify listeners
         this.pingListeners.forEach((listener) => {

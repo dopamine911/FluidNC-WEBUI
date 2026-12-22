@@ -24,7 +24,8 @@ export function parseNotification(message: string): Omit<Toast, "id"> | null {
         return null
     }
 
-    const [, type, ...contentParts] = parts
+    // length checked above: type is always there
+    const [, type = "", ...contentParts] = parts
     // Include the type in the content display (e.g., "Success:File uploaded")
     const content = `${type}${contentParts.length > 0 ? `:${contentParts.join(":")}` : ""}`
 
@@ -70,11 +71,10 @@ export function createConnectionErrorToast(reason: string): Omit<Toast, "id"> {
         sessiontimeout: "Session timeout - please reconnect",
         connectionlost: "Connection lost - attempting to reconnect",
         "already connected": "Already connected from another session",
-        unknown: "Unknown connection error",
     }
 
     return {
-        content: messages[reason] || messages["unknown"],
+        content: messages[reason] ?? "Unknown connection error",
         type: "error",
     }
 }
