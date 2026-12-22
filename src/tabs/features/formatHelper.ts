@@ -89,6 +89,7 @@ const formatSettingItem = (settingItem: RawSettingItem): SettingFieldProps => {
 }
 
 // Groups the settings by their "F" field, "Section/Subsection", keeping the controller's order
+// (number-like names such as "1" are sorted first, as before: the result is a plain object)
 const formatStructure = (settings: RawSettingItem[]): FeaturesStructure => {
     const sections = new Map<string, Map<string, SettingFieldProps[]>>()
     for (const setting of settings) {
