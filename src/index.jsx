@@ -17,9 +17,7 @@
  License along with This code; if not, write to the Free Software
  Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 */
-if (process.env.NODE_ENV === "development") {
-    require("preact/debug")
-}
+// preact/debug is loaded in development by @preact/preset-vite (vite.config.mts)
 import { h, render } from "preact"
 import { App } from "./components/App"
 import "./style/index.scss"

@@ -4,7 +4,7 @@
     "module": "ESNext",
     "jsx": "react-jsx",
     "jsxImportSource": "preact",
-    "moduleResolution": "Node",
+    "moduleResolution": "Bundler",
     "lib": ["ES2021", "DOM"],
     "allowJs": true,
     "checkJs": false,
@@ -22,7 +22,8 @@
     "src",
     "extensions",
     "extensions_samples",
-    "config"
+    "config",
+    "vite.config.mts"
   ],
   "exclude": [
     "node_modules",
