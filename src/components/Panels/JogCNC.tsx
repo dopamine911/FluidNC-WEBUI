@@ -720,7 +720,11 @@ const JogPanel = () => {
                                         (positions[letter.toLowerCase()] || positions[`w${letter.toLowerCase()}`]) &&
                                         useUiContextFn.getValue(`show${letter.toLowerCase()}`)
                                     )
-                                        return <option value={letter}>{letter}</option>
+                                        return (
+                                            <option key={letter} value={letter}>
+                                                {letter}
+                                            </option>
+                                        )
                                 })}
                             </select>
                         </div>

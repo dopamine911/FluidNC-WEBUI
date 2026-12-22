@@ -113,7 +113,7 @@ const showFirmwareUpdateModal = ({
         document.body.removeChild(link)
     }
 
-    const handleUploadFile = (e?: Event) => {
+    const _handleUploadFile = (e?: Event) => {
         if (e) e.stopPropagation()
         useUiContextFn.haptic()
         const modalIndex = modals.getModalIndex("firmware-update")
@@ -123,13 +123,13 @@ const showFirmwareUpdateModal = ({
         onUploadFile()
     }
 
-    const handleViewReleaseNotes = (e?: Event) => {
+    const _handleViewReleaseNotes = (e?: Event) => {
         if (e) e.stopPropagation()
         useUiContextFn.haptic()
         onViewReleaseNotes()
     }
 
-    const closeModal = (e?: Event) => {
+    const _closeModal = (e?: Event) => {
         if (e) e.stopPropagation()
         useUiContextFn.haptic()
         const modalIndex = modals.getModalIndex("firmware-update")

@@ -48,7 +48,7 @@ const keyTracker: KeyTracker = {
 }
 
 //Need to put outside of Dashboard object to be sure add/remove alsways use same address
-const keyboardEventHandlerUp = (e: KeyboardEvent): void => {
+const keyboardEventHandlerUp = (_e: KeyboardEvent): void => {
     keyTracker.keyState = 0
 }
 
@@ -116,6 +116,45 @@ const keyboardEventHandlerDown = (e: KeyboardEvent): void => {
     }
 }
 let intialisationDone = false
+
+interface PanelMenuItemProps {
+    id: string
+    icon: JSX.Element | string
+    name: string
+    isfixed: boolean
+}
+
+const PanelMenuItem: FunctionalComponent<PanelMenuItemProps> = ({ id, icon, name, isfixed }) => {
+    const { panels } = useUiContext()
+    const isvisible = panels.visibles.find((element) => element.id == id)
+    const [isVisible, setVisible] = useState<boolean>(!!isvisible)
+    useEffect(() => {
+        setVisible(!!panels.visibles.find((element) => element.id == id))
+    }, [panels.visibles])
+    return (
+        <li class="menu-item">
+            <div
+                class="menu-entry"
+                onClick={(_e: MouseEvent) => {
+                    useUiContextFn.haptic()
+                    if (isVisible) {
+                        panels.hide(id)
+                    } else {
+                        panels.show(id, isfixed)
+                    }
+                    setVisible(!isVisible)
+                }}>
+                <div class="menu-panel-item">
+                    <span class="menu-panel-item feather-icon-container">
+                        {icon}
+                        <span class="text-menu-item">{name}</span>
+                    </span>
+                    {isVisible && <span class="btn btn-clear mt-2" aria-label="Close" />}
+                </div>
+            </div>
+        </li>
+    )
+}
 
 const Dashboard: FunctionalComponent = (): JSX.Element => {
     console.log("Dashboard")
@@ -345,33 +384,14 @@ const Dashboard: FunctionalComponent = (): JSX.Element => {
                             {panels.list.map((panel: any) => {
                                 if (!uisettings.getValue(panel.show)) return
                                 const displayIcon = iconsList[panel.icon] ? iconsList[panel.icon] : ""
-                                const isvisible = panels.visibles.find((element: any) => element.id == panel.id)
-                                const [isVisible, setVisible] = useState<any>(isvisible)
-                                useEffect(() => {
-                                    setVisible(panels.visibles.find((element: any) => element.id == panel.id))
-                                }, [panels.visibles])
                                 return (
-                                    <li key={panel.id} class="menu-item">
-                                        <div
-                                            class="menu-entry"
-                                            onClick={(_e: MouseEvent) => {
-                                                useUiContextFn.haptic()
-                                                if (isVisible) {
-                                                    panels.hide(panel.id)
-                                                } else {
-                                                    panels.show(panel.id, isfixed)
-                                                }
-                                                setVisible(!isVisible)
-                                            }}>
-                                            <div class="menu-panel-item">
-                                                <span class="menu-panel-item feather-icon-container">
-                                                    {displayIcon}
-                                                    <span class="text-menu-item">{T(panel.name)}</span>
-                                                </span>
-                                                {isVisible && <span class="btn btn-clear mt-2" aria-label="Close" />}
-                                            </div>
-                                        </div>
-                                    </li>
+                                    <PanelMenuItem
+                                        key={panel.id}
+                                        id={panel.id}
+                                        icon={displayIcon}
+                                        name={T(panel.name)}
+                                        isfixed={isfixed}
+                                    />
                                 )
                             })}
                         </ul>

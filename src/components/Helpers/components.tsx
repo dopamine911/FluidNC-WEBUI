@@ -18,7 +18,7 @@
 */
 import { ComponentType, JSX } from "preact"
 import { useUiContextFn } from "../../contexts"
-import type { DependencyCondition, DependItem } from "../../types/dependencies.types"
+import type { DependItem } from "../../types/dependencies.types"
 
 interface ResponsiveProps {
     col: number

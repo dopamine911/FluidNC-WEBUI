@@ -37,7 +37,7 @@ const espHttpURL = (base: string = "", args: Record<string, string> = {}): strin
     const url = (() => {
         try {
             return new URL(base)
-        } catch (error) {
+        } catch {
             // The page's own origin, so an https page (e.g. the FluidNC wasm
             // demo) does not make http requests, which the browser blocks
             // as mixed content

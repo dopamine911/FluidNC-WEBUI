@@ -31,7 +31,7 @@ import type {
 export type { RawSettingItem, SelectOption, SettingFieldProps, FeaturesStructure }
 
 const getFieldTypeName = ({
-    value,
+    value: _value,
     type,
     options,
 }: {

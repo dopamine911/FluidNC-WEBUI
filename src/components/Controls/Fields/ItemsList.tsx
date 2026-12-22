@@ -16,7 +16,7 @@
  Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 */
 
-import { Fragment, FunctionalComponent, TargetedMouseEvent, JSX } from "preact"
+import { Fragment, FunctionalComponent, TargetedMouseEvent } from "preact"
 import { useState, useEffect } from "preact/hooks"
 import { ButtonImg } from "../../Controls"
 import { T } from "../../Translations"
@@ -26,7 +26,7 @@ import { generateUID, generateDependIds, checkDependencies } from "../../Helpers
 import { Field } from "../../Controls"
 import { formatItem } from "../../../tabs/interface/importHelper"
 import { useUiContextFn, useSettingsContext } from "../../../contexts"
-import { Plus, ArrowUp, ArrowDown, Trash2, Minimize2, Flag } from "preact-feather"
+import { Plus, ArrowUp, ArrowDown, Trash2, Minimize2 } from "preact-feather"
 import defaultPanel from "./def_panel.json"
 import defaultMacro from "./def_macro.json"
 import defaultPolling from "./def_polling.json"
@@ -90,12 +90,60 @@ interface ItemsListProps {
  * Local const
  *
  */
+interface ItemFieldProps {
+    item: FieldItem
+    itemDataId: string
+    idList: string
+    completeList: ItemData[]
+    setValue: ItemControlProps["setValue"]
+    validationfn: ValidationFunction
+}
+
+const ItemField: FunctionalComponent<ItemFieldProps> = ({
+    item,
+    itemDataId,
+    idList,
+    completeList,
+    setValue,
+    validationfn,
+}) => {
+    const { id: _id, type, label, initial: _initial, options, ...rest } = item
+    const [validation, setvalidation] = useState(validationfn(item))
+    //Do translation if necessary
+    const Options = options
+        ? [...options].reduce((acc: any[], curr: any) => {
+              acc.push({
+                  label: T(curr.label),
+                  value: curr.value,
+                  depend: curr.depend,
+              })
+              return acc
+          }, [])
+        : null
+    return (
+        <Field
+            id={item.id}
+            label={idList == "keymap" ? T(itemDataId) : T(label)}
+            type={type}
+            options={Options}
+            inline={type == "boolean" || type == "icon" ? true : false}
+            {...rest}
+            setValue={(val: any, update?: boolean) => {
+                if (!update) item.value = val
+                setvalidation(validationfn(item))
+                setValue(completeList, update)
+            }}
+            validation={validation}
+        />
+    )
+}
+
 const ItemControl: FunctionalComponent<ItemControlProps> = ({
     itemData,
     index,
     completeList,
     idList,
-    depend,
+    depend: _depend,
     setValue,
     validationfn,
     fixed,
@@ -104,7 +152,7 @@ const ItemControl: FunctionalComponent<ItemControlProps> = ({
     sorted,
 }) => {
     const iconsList: Record<string, any> = { ...iconsTarget, ...iconsFeather }
-    const { id, value, editionMode, ...rest } = itemData
+    const { id, value, editionMode } = itemData
     const indexIcon = value.findIndex((element) => element.id == `${id}-icon`)
     const indexName = value.findIndex((element) => element.id == `${id}-name`)
     const icon = value ? value[indexIcon != -1 ? indexIcon : 0].value : null
@@ -226,36 +274,18 @@ const ItemControl: FunctionalComponent<ItemControlProps> = ({
                     <div class="m-1">
                         {value &&
                             value.map((item) => {
-                                const { id, type, label, initial, options, ...rest } = item
-                                const [validation, setvalidation] = useState(validationfn(item))
-                                //Do translation if necessary
-                                const Options = options
-                                    ? [...options].reduce((acc: any[], curr: any) => {
-                                          acc.push({
-                                              label: T(curr.label),
-                                              value: curr.value,
-                                              depend: curr.depend,
-                                          })
-                                          return acc
-                                      }, [])
-                                    : null
                                 if (idList == "keymap" && item.name == "name") {
                                     return
                                 }
                                 return (
-                                    <Field
-                                        id={item.id}
-                                        label={idList == "keymap" ? T(itemData.id) : T(label)}
-                                        type={type}
-                                        options={Options}
-                                        inline={type == "boolean" || type == "icon" ? true : false}
-                                        {...rest}
-                                        setValue={(val: any, update?: boolean) => {
-                                            if (!update) item.value = val
-                                            setvalidation(validationfn(item))
-                                            setValue(completeList, update)
-                                        }}
-                                        validation={validation}
+                                    <ItemField
+                                        key={item.id}
+                                        item={item}
+                                        itemDataId={itemData.id}
+                                        idList={idList}
+                                        completeList={completeList}
+                                        setValue={setValue}
+                                        validationfn={validationfn}
                                     />
                                 )
                             })}
@@ -270,11 +300,11 @@ const ItemsList: FunctionalComponent<ItemsListProps> = ({
     id,
     label,
     validationfn,
-    validation,
+    validation: _validation,
     value,
-    type,
+    type: _type,
     setValue,
-    inline,
+    inline: _inline,
     fixed,
     sorted,
     depend,
@@ -332,6 +362,7 @@ const ItemsList: FunctionalComponent<ItemsListProps> = ({
                     value.map((element, index, completeList) => {
                         return (
                             <ItemControl
+                                key={element.id}
                                 itemData={element}
                                 index={index}
                                 completeList={completeList}

@@ -40,7 +40,7 @@ type TerminalLine = TerminalElement & {
 }
 
 const TerminalPanel: FunctionalComponent = () => {
-    const { panels, uisettings } = useUiContext()
+    const { panels: _panels, uisettings } = useUiContext()
     const { terminal } = useDatasContext()
     const { processData } = useTargetContext()
     const { targetCommands } = useTargetCommands()

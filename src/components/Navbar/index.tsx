@@ -25,12 +25,12 @@ import { iconsFeather } from "../Images"
 import { iconsTarget, AppLogo } from "../../targets"
 import { Link } from "../Router"
 import { T } from "../Translations"
-import { useSettingsContext, useUiContext, useModalsContext, useRouterContext, useUiContextFn } from "../../contexts"
+import { useSettingsContext, useUiContext, useModalsContext, useUiContextFn } from "../../contexts"
 import { useWebSocketService } from "../../hooks/useWebSocketService"
 import { useHttpQueue } from "../../hooks"
 import { espHttpURL } from "../Helpers"
 import { showConfirmationModal } from "../Modal"
-import { Server, Settings, LogOut, Trello, ChevronDown, Smartphone, Maximize, Minimize } from "preact-feather"
+import { Server, Settings, LogOut, Trello, ChevronDown, Maximize, Minimize } from "preact-feather"
 
 /*
  * Local const

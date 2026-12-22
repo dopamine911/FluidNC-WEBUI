@@ -39,8 +39,16 @@ interface ExtraContentProps {
     icon?: string
 }
 
-const ExtraContent = ({ id, source, refreshtime, label, type, target, icon }: ExtraContentProps) => {
-    const [isFullScreen, setIsFullScreen] = useState(false)
+const ExtraContent = ({
+    id,
+    source: _source,
+    refreshtime: _refreshtime,
+    label,
+    type: _type,
+    target,
+    icon,
+}: ExtraContentProps) => {
+    const [_isFullScreen, _setIsFullScreen] = useState(false)
     const { panels } = useUiContext()
     const extra_content_id = `extra_content_${id}`
     const target_id = `target_${id}`

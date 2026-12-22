@@ -49,7 +49,7 @@ const ConnectionContainer: FunctionalComponent = () => {
                 setTimeout(refreshTimer, 1000)
             }
         }
-        const onclick = (e: TargetedMouseEvent<HTMLButtonElement>): void => {
+        const onclick = (_e: TargetedMouseEvent<HTMLButtonElement>): void => {
             useUiContextFn.haptic()
             connection.setConnectionState({
                 connected: false,

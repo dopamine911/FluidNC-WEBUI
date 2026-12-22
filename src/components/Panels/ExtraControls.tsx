@@ -96,7 +96,7 @@ const ExtraControls: FunctionalComponent = () => {
                     const desc = T("P31") + (temperatures["T"].length > 1 ? index + 1 : "")
                     if (typeof element != "undefined")
                         return (
-                            <div class="extra-control mt-1 tooltip tooltip-bottom" data-tooltip={desc}>
+                            <div key={index} class="extra-control mt-1 tooltip tooltip-bottom" data-tooltip={desc}>
                                 <div class="extra-control-header">{desc}</div>
                                 <div class="extra-control-value">{element}</div>
                             </div>
@@ -107,7 +107,7 @@ const ExtraControls: FunctionalComponent = () => {
                     const desc = T("P30") + (temperatures["T"].length > 1 ? index + 1 : "")
                     if (typeof element != "undefined")
                         return (
-                            <div class="extra-control mt-1 tooltip tooltip-bottom" data-tooltip={desc}>
+                            <div key={index} class="extra-control mt-1 tooltip tooltip-bottom" data-tooltip={desc}>
                                 <div class="extra-control-header">{desc}</div>
                                 <div class="extra-control-value">{element}</div>
                             </div>
@@ -118,7 +118,7 @@ const ExtraControls: FunctionalComponent = () => {
                     const desc = T("P12") + (feedRate.current.length > 1 ? index + 1 : "")
                     if (typeof element != "undefined")
                         return (
-                            <div class="extra-control mt-1 tooltip tooltip-bottom" data-tooltip={desc}>
+                            <div key={index} class="extra-control mt-1 tooltip tooltip-bottom" data-tooltip={desc}>
                                 <div class="extra-control-header">{desc}</div>
                                 <div class="extra-control-value">{element}</div>
                             </div>
@@ -128,6 +128,7 @@ const ExtraControls: FunctionalComponent = () => {
                 sensor.S.map((element: any, index: number) => {
                     return (
                         <div
+                            key={index}
                             class="extra-control mt-1 tooltip tooltip-bottom"
                             data-tooltip={`${T("sensor")} (${element.unit})`}>
                             <div class="extra-control-header">{element.unit}</div>
@@ -150,13 +151,13 @@ const ExtraInputControl = ({
     size: number
     pos: number
 }) => {
-    if (!isVisible(pos)) return null
     const { targetCommands } = useTargetCommands()
     const [validation, setvalidation] = useState({
         message: null,
         valid: true,
         modified: false,
     })
+    if (!isVisible(pos)) return null
     //Sanity check
     //value
     if (typeof target_values[pos][index] == "undefined") {
@@ -278,6 +279,7 @@ const ExtraControlsPanel: FunctionalComponent = () => {
                                 if (pos == 2 && index > 0) return null
                                 return (
                                     <ExtraInputControl
+                                        key={`${pos}-${index}`}
                                         element={element}
                                         index={index}
                                         size={pos == 2 ? 1 : temperatures["T"].length}

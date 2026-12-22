@@ -127,7 +127,7 @@ const HttpQueueContextProvider: FunctionalComponent<HttpQueueContextProviderProp
         const { url, params, onSuccess, onFail, onProgress } = requestQueue.current[0]
         let is401Error = false
         try {
-            currentRequest.current = httpAdapter(url, params, onProgress || ((percent: number) => {}))
+            currentRequest.current = httpAdapter(url, params, onProgress || ((_percent: number) => {}))
             if (params.echo) {
                 processData("echo", params.echo)
             }

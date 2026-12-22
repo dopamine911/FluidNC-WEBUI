@@ -22,7 +22,7 @@ export const useStoredState = <T>(key: string, defaultValue: T): [T, (newState: 
         try {
             const item = localStorage.getItem(key)
             return item ? JSON.parse(item) : null
-        } catch (e) {
+        } catch {
             return null
         }
     }, [key])

@@ -21,7 +21,7 @@ import { FunctionalComponent, JSX } from "preact"
 import { useEffect, useState } from "preact/hooks"
 import { Flag } from "preact-feather"
 import { useSettingsContext } from "../../../contexts"
-import { generateDependIds, checkDependencies, BitsArray } from "../../Helpers"
+import { generateDependIds, checkDependencies, BitsArray, BitsArrayType } from "../../Helpers"
 
 import Boolean from "./Boolean"
 import FormGroup from "./FormGroup"
@@ -64,20 +64,96 @@ interface FieldData {
     inline: boolean
 }
 
+interface MaskItemProps {
+    option: MaskOption
+    index: number
+    id: string
+    type?: string
+    mask: BitsArrayType
+    maskinitial: BitsArrayType
+    controlEnabled: number | boolean
+    setControlEnabled: (enabled: boolean) => void
+    setValue?: MaskProps["setValue"]
+}
+
 /*
  * Local const
  *
  */
+const MaskItem: FunctionalComponent<MaskItemProps> = ({
+    option,
+    index,
+    id,
+    type,
+    mask,
+    maskinitial,
+    controlEnabled,
+    setControlEnabled,
+    setValue,
+}) => {
+    const [validationState, setvalidation] = useState<ValidationResult | null>()
+    const generateValidation = (fieldData: FieldData): ValidationResult | null => {
+        let validation: ValidationResult = {
+            message: <Flag style={{ width: "1rem", height: "1rem" }} />,
+            valid: true,
+            modified: true,
+        }
+        if (maskinitial.getBit(parseInt(option.value.toString())) != mask.getBit(parseInt(option.value.toString()))) {
+            validation.modified = true
+            fieldData.hasmodified = true
+        } else {
+            validation.modified = false
+            fieldData.hasmodified = false
+        }
+
+        return validation.modified ? validation : null
+    }
+    const FieldData: FieldData = {
+        id: `${id}M${index}`,
+        value: mask.getBit(parseInt(option.value.toString())) !== 0,
+        initial: mask.getBit(parseInt(option.value.toString())) !== 0,
+        label: option.label,
+        type: "boolean",
+        haserror: false,
+        hasmodified: false,
+        validation: validationState,
+        inline: true,
+    }
+    if (!(controlEnabled || parseInt(option.value.toString()) == 0 || type == "mask")) return null
+    return (
+        <FormGroup {...FieldData}>
+            <Boolean
+                id={`${id}M${index}`}
+                label={FieldData.label}
+                value={FieldData.value}
+                setValue={(val: boolean, update?: boolean) => {
+                    if (!update) {
+                        mask.setBit(parseInt(option.value.toString()), val ? 1 : 0)
+                        if (type == "xmask" && parseInt(option.value.toString()) == 0) {
+                            setControlEnabled(val)
+                        }
+                    }
+                    setValue && setValue(mask.toInt(), update)
+
+                    setvalidation(generateValidation(FieldData))
+                }}
+                inline={true}
+                validation={validationState || undefined}
+            />
+        </FormGroup>
+    )
+}
+
 const Mask: FunctionalComponent<MaskProps> = ({
     initial = 0,
     id,
     label,
-    validation,
+    validation: _validation,
     value = 0,
     type,
     depend,
     setValue,
-    inline,
+    inline: _inline,
     options = [],
 }) => {
     const { interfaceSettings, connectionSettings } = useSettingsContext()
@@ -114,62 +190,20 @@ const Mask: FunctionalComponent<MaskProps> = ({
 
     return (
         <FieldGroup className="m-1" id={id} label={label}>
-            {options.map((option, index) => {
-                const [validationState, setvalidation] = useState<ValidationResult | null>()
-                const generateValidation = (fieldData: FieldData): ValidationResult | null => {
-                    let validation: ValidationResult = {
-                        message: <Flag style={{ width: "1rem", height: "1rem" }} />,
-                        valid: true,
-                        modified: true,
-                    }
-                    if (
-                        maskinitial.getBit(parseInt(option.value.toString())) !=
-                        mask.getBit(parseInt(option.value.toString()))
-                    ) {
-                        validation.modified = true
-                        fieldData.hasmodified = true
-                    } else {
-                        validation.modified = false
-                        fieldData.hasmodified = false
-                    }
-
-                    return validation.modified ? validation : null
-                }
-                const FieldData: FieldData = {
-                    id: `${id}M${index}`,
-                    value: mask.getBit(parseInt(option.value.toString())) !== 0,
-                    initial: mask.getBit(parseInt(option.value.toString())) !== 0,
-                    label: option.label,
-                    type: "boolean",
-                    haserror: false,
-                    hasmodified: false,
-                    validation: validationState,
-                    inline: true,
-                }
-                if (controlEnabled || parseInt(option.value.toString()) == 0 || type == "mask")
-                    return (
-                        <FormGroup {...FieldData} key={option.label}>
-                            <Boolean
-                                id={`${id}M${index}`}
-                                label={FieldData.label}
-                                value={FieldData.value}
-                                setValue={(val: boolean, update?: boolean) => {
-                                    if (!update) {
-                                        mask.setBit(parseInt(option.value.toString()), val ? 1 : 0)
-                                        if (type == "xmask" && parseInt(option.value.toString()) == 0) {
-                                            setControlEnabled(val)
-                                        }
-                                    }
-                                    setValue && setValue(mask.toInt(), update)
-
-                                    setvalidation(generateValidation(FieldData))
-                                }}
-                                inline={true}
-                                validation={validationState || undefined}
-                            />
-                        </FormGroup>
-                    )
-            })}
+            {options.map((option, index) => (
+                <MaskItem
+                    key={option.label}
+                    option={option}
+                    index={index}
+                    id={id}
+                    type={type}
+                    mask={mask}
+                    maskinitial={maskinitial}
+                    controlEnabled={controlEnabled}
+                    setControlEnabled={setControlEnabled}
+                    setValue={setValue}
+                />
+            ))}
         </FieldGroup>
     )
 }

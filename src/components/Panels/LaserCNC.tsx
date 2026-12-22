@@ -21,7 +21,7 @@ import type { FunctionalComponent } from "preact"
 import { useState } from "preact/hooks"
 import { T } from "../Translations"
 import { Loader, Sun, Power } from "preact-feather"
-import { useUiContext, useUiContextFn } from "../../contexts"
+import { useUiContextFn } from "../../contexts"
 import { useTargetContext, variablesList, eventsList } from "../../targets"
 import { ButtonImg, Field, FullScreenButton, CloseButton, ContainerHelper } from "../Controls"
 import { useTargetCommands } from "../../hooks"
@@ -76,6 +76,70 @@ const LaserControls: FunctionalComponent = () => {
                 </div>
             )}
         </Fragment>
+    )
+}
+
+type LaserInputElement = {
+    id: string
+    type: string
+    label: string
+    append?: string
+    min?: number
+    max?: number
+    variableName?: string
+    value: { current: string | number; valid?: boolean }
+}
+
+const LaserInputField: FunctionalComponent<{ element: LaserInputElement }> = ({ element }) => {
+    //we won't handle modified state just handle error
+    //too many user cases where changing value to show button is not suitable
+    const [validation, setvalidation] = useState({
+        message: null,
+        valid: true,
+        modified: false,
+    })
+
+    const generateValidation = () => {
+        let validation = {
+            message: null,
+            valid: true,
+            modified: false,
+        }
+        if (Number(element.value.current) < Number(element.min) || String(element.value.current).length === 0) {
+            //No error message to keep all control aligned
+            //may be have a better way ?
+            // validation.message = T("S42");
+            validation.valid = false
+        }
+        element.value.valid = validation.valid
+        return validation
+    }
+
+    return (
+        <Field
+            inline
+            id={element.id}
+            type={element.type}
+            label={T(element.label)}
+            append={element.append}
+            min={element.min}
+            max={element.max}
+            value={element.value.current}
+            setValue={(val: any, update = false) => {
+                if (!update) {
+                    element.value.current = val
+                }
+                const validationObj = generateValidation()
+                setvalidation(validationObj)
+                if (validationObj.valid && element.variableName) {
+                    variablesList.addCommand({
+                        name: element.variableName,
+                        value: element.value.current,
+                    })
+                }
+            }}
+            validation={validation}
+        />
     )
 }
 
@@ -243,6 +307,7 @@ const LaserPanel: FunctionalComponent = () => {
                                                             label={T(element.label)}
                                                             disabled={element.useinput ? hasError() : false}
                                                             icon={element.icon}
+                                                            className={classname}
                                                             tooltip
                                                             iconRight={element.iconRight}
                                                             data-tooltip={T(element.tooltip)}
@@ -252,60 +317,7 @@ const LaserPanel: FunctionalComponent = () => {
                                                         />
                                                     )
                                                 } else {
-                                                    //we won't handle modified state just handle error
-                                                    //too many user cases where changing value to show button is not suitable
-                                                    const [validation, setvalidation] = useState({
-                                                        message: null,
-                                                        valid: true,
-                                                        modified: false,
-                                                    })
-
-                                                    const generateValidation = (element: any) => {
-                                                        let validation = {
-                                                            message: null,
-                                                            valid: true,
-                                                            modified: false,
-                                                        }
-                                                        if (
-                                                            element.value.current < element.min ||
-                                                            element.value.current.length === 0
-                                                        ) {
-                                                            //No error message to keep all control aligned
-                                                            //may be have a better way ?
-                                                            // validation.message = T("S42");
-                                                            validation.valid = false
-                                                        }
-                                                        element.value.valid = validation.valid
-                                                        return validation
-                                                    }
-
-                                                    return (
-                                                        <Field
-                                                            key={element.id}
-                                                            inline
-                                                            id={element.id}
-                                                            type={element.type}
-                                                            label={T(element.label)}
-                                                            append={element.append}
-                                                            min={element.min}
-                                                            max={element.max}
-                                                            value={element.value.current}
-                                                            setValue={(val: any, update = false) => {
-                                                                if (!update) {
-                                                                    element.value.current = val
-                                                                }
-                                                                const validationObj = generateValidation(element)
-                                                                setvalidation(validationObj)
-                                                                if (validationObj.valid && element.variableName) {
-                                                                    variablesList.addCommand({
-                                                                        name: element.variableName,
-                                                                        value: element.value.current,
-                                                                    })
-                                                                }
-                                                            }}
-                                                            validation={validation}
-                                                        />
-                                                    )
+                                                    return <LaserInputField key={element.id} element={element} />
                                                 }
                                             })}
                                         </div>

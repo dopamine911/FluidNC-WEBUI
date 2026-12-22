@@ -33,7 +33,7 @@ interface PickUpProps {
     [key: string]: any
 }
 
-const PickUp: FunctionalComponent<PickUpProps> = ({ label = "", id = "", inline, setValue, value }) => {
+const PickUp: FunctionalComponent<PickUpProps> = ({ label: _label = "", id = "", inline, setValue, value }) => {
     const [displayValue, setDisplayValue] = useState(id == "language" ? T("lang") : T("none"))
     const { modals } = useModalsContext()
     const defaultDisplayValue = id == "language" ? T("lang", true) : T("none")

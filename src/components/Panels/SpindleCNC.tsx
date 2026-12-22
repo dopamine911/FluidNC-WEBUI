@@ -119,7 +119,7 @@ type ButtonsGroup = {
 }
 
 const SpindlePanel: FunctionalComponent = () => {
-    const { toasts } = useToastsContext()
+    const { toasts: _toasts } = useToastsContext()
     const { interfaceSettings, connectionSettings } = useSettingsContext()
     const { status, states } = useTargetContext() as { status: { state?: string }; states: StatesMap }
     const { targetCommands } = useTargetCommands()

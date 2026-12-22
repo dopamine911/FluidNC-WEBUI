@@ -17,7 +17,7 @@
  License along with This code; if not, write to the Free Software
  Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 */
-import { Fragment, TargetedMouseEvent, JSX } from "preact"
+import { Fragment, FunctionalComponent, TargetedMouseEvent, JSX } from "preact"
 import { useState, useRef } from "preact/hooks"
 import { useSettingsContext, useSettingsContextFn, useUiContextFn, useToastsContext } from "../../contexts"
 import { ButtonImg, Loading } from "../../components/Controls"
@@ -65,11 +65,6 @@ interface ValidationResult {
     message: JSX.Element | string | null
     valid: boolean
     modified: boolean
-}
-
-const isDependenciesMet = (depend: any): boolean => {
-    const { interfaceSettings, connectionSettings } = useSettingsContext()
-    return checkDependencies(depend, interfaceSettings.current.settings, connectionSettings.current)
 }
 
 const generateValidationGlobal = (
@@ -296,9 +291,36 @@ const generateValidationGlobal = (
     return validation
 }
 
+interface InterfaceFieldProps {
+    fieldData: FieldData
+    validationfn: ((fieldData: FieldData) => ValidationResult) | null
+    generateValidation: (fieldData: FieldData) => ValidationResult
+}
+
+const InterfaceField: FunctionalComponent<InterfaceFieldProps> = ({ fieldData, validationfn, generateValidation }) => {
+    const [validation, setvalidation] = useState<ValidationResult | undefined>()
+    const { label, initial: _initial, type, ...rest } = fieldData
+    return (
+        <Field
+            label={T(label || "")}
+            type={type}
+            validationfn={validationfn}
+            inline={type == "boolean" || type == "icon" ? true : false}
+            {...rest}
+            setValue={(val: any, update: boolean = false) => {
+                if (!update) {
+                    fieldData.value = val
+                }
+                setvalidation(generateValidation(fieldData))
+            }}
+            validation={validation}
+        />
+    )
+}
+
 const InterfaceTab = () => {
     const { toasts } = useToastsContext()
-    const { createNewRequest, abortRequest } = useHttpQueue()
+    const { createNewRequest, abortRequest: _abortRequest } = useHttpQueue()
     const { getInterfaceSettings } = useSettings()
     const { interfaceSettings, connectionSettings } = useSettingsContext()
     const [isLoading, setIsLoading] = useState<boolean>(false)
@@ -440,7 +462,7 @@ const InterfaceTab = () => {
                                 {Object.keys(interfaceSettings.current.settings).map((sectionId) => {
                                     const section = interfaceSettings.current.settings[sectionId]
                                     return (
-                                        <Fragment>
+                                        <Fragment key={sectionId}>
                                             <div class="panel panel-interface">
                                                 <div class="navbar">
                                                     <span class="navbar-section text-ellipsis">
@@ -453,76 +475,47 @@ const InterfaceTab = () => {
                                                         if (fieldData.type == "group") {
                                                             //show group
                                                             if (fieldData.depend) {
-                                                                if (!isDependenciesMet(fieldData.depend)) {
+                                                                if (
+                                                                    !checkDependencies(
+                                                                        fieldData.depend,
+                                                                        interfaceSettings.current.settings,
+                                                                        connectionSettings.current
+                                                                    )
+                                                                ) {
                                                                     return
                                                                 }
                                                             }
                                                             return (
                                                                 <FieldGroup
+                                                                    key={subsectionId}
                                                                     id={fieldData.id}
                                                                     label={T(fieldData.label || "")}
                                                                     depend={fieldData.depend}>
                                                                     {Object.keys(fieldData.value).map((subData) => {
                                                                         const subFieldData: FieldData =
                                                                             fieldData.value[subData]
-                                                                        const [validation, setvalidation] = useState<
-                                                                            ValidationResult | undefined
-                                                                        >()
-                                                                        const { label, initial, type, ...rest } =
-                                                                            subFieldData
                                                                         return (
-                                                                            <Field
-                                                                                label={T(label || "")}
-                                                                                type={type}
+                                                                            <InterfaceField
+                                                                                key={subData}
+                                                                                fieldData={subFieldData}
                                                                                 validationfn={generateValidation}
-                                                                                inline={
-                                                                                    type == "boolean" || type == "icon"
-                                                                                        ? true
-                                                                                        : false
-                                                                                }
-                                                                                {...rest}
-                                                                                setValue={(
-                                                                                    val: any,
-                                                                                    update: boolean = false
-                                                                                ) => {
-                                                                                    if (!update) {
-                                                                                        subFieldData.value = val
-                                                                                    }
-                                                                                    setvalidation(
-                                                                                        generateValidation(subFieldData)
-                                                                                    )
-                                                                                }}
-                                                                                validation={validation}
+                                                                                generateValidation={generateValidation}
                                                                             />
                                                                         )
                                                                     })}
                                                                 </FieldGroup>
                                                             )
                                                         } else if (!fieldData.hide) {
-                                                            const [validation, setvalidation] = useState<
-                                                                ValidationResult | undefined
-                                                            >()
-                                                            const { label, initial, type, ...rest } = fieldData
                                                             return (
-                                                                <Field
-                                                                    label={T(label || "")}
-                                                                    type={type}
+                                                                <InterfaceField
+                                                                    key={subsectionId}
+                                                                    fieldData={fieldData}
                                                                     validationfn={
-                                                                        type == "list" ? generateValidation : null
+                                                                        fieldData.type == "list"
+                                                                            ? generateValidation
+                                                                            : null
                                                                     }
-                                                                    inline={
-                                                                        type == "boolean" || type == "icon"
-                                                                            ? true
-                                                                            : false
-                                                                    }
-                                                                    {...rest}
-                                                                    setValue={(val: any, update: boolean = false) => {
-                                                                        if (!update) {
-                                                                            fieldData.value = val
-                                                                        }
-                                                                        setvalidation(generateValidation(fieldData))
-                                                                    }}
-                                                                    validation={validation}
+                                                                    generateValidation={generateValidation}
                                                                 />
                                                             )
                                                         }

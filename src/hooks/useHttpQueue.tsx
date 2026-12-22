@@ -67,7 +67,7 @@ const useHttpFn: UseHttpFn = {} as UseHttpFn
 const useHttpQueue = (): HttpQueueReturn => {
     const { addInQueue, addInTopQueue, removeRequests, getCurrentRequest, removeAllRequests, processRequests } =
         useHttpQueueContext()
-    const [killOnUnmount, setKillOnUnmount] = useState<boolean>(true)
+    const [_killOnUnmount, setKillOnUnmount] = useState<boolean>(true)
     const localRequests = useRef<string[]>([])
 
     const createNewTopRequest = (url: string, params: HttpRequestParams, callbacks: HttpCallbacks = {}): void => {

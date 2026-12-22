@@ -15,7 +15,7 @@ const Menu = ({ items }: { items: MenuItem[] }) => {
     return (
         <div
             class="dropdown dropdown-right"
-            onClick={(e) => {
+            onClick={(_e) => {
                 useUiContextFn.haptic()
             }}>
             <span class="dropdown-toggle btn btn-xs btn-header m-1" tabIndex={0}>

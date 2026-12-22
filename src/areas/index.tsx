@@ -20,7 +20,7 @@
 import { Fragment, FunctionalComponent, render, TargetedEvent } from "preact"
 import { Menu } from "./menu"
 import { iconsFeather } from "../components/Images"
-import { machineSettings, iconsTarget } from "../targets"
+import { machineSettings } from "../targets"
 import { ConnectionContainer } from "./connection"
 import { MainContainer } from "./main"
 import { useUiContext, useUiContextFn } from "../contexts/UiContext"
@@ -48,9 +48,11 @@ import { HelpCircle, Layout } from "preact-feather"
 
 const ViewContainer: FunctionalComponent = () => {
     const { connection, dialogs } = useUiContext()
+    const { modals } = useModalsContext()
+    const { createNewRequest } = useHttpQueue()
     if (dialogs.showKeepConnected == true) {
         dialogs.setShowKeepConnected(false)
-        showKeepConnected()
+        showKeepConnected(modals, createNewRequest)
     }
     if (connection.connectionState.connected && !connection.connectionState.updating)
         return (
@@ -448,7 +450,12 @@ const ContentContainer: FunctionalComponent = () => {
                                         <FieldGroup key={subsectionId} id={fieldData.id} label={T(fieldData.label)}>
                                             {Object.keys(fieldData.value).map((subData) => {
                                                 const subFieldData = fieldData.value[subData]
-                                                const { label, initial, type, ...rest } = subFieldData
+                                                const {
+                                                    label: _label,
+                                                    initial: _initial,
+                                                    type: _type,
+                                                    ...rest
+                                                } = subFieldData
                                                 return (
                                                     <Field
                                                         key={subData}
@@ -468,7 +475,7 @@ const ContentContainer: FunctionalComponent = () => {
                                         </FieldGroup>
                                     )
                                 } else {
-                                    const { label, initial, type, ...rest } = fieldData
+                                    const { label, initial: _initial, type, ...rest } = fieldData
                                     return (
                                         <Field
                                             key={subsectionId}

@@ -17,7 +17,6 @@
  License along with This code; if not, write to the Free Software
  Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 */
-import { Fragment } from "preact"
 import { useState, useEffect, useCallback, useRef, useMemo } from "preact/hooks"
 import { espHttpURL, invalidateIframeCache } from "../Helpers"
 import { useHttpFn } from "../../hooks"
@@ -56,7 +55,15 @@ const requestIdleCallback: (cb: any, opts?: any) => any =
 const visibilityState: Record<string, boolean> = {}
 const isLoadedState: Record<string, boolean> = {}
 
-const ExtraContentItem = ({ id, source, type, name, target, refreshtime, isVisibleOnStart }: ExtraContentItemProps) => {
+const ExtraContentItem = ({
+    id,
+    source,
+    type,
+    name,
+    target,
+    refreshtime,
+    isVisibleOnStart: _isVisibleOnStart,
+}: ExtraContentItemProps) => {
     const [contentUrl, setContentUrl] = useState("")
     const [hasError, setHasError] = useState(false)
     const [isLoading, setIsLoading] = useState(true)
@@ -67,17 +74,6 @@ const ExtraContentItem = ({ id, source, type, name, target, refreshtime, isVisib
     //console.log(`Rendering ExtraContentItem ${id} at ${Date.now()}`);
     if (visibilityState[id] === undefined) {
         visibilityState[id] = false
-        if (type == "extension" && isLoadedState[id]) {
-            // @ts-ignore element/msg are only defined in update handler below
-            const iframeElement = element.querySelector("iframe.extensionContainer") as any
-            if (iframeElement) {
-                // @ts-ignore element/msg are only defined in update handler below
-                // // // iframeElement.contentWindow.postMessage(
-                // // //     { type: "notification", content: {isVisible: msg.isVisible}, id },
-                // // //     "*"
-                // // // )
-            }
-        }
     }
     if (isLoadedState[id] === undefined) {
         isLoadedState[id] = false

@@ -70,7 +70,7 @@ const TabBar = () => {
                                 }
                                 activeClassName="active"
                                 href={href}
-                                onClick={(e: TargetedMouseEvent<HTMLAnchorElement>) => {
+                                onClick={(_e: TargetedMouseEvent<HTMLAnchorElement>) => {
                                     useUiContextFn.haptic()
                                 }}>
                                 {icon}

@@ -108,7 +108,7 @@ const ScanPacksList = ({ id, setValue, refreshfn }: ScanPacksListProps) => {
                                 (id == "themePickup" && e.name.match(/^theme-\w*(.gz)*/g))
                             )
                                 return (
-                                    <tr>
+                                    <tr key={e.name}>
                                         <td>
                                             <span class="tooltip tooltip-right" data-tooltip={e.name}>
                                                 {id == "languagePickup"
