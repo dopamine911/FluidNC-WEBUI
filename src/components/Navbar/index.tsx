@@ -184,9 +184,9 @@ const Navbar = () => {
 
     if (uisettings.current) {
         return (
-            // daisyUI navbar (#31), sized like the spectre one it replaces: no min-height, 15px left padding.
+            // daisyUI navbar (#31), sized like the spectre one it replaced: no min-height, 15px left padding.
             // "navbar" stays only as a hook for theme packs (.navbar, .menu-container .navbar) until
-            // daisyUI themes replace them (step 8); the tw: utilities win over spectre's .navbar rules.
+            // daisyUI themes replace them (step 8).
             <header class="navbar tw:navbar tw:min-h-0 tw:p-0 tw:pl-[15px] tw:items-stretch tw:justify-between tw:flex-wrap tw:bg-[#eef0f3]">
                 <section class="tw:navbar-start tw:grow tw:basis-0">
                     {defaultLinks &&
@@ -209,7 +209,7 @@ const Navbar = () => {
                                               : // no-underline: spectre underlined a.active and a:hover
                                                 "tw:btn tw:btn-ghost tw:no-underline tw:[&_label]:align-top tw:[&_label]:ml-[5px]"
                                     }
-                                    // "active" is a hook: section .active (_navbar.scss) and theme packs (a.active svg)
+                                    // "active" is a hook: section .active (src/style/tailwind.css) and theme packs (a.active svg)
                                     activeClassName="active tw:btn-active"
                                     href={href}>
                                     {icon}

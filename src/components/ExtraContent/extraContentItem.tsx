@@ -270,7 +270,7 @@ const ExtraContentItem = ({
                 console.error("body not found")
                 return
             }
-            // body-extension: read by the injected-CSS filter below and styled by the SCSS rule
+            // body-extension: read by the injected-CSS filter below and styled in src/style/tailwind.css
             body.classList.add("body-extension")
 
             // Optimized CSS injection - only inject critical CSS immediately

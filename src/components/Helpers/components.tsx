@@ -20,117 +20,12 @@ import type { ComponentType, JSX } from "preact"
 import { useUiContextFn } from "../../contexts"
 import type { DependItem } from "../../types/dependencies.types"
 
-interface ResponsiveProps {
-    col: number
-    [key: string]: any
-}
-
 // spectre's .column, a flex cell of a columns row (#31): the gutter, and full width on phones (max-xs)
 const columnClass = "tw:flex-1 tw:max-w-full tw:px-2 tw:max-xs:basis-full tw:max-xs:w-full"
 
 // spectre's .table (ScanAp, ScanPacksList) (#31): cells keep spectre's padding (12px 8px) and rules
 const tableClass =
     "tw:w-full tw:border-collapse tw:text-left tw:[&_th]:border-b-2 tw:[&_th]:border-base-300 tw:[&_th]:py-3 tw:[&_th]:px-2 tw:[&_td]:border-b tw:[&_td]:border-base-300 tw:[&_td]:py-3 tw:[&_td]:px-2"
-
-// spectre's grid (col-N, col-md-N…) (#31): a column is flex-none and N/12 wide, breakpoints are the max-*
-// variants (tailwind.css). Tailwind only generates classes written out in full, so every width is listed.
-const colWidths = {
-    "": [
-        "",
-        "tw:flex-none tw:w-1/12",
-        "tw:flex-none tw:w-2/12",
-        "tw:flex-none tw:w-3/12",
-        "tw:flex-none tw:w-4/12",
-        "tw:flex-none tw:w-5/12",
-        "tw:flex-none tw:w-6/12",
-        "tw:flex-none tw:w-7/12",
-        "tw:flex-none tw:w-8/12",
-        "tw:flex-none tw:w-9/12",
-        "tw:flex-none tw:w-10/12",
-        "tw:flex-none tw:w-11/12",
-        "tw:flex-none tw:w-full",
-    ],
-    xs: [
-        "",
-        "tw:max-xs:flex-none tw:max-xs:w-1/12",
-        "tw:max-xs:flex-none tw:max-xs:w-2/12",
-        "tw:max-xs:flex-none tw:max-xs:w-3/12",
-        "tw:max-xs:flex-none tw:max-xs:w-4/12",
-        "tw:max-xs:flex-none tw:max-xs:w-5/12",
-        "tw:max-xs:flex-none tw:max-xs:w-6/12",
-        "tw:max-xs:flex-none tw:max-xs:w-7/12",
-        "tw:max-xs:flex-none tw:max-xs:w-8/12",
-        "tw:max-xs:flex-none tw:max-xs:w-9/12",
-        "tw:max-xs:flex-none tw:max-xs:w-10/12",
-        "tw:max-xs:flex-none tw:max-xs:w-11/12",
-        "tw:max-xs:flex-none tw:max-xs:w-full",
-    ],
-    sm: [
-        "",
-        "tw:max-sm:flex-none tw:max-sm:w-1/12",
-        "tw:max-sm:flex-none tw:max-sm:w-2/12",
-        "tw:max-sm:flex-none tw:max-sm:w-3/12",
-        "tw:max-sm:flex-none tw:max-sm:w-4/12",
-        "tw:max-sm:flex-none tw:max-sm:w-5/12",
-        "tw:max-sm:flex-none tw:max-sm:w-6/12",
-        "tw:max-sm:flex-none tw:max-sm:w-7/12",
-        "tw:max-sm:flex-none tw:max-sm:w-8/12",
-        "tw:max-sm:flex-none tw:max-sm:w-9/12",
-        "tw:max-sm:flex-none tw:max-sm:w-10/12",
-        "tw:max-sm:flex-none tw:max-sm:w-11/12",
-        "tw:max-sm:flex-none tw:max-sm:w-full",
-    ],
-    md: [
-        "",
-        "tw:max-md:flex-none tw:max-md:w-1/12",
-        "tw:max-md:flex-none tw:max-md:w-2/12",
-        "tw:max-md:flex-none tw:max-md:w-3/12",
-        "tw:max-md:flex-none tw:max-md:w-4/12",
-        "tw:max-md:flex-none tw:max-md:w-5/12",
-        "tw:max-md:flex-none tw:max-md:w-6/12",
-        "tw:max-md:flex-none tw:max-md:w-7/12",
-        "tw:max-md:flex-none tw:max-md:w-8/12",
-        "tw:max-md:flex-none tw:max-md:w-9/12",
-        "tw:max-md:flex-none tw:max-md:w-10/12",
-        "tw:max-md:flex-none tw:max-md:w-11/12",
-        "tw:max-md:flex-none tw:max-md:w-full",
-    ],
-    lg: [
-        "",
-        "tw:max-lg:flex-none tw:max-lg:w-1/12",
-        "tw:max-lg:flex-none tw:max-lg:w-2/12",
-        "tw:max-lg:flex-none tw:max-lg:w-3/12",
-        "tw:max-lg:flex-none tw:max-lg:w-4/12",
-        "tw:max-lg:flex-none tw:max-lg:w-5/12",
-        "tw:max-lg:flex-none tw:max-lg:w-6/12",
-        "tw:max-lg:flex-none tw:max-lg:w-7/12",
-        "tw:max-lg:flex-none tw:max-lg:w-8/12",
-        "tw:max-lg:flex-none tw:max-lg:w-9/12",
-        "tw:max-lg:flex-none tw:max-lg:w-10/12",
-        "tw:max-lg:flex-none tw:max-lg:w-11/12",
-        "tw:max-lg:flex-none tw:max-lg:w-full",
-    ],
-    xl: [
-        "",
-        "tw:max-xl:flex-none tw:max-xl:w-1/12",
-        "tw:max-xl:flex-none tw:max-xl:w-2/12",
-        "tw:max-xl:flex-none tw:max-xl:w-3/12",
-        "tw:max-xl:flex-none tw:max-xl:w-4/12",
-        "tw:max-xl:flex-none tw:max-xl:w-5/12",
-        "tw:max-xl:flex-none tw:max-xl:w-6/12",
-        "tw:max-xl:flex-none tw:max-xl:w-7/12",
-        "tw:max-xl:flex-none tw:max-xl:w-8/12",
-        "tw:max-xl:flex-none tw:max-xl:w-9/12",
-        "tw:max-xl:flex-none tw:max-xl:w-10/12",
-        "tw:max-xl:flex-none tw:max-xl:w-11/12",
-        "tw:max-xl:flex-none tw:max-xl:w-full",
-    ],
-}
-
-const getColClasses = ({ col, ...responsive }: ResponsiveProps): string => {
-    const responsiveClasses = Object.entries(responsive).map(([key, n]) => colWidths[key as keyof typeof colWidths][n])
-    return `tw:px-2 tw:max-w-full ${colWidths[""][col]} ${responsiveClasses.join(" ")}`
-}
 
 const generateUID = (): string => Math.random().toString(36).substr(2, 9)
 
@@ -280,9 +175,8 @@ export {
     generateUID,
     columnClass,
     tableClass,
-    getColClasses,
     generateDependIds,
     connectionDepend,
     checkDependencies,
 }
-export type { ResponsiveProps, CreateComponentProps, ClassModifier, DependItem }
+export type { CreateComponentProps, ClassModifier, DependItem }

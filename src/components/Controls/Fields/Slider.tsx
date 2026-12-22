@@ -106,7 +106,7 @@ const Slider: FunctionalComponent<SliderProps> = ({
                     }}
                 />
             </div>
-            {/* show-low stays off the daisyUI input itself: daisyUI's display would beat spectre's .show-low */}
+            {/* phones only (tw:mobile, tailwind.css); kept off the daisyUI input so its display does not override tw:hidden */}
             <div class="tw:hidden tw:mobile:block tw:text-center">
                 <Input
                     id={id}
