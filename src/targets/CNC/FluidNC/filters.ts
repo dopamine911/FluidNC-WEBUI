@@ -27,6 +27,12 @@ let wpos: string[] = []
 let mpos: string[] = []
 let wcos: string[] = ["0", "0", "0"]
 
+// A named group that is not optional in its pattern always holds a string once exec() matched.
+const group = (match: RegExpExecArray, name: string): string => match.groups![name]!
+
+// Decimal places of a reported coordinate: "12.345" → 3, "12" → 0 (used to throw, losing the whole report).
+const decimals = (value: string | undefined): number => value?.split(".")[1]?.length ?? 0
+
 ////////////////////////////////////////////////////////
 //
 // ok acknowledge
@@ -88,7 +94,7 @@ const getStatus = (str: string): StatusResponse => {
 
     //line number
     if ((result = sd_stream.exec(str)) !== null) {
-        const status = result.groups!.sd.split(",")
+        const status = group(result, "sd").split(",")
         res.sd.status = "processing"
         res.sd.processed = status[0]
         res.sd.type = "SD"
@@ -96,59 +102,56 @@ const getStatus = (str: string): StatusResponse => {
     }
     //buffer state
     if ((result = bf_patern.exec(str)) !== null) {
-        const r = result.groups!.bf.split(",")
+        const r = group(result, "bf").split(",")
         res.bf.blocks = r[0]
         res.bf.bytes = r[1]
     }
     //line number
     if ((result = ln_patern.exec(str)) !== null) {
-        res.ln.value = result.groups!.ln
+        res.ln.value = group(result, "ln")
     }
     //feed rate and speed
     if ((result = fs_patern.exec(str)) !== null) {
-        const r = result.groups!.fs.split(",")
+        const r = group(result, "fs").split(",")
         res.f.value = r[0]
         res.rpm.value = r[1]
     }
     //feed rate
     if ((result = f_patern.exec(str)) !== null) {
-        res.f.value = result.groups!.f
+        res.f.value = group(result, "f")
     }
     //set each flag to a variable
     if ((result = a_patern.exec(str)) !== null) {
-        res.a = result.groups!.a.split("").reduce(
-            (acc, cur) => {
-                acc[cur] = true
-                return acc
-            },
-            {} as Record<string, boolean>
-        )
+        res.a = group(result, "a")
+            .split("")
+            .reduce(
+                (acc, cur) => {
+                    acc[cur] = true
+                    return acc
+                },
+                {} as Record<string, boolean>
+            )
     }
     //set each flag to a variable
     if ((result = pn_patern.exec(str)) !== null) {
-        res.pn = result.groups!.pn.split("").reduce(
-            (acc, cur) => {
-                acc[cur] = true
-                return acc
-            },
-            {} as Record<string, boolean>
-        )
+        res.pn = group(result, "pn")
+            .split("")
+            .reduce(
+                (acc, cur) => {
+                    acc[cur] = true
+                    return acc
+                },
+                {} as Record<string, boolean>
+            )
     }
     //extract status and optional message code
     if ((result = status_pattern.exec(str)) !== null) {
-        res.status.state = result.groups!.state
-        res.status.code = result.groups!.code
+        res.status.state = group(result, "state")
+        res.status.code = group(result, "code")
     }
     //extract override values
     if ((result = ov_patern.exec(str)) !== null) {
-        const ov = result.groups!.ov.split(",")
-        res.ov = { feed: ov[0], rapid: ov[1], spindle: ov[2] }
-    } else {
-        res.ov = null
-    }
-    //extract override values (duplicate - keeping as in original)
-    if ((result = ov_patern.exec(str)) !== null) {
-        const ov = result.groups!.ov.split(",")
+        const ov = group(result, "ov").split(",")
         res.ov = { feed: ov[0], rapid: ov[1], spindle: ov[2] }
     } else {
         res.ov = null
@@ -157,21 +160,23 @@ const getStatus = (str: string): StatusResponse => {
     //MPos
     if ((result = mpos_pattern.exec(str)) !== null) {
         try {
-            const mpos_array = result.groups!.mpos.split(",")
+            const mpos_array = group(result, "mpos").split(",")
             if ((result = WCO_pattern.exec(str)) !== null) {
                 try {
-                    wcos = result.groups!.wco.split(",")
+                    wcos = group(result, "wco").split(",")
                 } catch (e) {
                     console.error(e)
                 }
             }
 
-            const precision = mpos_array[0].split(".")[1].length
+            const precision = decimals(mpos_array[0])
             mpos = mpos_array.map((e) => parseFloat(e).toFixed(precision).toString())
 
-            //Update Work coordinates
+            //Update Work coordinates (an axis missing from MPos gives NaN, as before)
             try {
-                wpos = wcos.map((e, index) => (parseFloat(mpos[index]) - parseFloat(e)).toFixed(precision).toString())
+                wpos = wcos.map((e, index) =>
+                    (parseFloat(mpos[index] ?? "NaN") - parseFloat(e)).toFixed(precision).toString()
+                )
             } catch (e) {
                 console.error(e)
             }
@@ -182,16 +187,17 @@ const getStatus = (str: string): StatusResponse => {
     //WPos
     if ((result = wpos_pattern.exec(str)) !== null) {
         try {
-            const wpos_array = result.groups!.wpos.split(",")
-            const precision = wpos_array[0].split(".")[1].length
+            const wpos_array = group(result, "wpos").split(",")
+            const precision = decimals(wpos_array[0])
             wpos = wpos_array.map((e) => parseFloat(e).toFixed(precision).toString())
 
             //Work coordinates
             if ((result = WCO_pattern.exec(str)) !== null) {
                 try {
-                    const mpos_array = result.groups!.wco.split(",")
+                    const mpos_array = group(result, "wco").split(",")
+                    // an axis missing from WPos gives NaN, as before
                     mpos = mpos_array.map((e, index) =>
-                        (parseFloat(wpos[index]) + parseFloat(e)).toFixed(precision).toString()
+                        (parseFloat(wpos[index] ?? "NaN") + parseFloat(e)).toFixed(precision).toString()
                     )
                 } catch (e) {
                     console.error(e)
@@ -221,29 +227,34 @@ const isStates = (str: string): boolean => {
     return reg_search.test(str)
 }
 
+// Parser state words that carry a number: F1000 → feed_rate 1000
+const valueWords: Record<string, string> = { F: "feed_rate", S: "spindle_speed", T: "active_tool" }
+
 const getStates = (str: string): Record<string, any> => {
     let res: Record<string, any> = {}
     let result: RegExpExecArray | null = null
     const reg_search = /\[GC:(?<states>.*)\]/g
     if ((result = reg_search.exec(str)) !== null) {
-        res = result.groups!.states.split(" ").reduce(
-            (acc, cur) => {
-                if (cur.startsWith("F") || cur.startsWith("S") || cur.startsWith("T")) {
-                    acc[cur[0] == "F" ? "feed_rate" : cur[0] == "T" ? "active_tool" : "spindle_speed"] = {
-                        value: parseFloat(cur.substring(1)),
+        res = group(result, "states")
+            .split(" ")
+            .reduce(
+                (acc, cur) => {
+                    const word = valueWords[cur.charAt(0)]
+                    if (word) {
+                        acc[word] = { value: parseFloat(cur.substring(1)) }
+                    } else {
+                        // "G51:5" → "G51"; split always returns at least one item
+                        const [el = ""] = cur.split(":")
+                        gcode_parser_modes.forEach((mode) => {
+                            if ("values" in mode && mode.values && mode.values.includes(el)) {
+                                acc[mode.id] = { value: cur }
+                            }
+                        })
                     }
-                } else {
-                    gcode_parser_modes.forEach((mode) => {
-                        const el = cur.split(":")[0]
-                        if ("values" in mode && mode.values && mode.values.includes(el)) {
-                            acc[mode.id] = { value: cur }
-                        }
-                    })
-                }
-                return acc
-            },
-            {} as Record<string, any>
-        )
+                    return acc
+                },
+                {} as Record<string, any>
+            )
     }
     return res
 }
@@ -261,7 +272,7 @@ const getMessage = (str: string): string | null => {
     let result: RegExpExecArray | null = null
     const reg_search = /\[MSG:(?<msg>.*)\]/g
     if ((result = reg_search.exec(str)) !== null) {
-        return result.groups!.msg
+        return group(result, "msg")
     }
     return result
 }
@@ -279,7 +290,7 @@ const getError = (str: string): number | null => {
     let result: RegExpExecArray | null = null
     const reg_search = /error:(?<code>.*)/g
     if ((result = reg_search.exec(str)) !== null) {
-        return parseInt(result.groups!.code)
+        return parseInt(group(result, "code"))
     }
     return result
 }
@@ -297,7 +308,7 @@ const getAlarm = (str: string): number | null => {
     let result: RegExpExecArray | null = null
     const reg_search = /ALARM:(?<code>.*)/g
     if ((result = reg_search.exec(str)) !== null) {
-        return parseInt(result.groups!.code)
+        return parseInt(group(result, "code"))
     }
     return result
 }
@@ -321,10 +332,10 @@ const getGcodeParameter = (str: string): GcodeParameter | null => {
     let result: RegExpExecArray | null = null
     const reg_search = /\[(?<code>G54|G55|G56|G57|G58|G59|G28|G30|G92|TLO|PRB):(?<data>.+)\]/g
     if ((result = reg_search.exec(str)) !== null) {
-        const datacontent = result.groups!.data.split(":")
-        let gcodeParam: GcodeParameter = { code: result.groups!.code, data: datacontent[0].split(",") }
-        if (datacontent.length > 1) {
-            gcodeParam.success = datacontent[1] == "1"
+        const [values = "", success] = group(result, "data").split(":")
+        let gcodeParam: GcodeParameter = { code: group(result, "code"), data: values.split(",") }
+        if (success !== undefined) {
+            gcodeParam.success = success == "1"
         }
         return gcodeParam
     }
@@ -349,7 +360,7 @@ const getVersion = (str: string): VersionInfo | null => {
     let result: RegExpExecArray | null = null
     const reg_search = /\[VER:(?<version>[^:]+):(?<string>.*)\]/g
     if ((result = reg_search.exec(str)) !== null) {
-        return { value: result.groups!.version, string: result.groups!.string }
+        return { value: group(result, "version"), string: group(result, "string") }
     }
     return result
 }
@@ -365,20 +376,21 @@ const isOptions = (str: string): boolean => {
 
 interface OptionsInfo {
     options: string[]
-    blockBufffer: string
-    rxBuffer: string
+    // Missing when the controller sends only the option letters ("[OPT:VZ]")
+    blockBufffer: string | undefined
+    rxBuffer: string | undefined
 }
 
 const getOptions = (str: string): OptionsInfo | null => {
     let result: RegExpExecArray | null = null
     const reg_search = /\[OPT:(?<data>.+)\]/g
     if ((result = reg_search.exec(str)) !== null) {
-        const datacontent = result.groups!.data.split(",")
+        const [letters = "", blockBufffer, rxBuffer] = group(result, "data").split(",")
 
         return {
-            options: datacontent[0].split(""),
-            blockBufffer: datacontent[1],
-            rxBuffer: datacontent[2],
+            options: letters.split(""),
+            blockBufffer,
+            rxBuffer,
         }
     }
     return null
@@ -403,12 +415,10 @@ const getSensor = (str: string): SensorData[] => {
     let res: RegExpExecArray | null = null
     const reg_search = /\s(?<value>[^[]+)\[(?<unit>[^\]]+)\]/g
     while ((res = reg_search.exec(data))) {
-        if (res.groups) {
-            result.push({
-                value: res.groups.value,
-                unit: res.groups.unit,
-            })
-        }
+        result.push({
+            value: group(res, "value"),
+            unit: group(res, "unit"),
+        })
     }
     return result
 }
