@@ -18,59 +18,45 @@ Only compatible with [ESP3DLib 3.0](https://github.com/luc-github/ESP3DLib/tree/
 
 ### Setup development tools
 
-1 - Install current nodejs LTS (currently using v20.8.0)
+The toolchain is [Vite+](https://viteplus.dev) (`vp`): Vite for dev and build, oxlint, oxfmt and Vitest.
+Configuration for all of them is in `vite.config.mts`.
+
+1 - Node.js 22 (see `.nvmrc`)
+
+2 - Install the packages in the repository root
 
 ```
-node -v
-v20.8.0
-
-npm -v
-10.2.0
-```
-
-2 - Download all necessary packages in ESP3D-WEBUI directory (repository root)
-
-```
-npm install
+npm ci
 ```
 
 ### Start dev server
 
-in ESP3D-WEBUI directory (repository root)
-
 ```
-npm run dev-<system>-<firmware>
+npm run dev
 ```
 
-- where `<system>` is `cnc` (CNC system, laser, spindle..) , `printer` (3D printer), `sand` (Sand Table)
-- where `<firmware>` is :
-    - `grbl`, `grblhal` for `cnc`
-    - `marlin`, `marlin-embedded` (esp3dlib), `repetier`, `smoothieware` for `printer`
-    - `grbl` for `sand`
+Starts the fake FluidNC machine (`config/server.js`, ports 8080 and 8090) and the Vite dev server at
+http://localhost:8088. To develop against a real board or a simulator instead, forward it to port 8080
+(and its WebSocket to 8090, the page port + 2) and run only `npm run front`.
 
-will open http://localhost:8088 which display the webUI using a local test server
+### Check and test
+
+```
+npx vp check        # format check, lint, type check (what CI runs)
+npx vp fmt          # format
+npx vp lint --fix   # lint with fixes
+npx vp test         # tests (watch mode); `npx vp test run` runs once
+```
 
 ### Build index.html.gz to /dist folder
 
-in ESP3D-WEBUI directory (repository root)
-
 ```
-npm run buildall
+npm run build
 ```
 
-Will generate production version for each target and firmware in dist directory
-
-to build specific index.html.gz
-
-```
-npm run <system>-<firmware>
-```
-
-- where `<system>` is `cnc` (CNC system, laser, spindle..) , `printer` (3D printer), `sand` (Sand Table)
-- where `<firmware>` is :
-    - `grbl`, `grblhal` for `cnc`
-    - `marlin`, `marlin-embedded` (esp3dlib), `repetier`, `smoothieware` for `printer`
-    - `grbl` for `sand`
+Type-checks, then writes `dist/index.html.gz` (one gzipped file with all JS and CSS inlined, for the
+controller's flash filesystem). `npm run analyze` also writes `bundle-report-CNC-FluidNC.html`, a map of
+what takes space in the bundle.
 
 # Chat
 

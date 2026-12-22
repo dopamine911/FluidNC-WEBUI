@@ -36,13 +36,16 @@ jobs:
                   fi
 
             - name: Use Node.js
-              uses: actions/setup-node@v3
+              uses: actions/setup-node@v4
               with:
-                  node-version: "22.x"
+                  node-version-file: .nvmrc
+                  cache: npm
 
             - name: Install libraries
-              run: npm install
-              continue-on-error: true
+              run: npm ci
+
+            - name: Test
+              run: npx vp test run
 
             - name: Update package.json version
               run: npm version "$VERSION" --no-git-tag-version
