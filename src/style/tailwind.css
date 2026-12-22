@@ -38,5 +38,7 @@
     --color-base-content: #3b4351;
     --color-success: #32b643;
     --color-warning: #ffb700;
-    --color-error: #ff0000;
+    /* #e60000 (spectre's error hover border), not #ff0000: white text on it reaches 4.8:1 contrast */
+    --color-error: #e60000;
+    --color-error-content: #fff;
 }
