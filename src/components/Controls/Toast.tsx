@@ -17,18 +17,19 @@ Toast.tsx - ESP3D WebUI component file
 */
 import { createComponent } from "../Helpers"
 
+// daisyUI alert inside the daisyUI toast container (Toast/index.tsx) (#31); daisyUI has no primary alert
 const modifiers = {
-    primary: "toast-primary",
-    success: "toast-success",
-    warning: "toast-warning",
-    error: "toast-error",
+    primary: "tw:alert-info",
+    success: "tw:alert-success",
+    warning: "tw:alert-warning",
+    error: "tw:alert-error",
 }
 
 type ToastComponent = ReturnType<typeof createComponent> & {
     Close: ReturnType<typeof createComponent>
 }
 
-const Toast = createComponent("div", "toast", modifiers) as ToastComponent
-Toast.Close = createComponent("button", "tw:btn tw:btn-xs tw:btn-circle tw:btn-ghost float-right")
+const Toast = createComponent("div", "tw:alert", modifiers) as ToastComponent
+Toast.Close = createComponent("button", "tw:btn tw:btn-xs tw:btn-circle tw:btn-ghost")
 
 export default Toast

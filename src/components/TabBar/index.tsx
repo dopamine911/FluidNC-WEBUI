@@ -55,31 +55,32 @@ const TabBar = () => {
     const { uisettings } = useUiContext()
 
     return (
-        <ul class="tab tab-block">
+        // daisyUI tabs (#31): the tabs must be direct children of tw:tabs
+        <div role="tablist" class="tw:tabs tw:tabs-border tw:mb-2">
             {defaultLinks &&
                 defaultLinks.map(({ label, icon, href }) => {
                     if (href == "/settings/machine" && !uisettings.getValue("showmachinesettings")) return
                     if ((variablesList as any).hideFeatures && href == "/settings/features") return
                     return (
-                        <li key={label} class="tab-item">
-                            <Link
-                                className={
-                                    connectionSettings.current.FWTarget == 0 && href == "/settings/machine"
-                                        ? "d-none"
-                                        : "btn btn-link no-box feather-icon-container"
-                                }
-                                activeClassName="active"
-                                href={href}
-                                onClick={(_e: TargetedMouseEvent<HTMLAnchorElement>) => {
-                                    useUiContextFn.haptic()
-                                }}>
-                                {icon}
-                                <label class="hide-low">{T(label)}</label>
-                            </Link>
-                        </li>
+                        <Link
+                            key={label}
+                            role="tab"
+                            className={
+                                connectionSettings.current.FWTarget == 0 && href == "/settings/machine"
+                                    ? "d-none"
+                                    : "tw:tab tw:flex-1 tw:gap-2 tw:no-underline"
+                            }
+                            activeClassName="tw:tab-active"
+                            href={href}
+                            onClick={(_e: TargetedMouseEvent<HTMLAnchorElement>) => {
+                                useUiContextFn.haptic()
+                            }}>
+                            {icon}
+                            <label class="hide-low">{T(label)}</label>
+                        </Link>
                     )
                 })}
-        </ul>
+        </div>
     )
 }
 
