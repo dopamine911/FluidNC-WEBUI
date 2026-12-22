@@ -8,6 +8,7 @@ import {
     getError,
     getGcodeParameter,
     getMessage,
+    getOptions,
     getSensor,
     getStates,
     getStatus,
@@ -73,6 +74,11 @@ describe("getStatus", () => {
         expect(s.a).toEqual({ S: true, F: true })
         expect(s.rpm.value).toBe("12000")
         expect(s.ov).toBeNull()
+    })
+
+    it("reads positions sent without decimals", () => {
+        const s = getStatus("<Idle|MPos:12,5,0|WCO:2,0,0>")
+        expect(s.positions).toMatchObject({ x: "12", y: "5", z: "0", wx: "10", wy: "5" })
     })
 
     it("names positions after the board's axis letters", () => {
@@ -150,6 +156,11 @@ describe("other reports", () => {
 
     it("reads the version report", () => {
         expect(getVersion("[VER:3.0 FluidNC v4.1.1:]")).toEqual({ value: "3.0 FluidNC v4.1.1", string: "" })
+    })
+
+    it("reads the build options with and without buffer sizes", () => {
+        expect(getOptions("[OPT:VZ,15,128]")).toEqual({ options: ["V", "Z"], blockBufffer: "15", rxBuffer: "128" })
+        expect(getOptions("[OPT:VZ]")).toEqual({ options: ["V", "Z"], blockBufffer: undefined, rxBuffer: undefined })
     })
 
     it("reads sensor values with units", () => {
