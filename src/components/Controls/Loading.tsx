@@ -15,16 +15,34 @@
  License along with This code; if not, write to the Free Software
  Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 */
-import { createComponent } from "../Helpers"
+
+import type { FunctionalComponent } from "preact"
+
+interface LoadingProps {
+    /** Large spinner (2rem tall area); `lg` is the same */
+    large?: boolean
+    lg?: boolean
+    /** Extra classes on the wrapper, e.g. spacing */
+    class?: string
+}
 
 /*
- * Local const
- *
+ * Spinner shown while something loads. daisyUI `loading` (issue #31), sized and centred like the
+ * spectre `.loading` it replaces: small = 0.8rem spinner in a 0.8rem area, large = 1.6rem spinner
+ * in a 2rem area, primary colour.
  */
-const modifiers = {
-    lg: "loading-lg",
-    large: "loading-lg",
+const Loading: FunctionalComponent<LoadingProps> = ({ large, lg, class: className = "" }) => {
+    const big = large || lg
+    return (
+        <div
+            class={`tw:flex tw:items-center tw:justify-center ${big ? "tw:min-h-8" : "tw:min-h-[0.8rem]"} ${className}`.trim()}>
+            <span
+                class={`tw:loading tw:loading-spinner tw:text-primary ${big ? "tw:w-[1.6rem]" : "tw:w-[0.8rem]"}`}
+                role="status"
+                aria-label="Loading"
+            />
+        </div>
+    )
 }
-const Loading = createComponent("div", "loading", modifiers)
 
 export default Loading

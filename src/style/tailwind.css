@@ -1,0 +1,37 @@
+/*
+ * Tailwind CSS 4 + daisyUI 5, side by side with spectre.css while the UI moves over (issue #31).
+ *
+ * - Every Tailwind utility and daisyUI class carries the "tw:" prefix (tw:btn, tw:m-1), so nothing
+ *   clashes with spectre's .btn, .menu, .modal, .m-1, .text-* while both are loaded.
+ * - No Tailwind preflight and no daisyUI root styles yet: spectre's normalize/base still style the page.
+ * - Layer order: spectre (index.scss wraps it in @layer spectre) sits below daisyUI components and
+ *   Tailwind utilities, so a ported element is not overridden by a leftover spectre rule.
+ * - Theme packs (useSettings.ts loadTheme) are inserted twice: unlayered, so their normal rules beat
+ *   every layer, and inside "themepack", the first layer, so their !important rules beat spectre's
+ *   (for !important the layer order is reversed and any layer beats unlayered).
+ * - This file must be imported before the SCSS (src/index.jsx): the minifier drops this statement and
+ *   keeps the order only by first appearance.
+ * The last step of #31 removes spectre, turns preflight on and drops the prefix.
+ */
+@layer themepack, theme, base, spectre, components, utilities;
+
+@import "tailwindcss/theme.css" layer(theme) prefix(tw);
+@import "tailwindcss/utilities.css" layer(utilities) prefix(tw);
+
+@plugin "daisyui" {
+    themes: false;
+    exclude: rootcolor, rootscrollgutter, rootscrolllock, scrollbar;
+    logs: false;
+}
+
+/* The built-in light theme with the WebUI's colours (src/style/_variables.scss), so ported parts look the same */
+@plugin "daisyui/theme" {
+    name: "light";
+    default: true;
+    --color-primary: #005b96;
+    --color-primary-content: #fff;
+    --color-base-content: #3b4351;
+    --color-success: #32b643;
+    --color-warning: #ffb700;
+    --color-error: #ff0000;
+}
