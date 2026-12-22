@@ -273,7 +273,7 @@ const TerminalPanel: FunctionalComponent = () => {
                 useUiContextFn.haptic()
                 terminal.clear()
             },
-            icon: <span class="btn btn-clear" aria-label="Close" />,
+            icon: <span aria-hidden="true">✕</span>,
         },
     ]
 
@@ -303,7 +303,15 @@ const TerminalPanel: FunctionalComponent = () => {
                     value={terminal.input.current as unknown as string}
                     placeholder={T("S80")}
                 />
-                <ButtonImg group ltooltip data-tooltip={T("S82")} label={T("S81")} icon={<Send />} onClick={onSend} />
+                <ButtonImg
+                    group
+                    sm
+                    ltooltip
+                    data-tooltip={T("S82")}
+                    label={T("S81")}
+                    icon={<Send />}
+                    onClick={onSend}
+                />
             </div>
             <div class="show-low">
                 <ButtonImg class=" m-2" icon={<ChevronLeft />} onClick={historyPrev} />

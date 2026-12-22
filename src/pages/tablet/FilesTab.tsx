@@ -130,13 +130,13 @@ const FilesTab: FunctionalComponent = () => {
             <div class="tablet-files-toolbar">
                 {/* File System Selection */}
                 <div class="files-toolbar-section">
-                    <div class="btn-group btn-group-block">
+                    <div class="tw:join">
                         {files.supported.map((fs: any) => {
                             if (fs.depend && !fs.depend()) return null
                             return (
                                 <button
                                     key={fs.value}
-                                    class={`btn btn-sm ${state.fileSystem === fs.value ? "btn-primary" : ""}`}
+                                    class={`tw:btn tw:btn-sm tw:join-item ${state.fileSystem === fs.value ? "tw:btn-primary" : ""}`}
                                     onClick={() => {
                                         const mockEvent = {
                                             currentTarget: { value: fs.value },
@@ -155,9 +155,9 @@ const FilesTab: FunctionalComponent = () => {
                 {state.fileSystem != "" && !state.isLoading && (
                     <div class="files-toolbar-section files-toolbar-sort">
                         <span class="sort-label">Sort:</span>
-                        <div class="btn-group btn-group-block">
+                        <div class="tw:join">
                             <button
-                                class={`btn btn-sm ${sortBy === "name" ? "btn-primary" : ""}`}
+                                class={`tw:btn tw:btn-sm tw:join-item ${sortBy === "name" ? "tw:btn-primary" : ""}`}
                                 onClick={() => toggleSort("name")}
                                 title="Sort by name">
                                 Name{" "}
@@ -165,7 +165,7 @@ const FilesTab: FunctionalComponent = () => {
                                     (sortOrder === "asc" ? <ArrowUp size={12} /> : <ArrowDown size={12} />)}
                             </button>
                             <button
-                                class={`btn btn-sm ${sortBy === "size" ? "btn-primary" : ""}`}
+                                class={`tw:btn tw:btn-sm tw:join-item ${sortBy === "size" ? "tw:btn-primary" : ""}`}
                                 onClick={() => toggleSort("size")}
                                 title="Sort by size">
                                 Size{" "}
@@ -173,7 +173,7 @@ const FilesTab: FunctionalComponent = () => {
                                     (sortOrder === "asc" ? <ArrowUp size={12} /> : <ArrowDown size={12} />)}
                             </button>
                             <button
-                                class={`btn btn-sm ${sortBy === "date" ? "btn-primary" : ""}`}
+                                class={`tw:btn tw:btn-sm tw:join-item ${sortBy === "date" ? "tw:btn-primary" : ""}`}
                                 onClick={() => toggleSort("date")}
                                 title="Sort by date">
                                 Date{" "}
@@ -188,14 +188,14 @@ const FilesTab: FunctionalComponent = () => {
                 {state.fileSystem != "" && !state.isLoading && (
                     <div class="files-toolbar-section files-toolbar-actions">
                         <button
-                            class="btn btn-sm"
+                            class="tw:btn tw:btn-sm tw:btn-square"
                             onClick={(e) => actions.onRefresh(e as unknown as Event)}
                             title={T("S50")}>
                             <RefreshCcw size={16} />
                         </button>
                         {files.capability(state.fileSystem, "Upload") && (
                             <button
-                                class="btn btn-sm"
+                                class="tw:btn tw:btn-sm tw:btn-square"
                                 onClick={actions.openFileUploadBrowser}
                                 title={T("S89")}
                                 disabled={isError}>
@@ -204,7 +204,7 @@ const FilesTab: FunctionalComponent = () => {
                         )}
                         {files.capability(state.fileSystem, "CreateDir") && (
                             <button
-                                class="btn btn-sm"
+                                class="tw:btn tw:btn-sm tw:btn-square"
                                 onClick={actions.showCreateDirModal}
                                 title={T("S90")}
                                 disabled={isError}>
@@ -217,7 +217,7 @@ const FilesTab: FunctionalComponent = () => {
                 {/* Minimize/Exit Button - only show when in fullscreen context */}
                 {isFullScreen && (
                     <button
-                        class="btn btn-sm"
+                        class="tw:btn tw:btn-sm"
                         onClick={() => {
                             if (document.fullscreenElement) {
                                 document.exitFullscreen()
@@ -258,7 +258,7 @@ const FilesTab: FunctionalComponent = () => {
                 {state.isLoading && state.fileSystem != "" && (
                     <div class="tablet-files-loading">
                         <Loading class="m-2" />
-                        <button class="btn" onClick={actions.onCancel}>
+                        <button class="tw:btn" onClick={actions.onCancel}>
                             <XCircle size={16} />
                             <span class="ml-1">{T("S28")}</span>
                         </button>
@@ -308,7 +308,7 @@ const FilesTab: FunctionalComponent = () => {
                                                     line.name
                                                 ) && (
                                                     <button
-                                                        class="btn btn-sm btn-action"
+                                                        class="tw:btn tw:btn-sm tw:btn-square"
                                                         title={T("S74")}
                                                         onClick={(e) => {
                                                             const el = e.target as HTMLElement
@@ -334,7 +334,7 @@ const FilesTab: FunctionalComponent = () => {
                                             line.name
                                         ) && (
                                             <button
-                                                class="btn btn-sm btn-action"
+                                                class="tw:btn tw:btn-sm tw:btn-square"
                                                 title={line.size == -1 ? T("S101") : T("S100")}
                                                 onClick={(e) => {
                                                     useUiContextFn.haptic()

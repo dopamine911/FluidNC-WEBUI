@@ -38,7 +38,7 @@ const showProgressModal = ({ modals, title, button1, content }: ShowProgressModa
             ),
             content: content,
             footer: (
-                <button class="btn mx-2" onClick={defaultCb1}>
+                <button class="tw:btn mx-2" onClick={defaultCb1}>
                     {button1.text}
                 </button>
             ),

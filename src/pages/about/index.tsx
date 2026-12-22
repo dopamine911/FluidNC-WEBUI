@@ -220,7 +220,7 @@ const About: FunctionalComponent = (): JSX.Element => {
 
                         <div class="mb-3">
                             <button
-                                class="btn btn-primary btn-lg btn-block"
+                                class="tw:btn tw:btn-primary tw:btn-lg tw:btn-block"
                                 onClick={downloadFromGithub}
                                 disabled={availableFirmwareReleases.length === 0}>
                                 <Download size={18} class="mr-2" style="vertical-align: middle;" />
@@ -234,7 +234,7 @@ const About: FunctionalComponent = (): JSX.Element => {
                         <div class="divider text-center" data-content="OR" />
 
                         <div class="mb-3">
-                            <button class="btn btn-primary btn-lg btn-block" onClick={uploadFromDisk}>
+                            <button class="tw:btn tw:btn-primary tw:btn-lg tw:btn-block" onClick={uploadFromDisk}>
                                 <UploadCloud size={18} class="mr-2" style="vertical-align: middle;" />
                                 Upload File from Computer
                             </button>
@@ -508,7 +508,7 @@ const About: FunctionalComponent = (): JSX.Element => {
 
                         <div class="mb-3">
                             <button
-                                class="btn btn-primary btn-lg btn-block"
+                                class="tw:btn tw:btn-primary tw:btn-lg tw:btn-block"
                                 onClick={() => {
                                     showDownloadModal()
                                 }}
@@ -525,7 +525,7 @@ const About: FunctionalComponent = (): JSX.Element => {
 
                         <div class="mb-3">
                             <button
-                                class="btn btn-primary btn-lg btn-block"
+                                class="tw:btn tw:btn-primary tw:btn-lg tw:btn-block"
                                 onClick={() => {
                                     setIsFwUpdate(false)
                                     if (inputFilesRef.current) {
@@ -762,13 +762,13 @@ const About: FunctionalComponent = (): JSX.Element => {
                 ),
                 footer: (
                     <div>
-                        <button class="btn btn-primary mx-2" onClick={renameAndUpload}>
+                        <button class="tw:btn tw:btn-primary mx-2" onClick={renameAndUpload}>
                             Rename and Upload
                         </button>
-                        <button class="btn mx-2" onClick={continueAnyway}>
+                        <button class="tw:btn mx-2" onClick={continueAnyway}>
                             Upload Anyway
                         </button>
-                        <button class="btn mx-2" onClick={cancelUpload}>
+                        <button class="tw:btn mx-2" onClick={cancelUpload}>
                             Cancel
                         </button>
                     </div>

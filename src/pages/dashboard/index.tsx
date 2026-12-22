@@ -150,7 +150,7 @@ const PanelMenuItem: FunctionalComponent<PanelMenuItemProps> = ({ id, icon, name
                         {icon}
                         <span class="text-menu-item">{name}</span>
                     </span>
-                    {isVisible && <span class="btn btn-clear mt-2" aria-label="Close" />}
+                    {isVisible && <span aria-hidden="true">✕</span>}
                 </div>
             </div>
         </li>
@@ -326,7 +326,7 @@ const Dashboard: FunctionalComponent = (): JSX.Element => {
                 {panels.list.length > 0 && (
                     <div class="dropdown">
                         <span
-                            class="dropdown-toggle btn tooltip tooltip-right m-1"
+                            class="dropdown-toggle tw:btn tooltip tooltip-right m-1"
                             tabIndex={0}
                             style="z-index: 1000"
                             data-tooltip={T("S187")}
@@ -378,7 +378,7 @@ const Dashboard: FunctionalComponent = (): JSX.Element => {
                                     }}>
                                     <div class="menu-panel-item">
                                         <span class="text-menu-item">{T("S117")}</span>
-                                        <span class="btn btn-clear" aria-label="Close" />
+                                        <span aria-hidden="true">✕</span>
                                     </div>
                                 </div>
                             </li>

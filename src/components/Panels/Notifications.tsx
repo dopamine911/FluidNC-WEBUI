@@ -85,7 +85,7 @@ const NotificationsPanel: FunctionalComponent = () => {
         {
             label: T("S79"),
             onClick: clearNotificationList,
-            icon: <span class="btn btn-clear" aria-label="Close" />,
+            icon: <span aria-hidden="true">✕</span>,
         },
     ]
 

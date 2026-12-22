@@ -196,7 +196,8 @@ const Navbar = () => {
                                     key={href}
                                     onClick={(_e: TargetedMouseEvent<HTMLAnchorElement>) => {
                                         useUiContextFn.haptic()
-                                        if (buttonExtraPage.current) buttonExtraPage.current.classList.remove("active")
+                                        if (buttonExtraPage.current)
+                                            buttonExtraPage.current.classList.remove("active", "tw:btn-active")
                                     }}
                                     id={id}
                                     className={
@@ -204,9 +205,11 @@ const Navbar = () => {
                                             ? "tw:text-[0.9rem] tw:no-underline logo no-box "
                                             : connectionSettings.current.FWTarget == 0 && href == "/dashboard"
                                               ? "d-none"
-                                              : "btn btn-link no-box feather-icon-container"
+                                              : // no-underline: spectre underlines a.active and a:hover
+                                                "tw:btn tw:btn-ghost tw:no-underline feather-icon-container"
                                     }
-                                    activeClassName="active"
+                                    // "active" is a hook: section .active (_navbar.scss) and theme packs (a.active svg)
+                                    activeClassName="active tw:btn-active"
                                     href={href}>
                                     {icon}
                                     <label class={href == "/about" ? "" : "hide-low"}>
@@ -220,8 +223,8 @@ const Navbar = () => {
                             {hrefbutton && (
                                 <Link
                                     id="extrapagebutton"
-                                    className="btn btn-link no-box feather-icon-container"
-                                    activeClassName="active"
+                                    className="tw:btn tw:btn-ghost tw:no-underline feather-icon-container"
+                                    activeClassName="active tw:btn-active"
                                     href={hrefbutton}>
                                     {textbutton}
                                 </Link>
@@ -232,7 +235,7 @@ const Navbar = () => {
                                 {/* "dropdown-toggle" is a hook for disableNode (Helpers/components.tsx), which
                                     sets tabIndex -1 on it while the UI is disabled; no spectre style matches it here */}
                                 <a
-                                    class="btn btn-link no-box dropdown-toggle feather-icon-container"
+                                    class="tw:btn tw:btn-ghost tw:no-underline dropdown-toggle feather-icon-container"
                                     ref={buttonExtraPage}
                                     role="button"
                                     onClick={(_e: TargetedMouseEvent<HTMLAnchorElement>) => {
@@ -259,7 +262,10 @@ const Navbar = () => {
                                                             // close the dropdown: it stays open while it has focus
                                                             ;(document.activeElement as HTMLElement | null)?.blur()
                                                             if (buttonExtraPage.current)
-                                                                buttonExtraPage.current.classList.add("active")
+                                                                buttonExtraPage.current.classList.add(
+                                                                    "active",
+                                                                    "tw:btn-active"
+                                                                )
                                                             setTextButton(
                                                                 <Fragment>
                                                                     {icon}
@@ -282,7 +288,7 @@ const Navbar = () => {
                 <section class="tw:navbar-end tw:grow tw:basis-0">
                     {!isIOS() && (
                         <span
-                            className="btn btn-link no-box feather-icon-container"
+                            className="tw:btn tw:btn-ghost feather-icon-container"
                             onClick={toggleFullscreen}
                             title={isFullscreen ? "Exit Fullscreen (F11)" : "Enter Fullscreen (F11)"}>
                             {isFullscreen ? <Minimize /> : <Maximize />}
@@ -295,7 +301,7 @@ const Navbar = () => {
                         className={
                             connectionSettings.current.Authentication == "Disabled"
                                 ? "d-none"
-                                : "btn btn-link no-box mx-2 feather-icon-container"
+                                : "tw:btn tw:btn-ghost mx-2 feather-icon-container"
                         }
                         onClick={onDisconnect}>
                         <LogOut />

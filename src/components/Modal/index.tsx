@@ -57,13 +57,18 @@ const ModalContainer: FunctionalComponent<ModalContainerProps> = ({ id }) => {
                             <SpectreModal.Container>
                                 <SpectreModal.Header>
                                     <button
-                                        className={modal.hideclose ? "d-none" : "btn btn-clear float-right btn-close"}
+                                        className={
+                                            modal.hideclose
+                                                ? "d-none"
+                                                : "tw:btn tw:btn-sm tw:btn-circle tw:btn-ghost float-right"
+                                        }
                                         aria-label="Close"
                                         onClick={() => {
                                             useUiContextFn.haptic()
                                             modals.removeModal(index)
-                                        }}
-                                    />
+                                        }}>
+                                        ✕
+                                    </button>
                                     <div className="modal-title h5">{modal.title && modal.title}</div>
                                 </SpectreModal.Header>
                                 <SpectreModal.Body>

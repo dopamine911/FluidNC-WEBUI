@@ -231,7 +231,7 @@ const showReleaseNotesModal = ({ modals, releases, githubUrl }: ReleaseNotesModa
             ),
             footer: (
                 <div>
-                    <button class="btn mx-2" onClick={openGitHub}>
+                    <button class="tw:btn mx-2" onClick={openGitHub}>
                         View More on GitHub
                     </button>
                 </div>

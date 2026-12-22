@@ -29,6 +29,6 @@ type ToastComponent = ReturnType<typeof createComponent> & {
 }
 
 const Toast = createComponent("div", "toast", modifiers) as ToastComponent
-Toast.Close = createComponent("button", "btn btn-clear float-right")
+Toast.Close = createComponent("button", "tw:btn tw:btn-xs tw:btn-circle tw:btn-ghost float-right")
 
 export default Toast

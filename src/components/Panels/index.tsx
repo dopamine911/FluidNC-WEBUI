@@ -18,7 +18,7 @@ const Menu = ({ items }: { items: MenuItem[] }) => {
             onClick={(_e) => {
                 useUiContextFn.haptic()
             }}>
-            <span class="dropdown-toggle btn btn-xs btn-header m-1" tabIndex={0}>
+            <span class="dropdown-toggle tw:btn tw:btn-xs tw:btn-ghost m-1" tabIndex={0}>
                 <ChevronDown style={{ width: "0.8rem", height: "0.8rem" }} />
             </span>
             <ul class="menu">

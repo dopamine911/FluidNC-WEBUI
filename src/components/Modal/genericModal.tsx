@@ -52,13 +52,13 @@ const showModal = ({
             footer: (
                 <div>
                     {button1 && (
-                        <button id={button1.id ? button1.id : undefined} class="btn mx-2" onClick={defaultCb1}>
+                        <button id={button1.id ? button1.id : undefined} class="tw:btn mx-2" onClick={defaultCb1}>
                             {button1.text}
                         </button>
                     )}
 
                     {button2 && (
-                        <button id={button2.id ? button2.id : undefined} class="btn mx-2" onClick={defaultCb2}>
+                        <button id={button2.id ? button2.id : undefined} class="tw:btn mx-2" onClick={defaultCb2}>
                             {button2.text}
                         </button>
                     )}

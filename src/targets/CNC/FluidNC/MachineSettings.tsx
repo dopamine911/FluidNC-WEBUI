@@ -61,7 +61,8 @@ const MachineSettingField: FunctionalComponent<MachineSettingFieldProps> = ({
     const [validation, setvalidation] = useState<MachineValidation | undefined>()
     const button = (
         <ButtonImg
-            className="submitBtn"
+            // shown only while the field has an unsent change (Field adds has-modification)
+            className="tw:hidden tw:in-[.has-modification]:inline-flex"
             group
             icon={<Send />}
             label={T("S81")}

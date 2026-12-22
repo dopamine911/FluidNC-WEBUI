@@ -354,7 +354,7 @@ const JogPanel = () => {
                 <span class="navbar-section">
                     <span class="H-100">
                         <div class="dropdown dropdown-right">
-                            <span class="dropdown-toggle btn btn-xs btn-header m-1" tabIndex={0}>
+                            <span class="dropdown-toggle tw:btn tw:btn-xs tw:btn-ghost m-1" tabIndex={0}>
                                 <ChevronDown size={"0.8rem" as any} />
                             </span>
 
@@ -414,6 +414,8 @@ const JogPanel = () => {
                                         <div key={letter} class="m-1 jog-buttons-container">
                                             <Button
                                                 m2
+                                                sm
+                                                class="tw:px-2"
                                                 tooltip
                                                 data-tooltip={T("CN12")}
                                                 id={`btn+${letter}`}
@@ -427,6 +429,8 @@ const JogPanel = () => {
                                             {useUiContextFn.getValue("homesingleaxis") && (
                                                 <Button
                                                     m2
+                                                    sm
+                                                    class="tw:px-2"
                                                     tooltip
                                                     data-tooltip={T("CN10")}
                                                     id={`btnH${letter}`}
@@ -442,6 +446,8 @@ const JogPanel = () => {
 
                                             <Button
                                                 m2
+                                                sm
+                                                class="tw:px-2"
                                                 tooltip
                                                 data-tooltip={T("CN19")}
                                                 id={`btnZ${letter}`}
@@ -455,6 +461,8 @@ const JogPanel = () => {
                                             </Button>
                                             <Button
                                                 m2
+                                                sm
+                                                class="tw:px-2"
                                                 tooltip
                                                 data-tooltip={T("CN13")}
                                                 id={`btn-${letter}`}
@@ -556,6 +564,8 @@ const JogPanel = () => {
                                 <div class="m-1 jog-buttons-container">
                                     <Button
                                         m2
+                                        sm
+                                        class="tw:px-2"
                                         tooltip
                                         data-tooltip={T("CN12")}
                                         id="btn+Z"
@@ -569,6 +579,8 @@ const JogPanel = () => {
                                     {useUiContextFn.getValue("homesingleaxis") && (
                                         <Button
                                             m2
+                                            sm
+                                            class="tw:px-2"
                                             tooltip
                                             data-tooltip={T("CN10")}
                                             id="btnHZ"
@@ -583,6 +595,8 @@ const JogPanel = () => {
                                     )}
                                     <Button
                                         m2
+                                        sm
+                                        class="tw:px-2"
                                         tooltip
                                         data-tooltip={T("CN19")}
                                         id="btnZZ"
@@ -596,6 +610,8 @@ const JogPanel = () => {
                                     </Button>
                                     <Button
                                         m2
+                                        sm
+                                        class="tw:px-2"
                                         tooltip
                                         data-tooltip={T("CN13")}
                                         id="btn-Z"
@@ -737,6 +753,8 @@ const JogPanel = () => {
                         </div>
                         <Button
                             m2
+                            sm
+                            class="tw:px-2"
                             tooltip
                             data-tooltip={T("CN12")}
                             id="btn+axis"
@@ -750,6 +768,8 @@ const JogPanel = () => {
                         {useUiContextFn.getValue("homesingleaxis") && (
                             <Button
                                 m2
+                                sm
+                                class="tw:px-2"
                                 tooltip
                                 data-tooltip={T("CN10")}
                                 id="btnHaxis"
@@ -765,6 +785,8 @@ const JogPanel = () => {
 
                         <Button
                             m2
+                            sm
+                            class="tw:px-2"
                             tooltip
                             data-tooltip={T("CN19")}
                             id="btnZaxis"
@@ -778,6 +800,8 @@ const JogPanel = () => {
                         </Button>
                         <Button
                             m2
+                            sm
+                            class="tw:px-2"
                             tooltip
                             data-tooltip={T("CN13")}
                             id="btn-axis"
@@ -805,6 +829,8 @@ const JogPanel = () => {
                     <div class="jog-extra-buttons-container">
                         <Button
                             m1
+                            sm
+                            class="tw:px-2"
                             tooltip
                             data-tooltip={T("CN21")}
                             id="btnHAll"
@@ -818,6 +844,8 @@ const JogPanel = () => {
                         </Button>
                         <Button
                             m1
+                            sm
+                            class="tw:px-2"
                             tooltip
                             data-tooltip={T("CN20")}
                             id="btnZAll"
@@ -831,6 +859,8 @@ const JogPanel = () => {
                         </Button>
                         <ButtonImg
                             m1
+                            sm
+                            className="tw:px-2"
                             tooltip
                             label={T("CN23")}
                             id="btnStop"

@@ -299,7 +299,7 @@ const LaserPanel: FunctionalComponent = () => {
                                                             !Array.isArray(modeVal) &&
                                                             (modeVal as { value: string }).value == element.desc
                                                         ) {
-                                                            classname += " btn-primary"
+                                                            classname += " tw:btn-primary"
                                                         }
                                                     }
                                                     return (

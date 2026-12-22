@@ -64,10 +64,10 @@ const showKeepConnected = (
             content: T("S153"),
             footer: (
                 <div>
-                    <button class="btn mx-2" onClick={clickKeepConnected}>
+                    <button class="tw:btn mx-2" onClick={clickKeepConnected}>
                         {T("S27")}
                     </button>
-                    <button class="btn mx-2" onClick={clickCancel}>
+                    <button class="tw:btn mx-2" onClick={clickCancel}>
                         {T("S28")}
                     </button>
                 </div>

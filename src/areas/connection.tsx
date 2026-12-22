@@ -73,7 +73,7 @@ const ConnectionContainer: FunctionalComponent = () => {
                         : "ESP3D"
                 }(${T("S22")})`
                 contentAction = (
-                    <button class="btn" onClick={onclick}>
+                    <button class="tw:btn" onClick={onclick}>
                         {T("S8")}
                     </button>
                 )
@@ -92,7 +92,7 @@ const ConnectionContainer: FunctionalComponent = () => {
                         : "ESP3D"
                 }(${T("S9")})`
                 contentAction = (
-                    <button class="btn" onClick={onclick}>
+                    <button class="tw:btn" onClick={onclick}>
                         {T("S11")}
                     </button>
                 )
@@ -109,7 +109,7 @@ const ConnectionContainer: FunctionalComponent = () => {
                         : "ESP3D"
                 }(${T("S9")})`
                 contentAction = (
-                    <button class="btn" onClick={onclick}>
+                    <button class="tw:btn" onClick={onclick}>
                         {T("S11")}
                     </button>
                 )
