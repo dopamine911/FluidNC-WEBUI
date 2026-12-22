@@ -1,0 +1,3 @@
+# Tool-only formatting commits; use with: git blame --ignore-revs-file .git-blame-ignore-revs
+# oxfmt whole-tree format (Vite+ migration)
+b0d1fc6242f9f1f5fbb2701e6a0f480c5bca1c32
