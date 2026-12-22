@@ -204,7 +204,12 @@ const Dashboard: FunctionalComponent = (): JSX.Element => {
                 text: T("S24"),
             },
             icon: <HelpCircle />,
-            content: <table class="tw:table">{helpKeyboardJog}</table>,
+            // tbody: daisyUI's row lines select "tbody tr"
+            content: (
+                <table class="tw:table">
+                    <tbody>{helpKeyboardJog}</tbody>
+                </table>
+            ),
         })
     }
 

@@ -33,14 +33,14 @@ const fieldGroupContentClass = "tw:flex tw:flex-col tw:w-full tw:max-w-full tw:-
 const statesButtonsContainerClass = "tw:flex tw:flex-wrap tw:justify-around tw:items-center tw:w-[95%] tw:px-1"
 
 // pin state badge (Status, Probe): outer ring + inner disc; the light theme has no secondary colour, so
-// the inactive state uses info (spectre's secondary blue)
+// inactive: primary at 30% (the WebUI's old #b1ccdc pale blue)
 const pinBadgeClass = (active?: boolean) =>
     `tw:inline-block tw:size-9 tw:m-1 tw:p-0.5 tw:rounded-full tw:border tw:border-primary tw:text-center ${
-        active ? "tw:bg-primary" : "tw:bg-info"
+        active ? "tw:bg-primary" : "tw:bg-primary/30"
     }`
 const pinBadgeLabelClass = (active?: boolean) =>
     `tw:m-1 tw:rounded-full tw:text-center tw:text-sm tw:font-bold ${
-        active ? "tw:bg-primary tw:text-primary-content" : "tw:bg-info tw:text-primary"
+        active ? "tw:bg-primary tw:text-primary-content" : "tw:bg-transparent tw:text-primary"
     }`
 
 export {

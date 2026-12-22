@@ -20,8 +20,5 @@
 // preact/debug is loaded in development by @preact/preset-vite (vite.config.mts)
 import { h, render } from "preact"
 import { App } from "./components/App"
-// tailwind.css first: it declares the cascade layer order the SCSS below relies on
 import "./style/tailwind.css"
-import "./style/index.scss"
-import "./targets/CNC/FluidNC/style/index.scss"
 render(<App />, document.body)

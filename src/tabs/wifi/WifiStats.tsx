@@ -43,9 +43,7 @@ interface WifiStatsProps {
 const WifiStats: FunctionalComponent<WifiStatsProps> = ({ stats, onRefresh }) => {
     return (
         <Fragment>
-            <div
-                class="tw:card tw:card-border tw:border-base-300 tw:flex-col"
-                style={{ background: "var(--highlight-color)" }}>
+            <div class="tw:card tw:card-border tw:border-base-300 tw:flex-col tw:bg-warning/30">
                 <div class="tw:flex tw:flex-auto tw:flex-col tw:p-4">
                     <div class="tw:w-full tw:mx-auto tw:px-2">
                         <div class="tw:flex tw:flex-wrap tw:-mx-2">

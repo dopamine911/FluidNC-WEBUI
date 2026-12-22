@@ -1,26 +1,23 @@
 /*
- * Tailwind CSS 4 + daisyUI 5, side by side with spectre.css while the UI moves over (issue #31).
+ * The WebUI's only stylesheet: Tailwind CSS 4 + daisyUI 5 (spectre.css and the SCSS were removed in
+ * step 9 of #31).
  *
- * - Every Tailwind utility and daisyUI class carries the "tw:" prefix (tw:btn, tw:m-1), so nothing
- *   clashes with spectre's .btn, .menu, .modal, .m-1, .text-* while both are loaded.
- * - No Tailwind preflight and no daisyUI root styles yet: spectre's normalize/base still style the page.
- * - Layer order: spectre (index.scss wraps it in @layer spectre) sits below daisyUI components and
- *   Tailwind utilities, so a ported element is not overridden by a leftover spectre rule.
+ * - Every Tailwind utility and daisyUI class still carries the "tw:" prefix (tw:btn, tw:m-1); the next
+ *   step drops it.
  * - Theme packs (useSettings.ts loadTheme) are inserted twice: unlayered, so their normal rules beat
- *   every layer, and inside "themepack", the first layer, so their !important rules beat spectre's
- *   (for !important the layer order is reversed and any layer beats unlayered).
- * - This file must be imported before the SCSS (src/index.jsx): the minifier drops this statement and
- *   keeps the order only by first appearance.
- * The last step of #31 removes spectre, turns preflight on and drops the prefix.
+ *   every layer, and inside "themepack", the first layer, so their !important rules win too (for
+ *   !important the layer order is reversed). Goes with the theme packs in step 8.
+ * - This file is imported first in src/index.jsx.
  */
-@layer themepack, theme, base, spectre, components, utilities;
+@layer themepack, theme, base, components, utilities;
 
 @import "tailwindcss/theme.css" layer(theme) prefix(tw);
+@import "tailwindcss/preflight.css" layer(base);
 @import "tailwindcss/utilities.css" layer(utilities) prefix(tw);
 
-/* spectre's breakpoints, in px so they do not move when the root font changes. spectre is desktop-first
-   ("col-md-8" = width <= 840px), so ported grid classes use the max-* variants: "tw:max-md:w-8/12"
-   = width < 841px. Tailwind's own rem breakpoints are dropped. */
+/* spectre's breakpoints, in px. The grid ported from spectre is desktop-first ("col-md-8" = width <=
+   840px), so it uses the max-* variants: "tw:max-md:w-8/12" = width < 841px. Tailwind's own
+   breakpoints are dropped. */
 @theme {
     --breakpoint-*: initial;
     --breakpoint-xs: 481px;
@@ -31,8 +28,8 @@
 }
 
 /* Phone layout: a narrow screen (spectre's 480px) or the "Force mobile view" setting, which puts
-   "mobile-view" on #app (useSettings.ts). Replaces the hide-low/show-low classes:
-   hide-low = "tw:mobile:hidden", show-low = "tw:hidden tw:mobile:block". */
+   "mobile-view" on #app (useSettings.ts): hide on phones = "tw:mobile:hidden", phones only =
+   "tw:hidden tw:mobile:block". */
 @custom-variant mobile {
     @media (width < 481px) {
         @slot;
@@ -44,19 +41,13 @@
 
 @plugin "daisyui" {
     themes: false;
-    exclude: rootcolor, rootscrollgutter, rootscrolllock, scrollbar;
     logs: false;
 }
 
-/* The built-in light theme with the WebUI's colours (src/style/_variables.scss) */
+/* The built-in light theme with the WebUI's colours (spectre's, kept from before #31) */
 @plugin "daisyui/theme" {
     name: "light";
     default: true;
-    /* spectre sets the root font size to 20px (daisyUI expects 16px). 0.2rem = daisyUI's default 4px, so
-       buttons and fields keep daisyUI's heights (md 40px, sm 32px, xs 24px). Back to 0.25rem when
-       spectre goes (step 9). Text and padding in rem are still 25% larger until then. */
-    --size-field: 0.2rem;
-    --size-selector: 0.2rem;
     --color-primary: #005b96;
     --color-primary-content: #fff;
     --color-base-content: #3b4351;
@@ -65,4 +56,197 @@
     /* #e60000 (spectre's error hover border), not #ff0000: white text on it reaches 4.8:1 contrast */
     --color-error: #e60000;
     --color-error-content: #fff;
+}
+
+@layer base {
+    /* The app fills the window and scrolls inside #main; no text selection outside fields and the
+       terminal (Panels/Terminal.tsx sets tw:select-text) */
+    html,
+    body {
+        height: 100dvh;
+        overflow-y: hidden;
+        user-select: none;
+    }
+
+    /* Icons sit in the text line, as before preflight (which makes img and svg display:block, so a
+       button's icon would stack above its label) */
+    img,
+    svg {
+        display: inline;
+        vertical-align: baseline;
+    }
+
+    /* Links and headings as spectre styled them (preflight resets both) */
+    a {
+        color: var(--color-primary);
+    }
+    a:focus-visible,
+    a:hover {
+        text-decoration: underline;
+    }
+    a label {
+        cursor: pointer;
+    }
+    h1,
+    h2,
+    h3,
+    h4,
+    h5,
+    h6 {
+        font-weight: 500;
+        line-height: 1.2;
+        margin-bottom: 0.5em;
+    }
+    h1 {
+        font-size: 2.5rem;
+    }
+    h2 {
+        font-size: 2rem;
+    }
+    h3 {
+        font-size: 1.75rem;
+    }
+    h4 {
+        font-size: 1.5rem;
+    }
+    h5 {
+        font-size: 1.25rem;
+    }
+    h6 {
+        font-size: 1rem;
+    }
+
+    /* Text blocks as spectre spaced them (About page, modals, release notes). Menu lists carry
+       tw:list-none and keep preflight's bare list */
+    p {
+        margin-bottom: 1.5rem;
+    }
+    :where(ul, ol):not(.tw\:list-none) {
+        margin: 1rem 0 1rem 1rem;
+        list-style-position: inside;
+    }
+    ul:not(.tw\:list-none) {
+        list-style-type: disc;
+    }
+    ol:not(.tw\:list-none) {
+        list-style-type: decimal;
+    }
+    :where(ul, ol):not(.tw\:list-none) > li {
+        margin-top: 0.5rem;
+    }
+    code {
+        font-size: 85%;
+        padding: 0.125rem 0.25rem;
+        border-radius: var(--radius-field);
+        background-color: var(--color-base-200);
+    }
+
+    /* Field groups (Controls/FieldGroup.tsx, the panels' fieldsets): spectre's spacing, which the
+       content's negative top margin (-20px, onto the legend line) relies on */
+    fieldset {
+        margin-bottom: 1rem;
+    }
+    legend {
+        font-size: 1.125rem;
+        font-weight: 500;
+        margin-bottom: 1rem;
+    }
+
+    /* Range inputs move only by their thumb, so a swipe over a slider scrolls the page */
+    input[type="range"] {
+        pointer-events: none;
+        cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+        pointer-events: auto;
+        cursor: pointer;
+    }
+    input[type="range"]::-moz-range-thumb {
+        pointer-events: auto;
+        cursor: pointer;
+    }
+}
+
+@layer components {
+    /* Body of each extension frame (ExtraContent/extraContentItem.tsx adds it; this CSS is copied
+       into the frame) */
+    .body-extension {
+        overflow-y: auto !important;
+    }
+
+    /* Classes extensions/click2go adds to its own buttons */
+    .feather-icon-container label {
+        vertical-align: top;
+        margin-left: 0.25rem;
+    }
+    .insensitive {
+        pointer-events: none;
+    }
+    .text-straigth {
+        overflow: hidden;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+    }
+
+    /* Dashboard panels: no text selection (panel-dashboard is the hook on each panel shell) */
+    .panel-dashboard {
+        user-select: none;
+    }
+
+    /* A tooltip's icon does not take the pointer, so the tooltip shows over it */
+    .tw\:tooltip > svg,
+    .tw\:tooltip > span {
+        pointer-events: none;
+    }
+
+    /* Field state (areas/index.tsx and Fields/FormGroup.tsx set these classes on the field group):
+       icons and labels take the state colour; the daisyUI input wrapper (<label class="tw:input">)
+       keeps its normal text */
+    .has-modification svg,
+    .has-modification label:not(.tw\:input) {
+        color: var(--color-warning);
+    }
+    .has-error svg {
+        color: var(--color-error);
+    }
+    .has-success svg {
+        color: var(--color-success);
+    }
+
+    /* Active top-navbar link (Navbar/index.tsx keeps "active" on it); a tinted background on phones.
+       !important as before: daisyUI's button colours sit in a later layer */
+    section .active,
+    li .active {
+        color: var(--color-primary) !important;
+        font-weight: 700;
+    }
+    @media (width < 481px) {
+        section .active,
+        li .active {
+            background-color: rgb(100 100 100 / 0.1) !important;
+        }
+    }
+    .mobile-view section .active,
+    .mobile-view li .active {
+        background-color: color-mix(in oklab, var(--color-primary) 10%, transparent) !important;
+    }
+}
+
+/* Files panel: the dashed border that runs round the drop zone while a file is dragged over it
+   (Panels/Files.tsx) */
+@keyframes border-dance {
+    0% {
+        background-position:
+            0 0,
+            100% 100%,
+            0 100%,
+            100% 0;
+    }
+    100% {
+        background-position:
+            100% 0,
+            0 100%,
+            0 0,
+            100% 100%;
+    }
 }
