@@ -16,6 +16,7 @@ import {
     isError,
     isGcodeParameter,
     isMessage,
+    isReset,
     isStatus,
 } from "./filters"
 
@@ -111,6 +112,24 @@ describe("messages, errors and alarms", () => {
         expect(isAlarm(line)).toBe(false)
         expect(isMessage(line)).toBe(true)
         expect(getMessage(line)).toBe("INFO: ALARM: Soft Limit")
+    })
+})
+
+describe("isReset", () => {
+    it("recognises FluidNC's startup greeting", () => {
+        // Real line from FluidNC v4.1.1 (default $Start/Message)
+        expect(isReset("Grbl 4.1 [FluidNC v4.1.1 (main-5ab6bc50) (linux-capture) '$' for help]")).toBe(true)
+        expect(isReset("Grbl 4.1 [FluidNC v4.1.1 (wifi) '$' for help]")).toBe(true)
+    })
+
+    it("still recognises the classic Grbl greeting", () => {
+        expect(isReset("Grbl 1.1h ['$' for help]")).toBe(true)
+    })
+
+    it("does not fire on messages that mention Grbl or help", () => {
+        expect(isReset("[MSG:INFO: FluidNC v4.1.1 (main-5ab6bc50) https://github.com/bdring/FluidNC.git]")).toBe(false)
+        expect(isReset("[MSG:INFO: Grbl 4.1 compatible ['$' for help]]")).toBe(false)
+        expect(isReset("ok")).toBe(false)
     })
 })
 
