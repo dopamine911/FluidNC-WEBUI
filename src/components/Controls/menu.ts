@@ -9,7 +9,7 @@
 */
 
 const menuListClass =
-    "tw:dropdown-content tw:z-300 tw:w-52 tw:max-h-[50vh] tw:overflow-y-auto tw:list-none tw:mx-0 tw:mb-0 tw:mt-1 tw:p-2 tw:bg-base-100 tw:rounded-box tw:shadow-sm"
+    "tw:dropdown-content tw:z-300 tw:w-52 tw:max-h-[70vh] tw:overflow-y-auto tw:list-none tw:mx-0 tw:mb-0 tw:mt-1 tw:p-2 tw:bg-base-100 tw:rounded-box tw:shadow-sm"
 const menuItemClass =
     "tw:flex tw:items-center tw:justify-between tw:gap-2 tw:px-3 tw:py-1.5 tw:rounded-field tw:cursor-pointer tw:hover:bg-base-200"
 const menuDividerClass = "tw:my-1 tw:border-t tw:border-base-300"
