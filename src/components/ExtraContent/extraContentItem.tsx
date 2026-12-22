@@ -428,13 +428,13 @@ const ExtraContentItem = ({
         () => (
             <div class="m-2 image-button-bar">
                 {(type === "camera" || type === "image") && (
-                    <ButtonImg m1 tooltip data-tooltip={T("S186")} icon={<Aperture />} onclick={captureImage} />
+                    <ButtonImg m1 tooltip data-tip={T("S186")} icon={<Aperture />} onclick={captureImage} />
                 )}
                 {Number(refreshtime) > 0 && (type === "camera" || type === "image") && (
                     <ButtonImg
                         m1
                         tooltip
-                        data-tooltip={isPaused ? T("S185") : T("S184")}
+                        data-tip={isPaused ? T("S185") : T("S184")}
                         icon={isPaused ? <Play /> : <Pause />}
                         onclick={togglePause}
                     />

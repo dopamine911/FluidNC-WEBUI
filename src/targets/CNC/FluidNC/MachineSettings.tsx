@@ -65,7 +65,7 @@ const MachineSettingField: FunctionalComponent<MachineSettingFieldProps> = ({
             icon={<Send />}
             label={T("S81")}
             tooltip
-            data-tooltip={T("S82")}
+            data-tip={T("S82")}
             onClick={() => {
                 useUiContextFn.haptic()
                 sendCommand(element, setvalidation)
@@ -196,7 +196,7 @@ const MachineSettings = () => {
                             icon={<XCircle />}
                             label={T("S28")}
                             tooltip
-                            data-tooltip={T("S28")}
+                            data-tip={T("S28")}
                             onClick={onCancel}
                         />
                     </Fragment>
@@ -231,7 +231,7 @@ const MachineSettings = () => {
                             icon={<RefreshCcw />}
                             label={T("S50")}
                             tooltip
-                            data-tooltip={T("S23")}
+                            data-tip={T("S23")}
                             onClick={onRefresh}
                         />
                     </div>

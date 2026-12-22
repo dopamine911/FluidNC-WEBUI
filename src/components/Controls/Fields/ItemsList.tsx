@@ -212,10 +212,10 @@ const ItemControl: FunctionalComponent<ItemControlProps> = ({
                     {((index > 0 && completeList.length > 1) || (index == 0 && completeList.length > 1)) && sorted && (
                         <div class="item-list-move">
                             {index > 0 && completeList.length > 1 && (
-                                <ButtonImg m1 tooltip data-tooltip={T("S38")} icon={<ArrowUp />} onClick={upItem} />
+                                <ButtonImg m1 tooltip data-tip={T("S38")} icon={<ArrowUp />} onClick={upItem} />
                             )}
                             {completeList.length != 1 && index < completeList.length - 1 && (
-                                <ButtonImg m1 tooltip data-tooltip={T("S39")} icon={<ArrowDown />} onClick={downItem} />
+                                <ButtonImg m1 tooltip data-tip={T("S39")} icon={<ArrowDown />} onClick={downItem} />
                             )}
                         </div>
                     )}
@@ -225,7 +225,7 @@ const ItemControl: FunctionalComponent<ItemControlProps> = ({
                             <ButtonImg
                                 m2
                                 tooltip
-                                data-tooltip={T("S94")}
+                                data-tip={T("S94")}
                                 style={colorStyle}
                                 label={labelBtn}
                                 icon={controlIcon}
@@ -241,7 +241,7 @@ const ItemControl: FunctionalComponent<ItemControlProps> = ({
                     </div>
 
                     {!(fixed || nodelete) && (
-                        <ButtonImg m2 tooltip data-tooltip={T("S37")} icon={<Trash2 />} onClick={removeItem} />
+                        <ButtonImg m2 tooltip data-tip={T("S37")} icon={<Trash2 />} onClick={removeItem} />
                     )}
                 </div>
             )}
@@ -251,7 +251,7 @@ const ItemControl: FunctionalComponent<ItemControlProps> = ({
                         <ButtonImg
                             sm
                             tooltip
-                            data-tooltip={T("S95")}
+                            data-tip={T("S95")}
                             icon={<Minimize2 />}
                             onClick={(e: TargetedMouseEvent<HTMLButtonElement>) => {
                                 useUiContextFn.haptic()
@@ -262,14 +262,14 @@ const ItemControl: FunctionalComponent<ItemControlProps> = ({
                         />
                         <div>
                             {index > 0 && completeList.length > 1 && sorted && (
-                                <ButtonImg m1 tooltip data-tooltip={T("S38")} icon={<ArrowUp />} onClick={upItem} />
+                                <ButtonImg m1 tooltip data-tip={T("S38")} icon={<ArrowUp />} onClick={upItem} />
                             )}
                             {completeList.length != 1 && sorted && index < completeList.length - 1 && (
-                                <ButtonImg m1 tooltip data-tooltip={T("S39")} icon={<ArrowDown />} onClick={downItem} />
+                                <ButtonImg m1 tooltip data-tip={T("S39")} icon={<ArrowDown />} onClick={downItem} />
                             )}
 
                             {!nodelete && (
-                                <ButtonImg m2 tooltip data-tooltip={T("S37")} icon={<Trash2 />} onClick={removeItem} />
+                                <ButtonImg m2 tooltip data-tip={T("S37")} icon={<Trash2 />} onClick={removeItem} />
                             )}
                         </div>
                     </div>
@@ -351,7 +351,7 @@ const ItemsList: FunctionalComponent<ItemsListProps> = ({
                         m2
                         label={id == "macros" ? T("S128") : id == "pollingcmds" ? T("S207") : T("S156")}
                         tooltip
-                        data-tooltip={id == "macros" ? T("S128") : id == "pollingcmds" ? T("S207") : T("S156")}
+                        data-tip={id == "macros" ? T("S128") : id == "pollingcmds" ? T("S207") : T("S156")}
                         icon={<Plus />}
                         onClick={addItem}
                     />

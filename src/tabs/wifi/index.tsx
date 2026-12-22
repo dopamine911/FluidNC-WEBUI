@@ -857,7 +857,7 @@ const WifiTab = () => {
                     <ButtonImg
                         m2
                         tooltip
-                        data-tooltip={T("S62")}
+                        data-tip={T("S62")}
                         label={T("S61")}
                         icon={<Save />}
                         disabled={isSaving}

@@ -201,7 +201,7 @@ const FilesPanel: FunctionalComponent = () => {
                                             icon={<XCircle />}
                                             label={T("S28")}
                                             btooltip
-                                            data-tooltip={T("S28")}
+                                            data-tip={T("S28")}
                                             onClick={actions.onCancel}
                                         />
                                     </div>
@@ -257,7 +257,7 @@ const FilesPanel: FunctionalComponent = () => {
                                                                 <ButtonImg
                                                                     m1
                                                                     ltooltip
-                                                                    data-tooltip={T("S74")}
+                                                                    data-tip={T("S74")}
                                                                     icon={<Play />}
                                                                     onClick={(
                                                                         e: TargetedMouseEvent<HTMLButtonElement>
@@ -291,7 +291,7 @@ const FilesPanel: FunctionalComponent = () => {
                                                         <ButtonImg
                                                             m1
                                                             ltooltip
-                                                            data-tooltip={line.size == -1 ? T("S101") : T("S100")}
+                                                            data-tip={line.size == -1 ? T("S101") : T("S100")}
                                                             icon={<Trash2 />}
                                                             onClick={(e: TargetedMouseEvent<HTMLButtonElement>) => {
                                                                 useUiContextFn.haptic()

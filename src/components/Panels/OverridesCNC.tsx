@@ -52,8 +52,8 @@ const OverridesControls: FunctionalComponent = () => {
                             return (
                                 <div
                                     key={element.id}
-                                    class="extra-control mt-1 tooltip tooltip-bottom"
-                                    data-tooltip={T(element.tooltip)}>
+                                    class="extra-control mt-1 tw:tooltip tw:tooltip-bottom tw:flex tw:flex-col tw:items-center"
+                                    data-tip={T(element.tooltip)}>
                                     <div class="extra-control-header">{T(element.label)}</div>
 
                                     <div class="extra-control-value">{overrides[element.id]}%</div>
@@ -194,11 +194,11 @@ const OverridesPanel: FunctionalComponent = () => {
                                                 mt1
                                                 className={
                                                     item.buttons.length / 2 > index
-                                                        ? "tooltip tooltip-right"
-                                                        : "tooltip tooltip-left"
+                                                        ? "tw:tooltip tw:tooltip-right"
+                                                        : "tw:tooltip tw:tooltip-left"
                                                 }
                                                 label={T(button.label)}
-                                                data-tooltip={T(button.tooltip)}
+                                                data-tip={T(button.tooltip)}
                                                 onClick={(e: TargetedMouseEvent<HTMLButtonElement>) => {
                                                     useUiContextFn.haptic()
                                                     e.currentTarget.blur()

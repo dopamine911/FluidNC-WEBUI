@@ -397,8 +397,8 @@ a label {
     margin-left: 0.25rem;
 }
 
-.tooltip > svg,
-.tooltip > span {
+.tw\:tooltip > svg,
+.tw\:tooltip > span {
     pointer-events: none;
 }
 .has-modification svg {

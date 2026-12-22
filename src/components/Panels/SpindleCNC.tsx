@@ -85,8 +85,8 @@ const SpindleControls: FunctionalComponent = () => {
                             return (
                                 <div
                                     key={element.id}
-                                    class="extra-control mt-1 tooltip tooltip-bottom"
-                                    data-tooltip={T(element.label)}>
+                                    class="extra-control mt-1 tw:tooltip tw:tooltip-bottom tw:flex tw:flex-col tw:items-center"
+                                    data-tip={T(element.label)}>
                                     <div class="extra-control-header">{T(element.label)}</div>
 
                                     <div class="extra-control-value">{displayVal}</div>
@@ -295,12 +295,12 @@ const SpindlePanel: FunctionalComponent = () => {
                                 if (!button.depend[index].states.includes(status.state || "")) return null
                             }
                         }
-                        let classname = "tooltip"
+                        let classname = "tw:tooltip"
                         if (!item.tooltipclassic) {
                             if (item.buttons.length / 2 > index) {
-                                classname += " tooltip-right"
+                                classname += " tw:tooltip-right"
                             } else {
-                                classname += " tooltip-left"
+                                classname += " tw:tooltip-left"
                             }
                         }
                         if (states && button.mode && states[button.mode]) {
@@ -323,7 +323,7 @@ const SpindlePanel: FunctionalComponent = () => {
                                 icon={button.icon}
                                 className={classname}
                                 iconRight={button.iconRight}
-                                data-tooltip={T(button.tooltip)}
+                                data-tip={T(button.tooltip)}
                                 onClick={(e: TargetedMouseEvent<HTMLButtonElement>) => {
                                     useUiContextFn.haptic()
                                     e.currentTarget.blur()

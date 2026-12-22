@@ -326,10 +326,10 @@ const Dashboard: FunctionalComponent = (): JSX.Element => {
                     <div class="tw:dropdown">
                         {/* "dropdown-toggle" is a hook for disableNode (Helpers/components.tsx) */}
                         <span
-                            class="dropdown-toggle tw:btn tooltip tooltip-right m-1"
+                            class="dropdown-toggle tw:btn tw:tooltip tw:tooltip-right m-1"
                             tabIndex={0}
                             style="z-index: 1000"
-                            data-tooltip={T("S187")}
+                            data-tip={T("S187")}
                             onClick={() => {
                                 useUiContextFn.haptic()
                             }}>

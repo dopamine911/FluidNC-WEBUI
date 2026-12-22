@@ -58,7 +58,7 @@ const WifiStats: FunctionalComponent<WifiStatsProps> = ({ stats, onRefresh }) =>
                                         <ButtonImg
                                             tooltip
                                             className="px-2"
-                                            data-tooltip={T("S23")}
+                                            data-tip={T("S23")}
                                             icon={<RefreshCw />}
                                             onClick={(e: TargetedMouseEvent<HTMLButtonElement>) => {
                                                 useUiContextFn.haptic()
