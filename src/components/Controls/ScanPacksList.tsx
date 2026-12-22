@@ -132,6 +132,7 @@ const ScanPacksList = ({ id, setValue, refreshfn }: ScanPacksListProps) => {
                                         </td>
                                     </tr>
                                 )
+                            return null
                         })}
                     </tbody>
                 </table>

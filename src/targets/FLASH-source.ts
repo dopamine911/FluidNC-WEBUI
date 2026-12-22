@@ -19,7 +19,7 @@
 */
 import { sortedFilesList, formatStatus } from "../components/Helpers"
 import { useSettingsContextFn, useUiContextFn } from "../contexts"
-import { UrlCommand } from "../types/files.types"
+import type { UrlCommand } from "../types/files.types"
 
 const capabilities = {
     Process: (): boolean => false,

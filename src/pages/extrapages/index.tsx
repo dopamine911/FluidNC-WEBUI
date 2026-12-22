@@ -17,7 +17,7 @@
  License along with This code; if not, write to the Free Software
  Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 */
-import { FunctionalComponent, JSX } from "preact"
+import type { FunctionalComponent, JSX } from "preact"
 import { ExtraContent } from "../../components/ExtraContent"
 
 interface ExtraPageProps {

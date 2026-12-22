@@ -20,7 +20,7 @@
 import { FLASH } from "../../FLASH-source"
 import { DIRECTSD } from "./DIRECTSD-source"
 import { useSettingsContextFn, useUiContextFn } from "../../../contexts"
-import { FileCommand, FilesModule, SupportedFileType } from "../../../types/files.types"
+import type { FileCommand, FilesModule, SupportedFileType } from "../../../types/files.types"
 
 //List of supported files systems
 const supportedFileSystems: SupportedFileType[] = [

@@ -18,7 +18,8 @@
  Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 */
 
-import { FunctionalComponent, Fragment } from "preact"
+import type { FunctionalComponent } from "preact"
+import { Fragment } from "preact"
 import { useState, useEffect, useRef } from "preact/hooks"
 import { T } from "../../components/Translations"
 import { useFilesManager, fileSizeString, getCurrentPath, setFileRef } from "../../hooks/useFilesManager"

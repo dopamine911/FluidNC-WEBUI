@@ -17,7 +17,7 @@
  Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 */
 
-import { FunctionalComponent, TargetedMouseEvent, TargetedKeyboardEvent, TargetedEvent, JSX } from "preact"
+import type { FunctionalComponent, TargetedMouseEvent, TargetedKeyboardEvent, TargetedEvent, JSX } from "preact"
 import { useRef, useState, useEffect } from "preact/hooks"
 import { Eye, EyeOff, Search, ChevronDown, HelpCircle, XCircle } from "preact-feather"
 import { ButtonImg } from "../../Controls"

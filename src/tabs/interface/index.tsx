@@ -17,7 +17,8 @@
  License along with This code; if not, write to the Free Software
  Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 */
-import { Fragment, FunctionalComponent, TargetedMouseEvent, JSX } from "preact"
+import type { FunctionalComponent, TargetedMouseEvent, JSX } from "preact"
+import { Fragment } from "preact"
 import { useState, useRef } from "preact/hooks"
 import { useSettingsContext, useSettingsContextFn, useUiContextFn, useToastsContext } from "../../contexts"
 import { ButtonImg, Loading } from "../../components/Controls"
@@ -26,8 +27,10 @@ import { espHttpURL, uiBase, uiURL, checkDependencies } from "../../components/H
 import { T } from "../../components/Translations"
 import { RefreshCcw, Save, ExternalLink, Flag, Download } from "preact-feather"
 import { Field, FieldGroup } from "../../components/Controls"
-import { exportPreferences, exportPreferencesSection, ExportPreferences, InterfaceSettingsData } from "./exportHelper"
-import { importPreferencesSection, formatPreferences, ImportPreferencesResult } from "./importHelper"
+import type { ExportPreferences, InterfaceSettingsData } from "./exportHelper"
+import { exportPreferences, exportPreferencesSection } from "./exportHelper"
+import type { ImportPreferencesResult } from "./importHelper"
+import { importPreferencesSection, formatPreferences } from "./importHelper"
 
 // Option for select fields
 interface SelectOption {
@@ -103,6 +106,7 @@ const generateValidationGlobal = (
             keysRefs.forEach((list) => {
                 let keysmap = list.ref.find((element: any) => {
                     if (element.id == list.entry) return true
+                    return false
                 })
                 if (keysmap) {
                     let counter = 0
@@ -519,6 +523,7 @@ const InterfaceTab = () => {
                                                                 />
                                                             )
                                                         }
+                                                        return null
                                                     })}
                                                     <div class="m-1" />
                                                 </div>

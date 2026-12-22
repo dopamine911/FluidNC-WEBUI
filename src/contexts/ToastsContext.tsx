@@ -1,4 +1,5 @@
-import { createContext, FunctionalComponent, ComponentChildren, JSX } from "preact"
+import type { FunctionalComponent, ComponentChildren, JSX } from "preact"
+import { createContext } from "preact"
 import { useContext, useState, useRef, useCallback, useMemo } from "preact/hooks"
 import { generateUID, removeEntriesByIDs } from "../components/Helpers"
 

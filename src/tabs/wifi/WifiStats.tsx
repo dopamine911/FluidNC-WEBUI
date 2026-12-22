@@ -18,7 +18,8 @@
  Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 */
 
-import { FunctionalComponent, Fragment, TargetedMouseEvent } from "preact"
+import type { FunctionalComponent, TargetedMouseEvent } from "preact"
+import { Fragment } from "preact"
 import { ButtonImg } from "../../components/Controls"
 import { RefreshCw } from "preact-feather"
 import { useUiContextFn } from "../../contexts"

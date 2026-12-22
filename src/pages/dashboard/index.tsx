@@ -17,7 +17,8 @@
  License along with This code; if not, write to the Free Software
  Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 */
-import { Fragment, FunctionalComponent, JSX } from "preact"
+import type { FunctionalComponent, JSX } from "preact"
+import { Fragment } from "preact"
 import { useEffect, useState, useRef } from "preact/hooks"
 import { useUiContext, useUiContextFn, useModalsContext } from "../../contexts"
 import { T } from "../../components/Translations"

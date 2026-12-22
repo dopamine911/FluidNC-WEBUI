@@ -15,7 +15,7 @@
  License along with This code; if not, write to the Free Software
  Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 */
-import { TargetedMouseEvent } from "preact"
+import type { TargetedMouseEvent } from "preact"
 import { HelpCircle } from "preact-feather"
 import { useUiContextFn } from "../../contexts"
 import type { ModalsContextValue } from "../../contexts/ModalsContext"

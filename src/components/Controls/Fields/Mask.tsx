@@ -17,11 +17,12 @@
  Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 */
 
-import { FunctionalComponent, JSX } from "preact"
+import type { FunctionalComponent, JSX } from "preact"
 import { useEffect, useState } from "preact/hooks"
 import { Flag } from "preact-feather"
 import { useSettingsContext } from "../../../contexts"
-import { generateDependIds, checkDependencies, BitsArray, BitsArrayType } from "../../Helpers"
+import type { BitsArrayType } from "../../Helpers"
+import { generateDependIds, checkDependencies, BitsArray } from "../../Helpers"
 
 import Boolean from "./Boolean"
 import FormGroup from "./FormGroup"

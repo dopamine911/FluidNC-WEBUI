@@ -18,7 +18,7 @@
  License along with This code; if not, write to the Free Software
  Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 */
-import { FunctionalComponent, JSX } from "preact"
+import type { FunctionalComponent, JSX } from "preact"
 import { Router } from "../../components/Router"
 import { WifiTab } from "../../tabs/wifi"
 import { FeaturesTab } from "../../tabs/features"

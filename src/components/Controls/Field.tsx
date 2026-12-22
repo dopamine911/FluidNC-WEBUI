@@ -17,7 +17,8 @@ Field.tsx - ESP3D WebUI component file
  Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 */
 
-import { Fragment, FunctionalComponent } from "preact"
+import type { FunctionalComponent } from "preact"
+import { Fragment } from "preact"
 import { FormGroup, Input, Select, Boolean, PickUp, ItemsList, IconSelect, LabelCtrl, Slider, Mask } from "./Fields"
 
 interface FieldProps {

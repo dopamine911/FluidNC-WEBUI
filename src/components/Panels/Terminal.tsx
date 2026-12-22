@@ -16,7 +16,8 @@
  Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 */
 
-import { TargetedKeyboardEvent, TargetedEvent, type FunctionalComponent, type VNode } from "preact"
+import type { TargetedKeyboardEvent, TargetedEvent } from "preact"
+import { type FunctionalComponent, type VNode } from "preact"
 import { useEffect, useRef, useState, useMemo } from "preact/hooks"
 import { T } from "../Translations"
 import { Terminal, Send, CheckCircle, Circle, PauseCircle, ChevronLeft, ChevronRight } from "preact-feather"

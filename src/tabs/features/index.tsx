@@ -17,7 +17,8 @@
  License along with This code; if not, write to the Free Software
  Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 */
-import { Fragment, FunctionalComponent, TargetedMouseEvent, JSX } from "preact"
+import type { FunctionalComponent, TargetedMouseEvent, JSX } from "preact"
+import { Fragment } from "preact"
 import { useEffect, useState, useRef } from "preact/hooks"
 import { ButtonImg, Loading, Progress } from "../../components/Controls"
 import { useHttpQueue, useTargetCommands } from "../../hooks"
@@ -31,7 +32,7 @@ import { formatStructure } from "./formatHelper"
 import { exportFeatures } from "./exportHelper"
 import { importFeatures } from "./importHelper"
 import { restartdelay, useTargetContextFn } from "../../targets"
-import { ImportResult } from "./importHelper"
+import type { ImportResult } from "./importHelper"
 import type {
     RawSettingItem,
     SettingFieldProps,

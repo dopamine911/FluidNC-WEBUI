@@ -1,4 +1,4 @@
-import { FunctionalComponent, JSX } from "preact"
+import type { FunctionalComponent, JSX } from "preact"
 import { useEffect, useState, useRef } from "preact/hooks"
 import { ButtonImg, Loading, CenterLeft, Progress } from "../../components/Controls"
 import { useHttpQueue, useTargetCommands } from "../../hooks"
@@ -913,6 +913,7 @@ const About: FunctionalComponent = (): JSX.Element => {
                                             <span class="text-dark">{valueTranslated(value)}</span>
                                         </li>
                                     )
+                                return null
                             })}
                         </ul>
                     </CenterLeft>

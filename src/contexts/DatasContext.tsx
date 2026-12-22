@@ -16,7 +16,8 @@
  License along with This code; if not, write to the Free Software
  Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 */
-import { createContext, FunctionalComponent } from "preact"
+import type { FunctionalComponent } from "preact"
+import { createContext } from "preact"
 import { useRef, useContext, useState, useCallback, useMemo } from "preact/hooks"
 import { limitArr, useStoredState } from "../components/Helpers"
 

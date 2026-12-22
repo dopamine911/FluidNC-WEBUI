@@ -1,4 +1,4 @@
-import { ComponentChildren, TargetedMouseEvent } from "preact"
+import type { ComponentChildren, TargetedMouseEvent } from "preact"
 import { ChevronDown } from "preact-feather"
 import { useUiContextFn } from "../../contexts"
 

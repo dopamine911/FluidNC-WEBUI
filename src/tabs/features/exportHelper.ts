@@ -19,7 +19,7 @@ exportHelper.ts - ESP3D WebUI helper file
  Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 */
 
-import { FeaturesStructure } from "./formatHelper"
+import type { FeaturesStructure } from "./formatHelper"
 
 // Navigator extension for IE10+ compatibility
 interface NavigatorWithMsSave extends Navigator {
