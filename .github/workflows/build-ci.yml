@@ -16,6 +16,8 @@ jobs:
               run: npm ci
             - name: Format, lint and type check
               run: npx vp check
+            - name: No unchecked index reads in fixed folders (#16)
+              run: npm run check:indexed
             - name: Test
               run: npx vp test run
             - name: Build

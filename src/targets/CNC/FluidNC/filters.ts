@@ -28,7 +28,12 @@ let mpos: string[] = []
 let wcos: string[] = ["0", "0", "0"]
 
 // A named group that is not optional in its pattern always holds a string once exec() matched.
-const group = (match: RegExpExecArray, name: string): string => match.groups![name]!
+// Throws if a pattern is changed to make the group optional (TypeScript cannot see that).
+const group = (match: RegExpExecArray, name: string): string => {
+    const value = match.groups?.[name]
+    if (value === undefined) throw new Error(`regex group "${name}" did not match`)
+    return value
+}
 
 // Decimal places of a reported coordinate: "12.345" → 3, "12" → 0 (used to throw, losing the whole report).
 const decimals = (value: string | undefined): number => value?.split(".")[1]?.length ?? 0
