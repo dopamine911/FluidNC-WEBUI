@@ -345,7 +345,8 @@
         // Create a button for each button definition
         buttons.forEach(button => {
             const btn = document.createElement("button");
-            btn.classList.add("btn", "m-1", "feather-icon-container");
+            // daisyUI button (#31): the WebUI copies its page CSS (with tw: classes) into this frame
+            btn.classList.add("tw:btn", "tw:m-1", "feather-icon-container");
             const span = document.createElement("span");
             span.classList.add("feather-icon-container");
             span.innerHTML = loadedIcons[button.icon];
