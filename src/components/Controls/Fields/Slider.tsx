@@ -86,7 +86,7 @@ const Slider: FunctionalComponent<SliderProps> = ({
             <div class="slider-ctrl text-center hide-low">
                 <label>{value}%</label>
                 <input
-                    class="slider"
+                    class="tw:range tw:range-primary tw:range-sm"
                     id={id}
                     value={value}
                     onInput={onInput}
@@ -105,20 +105,22 @@ const Slider: FunctionalComponent<SliderProps> = ({
                     }}
                 />
             </div>
-            <Input
-                id={id}
-                label={label}
-                validation={validation}
-                depend={depend}
-                setValue={setValue}
-                append={append}
-                value={value}
-                type="number"
-                inline={inline}
-                disabled={disabled}
-                {...rest}
-                class="show-low form-input text-center"
-            />
+            {/* show-low stays off the daisyUI input itself: daisyUI's display would beat spectre's .show-low */}
+            <div class="show-low text-center">
+                <Input
+                    id={id}
+                    label={label}
+                    validation={validation}
+                    depend={depend}
+                    setValue={setValue}
+                    append={append}
+                    value={value}
+                    type="number"
+                    inline={inline}
+                    disabled={disabled}
+                    {...rest}
+                />
+            </div>
         </Fragment>
     )
 }

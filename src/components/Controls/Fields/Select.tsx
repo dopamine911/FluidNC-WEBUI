@@ -23,6 +23,7 @@ import { useSettingsContext, useUiContextFn } from "../../../contexts"
 import { T } from "../../Translations"
 import { generateDependIds, checkDependencies } from "../../Helpers"
 import type { DependencyCondition } from "../../../types/dependencies.types"
+import { controlState } from "./state"
 
 interface OptionProps {
     label: string
@@ -100,7 +101,8 @@ const Select: FunctionalComponent<SelectProps> = ({
     })
     useEffect(() => {
         let visible = checkDependencies(depend, interfaceSettings.current.settings, connectionSettings.current)
-        if (document.getElementById(id)) document.getElementById(id)!.style.display = visible ? "block" : "none"
+        // "" (not "block") when visible: keeps the select's own display
+        if (document.getElementById(id)) document.getElementById(id)!.style.display = visible ? "" : "none"
         if (document.getElementById(`group-${id}`))
             document.getElementById(`group-${id}`)!.style.display = visible ? "block" : "none"
         if (setValue) setValue(null, true)
@@ -114,7 +116,8 @@ const Select: FunctionalComponent<SelectProps> = ({
     return (
         <div class={`${inline ? "column" : ""} ${help ? "tooltip tooltip-top" : ""}`} data-tooltip={T(help)}>
             <select
-                class={`form-select  ${inline ? "column" : ""}`}
+                // inline (panel rows such as Probe axis + Probe type): content width, smaller start padding
+                class={`tw:select ${controlState} ${inline ? "tw:w-auto tw:ps-2 column" : "tw:w-full"}`}
                 {...props}
                 {...rest}
                 value={value}

@@ -210,28 +210,28 @@ const showFirmwareUpdateModal = ({
                     </div>
 
                     {/* Prerelease toggle */}
-                    <div class="form-group mb-3">
-                        <label class="form-checkbox">
+                    <div class="mb-3">
+                        <label class="tw:inline-flex tw:items-center tw:gap-2 tw:cursor-pointer">
                             <input
                                 type="checkbox"
+                                class="tw:checkbox tw:checkbox-primary tw:checkbox-sm"
                                 onChange={(e) => {
                                     showPrereleases = (e.target as HTMLInputElement).checked
                                     updateReleaseSelector()
                                 }}
                             />
-                            <i class="form-icon"></i>
                             Show pre-release versions
                         </label>
                     </div>
 
                     {/* Release selector */}
                     <div class="mt-3">
-                        <label class="form-label">
+                        <label class="tw:block tw:py-1">
                             <strong>Select version to download:</strong>
                         </label>
                         <select
                             id="firmware-release-selector"
-                            class="form-control"
+                            class="tw:select tw:w-full"
                             onChange={(e) => {
                                 selectedReleaseIndex = parseInt((e.target as HTMLSelectElement).value)
                                 const filteredReleases = getFilteredReleases()

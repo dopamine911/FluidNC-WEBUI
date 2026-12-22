@@ -37,6 +37,7 @@ import { useSettingsContext, useSettingsContextFn } from "../contexts/SettingsCo
 import { useSettings, useHttpQueue, useTargetCommands } from "../hooks"
 import { useEffect } from "preact/hooks"
 import { Field, FieldGroup } from "../components/Controls"
+import { hintClass } from "../components/Controls/Fields/state"
 import { showKeepConnected, showModal } from "../components/Modal"
 import { espHttpURL, deviceURL, uiBase, uiURL, dispatchToExtensions } from "../components/Helpers"
 import { T, baseLangRessource } from "../components/Translations"
@@ -407,7 +408,7 @@ const ContentContainer: FunctionalComponent = () => {
                                 element.classList.add("has-modification")
                                 const newDiv = document.createElement("div")
                                 render(validation.message, newDiv)
-                                newDiv.classList.add("form-input-hint", "text-center")
+                                newDiv.className = `${hintClass} text-center`
                                 element.appendChild(newDiv)
                             } else {
                                 const groupElement = document.getElementById(id_group)
@@ -422,7 +423,7 @@ const ContentContainer: FunctionalComponent = () => {
                                 }
                                 const newDiv = document.createElement("div")
                                 newDiv.innerHTML = T(validation.message)
-                                newDiv.classList.add("form-input-hint", "text-center")
+                                newDiv.className = `${hintClass} text-center`
 
                                 element.appendChild(newDiv)
                             } else {
@@ -536,7 +537,7 @@ const ContentContainer: FunctionalComponent = () => {
                                 {modal_content}
                                 {content.style == "input" && (
                                     <input
-                                        class="form-input"
+                                        class="tw:input tw:w-full"
                                         onInput={(e: TargetedEvent<HTMLInputElement, Event>) => {
                                             inputData = e.currentTarget.value.trim()
                                         }}

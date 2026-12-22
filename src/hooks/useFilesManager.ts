@@ -561,7 +561,7 @@ export function useFilesManager(): [FilesManagerState, FilesManagerActions] {
                 {},
                 h("div", {}, T("S105")),
                 h("input", {
-                    class: "form-input",
+                    class: "tw:input tw:w-full",
                     onInput: (e: Event) => {
                         if (e.target instanceof HTMLInputElement) {
                             name = e.target.value.trim()

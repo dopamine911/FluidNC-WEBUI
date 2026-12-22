@@ -25,6 +25,7 @@ import type { DependencyCondition } from "../../../types/dependencies.types"
 
 import { T } from "./../../Translations"
 import type { Validation } from "./FormGroup"
+import { controlState } from "./state"
 
 /*
  * Local const
@@ -72,7 +73,8 @@ const Boolean: FunctionalComponent<BooleanProps> = ({
 
     useEffect(() => {
         let visible = checkDependencies(depend, interfaceSettings.current.settings, connectionSettings.current)
-        if (document.getElementById(id)) document.getElementById(id)!.style.display = visible ? "block" : "none"
+        // "" (not "block") when visible: daisyUI's toggle needs its own display
+        if (document.getElementById(id)) document.getElementById(id)!.style.display = visible ? "" : "none"
         if (document.getElementById(`group-${id}`))
             document.getElementById(`group-${id}`)!.style.display = visible ? "block" : "none"
     }, [...dependIds])
@@ -82,9 +84,15 @@ const Boolean: FunctionalComponent<BooleanProps> = ({
         if (setValue) setValue(null, true)
     }, [value])
     return (
-        <label class={`form-switch ${help ? "tooltip tooltip-right" : ""}`} data-tooltip={T(help)}>
-            <input type="checkbox" {...inputCheckboxProps} onChange={onChange} />
-            <i class="form-icon" />
+        <label
+            class={`tw:inline-flex tw:items-center tw:gap-2 tw:py-1 tw:cursor-pointer tw:select-none ${help ? "tooltip tooltip-right" : ""}`}
+            data-tooltip={T(help)}>
+            <input
+                type="checkbox"
+                class={`tw:toggle tw:toggle-primary ${controlState}`}
+                {...inputCheckboxProps}
+                onChange={onChange}
+            />
             <span class={inline ? "text-dark" : "d-none"}>{label}</span>
         </label>
     )

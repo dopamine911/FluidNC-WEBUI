@@ -26,8 +26,8 @@ import { createComponent } from "../Helpers"
 const modifiers = {
     // hook: disableNode (Helpers/components.tsx) skips nodes with this class
     donotdisable: "do-not-disable",
-    // inside a spectre input-group (fields, step 3b): square the side that touches the input
-    group: "input-group-btn tw:rounded-s-none",
+    // a button in a field's daisyUI join (Input, Terminal)
+    group: "tw:join-item",
     link: "tw:btn-link",
     primary: "tw:btn-primary",
     error: "tw:btn-error",

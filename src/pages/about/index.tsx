@@ -432,12 +432,12 @@ const About: FunctionalComponent = (): JSX.Element => {
                     </div>
 
                     <div class="mt-3">
-                        <label class="form-label">
+                        <label class="tw:block tw:py-1">
                             <strong>Select version to download:</strong>
                         </label>
                         <select
                             id="release-selector"
-                            class="form-control"
+                            class="tw:select tw:w-full"
                             onChange={(e) => {
                                 selectedReleaseIndex = parseInt((e.target as HTMLSelectElement).value)
                                 const infoBox = document.getElementById("selected-release-info")

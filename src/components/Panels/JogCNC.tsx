@@ -100,6 +100,39 @@ const PositionsControls = ({ onWPosClick }: PositionsControlsProps) => {
     )
 }
 
+interface DistanceSelectorProps {
+    name: string
+    idPrefix: string
+    values: number[]
+    current: number | string
+    onCheck: (e: any, distance: number) => void
+}
+
+// Jog step: daisyUI radio buttons in a vertical join (#31; was spectre-style .flatbtn labels)
+const DistanceSelector = ({ name, idPrefix, values, current, onCheck }: DistanceSelectorProps) => (
+    <div class="jog-distance-selector-container tooltip tooltip-left" data-tooltip={T("CN18")}>
+        <div class="tw:text-xs">mm</div>
+        <div class="tw:join tw:join-vertical">
+            {values.map((value) => (
+                <input
+                    key={value}
+                    type="radio"
+                    class="tw:join-item tw:btn tw:btn-sm tw:px-1"
+                    id={`${idPrefix}${String(value).replace(".", "_")}`}
+                    name={name}
+                    value={String(value)}
+                    aria-label={String(value)}
+                    checked={current == value}
+                    onClick={(e: any) => {
+                        useUiContextFn.haptic()
+                        onCheck(e, value)
+                    }}
+                />
+            ))}
+        </div>
+    </div>
+)
+
 const JogPanel = () => {
     const { modals } = useModalsContext()
     const [currentSelectedAxis, setCurrentSelectedAxis] = useState(currentAxis)
@@ -176,7 +209,7 @@ const JogPanel = () => {
                 <Fragment>
                     <div>{T("CN15")?.replace("$", axisUpper) || `Enter target ${axisUpper} position:`}</div>
                     <input
-                        class="form-input"
+                        class="tw:input tw:w-full"
                         type="number"
                         step="0.01"
                         value={targetValue}
@@ -256,7 +289,7 @@ const JogPanel = () => {
                 <Fragment>
                     <div>{t}</div>
                     <input
-                        class="form-input"
+                        class="tw:input tw:w-full"
                         type="number"
                         step="0.1"
                         value={value}
@@ -480,81 +513,13 @@ const JogPanel = () => {
                             })}
                             {/* XY Distance Selector */}
                             <div class="m-1 p-2 jog-buttons-container">
-                                <div class="btn-group jog-distance-selector-container">
-                                    <div class="jog-distance-selector-header">mm</div>
-                                    <div class="flatbtn tooltip tooltip-left" data-tooltip={T("CN18")}>
-                                        <input
-                                            type="radio"
-                                            id="move_xy_100"
-                                            name="select_distance_xy"
-                                            value="100"
-                                            checked={currentJogDistanceXY == 100}
-                                            onClick={(e: any) => {
-                                                useUiContextFn.haptic()
-                                                onCheckXY(e, 100)
-                                            }}
-                                        />
-                                        <label for="move_xy_100">100</label>
-                                    </div>
-                                    <div class="flatbtn tooltip tooltip-left" data-tooltip={T("CN18")}>
-                                        <input
-                                            type="radio"
-                                            id="move_xy_50"
-                                            name="select_distance_xy"
-                                            value="50"
-                                            checked={currentJogDistanceXY == 50}
-                                            onClick={(e: any) => {
-                                                useUiContextFn.haptic()
-                                                onCheckXY(e, 50)
-                                            }}
-                                        />
-                                        <label for="move_xy_50">50</label>
-                                    </div>
-                                    <div class="flatbtn tooltip tooltip-left" data-tooltip={T("CN18")}>
-                                        <input
-                                            type="radio"
-                                            id="move_xy_10"
-                                            name="select_distance_xy"
-                                            value="10"
-                                            checked={currentJogDistanceXY == 10}
-                                            onClick={(e: any) => {
-                                                useUiContextFn.haptic()
-                                                onCheckXY(e, 10)
-                                            }}
-                                        />
-                                        <label for="move_xy_10">10</label>
-                                    </div>
-                                    <div class="flatbtn tooltip tooltip-left" data-tooltip={T("CN18")}>
-                                        <input
-                                            type="radio"
-                                            id="move_xy_1"
-                                            name="select_distance_xy"
-                                            value="1"
-                                            checked={currentJogDistanceXY == 1}
-                                            onClick={(e: any) => {
-                                                useUiContextFn.haptic()
-                                                onCheckXY(e, 1)
-                                            }}
-                                        />
-                                        <label for="move_xy_1">1</label>
-                                    </div>
-                                    <div class="flatbtn tooltip tooltip-left" data-tooltip={T("CN18")}>
-                                        <input
-                                            type="radio"
-                                            id="move_xy_0_1"
-                                            name="select_distance_xy"
-                                            value="0.1"
-                                            checked={currentJogDistanceXY == 0.1}
-                                            onClick={(e: any) => {
-                                                useUiContextFn.haptic()
-                                                onCheckXY(e, 0.1)
-                                            }}
-                                        />
-                                        <label class="last-button" for="move_xy_0_1">
-                                            0.1
-                                        </label>
-                                    </div>
-                                </div>
+                                <DistanceSelector
+                                    name="select_distance_xy"
+                                    idPrefix="move_xy_"
+                                    values={[100, 50, 10, 1, 0.1]}
+                                    current={currentJogDistanceXY}
+                                    onCheck={onCheckXY}
+                                />
                             </div>
                         </div>
 
@@ -625,81 +590,13 @@ const JogPanel = () => {
                                 </div>
                                 {/* Z Distance Selector */}
                                 <div class="m-1 p-2 jog-buttons-container">
-                                    <div class="btn-group jog-distance-selector-container">
-                                        <div class="jog-distance-selector-header">mm</div>
-                                        <div class="flatbtn tooltip tooltip-left" data-tooltip={T("CN18")}>
-                                            <input
-                                                type="radio"
-                                                id="move_z_50"
-                                                name="select_distance_z"
-                                                value="50"
-                                                checked={currentJogDistanceZ == 50}
-                                                onClick={(e: any) => {
-                                                    useUiContextFn.haptic()
-                                                    onCheckZ(e, 50)
-                                                }}
-                                            />
-                                            <label for="move_z_50">50</label>
-                                        </div>
-                                        <div class="flatbtn tooltip tooltip-left" data-tooltip={T("CN18")}>
-                                            <input
-                                                type="radio"
-                                                id="move_z_25"
-                                                name="select_distance_z"
-                                                value="25"
-                                                checked={currentJogDistanceZ == 25}
-                                                onClick={(e: any) => {
-                                                    useUiContextFn.haptic()
-                                                    onCheckZ(e, 25)
-                                                }}
-                                            />
-                                            <label for="move_z_25">25</label>
-                                        </div>
-                                        <div class="flatbtn tooltip tooltip-left" data-tooltip={T("CN18")}>
-                                            <input
-                                                type="radio"
-                                                id="move_z_10"
-                                                name="select_distance_z"
-                                                value="10"
-                                                checked={currentJogDistanceZ == 10}
-                                                onClick={(e: any) => {
-                                                    useUiContextFn.haptic()
-                                                    onCheckZ(e, 10)
-                                                }}
-                                            />
-                                            <label for="move_z_10">10</label>
-                                        </div>
-                                        <div class="flatbtn tooltip tooltip-left" data-tooltip={T("CN18")}>
-                                            <input
-                                                type="radio"
-                                                id="move_z_1"
-                                                name="select_distance_z"
-                                                value="1"
-                                                checked={currentJogDistanceZ == 1}
-                                                onClick={(e: any) => {
-                                                    useUiContextFn.haptic()
-                                                    onCheckZ(e, 1)
-                                                }}
-                                            />
-                                            <label for="move_z_1">1</label>
-                                        </div>
-                                        <div class="flatbtn tooltip tooltip-left" data-tooltip={T("CN18")}>
-                                            <input
-                                                type="radio"
-                                                id="move_z_0_1"
-                                                name="select_distance_z"
-                                                value="0.1"
-                                                checked={currentJogDistanceZ == 0.1}
-                                                onClick={(e: any) => {
-                                                    useUiContextFn.haptic()
-                                                    onCheckZ(e, 0.1)
-                                                }}
-                                            />
-                                            <label class="last-button" for="move_z_0_1">
-                                                0.1
-                                            </label>
-                                        </div>
-                                    </div>
+                                    <DistanceSelector
+                                        name="select_distance_z"
+                                        idPrefix="move_z_"
+                                        values={[50, 25, 10, 1, 0.1]}
+                                        current={currentJogDistanceZ}
+                                        onCheck={onCheckZ}
+                                    />
                                 </div>
                             </div>
                         )}
@@ -729,10 +626,10 @@ const JogPanel = () => {
                                 selectorBtn("prev")
                             }}
                         />
-                        <div class="form-group m-2 text-primary">
+                        <div class="m-2">
                             <select
                                 id="selectAxisList"
-                                class="form-select"
+                                class="tw:select tw:select-sm tw:w-auto"
                                 onChange={(e: any) => {
                                     onChangeAxis(e)
                                 }}
