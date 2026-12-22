@@ -20,7 +20,24 @@ import { Fragment } from "preact"
 import type { FunctionalComponent, TargetedMouseEvent } from "preact"
 import { useState } from "preact/hooks"
 import { T } from "../Translations"
-import { panelClass, panelHeaderClass, panelTitleClass, panelControlsClass, panelBodyClass } from "./classes"
+import {
+    panelClass,
+    panelHeaderClass,
+    panelTitleClass,
+    panelControlsClass,
+    panelBodyClass,
+    statusCtrlsClass,
+    extraControlClass,
+    extraControlHeaderClass,
+    extraControlValueClass,
+    fieldGroupClass,
+    fieldGroupSeparatorsClass,
+    fieldGroupLabelClass,
+    fieldGroupContentClass,
+    statesButtonsContainerClass,
+    pinBadgeClass,
+    pinBadgeLabelClass,
+} from "./classes"
 import { Underline } from "preact-feather"
 import { useUiContextFn, useSettingsContext } from "../../contexts"
 import { useTargetContext, variablesList } from "../../targets"
@@ -47,24 +64,16 @@ const ProbeControls: FunctionalComponent = () => {
     if (!useUiContextFn.getValue("showprobepanel")) return null
     return (
         <Fragment>
-            <div class="status-ctrls">
-                <div
-                    // tw:flex…: daisyUI's tooltip sets display:inline-block, which would beat .extra-control's flex
-                    class="extra-control mt-1 tw:tooltip tw:tooltip-bottom tw:flex tw:flex-col tw:items-center"
-                    data-tip={T("CN103")}>
-                    <div class="extra-control-header">{T("CN104")}</div>
-                    <div class="extra-control-value">
+            <div class={statusCtrlsClass}>
+                <div class={`${extraControlClass} tw:tooltip tw:tooltip-bottom`} data-tip={T("CN103")}>
+                    <div class={extraControlHeaderClass}>{T("CN104")}</div>
+                    <div class={extraControlValueClass}>
                         {gcodeParameters.PRB ? T(gcodeParameters.PRB.success ? "CN101" : "CN102") : "?"}
                     </div>
                     {pinsStates && (
-                        <div class="extra-control-value">
-                            <div class={`badge-container m-1 s-circle ${pinsStates.P ? "bg-primary" : "bg-secondary"}`}>
-                                <div
-                                    class={`badge-label m-1 s-circle ${
-                                        pinsStates.P ? "bg-primary text-white" : "bg-secondary text-primary"
-                                    }`}>
-                                    P
-                                </div>
+                        <div class={extraControlValueClass}>
+                            <div class={pinBadgeClass(pinsStates.P)}>
+                                <div class={pinBadgeLabelClass(pinsStates.P)}>P</div>
                             </div>
                         </div>
                     )}
@@ -446,37 +455,37 @@ const ProbePanel: FunctionalComponent = () => {
             <div class={panelHeaderClass}>
                 <span class={panelTitleClass}>
                     <Underline />
-                    <strong class="text-ellipsis">{T("CN37")}</strong>
+                    <strong class="tw:truncate">{T("CN37")}</strong>
                 </span>
                 <span class={panelControlsClass}>
-                    <span class="full-height">
+                    <span class="tw:h-full">
                         <FullScreenButton elementId={id} />
                         <CloseButton elementId={id} hideOnFullScreen={true} />
                     </span>
                 </span>
             </div>
-            <div class={`${panelBodyClass} panel-body-dashboard`}>
+            <div class={panelBodyClass}>
                 <ProbeControls />
                 {probe_controls.map((block) => {
                     return (
                         <fieldset
                             key={block.id}
-                            class={`field-group${
-                                block.label.length > 0 ? " fieldset-top-separator fieldset-bottom-separator" : ""
-                            }`}>
+                            class={
+                                block.label.length > 0
+                                    ? `${fieldGroupClass} ${fieldGroupSeparatorsClass}`
+                                    : fieldGroupClass
+                            }>
                             <legend>
-                                {block.label.length > 0 && (
-                                    <label class="m-1 buttons-bar-label">{T(block.label)}</label>
-                                )}
+                                {block.label.length > 0 && <label class={fieldGroupLabelClass}>{T(block.label)}</label>}
                             </legend>
 
-                            <div class="field-group-content maxwidth text-dark">
+                            <div class={`${fieldGroupContentClass} tw:text-base-content`}>
                                 {block.controls.map((control) => {
                                     return (
-                                        <div key={control.id} class="states-buttons-container">
+                                        <div key={control.id} class={statesButtonsContainerClass}>
                                             {control.elements.map((element: any) => {
                                                 if (element.type === "m2") {
-                                                    return <div key={element.id} class="m-2" />
+                                                    return <div key={element.id} class="tw:m-2" />
                                                 } else if (element.type === "button") {
                                                     return (
                                                         <ButtonImg

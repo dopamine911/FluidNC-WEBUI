@@ -1,39 +1,7 @@
-.panel-dashboard,
-.panel-interface,
-.panel-features {
+// Dashboard panels: no text selection (panel-dashboard is the hook on each panel shell, Panels/classes.ts)
+.panel-dashboard {
     user-select: none;
     -moz-user-select: none;
     -webkit-user-select: none;
     -ms-user-select: none;
-}
-
-.macro-buttons-panel {
-    display: -ms-flexbox;
-    display: flex;
-    flex-flow: row wrap;
-    justify-content: space-between;
-    align-content: stretch;
-    margin-top: 20px;
-    margin-bottom: 20px;
-}
-
-.macro-buttons-panel button {
-    flex: 1 1 20% !important;
-    margin: 10px !important;
-}
-
-.panel-body-dashboard,
-.panel-body-interface,
-.panel-body-features {
-    display: -ms-flexbox;
-    display: flex;
-    flex-flow: column;
-}
-.panel-extra-content {
-    height: auto !important;
-    min-height: 550px !important;
-}
-
-.files-list-footer {
-    padding: 0.2rem 0.8rem !important;
 }

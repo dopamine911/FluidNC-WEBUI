@@ -62,15 +62,16 @@ const FormGroup: FunctionalComponent<FormGroupProps> = ({
         <div
             class={`${className ? `${className} ` : ""}${getValidationClass(validation)}`}
             id={id ? `group-${id}` : ""}>
-            <div class={inline ? "columns mt-2" : "flex-cols"}>
+            {/* columns: spectre's .columns row (-8px gutters); a labelled inline field is its column (see Controls/Fields) */}
+            <div class={inline ? "tw:flex tw:flex-wrap tw:-mx-2 tw:mt-2" : "tw:flex tw:flex-col"}>
                 {!(type == "list" || type == "mask" || type == "xmask") && label && (
                     <label
                         class={
                             inline && type == "boolean"
-                                ? "d-none"
+                                ? "tw:hidden"
                                 : `tw:block tw:py-1 tw:cursor-pointer tw:select-none ${
-                                      forctrl ? "text-primary" : "text-dark"
-                                  } ${inline ? "column col-auto tw:self-center" : ""}`
+                                      forctrl ? "tw:text-primary" : "tw:text-base-content"
+                                  } ${inline ? "tw:flex-none tw:w-auto tw:max-w-none tw:px-2 tw:self-center" : ""}`
                         }
                         htmlFor={forctrl ? forctrl : id}>
                         {label}
@@ -79,7 +80,9 @@ const FormGroup: FunctionalComponent<FormGroupProps> = ({
 
                 {children}
                 {validation && validation.message && (
-                    <div className={`${hintClass} ${inline ? "text-left" : "text-center"}`}>{validation.message}</div>
+                    <div className={`${hintClass} ${inline ? "tw:text-left" : "tw:text-center"}`}>
+                        {validation.message}
+                    </div>
                 )}
             </div>
         </div>

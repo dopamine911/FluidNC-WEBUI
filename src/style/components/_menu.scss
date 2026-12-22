@@ -1,8 +1,0 @@
-// #menu (areas/menu.tsx) holds the top navbar. Its z-index (a flex item of #app) keeps the navbar above
-// the page; the modal container (Modal/index.tsx) sits above it. The menus themselves are daisyUI
-// dropdowns (Controls/menu.ts).
-.menu-container {
-    flex: 0 1 auto;
-    z-index: 10000;
-    border: 0px !important;
-}

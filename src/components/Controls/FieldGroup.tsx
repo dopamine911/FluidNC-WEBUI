@@ -39,14 +39,14 @@ const FieldGroup: FunctionalComponent<FieldGroupProps> = ({ className, children,
         <fieldset
             class={
                 `${className ? `${className} ` : ""}` +
-                `${label ? "fieldset-top-separator" : "fieldset-no-top-separator"}` +
-                " fieldset-bottom-separator field-group"
+                `${label ? "tw:border-t" : "tw:-mt-9"}` +
+                " tw:border-b tw:border-base-300 tw:[&_legend]:-ml-2.5 tw:text-primary tw:text-base"
             }
             id={id}>
             <legend>
-                <label class="m-1">{label}</label>
+                <label class="tw:m-1">{label}</label>
             </legend>
-            <div class="field-group-content">{children}</div>
+            <div class="tw:flex tw:flex-col tw:pl-2.5 tw:-mt-5 tw:pb-2.5 tw:max-w-fit">{children}</div>
         </fieldset>
     )
 }

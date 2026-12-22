@@ -25,7 +25,7 @@ import { ScanApList } from "../ScanAp"
 import { T } from "./../../Translations"
 import { showModal } from "../../Modal"
 import { useUiContextFn, useSettingsContext, useModalsContext } from "../../../contexts"
-import { generateDependIds, checkDependencies } from "../../Helpers"
+import { generateDependIds, checkDependencies, columnClass } from "../../Helpers"
 import type { DependencyCondition } from "../../../types/dependencies.types"
 import { controlState } from "./state"
 
@@ -68,6 +68,8 @@ interface InputProps {
 // daisyUI input as a wrapper (#31): the <label class="input"> draws the box, the inner <input> and any
 // icon or unit sit inside it
 const inputClass = `tw:input tw:w-full ${controlState}`
+// a labelled input in a columns row: its own daisyUI padding stays (the gutter is not added, as before)
+const inputColumn = "tw:flex-1 tw:max-w-full tw:max-xs:basis-full tw:max-xs:w-full"
 const iconClass = "tw:cursor-pointer tw:text-base-content/40 tw:hover:text-primary"
 
 const Reveal: FunctionalComponent<RevealProps> = ({ applyTo }) => {
@@ -184,7 +186,7 @@ const Input: FunctionalComponent<InputProps> = ({
     }, [value])
     if (shortkey) {
         return (
-            <label class={`${inputClass} ${inline ? "column" : ""}`} {...rest}>
+            <label class={`${inputClass} ${inline ? inputColumn : ""}`} {...rest}>
                 <input
                     spellcheck={false}
                     autocorrect="off"
@@ -202,7 +204,7 @@ const Input: FunctionalComponent<InputProps> = ({
     }
     if (type === "password")
         return (
-            <label class={`${inputClass} ${inline ? "column" : ""}`} {...rest}>
+            <label class={`${inputClass} ${inline ? inputColumn : ""}`} {...rest}>
                 <input
                     spellcheck={false}
                     autocorrect="off"
@@ -218,7 +220,7 @@ const Input: FunctionalComponent<InputProps> = ({
         )
     if (extra == "dropList") {
         return (
-            <div class={`tw:join tw:w-full ${inline ? "column" : ""} `}>
+            <div class={`tw:join tw:w-full ${inline ? columnClass : ""} `}>
                 <label class={`${inputClass} tw:join-item`} style={width ? `width:${width}` : ""}>
                     <input
                         spellcheck={false}
@@ -254,12 +256,12 @@ const Input: FunctionalComponent<InputProps> = ({
                                 icon: <HelpCircle />,
                                 id: modalId,
                                 content: (
-                                    <ul class="selection-list">
+                                    <ul class="tw:list-none">
                                         {options.map((option) => {
                                             return (
                                                 <li
                                                     key={option.display}
-                                                    class="item-selection-list"
+                                                    class="tw:cursor-pointer tw:text-center tw:rounded-[10px] tw:hover:bg-base-200"
                                                     onClick={(_e: TargetedMouseEvent<HTMLLIElement>) => {
                                                         useUiContextFn.haptic()
                                                         setValue && setValue(option.value)
@@ -280,7 +282,7 @@ const Input: FunctionalComponent<InputProps> = ({
     }
     if (extra == "scan") {
         return (
-            <div class={`tw:join tw:w-full ${inline ? "column" : ""} `}>
+            <div class={`tw:join tw:w-full ${inline ? columnClass : ""} `}>
                 <input
                     spellcheck={false}
                     autocorrect="off"
@@ -327,7 +329,7 @@ const Input: FunctionalComponent<InputProps> = ({
         )
     }
     return (
-        <div class={`tw:join tw:w-full ${inline ? "column" : ""} ${help ? "tw:tooltip" : ""}`} data-tip={T(help)}>
+        <div class={`tw:join tw:w-full ${inline ? columnClass : ""} ${help ? "tw:tooltip" : ""}`} data-tip={T(help)}>
             <label class={`${inputClass} tw:join-item`}>
                 <input
                     disabled={disabled}

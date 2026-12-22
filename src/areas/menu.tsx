@@ -22,7 +22,8 @@ import { Navbar } from "../components/Navbar"
 
 const Menu: FunctionalComponent = () => {
     return (
-        <div id="menu" class="menu-container">
+        // "menu-container" is a theme-pack hook (theme samples style `.menu-container .navbar`), kept with the utilities
+        <div id="menu" class="menu-container tw:flex-[0_1_auto] tw:z-[10000] tw:border-0">
             <Navbar />
         </div>
     )

@@ -19,7 +19,7 @@
 import type { TargetedKeyboardEvent, TargetedEvent, FunctionalComponent, VNode } from "preact"
 import { useEffect, useRef, useState, useMemo } from "preact/hooks"
 import { T } from "../Translations"
-import { panelClass, panelHeaderClass, panelTitleClass, panelControlsClass, panelBodyClass } from "./classes"
+import { panelClass, panelHeaderClass, panelTitleClass, panelControlsClass } from "./classes"
 import { Terminal, Send, CheckCircle, Circle, PauseCircle, ChevronLeft, ChevronRight } from "preact-feather"
 import { useUiContext, useDatasContext, useUiContextFn, type TerminalElement } from "../../contexts"
 import { useTargetContext, variablesList } from "../../targets"
@@ -27,6 +27,19 @@ import { useTargetCommands } from "../../hooks"
 import { replaceVariables } from "../Helpers"
 import { ButtonImg, FullScreenButton, CloseButton, ContainerHelper } from "../Controls"
 import { Menu as PanelMenu } from "./"
+
+// output box: fixed 300px high, scrolls vertically, small wrapped text the user can select
+export const outputClass =
+    "tw:flex tw:flex-col tw:flex-auto tw:h-[300px] tw:min-h-[300px] tw:m-1 tw:mt-0 tw:p-[5px] tw:overflow-x-hidden tw:overflow-y-scroll tw:border tw:border-base-300 tw:rounded-sm tw:text-sm tw:whitespace-pre-wrap tw:break-all tw:select-text"
+// one output line
+const lineClass = "tw:my-0 tw:mx-[5px] tw:whitespace-pre-wrap tw:break-all"
+// colour of a line (or of its tag) by message type
+const typeClass = {
+    echo: "tw:text-info",
+    error: "tw:text-error tw:font-bold",
+    warning: "tw:text-warning tw:font-bold",
+    info: "tw:text-success tw:font-bold",
+}
 
 /*
  * Local const
@@ -71,18 +84,18 @@ const TerminalPanel: FunctionalComponent = () => {
     const renderLine = (line: TerminalLine, index: number): VNode | null => {
         if (line.isAction) {
             return (
-                <pre key={index} class="action" title={line.actionType}>
+                <pre key={index} class={lineClass} title={line.actionType}>
                     {line.content}
                 </pre>
             )
         } else if (isVerbose || isVerbose === line.isverboseOnly) {
-            let className = ""
+            let className = lineClass
             switch (line.type) {
                 case "echo":
-                    className = "echo"
+                    className += ` ${typeClass.echo}`
                     break
                 case "error":
-                    className = "error"
+                    className += ` ${typeClass.error}`
                     break
                 case "stream":
                     if (
@@ -90,48 +103,48 @@ const TerminalPanel: FunctionalComponent = () => {
                         line.content.startsWith("Hold:") ||
                         line.content.startsWith("Door:")
                     ) {
-                        className = "warning"
+                        className += ` ${typeClass.warning}`
                     } else if (line.content.startsWith("error:")) {
-                        className = "error"
+                        className += ` ${typeClass.error}`
                     } else if (line.content.startsWith("<Hold:")) {
                         return (
-                            <pre key={index}>
-                                &lt;<span class="warning">Hold</span>
+                            <pre key={index} class={lineClass}>
+                                &lt;<span class={typeClass.warning}>Hold</span>
                                 {line.content.substring(5)}
                             </pre>
                         )
                     } else if (line.content.startsWith("<Door:")) {
                         return (
-                            <pre key={index}>
-                                &lt;<span class="warning">Door</span>
+                            <pre key={index} class={lineClass}>
+                                &lt;<span class={typeClass.warning}>Door</span>
                                 {line.content.substring(5)}
                             </pre>
                         )
                     } else if (line.content.startsWith("<Alarm")) {
                         return (
-                            <pre key={index}>
-                                &lt;<span class="warning">Alarm</span>
+                            <pre key={index} class={lineClass}>
+                                &lt;<span class={typeClass.warning}>Alarm</span>
                                 {line.content.substring(6)}
                             </pre>
                         )
                     } else if (line.content.startsWith("[MSG:ERR")) {
                         return (
-                            <pre key={index}>
-                                [<span class="error">MSG:ERR</span>
+                            <pre key={index} class={lineClass}>
+                                [<span class={typeClass.error}>MSG:ERR</span>
                                 {line.content.substring(8)}
                             </pre>
                         )
                     } else if (line.content.startsWith("[MSG:WARN")) {
                         return (
-                            <pre key={index}>
-                                [<span class="warning">MSG:WARN</span>
+                            <pre key={index} class={lineClass}>
+                                [<span class={typeClass.warning}>MSG:WARN</span>
                                 {line.content.substring(9)}
                             </pre>
                         )
                     } else if (line.content.startsWith("[MSG:INFO")) {
                         return (
-                            <pre key={index}>
-                                [<span class="info">MSG:INFO</span>
+                            <pre key={index} class={lineClass}>
+                                [<span class={typeClass.info}>MSG:INFO</span>
                                 {line.content.substring(9)}
                             </pre>
                         )
@@ -240,7 +253,7 @@ const TerminalPanel: FunctionalComponent = () => {
         {
             label: T("S76"),
             displayToggle: () => (
-                <span class="feather-icon-container">
+                <span class="tw:align-middle tw:mt-1">
                     {isVerbose ? (
                         <CheckCircle style={{ width: "0.8rem", height: "0.8rem" }} />
                     ) : (
@@ -253,7 +266,7 @@ const TerminalPanel: FunctionalComponent = () => {
         {
             label: T("S77"),
             displayToggle: () => (
-                <span class="feather-icon-container">
+                <span class="tw:align-middle tw:mt-1">
                     {isAutoScroll ? (
                         isAutoScrollPaused ? (
                             <PauseCircle style={{ width: "0.8rem", height: "0.8rem" }} />
@@ -284,17 +297,17 @@ const TerminalPanel: FunctionalComponent = () => {
             <div class={panelHeaderClass}>
                 <span class={panelTitleClass}>
                     <Terminal />
-                    <strong class="text-ellipsis">{T("Terminal")}</strong>
+                    <strong class="tw:truncate">{T("Terminal")}</strong>
                 </span>
                 <span class={panelControlsClass}>
-                    <span class="full-height">
+                    <span class="tw:h-full">
                         <PanelMenu items={menu} />
                         <FullScreenButton elementId={id} />
                         <CloseButton elementId={id} hideOnFullScreen={true} />
                     </span>
                 </span>
             </div>
-            <div class="tw:flex tw:join m-2">
+            <div class="tw:flex tw:join tw:m-2">
                 <input
                     type="text"
                     class="tw:input tw:join-item tw:flex-1"
@@ -306,13 +319,13 @@ const TerminalPanel: FunctionalComponent = () => {
                 />
                 <ButtonImg group ltooltip data-tip={T("S82")} label={T("S81")} icon={<Send />} onClick={onSend} />
             </div>
-            <div class="show-low">
-                <ButtonImg class=" m-2" icon={<ChevronLeft />} onClick={historyPrev} />
-                <ButtonImg class=" m-2" icon={<ChevronRight />} onClick={historyNext} />
+            <div class="tw:hidden tw:mobile:block">
+                <ButtonImg class="tw:m-2" icon={<ChevronLeft />} onClick={historyPrev} />
+                <ButtonImg class="tw:m-2" icon={<ChevronRight />} onClick={historyNext} />
             </div>
             <div
                 ref={terminalOutput}
-                class={`${panelBodyClass} panel-body-dashboard terminal m-1 tw:h-[300px] tw:min-h-[300px]`}
+                class={outputClass}
                 onScroll={(e: TargetedEvent<HTMLDivElement, UIEvent>) => {
                     const el = e.currentTarget
                     if (lastPos > el.scrollTop && terminal.isAutoScroll.current) {

@@ -18,6 +18,30 @@
 @import "tailwindcss/theme.css" layer(theme) prefix(tw);
 @import "tailwindcss/utilities.css" layer(utilities) prefix(tw);
 
+/* spectre's breakpoints, in px so they do not move when the root font changes. spectre is desktop-first
+   ("col-md-8" = width <= 840px), so ported grid classes use the max-* variants: "tw:max-md:w-8/12"
+   = width < 841px. Tailwind's own rem breakpoints are dropped. */
+@theme {
+    --breakpoint-*: initial;
+    --breakpoint-xs: 481px;
+    --breakpoint-sm: 601px;
+    --breakpoint-md: 841px;
+    --breakpoint-lg: 961px;
+    --breakpoint-xl: 1281px;
+}
+
+/* Phone layout: a narrow screen (spectre's 480px) or the "Force mobile view" setting, which puts
+   "mobile-view" on #app (useSettings.ts). Replaces the hide-low/show-low classes:
+   hide-low = "tw:mobile:hidden", show-low = "tw:hidden tw:mobile:block". */
+@custom-variant mobile {
+    @media (width < 481px) {
+        @slot;
+    }
+    &:where(.mobile-view *) {
+        @slot;
+    }
+}
+
 @plugin "daisyui" {
     themes: false;
     exclude: rootcolor, rootscrollgutter, rootscrolllock, scrollbar;

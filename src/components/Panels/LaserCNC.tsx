@@ -20,7 +20,22 @@ import { Fragment } from "preact"
 import type { FunctionalComponent, TargetedMouseEvent } from "preact"
 import { useState } from "preact/hooks"
 import { T } from "../Translations"
-import { panelClass, panelHeaderClass, panelTitleClass, panelControlsClass, panelBodyClass } from "./classes"
+import {
+    panelClass,
+    panelHeaderClass,
+    panelTitleClass,
+    panelControlsClass,
+    panelBodyClass,
+    statusCtrlsClass,
+    extraControlClass,
+    extraControlHeaderClass,
+    extraControlValueClass,
+    fieldGroupClass,
+    fieldGroupSeparatorsClass,
+    fieldGroupLabelClass,
+    fieldGroupContentClass,
+    statesButtonsContainerClass,
+} from "./classes"
 import { Loader, Sun, Power } from "preact-feather"
 import { useUiContextFn } from "../../contexts"
 import { useTargetContext, variablesList, eventsList } from "../../targets"
@@ -57,7 +72,7 @@ const LaserControls: FunctionalComponent = () => {
     return (
         <Fragment>
             {states && (states as any).spindle_mode && (
-                <div class="status-ctrls">
+                <div class={statusCtrlsClass}>
                     {states_array.map((element) => {
                         if (states[element.id]) {
                             const sv = states[element.id] as StateValue
@@ -65,11 +80,11 @@ const LaserControls: FunctionalComponent = () => {
                             return (
                                 <div
                                     key={element.id}
-                                    class="extra-control mt-1 tw:tooltip tw:tooltip-bottom tw:flex tw:flex-col tw:items-center"
+                                    class={`${extraControlClass} tw:tooltip tw:tooltip-bottom`}
                                     data-tip={T(element.label)}>
-                                    <div class="extra-control-header">{T(element.label)}</div>
+                                    <div class={extraControlHeaderClass}>{T(element.label)}</div>
 
-                                    <div class="extra-control-value">{displayVal}</div>
+                                    <div class={extraControlValueClass}>{displayVal}</div>
                                 </div>
                             )
                         }
@@ -270,27 +285,27 @@ const LaserPanel: FunctionalComponent = () => {
             <div class={panelHeaderClass}>
                 <span class={panelTitleClass}>
                     <Loader />
-                    <strong class="text-ellipsis">{T("CN35")}</strong>
+                    <strong class="tw:truncate">{T("CN35")}</strong>
                 </span>
                 <span class={panelControlsClass}>
-                    <span class="full-height">
+                    <span class="tw:h-full">
                         <FullScreenButton elementId={id} />
                         <CloseButton elementId={id} hideOnFullScreen={true} />
                     </span>
                 </span>
             </div>
-            <div class={`${panelBodyClass} panel-body-dashboard`}>
+            <div class={panelBodyClass}>
                 <LaserControls />
                 {laser_controls.map((block) => {
                     return (
-                        <fieldset key={block.id} class="fieldset-top-separator fieldset-bottom-separator field-group">
+                        <fieldset key={block.id} class={`${fieldGroupClass} ${fieldGroupSeparatorsClass}`}>
                             <legend>
-                                <label class="m-1 buttons-bar-label">{T(block.label)}</label>
+                                <label class={fieldGroupLabelClass}>{T(block.label)}</label>
                             </legend>
-                            <div class="field-group-content maxwidth">
+                            <div class={fieldGroupContentClass}>
                                 {block.controls.map((control: any) => {
                                     return (
-                                        <div key={control.id} class="states-buttons-container">
+                                        <div key={control.id} class={statesButtonsContainerClass}>
                                             {control.elements.map((element: any) => {
                                                 if (element.type === "button") {
                                                     let classname = ""

@@ -23,6 +23,7 @@ import { ButtonImg, Loading } from "./../Controls"
 import { useTargetCommands } from "../../hooks"
 import { useUiContextFn, useModalsContext, useToastsContext } from "../../contexts"
 import { T } from "./../Translations"
+import { tableClass } from "../Helpers"
 import { Lock, CheckCircle } from "preact-feather"
 
 interface AccessPoint {
@@ -72,8 +73,8 @@ const ScanApList: FunctionalComponent<ScanApListProps> = ({ id, setValue, refres
         <Fragment>
             {isLoading && <Loading />}
             {!isLoading && (
-                <table class="table">
-                    <thead class="hide-low">
+                <table class={tableClass}>
+                    <thead class="tw:mobile:hidden">
                         <tr>
                             <th>{T("SSID")}</th>
                             <th>{T("signal")}</th>

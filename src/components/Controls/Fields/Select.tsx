@@ -21,7 +21,7 @@ import type { FunctionalComponent, TargetedEvent, JSX } from "preact"
 import { useEffect } from "preact/hooks"
 import { useSettingsContext, useUiContextFn } from "../../../contexts"
 import { T } from "../../Translations"
-import { generateDependIds, checkDependencies } from "../../Helpers"
+import { generateDependIds, checkDependencies, columnClass } from "../../Helpers"
 import type { DependencyCondition } from "../../../types/dependencies.types"
 import { controlState } from "./state"
 
@@ -114,10 +114,10 @@ const Select: FunctionalComponent<SelectProps> = ({
     }, [value])
 
     return (
-        <div class={`${inline ? "column" : ""} ${help ? "tw:tooltip tw:tooltip-top" : ""}`} data-tip={T(help)}>
+        <div class={`${inline ? columnClass : ""} ${help ? "tw:tooltip tw:tooltip-top" : ""}`} data-tip={T(help)}>
             <select
                 // inline (panel rows such as Probe axis + Probe type): content width, smaller start padding
-                class={`tw:select ${controlState} ${inline ? "tw:w-auto tw:ps-2 column" : "tw:w-full"}`}
+                class={`tw:select ${controlState} ${inline ? "tw:w-auto tw:ps-2" : "tw:w-full"}`}
                 {...props}
                 {...rest}
                 value={value}

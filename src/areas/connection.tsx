@@ -125,7 +125,7 @@ const ConnectionContainer: FunctionalComponent = () => {
                 }(${T("S35")})`
                 contentTitle = T("S35") //"restarting";
                 contentIcon = (
-                    <div class="d-inline-block content-icon">
+                    <div class="tw:inline-block tw:px-5">
                         <Loading large />
                     </div>
                 )
@@ -155,7 +155,7 @@ const ConnectionContainer: FunctionalComponent = () => {
                     contentTitle = T("S2") //"Connecting";
                 }
                 contentIcon = (
-                    <div class="d-inline-block content-icon">
+                    <div class="tw:inline-block tw:px-5">
                         <Loading large />
                     </div>
                 )
@@ -163,20 +163,20 @@ const ConnectionContainer: FunctionalComponent = () => {
                 contentAction = ""
         }
         return (
-            <div class="empty fullscreen">
-                <div class="centered text-primary">
-                    <div class="empty-icon">
-                        <div class="d-flex p-centered empty-content">
+            <div class="tw:h-screen tw:text-center tw:text-base-content/50 tw:bg-base-200 tw:rounded tw:py-16 tw:px-8">
+                <div class="tw:fixed tw:top-1/2 tw:left-1/2 tw:-translate-x-1/2 tw:-translate-y-1/2 tw:text-primary">
+                    <div class="tw:mb-4">
+                        <div class="tw:block tw:mx-auto">
                             <AppLogo />
-                            <Minus style={{ width: "50px", height: "50px" }} class="hide-low" />
+                            <Minus style={{ width: "50px", height: "50px" }} class="tw:mobile:hidden" />
                             {contentIcon}
-                            <Minus style={{ width: "50px", height: "50px" }} class="hide-low" />
+                            <Minus style={{ width: "50px", height: "50px" }} class="tw:mobile:hidden" />
                             <HardDrive style={{ width: "50px", height: "50px" }} />
                         </div>
                     </div>
-                    <div class="empty-title h5">{contentTitle}</div>
-                    <div class="empty-subtitle">{contentSubtitle}</div>
-                    <div class="empty-action">{contentAction}</div>
+                    <div class="tw:my-2 tw:mx-auto tw:text-xl tw:font-medium">{contentTitle}</div>
+                    <div class="tw:my-2 tw:mx-auto">{contentSubtitle}</div>
+                    <div class="tw:mt-4">{contentAction}</div>
                 </div>
             </div>
         )

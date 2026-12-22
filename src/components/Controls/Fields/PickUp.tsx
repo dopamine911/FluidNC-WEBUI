@@ -23,6 +23,7 @@ import { showModal } from "../../Modal"
 import { ScanPacksList } from "../ScanPacksList"
 import { useUiContextFn, useModalsContext } from "../../../contexts"
 import { T, getLanguageName } from "../../Translations"
+import { columnClass } from "../../Helpers"
 
 interface PickUpProps {
     label?: string
@@ -66,7 +67,7 @@ const PickUp: FunctionalComponent<PickUpProps> = ({ label: _label = "", id = "",
     }, [value])
 
     return (
-        <div class={inline ? "column" : ""}>
+        <div class={inline ? columnClass : ""}>
             <span
                 class="tw:input tw:w-full tw:cursor-pointer"
                 onClick={(e: TargetedMouseEvent<HTMLSpanElement>) => {

@@ -83,7 +83,8 @@ const Slider: FunctionalComponent<SliderProps> = ({
     }, [value])
     return (
         <Fragment>
-            <div class="slider-ctrl text-center hide-low">
+            {/* slider-ctrl: the label is black, not the page's text colour */}
+            <div class="tw:text-center tw:mobile:hidden tw:[&_label]:text-base-content">
                 <label>{value}%</label>
                 <input
                     class="tw:range tw:range-primary tw:range-sm"
@@ -106,7 +107,7 @@ const Slider: FunctionalComponent<SliderProps> = ({
                 />
             </div>
             {/* show-low stays off the daisyUI input itself: daisyUI's display would beat spectre's .show-low */}
-            <div class="show-low text-center">
+            <div class="tw:hidden tw:mobile:block tw:text-center">
                 <Input
                     id={id}
                     label={label}

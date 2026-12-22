@@ -1,11 +1,6 @@
 // In the "spectre" cascade layer, below daisyUI and Tailwind (see src/style/tailwind.css). Issue #31.
 @layer spectre {
-    @import "../../style/index";
-
-    .bg-secondary {
-        background: #b1ccdc !important;
-    }
-
+    // spectre .btn colours for the extensions on 4.0-base that still use spectre buttons (until 9b of #31)
     .btn:focus,
     .btn:hover {
         background: #b1ccdc;
@@ -23,15 +18,5 @@
     .btn.btn-primary.loading::after {
         border-bottom-color: #fff;
         border-left-color: #fff;
-    }
-
-    .terminal .warning {
-        color: orange;
-        font-weight: bolder;
-    }
-
-    .terminal .info {
-        color: green;
-        font-weight: bolder;
     }
 }

@@ -456,26 +456,26 @@ const InterfaceTab = () => {
     return (
         <div>
             <div id="interface" style="max-height: calc(100dvh - 170px); overflow-y: scroll;">
-                <input ref={inputFile} type="file" class="d-none" accept=".json" onChange={fileSelected} />
-                <h4 class="show-low title">{T("S17")}</h4>
-                <div class="m-2" />
+                <input ref={inputFile} type="file" class="tw:hidden" accept=".json" onChange={fileSelected} />
+                <h4 class="tw:hidden tw:mobile:block">{T("S17")}</h4>
+                <div class="tw:m-2" />
                 {isLoading && <Loading large />}
 
                 {!isLoading && (
                     <Fragment>
                         {interfaceSettings.current.settings && (
-                            <div class="panels-container">
+                            <div class="tw:grid tw:gap-[5px] tw:grid-cols-[repeat(auto-fill,minmax(340px,1fr))]">
                                 {Object.keys(interfaceSettings.current.settings).map((sectionId) => {
                                     const section = interfaceSettings.current.settings[sectionId]
                                     return (
                                         <Fragment key={sectionId}>
-                                            <div class={`${panelClass} panel-interface`}>
+                                            <div class={`${panelClass} tw:select-none`}>
                                                 <div class={panelHeaderClass}>
                                                     <span class={panelTitleClass}>
-                                                        <strong class="text-ellipsis">{T(sectionId)}</strong>
+                                                        <strong class="tw:truncate">{T(sectionId)}</strong>
                                                     </span>
                                                 </div>
-                                                <div class={`${panelBodyClass} panel-body-interface`}>
+                                                <div class={panelBodyClass}>
                                                     {Object.keys(section).map((subsectionId) => {
                                                         const fieldData: FieldData = section[subsectionId]
                                                         if (fieldData.type == "group") {
@@ -527,7 +527,7 @@ const InterfaceTab = () => {
                                                         }
                                                         return null
                                                     })}
-                                                    <div class="m-1" />
+                                                    <div class="tw:m-1" />
                                                 </div>
                                             </div>
                                         </Fragment>

@@ -204,7 +204,7 @@ const Dashboard: FunctionalComponent = (): JSX.Element => {
                 text: T("S24"),
             },
             icon: <HelpCircle />,
-            content: <table class="table">{helpKeyboardJog}</table>,
+            content: <table class="tw:table">{helpKeyboardJog}</table>,
         })
     }
 
@@ -321,12 +321,12 @@ const Dashboard: FunctionalComponent = (): JSX.Element => {
 
     return (
         <div id="dashboard">
-            <div class="buttons-bar m-2">
+            <div class="tw:flex tw:m-2">
                 {panels.list.length > 0 && (
                     <div class="tw:dropdown">
                         {/* "dropdown-toggle" is a hook for disableNode (Helpers/components.tsx) */}
                         <span
-                            class="dropdown-toggle tw:btn tw:tooltip tw:tooltip-right m-1"
+                            class="dropdown-toggle tw:btn tw:tooltip tw:tooltip-right tw:m-1"
                             tabIndex={0}
                             style="z-index: 1000"
                             data-tip={T("S187")}
@@ -391,7 +391,7 @@ const Dashboard: FunctionalComponent = (): JSX.Element => {
                 )}
                 <QuickButtonsBar />
             </div>
-            <div class="panels-container m-2">
+            <div class="tw:grid tw:gap-[5px] tw:grid-cols-[repeat(auto-fill,minmax(340px,1fr))] tw:m-2 tw:max-[400px]:mx-[2px]">
                 {panels.visibles.map((panel: any) => {
                     return <Fragment key={panel.id}>{panel.content as any}</Fragment>
                 })}

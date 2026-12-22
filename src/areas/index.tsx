@@ -408,7 +408,7 @@ const ContentContainer: FunctionalComponent = () => {
                                 element.classList.add("has-modification")
                                 const newDiv = document.createElement("div")
                                 render(validation.message, newDiv)
-                                newDiv.className = `${hintClass} text-center`
+                                newDiv.className = `${hintClass} tw:text-center`
                                 element.appendChild(newDiv)
                             } else {
                                 const groupElement = document.getElementById(id_group)
@@ -423,7 +423,7 @@ const ContentContainer: FunctionalComponent = () => {
                                 }
                                 const newDiv = document.createElement("div")
                                 newDiv.innerHTML = T(validation.message)
-                                newDiv.className = `${hintClass} text-center`
+                                newDiv.className = `${hintClass} tw:text-center`
 
                                 element.appendChild(newDiv)
                             } else {

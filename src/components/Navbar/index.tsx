@@ -84,7 +84,7 @@ const Navbar = () => {
     const [textbutton, setTextButton] = useState<ComponentChildren>(
         <Fragment>
             <Trello />
-            <label class="hide-low">{T("S155")}</label>
+            <label class="tw:mobile:hidden">{T("S155")}</label>
         </Fragment>
     )
     const [hrefbutton, setHrefButton] = useState<string | undefined>(undefined)
@@ -203,17 +203,17 @@ const Navbar = () => {
                                     id={id}
                                     className={
                                         href == "/about"
-                                            ? "tw:text-[0.9rem] tw:no-underline logo no-box "
+                                            ? "tw:text-[0.9rem] tw:no-underline tw:rounded-[5px] tw:pt-[7px] tw:px-1 tw:shadow-none"
                                             : connectionSettings.current.FWTarget == 0 && href == "/dashboard"
-                                              ? "d-none"
-                                              : // no-underline: spectre underlines a.active and a:hover
-                                                "tw:btn tw:btn-ghost tw:no-underline feather-icon-container"
+                                              ? "tw:hidden"
+                                              : // no-underline: spectre underlined a.active and a:hover
+                                                "tw:btn tw:btn-ghost tw:no-underline tw:[&_label]:align-top tw:[&_label]:ml-[5px]"
                                     }
                                     // "active" is a hook: section .active (_navbar.scss) and theme packs (a.active svg)
                                     activeClassName="active tw:btn-active"
                                     href={href}>
                                     {icon}
-                                    <label class={href == "/about" ? "" : "hide-low"}>
+                                    <label class={href == "/about" ? "" : "tw:mobile:hidden"}>
                                         {typeof label === "string" ? T(label) : label}
                                     </label>
                                 </Link>
@@ -224,7 +224,7 @@ const Navbar = () => {
                             {hrefbutton && (
                                 <Link
                                     id="extrapagebutton"
-                                    className="tw:btn tw:btn-ghost tw:no-underline feather-icon-container"
+                                    className="tw:btn tw:btn-ghost tw:no-underline tw:[&_label]:align-top tw:[&_label]:ml-[5px]"
                                     activeClassName="active tw:btn-active"
                                     href={hrefbutton}>
                                     {textbutton}
@@ -236,14 +236,14 @@ const Navbar = () => {
                                 {/* "dropdown-toggle" is a hook for disableNode (Helpers/components.tsx), which
                                     sets tabIndex -1 on it while the UI is disabled; no spectre style matches it here */}
                                 <a
-                                    class="tw:btn tw:btn-ghost tw:no-underline dropdown-toggle feather-icon-container"
+                                    class="tw:btn tw:btn-ghost tw:no-underline dropdown-toggle tw:[&_label]:align-top tw:[&_label]:ml-[5px]"
                                     ref={buttonExtraPage}
                                     role="button"
                                     onClick={(_e: TargetedMouseEvent<HTMLAnchorElement>) => {
                                         useUiContextFn.haptic()
                                     }}
                                     tabIndex={0}>
-                                    {!hrefbutton && <label class="hide-low">{T("S155")}</label>}
+                                    {!hrefbutton && <label class="tw:mobile:hidden">{T("S155")}</label>}
                                     <ChevronDown />
                                 </a>
                                 <ul tabIndex={0} class={menuListClass}>
@@ -267,7 +267,7 @@ const Navbar = () => {
                                                             setTextButton(
                                                                 <Fragment>
                                                                     {icon}
-                                                                    <label class="hide-low">{label}</label>
+                                                                    <label class="tw:mobile:hidden">{label}</label>
                                                                 </Fragment>
                                                             )
                                                             setHrefButton(href.replace("#/", ""))
@@ -288,11 +288,11 @@ const Navbar = () => {
                 <section class="tw:navbar-end tw:grow tw:basis-0">
                     {!isIOS() && (
                         <span
-                            className="tw:btn tw:btn-ghost feather-icon-container"
+                            className="tw:btn tw:btn-ghost tw:[&_label]:align-top tw:[&_label]:ml-[5px]"
                             onClick={toggleFullscreen}
                             title={isFullscreen ? "Exit Fullscreen (F11)" : "Enter Fullscreen (F11)"}>
                             {isFullscreen ? <Minimize /> : <Maximize />}
-                            <label style="cursor:pointer;" class="hide-low">
+                            <label style="cursor:pointer;" class="tw:mobile:hidden">
                                 {/* {isFullscreen ? "Exit" : "Fullscreen"} */}
                             </label>
                         </span>
@@ -300,12 +300,12 @@ const Navbar = () => {
                     <span
                         className={
                             connectionSettings.current.Authentication == "Disabled"
-                                ? "d-none"
-                                : "tw:btn tw:btn-ghost mx-2 feather-icon-container"
+                                ? "tw:hidden"
+                                : "tw:btn tw:btn-ghost tw:mx-2 tw:[&_label]:align-top tw:[&_label]:ml-[5px]"
                         }
                         onClick={onDisconnect}>
                         <LogOut />
-                        <label style="cursor:pointer;" class="hide-low">
+                        <label style="cursor:pointer;" class="tw:mobile:hidden">
                             {T("S151")}
                         </label>
                     </span>
