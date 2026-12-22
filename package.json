@@ -1,68 +1,65 @@
 {
-    "name": "ESP3D-WEBUI",
-    "version": "3.0.11",
-    "description": "Web UI for ESP3D V3 based FW ",
-    "main": "index.js",
-    "scripts": {
-        "test": "echo \"Error: no test specified\" && exit 1",
-        "front": "vite",
-        "server": "nodemon config/server.js",
-        "dev": "concurrently \"npm run server\" \"npm run front\"",
-        "build": "tsc --noEmit && vite build",
-        "package": "node ./config/pack.js",
-        "template": "node ./config/buildtemplate.js",
-        "buildlangpack": "node ./config/buildlangpack.js",
-        "check": "node ./config/checkpack.js",
-        "type-check": "tsc --noEmit",
-        "lint": "eslint src --ext .ts,.tsx",
-        "lint:fix": "eslint src --ext .ts,.tsx --fix",
-        "analyze": "vite build --mode analyze"
-    },
-    "author": "",
-    "license": "ISC",
-    "devDependencies": {
-        "@preact/preset-vite": "^2.10.6",
-        "@types/node": "^24.9.2",
-        "@typescript-eslint/eslint-plugin": "^8.46.3",
-        "@typescript-eslint/parser": "^8.46.3",
-        "chalk": "^4.1.2",
-        "concurrently": "^7.2.2",
-        "cross-env": "^7.0.3",
-        "eslint-config-preact": "^2.0.0",
-        "eslint-plugin-compat": "^6.0.2",
-        "eslint-plugin-deprecation": "^3.0.0",
-        "eslint-plugin-react": "^7.37.5",
-        "eslint-plugin-react-hooks": "^7.0.1",
-        "express": "^4.18.1",
-        "express-fileupload": "^1.4.0",
-        "express-static-gzip": "^2.1.7",
-        "express-ws": "^5.0.2",
-        "gzipper": "^7.1.0",
-        "html-minifier": "^4.0.0",
-        "nodemon": "^3.0.0",
-        "npm-run-all": "^4.1.5",
-        "rollup-plugin-visualizer": "^7.3.0",
-        "sass": "^1.53.0",
-        "typescript": "^5.9.3",
-        "vite": "^8.4.5",
-        "vite-plugin-singlefile": "^2.3.4"
-    },
-    "dependencies": {
-        "preact": "^10.27.2",
-        "preact-feather": "^4.2.1",
-        "smoothie": "^1.36.0",
-        "spectre.css": "michmela44/spectre"
-    },
-    "browserslist": {
-        "production": [
-            ">0.2%",
-            "not dead",
-            "not op_mini all"
-        ],
-        "development": [
-            "last 1 chrome version",
-            "last 1 firefox version",
-            "last 1 safari version"
-        ]
-    }
+  "name": "ESP3D-WEBUI",
+  "version": "3.0.11",
+  "description": "Web UI for ESP3D V3 based FW ",
+  "license": "ISC",
+  "author": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "front": "vp dev",
+    "server": "nodemon config/server.js",
+    "dev": "concurrently \"npm run server\" \"npm run front\"",
+    "build": "tsc --noEmit && vp build",
+    "package": "node ./config/pack.js",
+    "template": "node ./config/buildtemplate.js",
+    "buildlangpack": "node ./config/buildlangpack.js",
+    "check": "node ./config/checkpack.js",
+    "type-check": "tsc --noEmit",
+    "lint": "vp lint",
+    "lint:fix": "vp lint --fix",
+    "analyze": "vp build --mode analyze"
+  },
+  "dependencies": {
+    "preact": "^10.27.2",
+    "preact-feather": "^4.2.1",
+    "smoothie": "^1.36.0",
+    "spectre.css": "michmela44/spectre"
+  },
+  "devDependencies": {
+    "@preact/preset-vite": "^2.10.6",
+    "@types/node": "^24.9.2",
+    "chalk": "^4.1.2",
+    "concurrently": "^7.2.2",
+    "cross-env": "^7.0.3",
+    "express": "^4.18.1",
+    "express-fileupload": "^1.4.0",
+    "express-static-gzip": "^2.1.7",
+    "express-ws": "^5.0.2",
+    "gzipper": "^7.1.0",
+    "html-minifier": "^4.0.0",
+    "nodemon": "^3.0.0",
+    "npm-run-all": "^4.1.5",
+    "rollup-plugin-visualizer": "^7.3.0",
+    "sass": "^1.53.0",
+    "typescript": "^5.9.3",
+    "vite": "npm:@voidzero-dev/vite-plus-core@8.4.4001",
+    "vite-plugin-singlefile": "^2.3.4",
+    "vite-plus": "1.11.1"
+  },
+  "overrides": {
+    "vite": "npm:@voidzero-dev/vite-plus-core@8.4.4001"
+  },
+  "browserslist": {
+    "production": [
+      ">0.2%",
+      "not dead",
+      "not op_mini all"
+    ],
+    "development": [
+      "last 1 chrome version",
+      "last 1 firefox version",
+      "last 1 safari version"
+    ]
+  }
 }
