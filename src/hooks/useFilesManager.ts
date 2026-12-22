@@ -206,7 +206,9 @@ export function useFilesManager(): [FilesManagerState, FilesManagerActions] {
 
     const uploadFiles = (): void => {
         setIsLoading(true)
-        const cmd = files.command(currentFS, "upload", currentPath[currentFS])
+        // Selecting a file system sets "/" first; read the folder once for the command, the form and postUpload
+        const path = currentPath[currentFS] ?? "/"
+        const cmd = files.command(currentFS, "upload", path)
         //snapshot file list (FileList is live and could be cleared)
         const fileEntries = Array.from(fileref.current?.files ?? [], (file) => {
             const needFormatFileName = files.command(currentFS, "needFormatFileName", cmd.args.path, file.name)
@@ -252,7 +254,7 @@ export function useFilesManager(): [FilesManagerState, FilesManagerActions] {
 
                 //build per-file FormData
                 const formData = new FormData()
-                formData.append("path", currentPath[currentFS] ?? "/")
+                formData.append("path", path)
                 const arg = `${pathPrefix}${fileName}S`
                 //append file size first to check upload is complete
                 formData.append(arg, String(file.size))
@@ -271,12 +273,7 @@ export function useFilesManager(): [FilesManagerState, FilesManagerActions] {
                             if (isLast) {
                                 //all files uploaded
                                 modals.removeModal(modals.getModalIndex("progression"))
-                                const cmdpost = files.command(
-                                    currentFS,
-                                    "postUpload",
-                                    currentPath[currentFS],
-                                    firstEntry.fileName
-                                )
+                                const cmdpost = files.command(currentFS, "postUpload", path, firstEntry.fileName)
                                 if (cmdpost.type == "error" || cmdpost.type == "none") {
                                     filesListCache[currentFS] = files.command(currentFS, "formatResult", result)
                                     setFilesList(filesListCache[currentFS])
