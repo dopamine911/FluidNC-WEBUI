@@ -24,6 +24,7 @@ import { ExtraContentItem } from "./extraContentItem"
 import { eventBus } from "../../hooks/eventBus"
 import { ButtonImg, FullScreenButton, CloseButton } from "../Controls"
 import { T } from "../Translations"
+import { panelClass, panelHeaderClass, panelTitleClass, panelControlsClass, panelBodyClass } from "../Panels/classes"
 import { RefreshCcw } from "preact-feather"
 import { iconsFeather } from "../Images"
 import { iconsTarget } from "../../targets"
@@ -185,16 +186,16 @@ const ExtraContent = ({
         const displayIcon = (icon && iconsList[icon]) || ""
         return (
             <Fragment>
-                <div class="panel panel-dashboard panel-extra-content" id={id}>
-                    <div class="navbar">
-                        <span class="navbar-section feather-icon-container">
+                <div class={`${panelClass} panel-dashboard panel-extra-content`} id={id}>
+                    <div class={panelHeaderClass}>
+                        <span class={panelTitleClass}>
                             {displayIcon}
                             <strong class="text-ellipsis">{T(label)}</strong>
                         </span>
-                        <span class="navbar-section">{PanelRenderControls()}</span>
+                        <span class={panelControlsClass}>{PanelRenderControls()}</span>
                     </div>
                     <div
-                        class="panel-body panel-body-dashboard no-margin-no-padding panel-target-container"
+                        class={`${panelBodyClass} panel-body-dashboard no-margin-no-padding panel-target-container`}
                         id={target_id}>
                         {/* content should fit this container */}
                     </div>

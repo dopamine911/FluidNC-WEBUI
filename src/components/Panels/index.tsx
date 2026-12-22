@@ -1,6 +1,7 @@
 import type { ComponentChildren, TargetedMouseEvent } from "preact"
 import { ChevronDown } from "preact-feather"
 import { useUiContextFn } from "../../contexts"
+import { menuListClass, menuItemClass, menuDividerClass } from "../Controls/menu"
 
 interface MenuItem {
     divider?: boolean
@@ -14,29 +15,29 @@ interface MenuItem {
 const Menu = ({ items }: { items: MenuItem[] }) => {
     return (
         <div
-            class="dropdown dropdown-right"
+            class="tw:dropdown tw:dropdown-end"
             onClick={(_e) => {
                 useUiContextFn.haptic()
             }}>
+            {/* "dropdown-toggle" is a hook for disableNode (Helpers/components.tsx) */}
             <span class="dropdown-toggle tw:btn tw:btn-xs tw:btn-ghost m-1" tabIndex={0}>
                 <ChevronDown style={{ width: "0.8rem", height: "0.8rem" }} />
             </span>
-            <ul class="menu">
+            {/* tabIndex: clicking an item keeps focus in the dropdown, so it stays open (as spectre's did on hover) */}
+            <ul tabIndex={0} class={menuListClass}>
                 {items &&
                     items.map((item, i) => {
                         if (item.divider) {
-                            return <li class="divider" key={i}></li>
+                            return <li class={menuDividerClass} key={i}></li>
                         }
                         return (
-                            <li class={`menu-item ${item.disabled ? "disabled" : ""}`} key={i}>
+                            <li key={i}>
                                 <div
-                                    className="menu-entry"
+                                    class={menuItemClass}
                                     onClick={item.disabled ? undefined : item.onClick}
                                     style={item.disabled ? { opacity: 0.5, cursor: "not-allowed" } : undefined}>
-                                    <div class="menu-panel-item">
-                                        <span class="text-menu-item">{item.label}</span>
-                                        {item.displayToggle ? item.displayToggle() : item.icon}
-                                    </div>
+                                    <span class="tw:truncate">{item.label}</span>
+                                    {item.displayToggle ? item.displayToggle() : item.icon}
                                 </div>
                             </li>
                         )

@@ -25,6 +25,7 @@ import { ButtonImg, Loading } from "../../components/Controls"
 import { useHttpQueue, useSettings } from "../../hooks"
 import { espHttpURL, uiBase, uiURL, checkDependencies } from "../../components/Helpers"
 import { T } from "../../components/Translations"
+import { panelClass, panelHeaderClass, panelTitleClass, panelBodyClass } from "../../components/Panels/classes"
 import { RefreshCcw, Save, ExternalLink, Flag, Download } from "preact-feather"
 import { Field, FieldGroup } from "../../components/Controls"
 import type { ExportPreferences, InterfaceSettingsData } from "./exportHelper"
@@ -468,13 +469,13 @@ const InterfaceTab = () => {
                                     const section = interfaceSettings.current.settings[sectionId]
                                     return (
                                         <Fragment key={sectionId}>
-                                            <div class="panel panel-interface">
-                                                <div class="navbar">
-                                                    <span class="navbar-section text-ellipsis">
+                                            <div class={`${panelClass} panel-interface`}>
+                                                <div class={panelHeaderClass}>
+                                                    <span class={panelTitleClass}>
                                                         <strong class="text-ellipsis">{T(sectionId)}</strong>
                                                     </span>
                                                 </div>
-                                                <div class="panel-body panel-body-interface">
+                                                <div class={`${panelBodyClass} panel-body-interface`}>
                                                     {Object.keys(section).map((subsectionId) => {
                                                         const fieldData: FieldData = section[subsectionId]
                                                         if (fieldData.type == "group") {

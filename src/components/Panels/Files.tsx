@@ -20,6 +20,7 @@ import { Fragment } from "preact"
 import type { FunctionalComponent, TargetedMouseEvent } from "preact"
 import { useEffect, useRef, useState } from "preact/hooks"
 import { T } from "../Translations"
+import { panelClass, panelHeaderClass, panelTitleClass, panelControlsClass } from "./classes"
 import { useFilesManager, fileSizeString, getCurrentPath, setFileRef } from "../../hooks/useFilesManager"
 import type { FileEntry, PanelMenuItem } from "../../types/files.types"
 import { FilesTab } from "../../pages/tablet/FilesTab"
@@ -118,18 +119,18 @@ const FilesPanel: FunctionalComponent = () => {
         const currentPath = getCurrentPath()
 
         return (
-            <div class="panel panel-dashboard" id={id}>
+            <div class={`${panelClass} panel-dashboard`} id={id}>
                 <ContainerHelper id={id} />
                 {!isFullScreen && (
                     <Fragment>
                         <input type="file" ref={fileref} class="d-none" onChange={(e) => actions.filesSelected(e)} />
-                        <div class="navbar">
-                            <span class="navbar-section  feather-icon-container">
+                        <div class={panelHeaderClass}>
+                            <span class={panelTitleClass}>
                                 <HardDrive />
                                 <strong class="text-ellipsis">{T("S65")}</strong>
                             </span>
 
-                            <span class="navbar-section">
+                            <span class={panelControlsClass}>
                                 <span class="full-height">
                                     {state.fileSystem != "" && !state.isLoading && <PanelMenu items={menu || []} />}
                                     <FullScreenButton elementId={id} />

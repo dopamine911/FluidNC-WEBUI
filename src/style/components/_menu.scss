@@ -1,3 +1,5 @@
+// The WebUI's own menus are daisyUI dropdowns (Controls/menu.ts). These rules stay for the gcodeViewer
+// extension, which uses spectre's dropdown/menu markup with these classes (until step 7).
 .menu-entry {
 }
 
@@ -52,11 +54,4 @@
 .menu .menu-item > .menu-entry.active {
     background: inherit;
     color: inherit;
-}
-
-.panel .menu-item:active,
-.panel .menu-item.active {
-    background: #005b96;
-    color: #f1f1fc;
-    border-radius: 0.2rem;
 }

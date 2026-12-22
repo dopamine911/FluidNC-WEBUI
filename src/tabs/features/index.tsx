@@ -23,6 +23,13 @@ import { useEffect, useState, useRef } from "preact/hooks"
 import { ButtonImg, Loading, Progress } from "../../components/Controls"
 import { useHttpQueue, useTargetCommands } from "../../hooks"
 import { T } from "../../components/Translations"
+import {
+    panelClass,
+    panelHeaderClass,
+    panelTitleClass,
+    panelControlsClass,
+    panelBodyClass,
+} from "../../components/Panels/classes"
 import { useWebSocketService } from "../../hooks/useWebSocketService"
 import { useUiContext, useModalsContext, useToastsContext, useSettingsContext, useUiContextFn } from "../../contexts"
 import { RefreshCcw, RotateCcw, Save, ExternalLink, Flag, Download } from "preact-feather"
@@ -463,23 +470,23 @@ const FeaturesTab = () => {
                                             <Fragment key={sectionId}>
                                                 {Object.entries(section).map(([subsectionId, subSection]) => {
                                                     return (
-                                                        <div key={subsectionId} class="panel panel-features">
-                                                            <div class="navbar">
-                                                                <span class="navbar-section text-ellipsis">
+                                                        <div key={subsectionId} class={`${panelClass} panel-features`}>
+                                                            <div class={panelHeaderClass}>
+                                                                <span class={panelTitleClass}>
                                                                     <strong class="text-ellipsis">
                                                                         {T(subsectionId)}
                                                                     </strong>
                                                                 </span>
-                                                                <span class="navbar-section">
+                                                                <span class={panelControlsClass}>
                                                                     <span style="height: 100%;">
-                                                                        <span class="label label-primary align-top">
+                                                                        <span class="tw:badge tw:badge-primary tw:badge-sm tw:me-1">
                                                                             {T(sectionId)}
                                                                         </span>
                                                                     </span>
                                                                 </span>
                                                             </div>
 
-                                                            <div class="panel-body panel-body-features">
+                                                            <div class={`${panelBodyClass} panel-body-features`}>
                                                                 {subSection.map((fieldData) => {
                                                                     return (
                                                                         <FeatureField

@@ -21,6 +21,8 @@ import { Move, Home, ChevronDown, Edit3, StopCircle, MoreHorizontal } from "prea
 import { useTargetCommands } from "../../hooks"
 import { useUiContextFn, useModalsContext } from "../../contexts"
 import { T } from "../Translations"
+import { panelClass, panelHeaderClass, panelTitleClass, panelControlsClass } from "./classes"
+import { menuListClass, menuItemClass } from "../Controls/menu"
 import { Button, ButtonImg, FullScreenButton, CloseButton, ContainerHelper } from "../Controls"
 import { useEffect, useState } from "preact/hooks"
 import { showModal } from "../Modal"
@@ -377,21 +379,22 @@ const JogPanel = () => {
     })
 
     return (
-        <div class="panel panel-dashboard" id={id}>
+        <div class={`${panelClass} panel-dashboard`} id={id}>
             <ContainerHelper id={id} />
-            <div class="navbar">
-                <span class="navbar-section feather-icon-container">
+            <div class={panelHeaderClass}>
+                <span class={panelTitleClass}>
                     <Move />
                     <strong class="text-ellipsis">{T("S66")}</strong>
                 </span>
-                <span class="navbar-section">
+                <span class={panelControlsClass}>
                     <span class="H-100">
-                        <div class="dropdown dropdown-right">
+                        <div class="tw:dropdown tw:dropdown-end">
+                            {/* "dropdown-toggle" is a hook for disableNode (Helpers/components.tsx) */}
                             <span class="dropdown-toggle tw:btn tw:btn-xs tw:btn-ghost m-1" tabIndex={0}>
                                 <ChevronDown size={"0.8rem" as any} />
                             </span>
 
-                            <ul class="menu">
+                            <ul tabIndex={0} class={menuListClass}>
                                 {feedList.map((letter) => {
                                     let help
                                     let condition = false
@@ -409,16 +412,14 @@ const JogPanel = () => {
                                     }
                                     if (condition)
                                         return (
-                                            <li key={letter} class="menu-item">
+                                            <li key={letter}>
                                                 <div
-                                                    class="menu-entry"
+                                                    class={menuItemClass}
                                                     onClick={(_e: any) => {
                                                         useUiContextFn.haptic()
                                                         setFeedrate(letter)
                                                     }}>
-                                                    <div class="menu-panel-item">
-                                                        <span class="text-menu-item">{help}</span>
-                                                    </div>
+                                                    <span class="tw:truncate">{help}</span>
                                                 </div>
                                             </li>
                                         )

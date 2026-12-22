@@ -980,20 +980,14 @@
     }
 }
 
-// Fullscreen Files Panel styling
-.panel {
+// Fullscreen Files Panel styling (panel-dashboard: hook on the panel shell, Panels/classes.ts)
+.panel-dashboard {
     &:has(.tablet-files-container) {
         background-color: #fff !important;
         border: none !important;
         box-shadow: none !important;
         padding: 0 !important;
         margin: 0 !important;
-
-        // Override any inherited styles
-        .panel-body {
-            background-color: #fff !important;
-            padding: 0 !important;
-        }
     }
 
     .tablet-files-container {

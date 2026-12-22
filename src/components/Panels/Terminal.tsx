@@ -19,6 +19,7 @@
 import type { TargetedKeyboardEvent, TargetedEvent, FunctionalComponent, VNode } from "preact"
 import { useEffect, useRef, useState, useMemo } from "preact/hooks"
 import { T } from "../Translations"
+import { panelClass, panelHeaderClass, panelTitleClass, panelControlsClass, panelBodyClass } from "./classes"
 import { Terminal, Send, CheckCircle, Circle, PauseCircle, ChevronLeft, ChevronRight } from "preact-feather"
 import { useUiContext, useDatasContext, useUiContextFn, type TerminalElement } from "../../contexts"
 import { useTargetContext, variablesList } from "../../targets"
@@ -278,14 +279,14 @@ const TerminalPanel: FunctionalComponent = () => {
     ]
 
     return (
-        <div class="panel panel-dashboard" id={id}>
+        <div class={`${panelClass} panel-dashboard`} id={id}>
             <ContainerHelper id={id} />
-            <div class="navbar">
-                <span class="navbar-section feather-icon-container">
+            <div class={panelHeaderClass}>
+                <span class={panelTitleClass}>
                     <Terminal />
                     <strong class="text-ellipsis">{T("Terminal")}</strong>
                 </span>
-                <span class="navbar-section">
+                <span class={panelControlsClass}>
                     <span class="full-height">
                         <PanelMenu items={menu} />
                         <FullScreenButton elementId={id} />
@@ -311,7 +312,7 @@ const TerminalPanel: FunctionalComponent = () => {
             </div>
             <div
                 ref={terminalOutput}
-                class="panel-body panel-body-dashboard terminal m-1"
+                class={`${panelBodyClass} panel-body-dashboard terminal m-1 tw:h-[300px] tw:min-h-[300px]`}
                 onScroll={(e: TargetedEvent<HTMLDivElement, UIEvent>) => {
                     const el = e.currentTarget
                     if (lastPos > el.scrollTop && terminal.isAutoScroll.current) {

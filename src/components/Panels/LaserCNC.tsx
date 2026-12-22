@@ -20,6 +20,7 @@ import { Fragment } from "preact"
 import type { FunctionalComponent, TargetedMouseEvent } from "preact"
 import { useState } from "preact/hooks"
 import { T } from "../Translations"
+import { panelClass, panelHeaderClass, panelTitleClass, panelControlsClass, panelBodyClass } from "./classes"
 import { Loader, Sun, Power } from "preact-feather"
 import { useUiContextFn } from "../../contexts"
 import { useTargetContext, variablesList, eventsList } from "../../targets"
@@ -264,21 +265,21 @@ const LaserPanel: FunctionalComponent = () => {
         },
     ]
     return (
-        <div class="panel panel-dashboard" id={id}>
+        <div class={`${panelClass} panel-dashboard`} id={id}>
             <ContainerHelper id={id} />
-            <div class="navbar">
-                <span class="navbar-section feather-icon-container">
+            <div class={panelHeaderClass}>
+                <span class={panelTitleClass}>
                     <Loader />
                     <strong class="text-ellipsis">{T("CN35")}</strong>
                 </span>
-                <span class="navbar-section">
+                <span class={panelControlsClass}>
                     <span class="full-height">
                         <FullScreenButton elementId={id} />
                         <CloseButton elementId={id} hideOnFullScreen={true} />
                     </span>
                 </span>
             </div>
-            <div class="panel-body panel-body-dashboard">
+            <div class={`${panelBodyClass} panel-body-dashboard`}>
                 <LaserControls />
                 {laser_controls.map((block) => {
                     return (
