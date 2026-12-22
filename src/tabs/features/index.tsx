@@ -243,43 +243,21 @@ const FeaturesTab = () => {
      * Save the settings to the board
      */
     function SaveSettings() {
-        let needrestart = false
-        let index = 0
-        let total = 0
         setIsLoading(true)
 
-        Object.keys(features).map((sectionId) => {
-            const section = features[sectionId]
-            Object.keys(section).map((subsectionId) => {
-                const subsection = section[subsectionId]
-                subsection.forEach((entry) => {
-                    if (entry.initial != entry.value) {
-                        total++
-                        if (entry.needRestart == "1") {
-                            needrestart = true
-                        }
-                    }
-                })
-            })
-        })
+        // Changed entries in display order (section, then subsection, then field)
+        const changed = Object.values(features)
+            .flatMap((section) => Object.values(section).flat())
+            .filter((entry) => entry.initial != entry.value)
+        const total = changed.length
+        const needrestart = changed.some((entry) => entry.needRestart == "1")
         showProgressModal({
             modals,
             title: T("S91"),
             button1: { cb: abortSave, text: T("S28") },
             content: <Progress progressBar={progressBar} max={total} />,
         })
-        Object.keys(features).map((sectionId) => {
-            const section = features[sectionId]
-            Object.keys(section).map((subsectionId) => {
-                const subsection = section[subsectionId]
-                subsection.forEach((entry) => {
-                    if (entry.initial != entry.value) {
-                        saveEntry(entry, index, total, needrestart)
-                        index++
-                    }
-                })
-            })
-        })
+        changed.forEach((entry, index) => saveEntry(entry, index, total, needrestart))
     }
 
     /**
@@ -319,7 +297,8 @@ const FeaturesTab = () => {
     }
 
     const fileSelected = () => {
-        if (inputFile.current && inputFile.current.files && inputFile.current.files.length > 0) {
+        const file = inputFile.current?.files?.[0]
+        if (file) {
             setIsLoading(true)
             const reader = new FileReader()
             reader.onload = function (e) {
@@ -343,7 +322,7 @@ const FeaturesTab = () => {
                     setIsLoading(false)
                 }
             }
-            reader.readAsText(inputFile.current.files[0])
+            reader.readAsText(file)
         }
     }
 
@@ -479,12 +458,10 @@ const FeaturesTab = () => {
                         <div class="panels-container">
                             {Object.keys(features).length != 0 && (
                                 <Fragment>
-                                    {Object.keys(features).map((sectionId) => {
-                                        const section = features[sectionId]
+                                    {Object.entries(features).map(([sectionId, section]) => {
                                         return (
                                             <Fragment key={sectionId}>
-                                                {Object.keys(section).map((subsectionId) => {
-                                                    const subSection = section[subsectionId]
+                                                {Object.entries(section).map(([subsectionId, subSection]) => {
                                                     return (
                                                         <div key={subsectionId} class="panel panel-features">
                                                             <div class="navbar">

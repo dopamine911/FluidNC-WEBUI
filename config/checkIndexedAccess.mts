@@ -7,7 +7,13 @@ import { join } from "node:path"
 import { styleText } from "node:util"
 
 // Folders with no errors under the flag; each slice adds its own
-const fixed = ["src/targets/CNC/FluidNC/", "src/Services/", "src/contexts/", "src/components/Helpers/"]
+const fixed = [
+    "src/targets/CNC/FluidNC/",
+    "src/Services/",
+    "src/contexts/",
+    "src/components/Helpers/",
+    "src/tabs/features/",
+]
 
 const root = join(import.meta.dirname, "..")
 const tsc = spawnSync(
