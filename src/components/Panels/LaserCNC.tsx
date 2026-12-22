@@ -65,8 +65,8 @@ const LaserControls: FunctionalComponent = () => {
                             return (
                                 <div
                                     key={element.id}
-                                    class="extra-control mt-1 tooltip tooltip-bottom"
-                                    data-tooltip={T(element.label)}>
+                                    class="extra-control mt-1 tw:tooltip tw:tooltip-bottom tw:flex tw:flex-col tw:items-center"
+                                    data-tip={T(element.label)}>
                                     <div class="extra-control-header">{T(element.label)}</div>
 
                                     <div class="extra-control-value">{displayVal}</div>
@@ -293,7 +293,7 @@ const LaserPanel: FunctionalComponent = () => {
                                         <div key={control.id} class="states-buttons-container">
                                             {control.elements.map((element: any) => {
                                                 if (element.type === "button") {
-                                                    let classname = "tooltip"
+                                                    let classname = ""
                                                     if (states && element.mode && states[element.mode]) {
                                                         const modeVal = states[element.mode] as StateValue
                                                         if (
@@ -312,7 +312,7 @@ const LaserPanel: FunctionalComponent = () => {
                                                             className={classname}
                                                             tooltip
                                                             iconRight={element.iconRight}
-                                                            data-tooltip={T(element.tooltip)}
+                                                            data-tip={T(element.tooltip)}
                                                             mode={element.mode}
                                                             useinput={element.useinput}
                                                             onclick={element.onclick}

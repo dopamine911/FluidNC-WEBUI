@@ -133,7 +133,7 @@ const Input: FunctionalComponent<InputProps> = ({
     const dependIds = generateDependIds(depend, interfaceSettings.current.settings)
     const { step } = rest
     const inputref = useRef<HTMLInputElement>(null)
-    const appendtooltip = prec ? "tooltip tooltip-left" : ""
+    const appendtooltip = prec ? "tw:tooltip tw:tooltip-left" : ""
     const appendtooltipdata = prec ? T("S208").replace("$", prec.toString()) : ""
 
     const onKeyPress = (e: TargetedKeyboardEvent<HTMLInputElement>) => {
@@ -233,7 +233,7 @@ const Input: FunctionalComponent<InputProps> = ({
                         onInput={onInput}
                     />
                     {append && (
-                        <span class={`tw:label ${appendtooltip}`} data-tooltip={appendtooltipdata}>
+                        <span class={`tw:label ${appendtooltip}`} data-tip={appendtooltipdata}>
                             {T(append)}
                         </span>
                     )}
@@ -242,7 +242,7 @@ const Input: FunctionalComponent<InputProps> = ({
                     <ButtonImg
                         group
                         icon={<ChevronDown />}
-                        data-tooltip={T(help)}
+                        data-tip={T(help)}
                         onClick={(e: TargetedMouseEvent<HTMLButtonElement>) => {
                             useUiContextFn.haptic()
                             e.currentTarget.blur()
@@ -296,7 +296,7 @@ const Input: FunctionalComponent<InputProps> = ({
                 <ButtonImg
                     group
                     ltooltip
-                    data-tooltip={T("S40")}
+                    data-tip={T("S40")}
                     icon={<Search />}
                     onClick={(e: TargetedMouseEvent<HTMLButtonElement>) => {
                         useUiContextFn.haptic()
@@ -327,7 +327,7 @@ const Input: FunctionalComponent<InputProps> = ({
         )
     }
     return (
-        <div class={`tw:join tw:w-full ${inline ? "column" : ""} ${help ? "tooltip" : ""}`} data-tooltip={T(help)}>
+        <div class={`tw:join tw:w-full ${inline ? "column" : ""} ${help ? "tw:tooltip" : ""}`} data-tip={T(help)}>
             <label class={`${inputClass} tw:join-item`}>
                 <input
                     disabled={disabled}
@@ -339,7 +339,7 @@ const Input: FunctionalComponent<InputProps> = ({
                     onInput={onInput}
                 />
                 {append && (
-                    <span class={`tw:label ${appendtooltip}`} data-tooltip={appendtooltipdata}>
+                    <span class={`tw:label ${appendtooltip}`} data-tip={appendtooltipdata}>
                         {T(append)}
                     </span>
                 )}

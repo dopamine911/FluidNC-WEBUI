@@ -112,7 +112,10 @@ interface DistanceSelectorProps {
 
 // Jog step: daisyUI radio buttons in a vertical join (#31; was spectre-style .flatbtn labels)
 const DistanceSelector = ({ name, idPrefix, values, current, onCheck }: DistanceSelectorProps) => (
-    <div class="jog-distance-selector-container tooltip tooltip-left" data-tooltip={T("CN18")}>
+    // tw:flex/flex-col: daisyUI's tooltip sets display:inline-block, which would beat the container's flex
+    <div
+        class="jog-distance-selector-container tw:tooltip tw:tooltip-left tw:flex tw:flex-col tw:justify-center"
+        data-tip={T("CN18")}>
         <div class="tw:text-xs">mm</div>
         <div class="tw:join tw:join-vertical">
             {values.map((value) => (
@@ -451,7 +454,7 @@ const JogPanel = () => {
                                                 sm
                                                 class="tw:px-2"
                                                 tooltip
-                                                data-tooltip={T("CN12")}
+                                                data-tip={T("CN12")}
                                                 id={`btn+${letter}`}
                                                 onClick={(e: any) => {
                                                     useUiContextFn.haptic()
@@ -466,7 +469,7 @@ const JogPanel = () => {
                                                     sm
                                                     class="tw:px-2"
                                                     tooltip
-                                                    data-tooltip={T("CN10")}
+                                                    data-tip={T("CN10")}
                                                     id={`btnH${letter}`}
                                                     onClick={(e: any) => {
                                                         useUiContextFn.haptic()
@@ -483,7 +486,7 @@ const JogPanel = () => {
                                                 sm
                                                 class="tw:px-2"
                                                 tooltip
-                                                data-tooltip={T("CN19")}
+                                                data-tip={T("CN19")}
                                                 id={`btnZ${letter}`}
                                                 onClick={(e: any) => {
                                                     useUiContextFn.haptic()
@@ -498,7 +501,7 @@ const JogPanel = () => {
                                                 sm
                                                 class="tw:px-2"
                                                 tooltip
-                                                data-tooltip={T("CN13")}
+                                                data-tip={T("CN13")}
                                                 id={`btn-${letter}`}
                                                 onClick={(e: any) => {
                                                     useUiContextFn.haptic()
@@ -533,7 +536,7 @@ const JogPanel = () => {
                                         sm
                                         class="tw:px-2"
                                         tooltip
-                                        data-tooltip={T("CN12")}
+                                        data-tip={T("CN12")}
                                         id="btn+Z"
                                         onClick={(e: any) => {
                                             useUiContextFn.haptic()
@@ -548,7 +551,7 @@ const JogPanel = () => {
                                             sm
                                             class="tw:px-2"
                                             tooltip
-                                            data-tooltip={T("CN10")}
+                                            data-tip={T("CN10")}
                                             id="btnHZ"
                                             onClick={(e: any) => {
                                                 useUiContextFn.haptic()
@@ -564,7 +567,7 @@ const JogPanel = () => {
                                         sm
                                         class="tw:px-2"
                                         tooltip
-                                        data-tooltip={T("CN19")}
+                                        data-tip={T("CN19")}
                                         id="btnZZ"
                                         onClick={(e: any) => {
                                             useUiContextFn.haptic()
@@ -579,7 +582,7 @@ const JogPanel = () => {
                                         sm
                                         class="tw:px-2"
                                         tooltip
-                                        data-tooltip={T("CN13")}
+                                        data-tip={T("CN13")}
                                         id="btn-Z"
                                         onClick={(e: any) => {
                                             useUiContextFn.haptic()
@@ -654,7 +657,7 @@ const JogPanel = () => {
                             sm
                             class="tw:px-2"
                             tooltip
-                            data-tooltip={T("CN12")}
+                            data-tip={T("CN12")}
                             id="btn+axis"
                             onClick={(e: any) => {
                                 useUiContextFn.haptic()
@@ -669,7 +672,7 @@ const JogPanel = () => {
                                 sm
                                 class="tw:px-2"
                                 tooltip
-                                data-tooltip={T("CN10")}
+                                data-tip={T("CN10")}
                                 id="btnHaxis"
                                 onClick={(e: any) => {
                                     useUiContextFn.haptic()
@@ -686,7 +689,7 @@ const JogPanel = () => {
                             sm
                             class="tw:px-2"
                             tooltip
-                            data-tooltip={T("CN19")}
+                            data-tip={T("CN19")}
                             id="btnZaxis"
                             onClick={(e: any) => {
                                 useUiContextFn.haptic()
@@ -701,7 +704,7 @@ const JogPanel = () => {
                             sm
                             class="tw:px-2"
                             tooltip
-                            data-tooltip={T("CN13")}
+                            data-tip={T("CN13")}
                             id="btn-axis"
                             onClick={(e: any) => {
                                 useUiContextFn.haptic()
@@ -730,7 +733,7 @@ const JogPanel = () => {
                             sm
                             class="tw:px-2"
                             tooltip
-                            data-tooltip={T("CN21")}
+                            data-tip={T("CN21")}
                             id="btnHAll"
                             onClick={(e: any) => {
                                 useUiContextFn.haptic()
@@ -745,7 +748,7 @@ const JogPanel = () => {
                             sm
                             class="tw:px-2"
                             tooltip
-                            data-tooltip={T("CN20")}
+                            data-tip={T("CN20")}
                             id="btnZAll"
                             onClick={(e: any) => {
                                 useUiContextFn.haptic()
@@ -767,7 +770,7 @@ const JogPanel = () => {
                                     <StopCircle />
                                 </span>
                             }
-                            data-tooltip={T("CN23")}
+                            data-tip={T("CN23")}
                             onClick={(e: any) => {
                                 useUiContextFn.haptic()
                                 ;(e.target as HTMLElement).blur()

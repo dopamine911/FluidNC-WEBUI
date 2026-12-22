@@ -93,7 +93,7 @@ const ScanApList: FunctionalComponent<ScanApListProps> = ({ id, setValue, refres
                                         <ButtonImg
                                             m2
                                             ltooltip
-                                            data-tooltip={T("S51")}
+                                            data-tip={T("S51")}
                                             icon={<CheckCircle />}
                                             onClick={() => {
                                                 useUiContextFn.haptic()

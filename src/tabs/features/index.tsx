@@ -518,7 +518,7 @@ const FeaturesTab = () => {
                             m2
                             label={T("S50")}
                             tooltip
-                            data-tooltip={T("S23")}
+                            data-tip={T("S23")}
                             icon={<RefreshCcw />}
                             onClick={() => {
                                 useUiContextFn.haptic()
@@ -532,7 +532,7 @@ const FeaturesTab = () => {
                                 m2
                                 label={T("S54")}
                                 tooltip
-                                data-tooltip={T("S55")}
+                                data-tip={T("S55")}
                                 icon={<Download />}
                                 onClick={(e: TargetedMouseEvent<HTMLButtonElement>) => {
                                     useUiContextFn.haptic()
@@ -547,7 +547,7 @@ const FeaturesTab = () => {
                                 m2
                                 label={T("S52")}
                                 tooltip
-                                data-tooltip={T("S53")}
+                                data-tip={T("S53")}
                                 icon={<ExternalLink />}
                                 onClick={(e: TargetedMouseEvent<HTMLButtonElement>) => {
                                     useUiContextFn.haptic()
@@ -559,7 +559,7 @@ const FeaturesTab = () => {
                                 <ButtonImg
                                     m2
                                     tooltip
-                                    data-tooltip={T("S62")}
+                                    data-tip={T("S62")}
                                     label={T("S61")}
                                     icon={<Save />}
                                     onClick={(e: TargetedMouseEvent<HTMLButtonElement>) => {
@@ -573,7 +573,7 @@ const FeaturesTab = () => {
                             <ButtonImg
                                 m2
                                 tooltip
-                                data-tooltip={T("S59")}
+                                data-tip={T("S59")}
                                 label={T("S58")}
                                 icon={<RotateCcw />}
                                 onClick={(e: TargetedMouseEvent<HTMLButtonElement>) => {

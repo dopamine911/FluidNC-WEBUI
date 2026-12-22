@@ -33,7 +33,7 @@ const QuickStopButton = () => {
             label={T("P15")}
             className="tw:btn-error"
             icon={<AlertCircle />}
-            data-tooltip={T("P15")}
+            data-tip={T("P15")}
             id="btnEStop"
             onclick={(_e: TargetedMouseEvent<HTMLButtonElement>) => {
                 useUiContextFn.haptic()

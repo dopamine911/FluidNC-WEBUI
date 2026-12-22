@@ -48,7 +48,10 @@ const ProbeControls: FunctionalComponent = () => {
     return (
         <Fragment>
             <div class="status-ctrls">
-                <div class="extra-control mt-1 tooltip tooltip-bottom" data-tooltip={T("CN103")}>
+                <div
+                    // tw:flex…: daisyUI's tooltip sets display:inline-block, which would beat .extra-control's flex
+                    class="extra-control mt-1 tw:tooltip tw:tooltip-bottom tw:flex tw:flex-col tw:items-center"
+                    data-tip={T("CN103")}>
                     <div class="extra-control-header">{T("CN104")}</div>
                     <div class="extra-control-value">
                         {gcodeParameters.PRB ? T(gcodeParameters.PRB.success ? "CN101" : "CN102") : "?"}
@@ -483,7 +486,7 @@ const ProbePanel: FunctionalComponent = () => {
                                                             icon={element.icon}
                                                             tooltip
                                                             iconRight={element.iconRight}
-                                                            data-tooltip={T(element.tooltip)}
+                                                            data-tip={T(element.tooltip)}
                                                             mode={element.mode}
                                                             useinput={element.useinput}
                                                             onclick={element.onclick}

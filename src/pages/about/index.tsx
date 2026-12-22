@@ -79,14 +79,7 @@ const CustomEntry: FunctionalComponent = (): JSX.Element => {
         ;(e.target as HTMLElement).blur()
     }
     HelpEntry = (
-        <ButtonImg
-            mx2
-            tooltip
-            data-tooltip={T("S225")}
-            icon={<BookOpen />}
-            label="FluidNC Wiki"
-            onClick={onClickHelp}
-        />
+        <ButtonImg mx2 tooltip data-tip={T("S225")} icon={<BookOpen />} label="FluidNC Wiki" onClick={onClickHelp} />
     )
     return (
         <li class="feather-icon-container">
@@ -849,20 +842,13 @@ const About: FunctionalComponent = (): JSX.Element => {
                                         latest={latestRelease.tag_name.replace("v", "")}
                                     />
                                 )}
-                                <ButtonImg
-                                    sm
-                                    mx2
-                                    tooltip
-                                    data-tooltip={T("S20")}
-                                    icon={<Github />}
-                                    onClick={onWebUiGit}
-                                />
+                                <ButtonImg sm mx2 tooltip data-tip={T("S20")} icon={<Github />} onClick={onWebUiGit} />
                                 {(isFlashFS || isSDFS) && (
                                     <ButtonImg
                                         sm
                                         mx2
                                         tooltip
-                                        data-tooltip={T("S171")}
+                                        data-tip={T("S171")}
                                         icon={<UploadCloud />}
                                         label={T("S25")}
                                         onClick={onWebUiUpdate}
@@ -887,13 +873,13 @@ const About: FunctionalComponent = (): JSX.Element => {
                                         latest={latestFirmwareRelease.tag_name.replace(/^v/, "").split(/[-_]/)[0] ?? ""}
                                     />
                                 )}
-                                <ButtonImg sm mx2 tooltip data-tooltip={T("S20")} icon={<Github />} onClick={onFWGit} />
+                                <ButtonImg sm mx2 tooltip data-tip={T("S20")} icon={<Github />} onClick={onFWGit} />
                                 {connectionSettings.current.WebUpdate == "Enabled" && (
                                     <ButtonImg
                                         sm
                                         mx2
                                         tooltip
-                                        data-tooltip={T("S172")}
+                                        data-tip={T("S172")}
                                         icon={<UploadCloud />}
                                         label={T("S25")}
                                         onClick={onFWUpdate}
@@ -923,7 +909,7 @@ const About: FunctionalComponent = (): JSX.Element => {
                             icon={<RefreshCcw />}
                             label={T("S50")}
                             tooltip
-                            data-tooltip={T("S23")}
+                            data-tip={T("S23")}
                             onClick={() => {
                                 useUiContextFn.haptic()
                                 getProps()

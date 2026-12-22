@@ -85,8 +85,8 @@ const Boolean: FunctionalComponent<BooleanProps> = ({
     }, [value])
     return (
         <label
-            class={`tw:inline-flex tw:items-center tw:gap-2 tw:py-1 tw:cursor-pointer tw:select-none ${help ? "tooltip tooltip-right" : ""}`}
-            data-tooltip={T(help)}>
+            class={`tw:inline-flex tw:items-center tw:gap-2 tw:py-1 tw:cursor-pointer tw:select-none ${help ? "tw:tooltip tw:tooltip-right" : ""}`}
+            data-tip={T(help)}>
             <input
                 type="checkbox"
                 class={`tw:toggle tw:toggle-primary ${controlState}`}

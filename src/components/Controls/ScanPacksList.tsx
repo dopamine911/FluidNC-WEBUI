@@ -92,7 +92,7 @@ const ScanPacksList = ({ id, setValue, refreshfn }: ScanPacksListProps) => {
                                 <ButtonImg
                                     m2
                                     ltooltip
-                                    data-tooltip={id == "languagePickup" ? T("S179") : T("S180")}
+                                    data-tip={id == "languagePickup" ? T("S179") : T("S180")}
                                     icon={<CheckCircle />}
                                     onClick={() => {
                                         useUiContextFn.haptic()
@@ -110,7 +110,7 @@ const ScanPacksList = ({ id, setValue, refreshfn }: ScanPacksListProps) => {
                                 return (
                                     <tr key={e.name}>
                                         <td>
-                                            <span class="tooltip tooltip-right" data-tooltip={e.name}>
+                                            <span class="tw:tooltip tw:tooltip-right" data-tip={e.name}>
                                                 {id == "languagePickup"
                                                     ? getLanguageName(e.name.replace(".gz", ""))
                                                     : e.name.replace(".gz", "").replace("theme-", "")}
@@ -121,7 +121,7 @@ const ScanPacksList = ({ id, setValue, refreshfn }: ScanPacksListProps) => {
                                             <ButtonImg
                                                 m2
                                                 ltooltip
-                                                data-tooltip={id == "languagePickup" ? T("S179") : T("S180")}
+                                                data-tip={id == "languagePickup" ? T("S179") : T("S180")}
                                                 icon={<CheckCircle />}
                                                 onClick={() => {
                                                     useUiContextFn.haptic()

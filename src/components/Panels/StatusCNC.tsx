@@ -53,7 +53,9 @@ const StatusControls: FunctionalComponent = () => {
         <Fragment>
             {status.state && (
                 <div class="status-ctrls">
-                    <div class="extra-control mt-1 tooltip tooltip-bottom" data-tooltip={T("CN34")}>
+                    <div
+                        class="extra-control mt-1 tw:tooltip tw:tooltip-bottom tw:flex tw:flex-col tw:items-center"
+                        data-tip={T("CN34")}>
                         <div
                             class={`extra-control-header big-text ${
                                 status.state == "Alarm" || status.state == "Error"
@@ -228,7 +230,7 @@ const StatusPanel: FunctionalComponent = () => {
                                                             key={item.value}
                                                             m1
                                                             tooltip
-                                                            data-tooltip={T(item.value)}
+                                                            data-tip={T(item.value)}
                                                             onClick={(e: TargetedMouseEvent<HTMLButtonElement>) => {
                                                                 useUiContextFn.haptic()
                                                                 e.currentTarget.blur()
@@ -246,7 +248,7 @@ const StatusPanel: FunctionalComponent = () => {
                                                     key={element.id}
                                                     m1
                                                     tooltip
-                                                    data-tooltip={T(element.label)}
+                                                    data-tip={T(element.label)}
                                                     onClick={(e: TargetedMouseEvent<HTMLButtonElement>) => {
                                                         useUiContextFn.haptic()
                                                         e.currentTarget.blur()
@@ -293,7 +295,7 @@ const StatusPanel: FunctionalComponent = () => {
                                                 key={button.desc}
                                                 icon={button.icon}
                                                 tooltip
-                                                data-tooltip={T(button.desc)}
+                                                data-tip={T(button.desc)}
                                                 onClick={(e: TargetedMouseEvent<HTMLButtonElement>) => {
                                                     useUiContextFn.haptic()
                                                     e.currentTarget.blur()
