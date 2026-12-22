@@ -55,8 +55,9 @@ const Router: FunctionalComponent<RouterProps> = ({ children, routesList, parent
     const localDefaultRoute = localDefault ? activeTab.current : defaultRoute.current
 
     const elements = Object.values(routesList)
-    const defaultElement = elements.find((element) => element.path == localDefaultRoute) || elements[0]
-    const [ActiveComponent, setActiveComponent] = useState<VNode<any>>(defaultElement.component)
+    const defaultElement = elements.find((element) => element.path == localDefaultRoute) ?? elements[0]
+    // Empty until a route matches when the routes list is empty (callers always pass routes)
+    const [ActiveComponent, setActiveComponent] = useState<VNode<any> | undefined>(defaultElement?.component)
 
     const setActiveRouteAndComp = () => {
         let found = false
@@ -65,16 +66,13 @@ const Router: FunctionalComponent<RouterProps> = ({ children, routesList, parent
         const path = parseLocation()
         for (let i = 0; i < location.length; i++) {
             const subLocation = location.slice(0, i + 1).join("/")
-            for (const key in routesList) {
-                if (Object.prototype.hasOwnProperty.call(routesList, key)) {
-                    const element = routesList[key]
-                    if (element.path === subLocation || subLocation == element.path) {
-                        setActiveRoute(element.path)
-                        setActiveComponent(element.component)
-                        found = true
-                        setIsLoading(false)
-                        break
-                    }
+            for (const element of Object.values(routesList)) {
+                if (element.path === subLocation) {
+                    setActiveRoute(element.path)
+                    setActiveComponent(element.component)
+                    found = true
+                    setIsLoading(false)
+                    break
                 }
             }
         }
@@ -82,16 +80,13 @@ const Router: FunctionalComponent<RouterProps> = ({ children, routesList, parent
             if (parentRoutes) {
                 for (let i = 0; i < location.length; i++) {
                     const subLocation = location.slice(0, i + 1).join("/")
-                    for (const key in parentRoutes.current) {
-                        if (Object.prototype.hasOwnProperty.call(parentRoutes.current, key)) {
-                            const element = parentRoutes.current[key]
-                            if (element.path === subLocation || subLocation == element.path) {
-                                setActiveRoute(element.path)
-                                setActiveComponent(element.component)
-                                found = true
-                                setIsLoading(false)
-                                break
-                            }
+                    for (const element of Object.values(parentRoutes.current)) {
+                        if (element.path === subLocation) {
+                            setActiveRoute(element.path)
+                            setActiveComponent(element.component)
+                            found = true
+                            setIsLoading(false)
+                            break
                         }
                     }
                 }

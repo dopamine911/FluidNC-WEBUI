@@ -399,9 +399,9 @@ const ContentContainer: FunctionalComponent = () => {
                             const validation = generateValidation(fieldData)
                             const element = document.getElementById(id_group)
                             if (!element) return
-                            const divToRemove = element.getElementsByClassName("form-input-hint")
-                            if (divToRemove.length > 0) {
-                                element.removeChild(divToRemove[0])
+                            const [divToRemove] = element.getElementsByClassName("form-input-hint")
+                            if (divToRemove) {
+                                element.removeChild(divToRemove)
                             }
                             if (validation.modified && validation.valid) {
                                 element.classList.add("has-modification")

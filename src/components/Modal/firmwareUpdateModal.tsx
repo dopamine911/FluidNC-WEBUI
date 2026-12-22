@@ -64,11 +64,9 @@ const showFirmwareUpdateModal = ({
         selector.value = "0"
 
         // Update info box
-        if (filteredReleases.length > 0) {
-            const selectedRelease = filteredReleases[0]
-            infoBox.innerHTML = `${selectedRelease.tag_name} - Released ${new Date(
-                selectedRelease.published_at
-            ).toLocaleDateString()}`
+        const [latest] = filteredReleases
+        if (latest) {
+            infoBox.innerHTML = `${latest.tag_name} - Released ${new Date(latest.published_at).toLocaleDateString()}`
         }
 
         // Update download buttons
@@ -80,9 +78,9 @@ const showFirmwareUpdateModal = ({
         const win64Button = document.getElementById("firmware-download-win64") as HTMLButtonElement
         const posixButton = document.getElementById("firmware-download-posix") as HTMLButtonElement
 
-        if (!win64Button || !posixButton || filteredReleases.length === 0) return
-
         const selectedRelease = filteredReleases[selectedReleaseIndex]
+        if (!win64Button || !posixButton || !selectedRelease) return
+
         const hasWin64 = selectedRelease.assets.some((a) => a.name.includes("win64"))
         const hasPosix = selectedRelease.assets.some((a) => a.name.includes("posix"))
 
@@ -93,10 +91,9 @@ const showFirmwareUpdateModal = ({
     const downloadFirmware = (platform: "win64" | "posix") => {
         useUiContextFn.haptic()
 
-        const filteredReleases = getFilteredReleases()
-        if (filteredReleases.length === 0) return
+        const selectedRelease = getFilteredReleases()[selectedReleaseIndex]
+        if (!selectedRelease) return
 
-        const selectedRelease = filteredReleases[selectedReleaseIndex]
         const asset = selectedRelease.assets.find((a) => a.name.includes(platform))
 
         if (!asset) {
@@ -141,14 +138,15 @@ const showFirmwareUpdateModal = ({
     const compareVersions = (current: string, target: string): string => {
         // Remove 'FluidNC ' prefix, 'v' prefix and any prerelease suffix
         // Examples: "FluidNC v3.9.9" -> "3.9.9", "v3.9.9" -> "3.9.9", "v3.7-rc4" -> "3.7"
-        const cleanCurrent = current
+        // split always returns at least one item
+        const [cleanCurrent = ""] = current
             .replace(/^FluidNC\s+/i, "")
             .replace(/^v/, "")
-            .split(/[-_]/)[0]
-        const cleanTarget = target
+            .split(/[-_]/)
+        const [cleanTarget = ""] = target
             .replace(/^FluidNC\s+/i, "")
             .replace(/^v/, "")
-            .split(/[-_]/)[0]
+            .split(/[-_]/)
 
         const currentParts = cleanCurrent.split(".").map(Number)
         const targetParts = cleanTarget.split(".").map(Number)
@@ -238,8 +236,8 @@ const showFirmwareUpdateModal = ({
                                 selectedReleaseIndex = parseInt((e.target as HTMLSelectElement).value)
                                 const filteredReleases = getFilteredReleases()
                                 const infoBox = document.getElementById("firmware-selected-release-info")
-                                if (infoBox && filteredReleases[selectedReleaseIndex]) {
-                                    const selectedRelease = filteredReleases[selectedReleaseIndex]
+                                const selectedRelease = filteredReleases[selectedReleaseIndex]
+                                if (infoBox && selectedRelease) {
                                     infoBox.innerHTML = `${selectedRelease.tag_name} - Released ${new Date(
                                         selectedRelease.published_at
                                     ).toLocaleDateString()}`
