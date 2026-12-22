@@ -87,10 +87,10 @@ const showReleaseNotesModal = ({ modals, releases, githubUrl }: ReleaseNotesModa
         if (modalIndex !== -1) {
             modals.removeModal(modalIndex)
         }
-        (window as any).open(githubUrl, "_blank")
+        ;(window as any).open(githubUrl, "_blank")
     }
 
-    const closeModal = (e?: Event) => {
+    const _closeModal = (e?: Event) => {
         if (e) e.stopPropagation()
         useUiContextFn.haptic()
         const modalIndex = modals.getModalIndex("release-notes")
@@ -136,14 +136,14 @@ const showReleaseNotesModal = ({ modals, releases, githubUrl }: ReleaseNotesModa
         html = html.replace(/__(.+?)__/g, "<strong>$1</strong>")
 
         // Italic (*text* or _text_) - but avoid conflicts with bold and don't match across lines
-        html = html.replace(/(?<!\*)\*([^\*\n]+?)\*(?!\*)/g, "<em>$1</em>")
+        html = html.replace(/(?<!\*)\*([^*\n]+?)\*(?!\*)/g, "<em>$1</em>")
         html = html.replace(/(?<!<strong>)_([^_\n]+?)_(?!<\/strong>)/g, "<em>$1</em>")
 
         // Links [text](url)
         html = html.replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2" target="_blank">$1</a>')
 
         // Unordered lists (lines starting with *, -, or +) - BEFORE line breaks
-        html = html.replace(/^\s*[\*\-\+] (.+)$/gim, "<li>$1</li>")
+        html = html.replace(/^\s*[*\-+] (.+)$/gim, "<li>$1</li>")
 
         // Wrap consecutive <li> in <ul>
         html = html.replace(/(<li>.*?<\/li>\n?)+/gs, (match) => {
@@ -212,13 +212,9 @@ const showReleaseNotesModal = ({ modals, releases, githubUrl }: ReleaseNotesModa
                                         <h5 class="text-primary mb-1">
                                             {release.name}
                                             {index === 0 && <span class="text-success ml-2">(Latest)</span>}
-                                            {release.prerelease && (
-                                                <span class="text-warning ml-2">(Pre-release)</span>
-                                            )}
+                                            {release.prerelease && <span class="text-warning ml-2">(Pre-release)</span>}
                                         </h5>
-                                        <small class="text-muted">
-                                            Released on {formatDate(release.published_at)}
-                                        </small>
+                                        <small class="text-muted">Released on {formatDate(release.published_at)}</small>
                                     </div>
                                 </div>
                                 {release.body && (

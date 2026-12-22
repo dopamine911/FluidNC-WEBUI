@@ -18,9 +18,7 @@
 */
 
 import { FunctionalComponent, ComponentChildren } from "preact"
-import {
-    useSettingsContext,
-} from "../../contexts"
+import { useSettingsContext } from "../../contexts"
 import { checkDependencies } from "../Helpers"
 
 interface FieldGroupProps {
@@ -40,16 +38,11 @@ const FieldGroup: FunctionalComponent<FieldGroupProps> = ({ className, children,
     return (
         <fieldset
             class={
-                `${className ? `${className  } ` : ""}` +
-                `${
-                    label
-                        ? "fieldset-top-separator"
-                        : "fieldset-no-top-separator"
-                }` +
+                `${className ? `${className} ` : ""}` +
+                `${label ? "fieldset-top-separator" : "fieldset-no-top-separator"}` +
                 " fieldset-bottom-separator field-group"
             }
-            id={id}
-        >
+            id={id}>
             <legend>
                 <label class="m-1">{label}</label>
             </legend>

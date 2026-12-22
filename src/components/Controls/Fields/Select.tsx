@@ -17,14 +17,11 @@
  Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 */
 
-import { Fragment,  FunctionalComponent, TargetedEvent, JSX } from "preact"
+import { FunctionalComponent, TargetedEvent, JSX } from "preact"
 import { useEffect } from "preact/hooks"
 import { useSettingsContext, useUiContextFn } from "../../../contexts"
 import { T } from "../../Translations"
-import {
-    generateDependIds,
-    checkDependencies
-} from "../../Helpers"
+import { generateDependIds, checkDependencies } from "../../Helpers"
 import type { DependencyCondition } from "../../../types/dependencies.types"
 
 interface OptionProps {
@@ -58,28 +55,20 @@ interface SelectProps {
 const Option: FunctionalComponent<OptionProps> = ({ label, depend, ...props }) => {
     const { interfaceSettings, connectionSettings } = useSettingsContext()
     if (depend) {
-        const canshow = checkDependencies(
-            depend,
-            interfaceSettings.current.settings,
-            connectionSettings.current
-        )
+        const canshow = checkDependencies(depend, interfaceSettings.current.settings, connectionSettings.current)
         if (!canshow) return null
     }
     //Condition for camera - no need to display if none setup
     if (props.value == "camera") {
         if (connectionSettings.current.CameraName) {
-            return (
-                <option {...props}>
-                    {connectionSettings.current.CameraName}
-                </option>
-            )
+            return <option {...props}>{connectionSettings.current.CameraName}</option>
         } else return null
     }
     return <option {...props}>{T(label)}</option>
 }
 
 const Select: FunctionalComponent<SelectProps> = ({
-    label = "",
+    label: _label = "",
     id = "",
     options = [],
     depend,
@@ -99,32 +88,21 @@ const Select: FunctionalComponent<SelectProps> = ({
         if (setValue) setValue(e.currentTarget.value)
     }
     const { interfaceSettings, connectionSettings } = useSettingsContext()
-    const dependIds = generateDependIds(
-        depend,
-        interfaceSettings.current.settings
-    )
+    const dependIds = generateDependIds(depend, interfaceSettings.current.settings)
     const optionList = options.map((option) => {
         return <Option key={option.label} {...option} />
     })
     options.map((option) => {
         if (option.depend) {
-            const deps = generateDependIds(
-                option.depend,
-                interfaceSettings.current.settings
-            )
+            const deps = generateDependIds(option.depend, interfaceSettings.current.settings)
             dependIds.push(...deps)
         }
     })
     useEffect(() => {
         let visible = checkDependencies(depend, interfaceSettings.current.settings, connectionSettings.current)
-        if (document.getElementById(id))
-            document.getElementById(id)!.style.display = visible
-                ? "block"
-                : "none"
-        if (document.getElementById(`group-${  id}`))
-            document.getElementById(`group-${  id}`)!.style.display = visible
-                ? "block"
-                : "none"
+        if (document.getElementById(id)) document.getElementById(id)!.style.display = visible ? "block" : "none"
+        if (document.getElementById(`group-${id}`))
+            document.getElementById(`group-${id}`)!.style.display = visible ? "block" : "none"
         if (setValue) setValue(null, true)
     }, [...dependIds])
 
@@ -134,15 +112,13 @@ const Select: FunctionalComponent<SelectProps> = ({
     }, [value])
 
     return (
-        <div class={`${inline ? "column" : ""} ${help ? "tooltip tooltip-top" : ""}`}
-                data-tooltip={T(help)}>
+        <div class={`${inline ? "column" : ""} ${help ? "tooltip tooltip-top" : ""}`} data-tooltip={T(help)}>
             <select
                 class={`form-select  ${inline ? "column" : ""}`}
                 {...props}
                 {...rest}
                 value={value}
-                onChange={onChange}
-            >
+                onChange={onChange}>
                 {optionList}
             </select>
             {button}

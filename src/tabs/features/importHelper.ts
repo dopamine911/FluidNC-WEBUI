@@ -19,30 +19,27 @@ importHelper.ts - ESP3D WebUI helper file
  Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 */
 
-import { FeaturesStructure } from './formatHelper';
+import { FeaturesStructure } from "./formatHelper"
 
 // Import structure mirrors the export structure
 export interface ImportEntry {
-    id: string;
-    value: string;
+    id: string
+    value: string
 }
 
 export interface ImportStructure {
     [section: string]: {
-        [subsection: string]: ImportEntry[];
-    };
+        [subsection: string]: ImportEntry[]
+    }
 }
 
 // Result of import operation
 export interface ImportResult {
-    features: FeaturesStructure;
-    hasErrors: boolean;
+    features: FeaturesStructure
+    hasErrors: boolean
 }
 
-function importFeatures(
-    currentFeaturesData: FeaturesStructure,
-    importedFeatures: ImportStructure
-): ImportResult {
+function importFeatures(currentFeaturesData: FeaturesStructure, importedFeatures: ImportStructure): ImportResult {
     const currentFeatures: FeaturesStructure = JSON.parse(JSON.stringify(currentFeaturesData))
     let hasErrors = false
 
@@ -58,42 +55,23 @@ function importFeatures(
                 const currentSection = currentFeatures[sectionId]
                 if (!currentSection) {
                     hasErrors = true
-                    console.log(
-                        "Cannot find section:",
-                        sectionId,
-                        ".",
-                        subsectionId
-                    )
+                    console.log("Cannot find section:", sectionId, ".", subsectionId)
                     return
                 }
 
                 const currentSubsection = currentSection[subsectionId]
                 if (!Array.isArray(currentSubsection)) {
                     hasErrors = true
-                    console.log(
-                        "Cannot find section:",
-                        sectionId,
-                        ".",
-                        subsectionId
-                    )
+                    console.log("Cannot find section:", sectionId, ".", subsectionId)
                     return
                 }
 
-                const featureId = currentSubsection.find(
-                    (element) => element.id === entry.id
-                )
+                const featureId = currentSubsection.find((element) => element.id === entry.id)
                 if (featureId) {
                     featureId.value = entry.value
                 } else {
                     hasErrors = true
-                    console.log(
-                        "Cannot find entry:",
-                        sectionId,
-                        ".",
-                        subsectionId,
-                        ".",
-                        entry.id
-                    )
+                    console.log("Cannot find entry:", sectionId, ".", subsectionId, ".", entry.id)
                 }
             })
         })

@@ -28,4 +28,3 @@ const QuickButtonsBar = () => {
 }
 
 export { QuickButtonsBar }
-

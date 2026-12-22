@@ -38,7 +38,7 @@ const QuickStopButton = () => {
             onclick={(_e: TargetedMouseEvent<HTMLButtonElement>) => {
                 useUiContextFn.haptic()
                 const cmds = useUiContextFn.getValue("emergencystop")
-                targetCommands(cmds, ';')
+                targetCommands(cmds, ";")
             }}
         />
     )

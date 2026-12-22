@@ -139,7 +139,6 @@
                         "value": true,
                         "depend": [{ "id": "directsd", "value": true }]
                     }
-                    
                 ]
             },
             {
@@ -154,20 +153,24 @@
                     },
                     {
                         "orGroups": [
-                            [{
-                                "id": "sd",
-                                "value": true
-                            }],
-                            [{
-                                "id": "flashfs",
-                                "value": true
-                            }]
+                            [
+                                {
+                                    "id": "sd",
+                                    "value": true
+                                }
+                            ],
+                            [
+                                {
+                                    "id": "flashfs",
+                                    "value": true
+                                }
+                            ]
                         ]
                     }
                 ],
                 "options": [
                     { "value": "FLASH", "label": "S137", "depend": [{ "id": "flashfs", "value": true }] },
-                   
+
                     {
                         "value": "DIRECTSD",
                         "label": "S190",
@@ -177,7 +180,7 @@
                         ]
                     }
                 ]
-            }        
+            }
         ],
         "jog": [
             {
@@ -325,14 +328,18 @@
                         "depend": [
                             {
                                 "orGroups": [
-                                    [{
-                                        "id": "showx",
-                                        "value": true
-                                    }],
-                                    [{
-                                        "id": "showy",
-                                        "value": true
-                                    }]
+                                    [
+                                        {
+                                            "id": "showx",
+                                            "value": true
+                                        }
+                                    ],
+                                    [
+                                        {
+                                            "id": "showy",
+                                            "value": true
+                                        }
+                                    ]
                                 ]
                             },
                             {

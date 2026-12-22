@@ -41,4 +41,3 @@ const variablesTable: VariableEntry[] = [
 ]
 
 export default variablesTable
-

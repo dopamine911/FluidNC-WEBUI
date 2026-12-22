@@ -154,7 +154,7 @@ export class WebSocketService {
      * @param reason - Reason for disconnection (for UI feedback)
      */
     async disconnect(reason: string = "disconnected", stopReconnect: boolean = true): Promise<void> {
-        console.log("Disconnect:", reason);
+        console.log("Disconnect:", reason)
 
         this._updateConnectionState({ connected: false, page: reason })
         this._stopPing()
@@ -273,7 +273,7 @@ export class WebSocketService {
                 // Receive and store session ID both internally and in service context
                 if (parts[1]) {
                     const sessionId = parts[1]
-                    console.log(`Received session ID: ${  sessionId}`)
+                    console.log(`Received session ID: ${sessionId}`)
                     this.setSessionId(sessionId)
                 }
                 break
@@ -285,13 +285,16 @@ export class WebSocketService {
 
                     // Disconnect if this is a different session ID than ours
                     if (incomingSessionId !== this.getSessionId()) {
-                        if ((this.serviceContext?.uiSettings?.getValue("disconnectonotherlogin") ?? true)) {                        
-                            console.warn(`Another session connected with different ID ${incomingSessionId}, disconnecting`)
+                        if (this.serviceContext?.uiSettings?.getValue("disconnectonotherlogin") ?? true) {
+                            console.warn(
+                                `Another session connected with different ID ${incomingSessionId}, disconnecting`
+                            )
                             // this._showToast(createConnectionErrorToast("already connected"))
                             this.disconnect("already connected")
-                        }
-                        else
-                            console.log(`Another session connected with different ID ${incomingSessionId}, but disconnectonotherlogin = false`)
+                        } else
+                            console.log(
+                                `Another session connected with different ID ${incomingSessionId}, but disconnectonotherlogin = false`
+                            )
                     }
                 }
                 break
@@ -302,7 +305,7 @@ export class WebSocketService {
                 break
             }
             case "NOTIFICATION": {
-                console.log(`Notification: ${  message}`)
+                console.log(`Notification: ${message}`)
 
                 const notification = parseNotification(message)
                 if (notification) {
@@ -345,7 +348,7 @@ export class WebSocketService {
             // Check if this is a system message
             if (this.commands.length) {
                 if (this.commands[0].debugReceive) {
-                    console.log(`<<< ${  line}`)
+                    console.log(`<<< ${line}`)
                 }
                 this.commands[0].appendLine(line)
                 if (this.commands[0].state === CommandState.DONE) {
@@ -353,7 +356,7 @@ export class WebSocketService {
                 }
             } else {
                 // Route unhandled core messages to data listeners
-                console.log(`<<< ${  line}`)
+                console.log(`<<< ${line}`)
                 this._notifyDataListeners("core", line)
             }
             endLineIndex = this.buffer.indexOf("\n")
@@ -383,7 +386,7 @@ export class WebSocketService {
         }
 
         if (command.debugSend) {
-            console.log(`sending ${  command.getCommand()}`)
+            console.log(`sending ${command.getCommand()}`)
         }
 
         // Wait for other commands to finish
@@ -400,7 +403,7 @@ export class WebSocketService {
                     reject("Command timed out")
                 }, timeoutMs)
             }
-            (command as Command).onDone = async () => {
+            ;(command as Command).onDone = async () => {
                 if (timer) {
                     clearTimeout(timer)
                 }
@@ -409,7 +412,7 @@ export class WebSocketService {
         })
 
         this.buffer = ""
-        await this.wsAdapter.write(`${command.getCommand()  }\n`)
+        await this.wsAdapter.write(`${command.getCommand()}\n`)
         return result
     }
 
@@ -643,7 +646,7 @@ export class WebSocketService {
      * Handles WebSocket errors (equivalent to onErrorCB in WsContext)
      * Shows error toast and increments reconnection counter
      */
-    private _handleWebSocketError = (error: Event): void => {
+    private _handleWebSocketError = (_error: Event): void => {
         console.log("WebSocket error occurred")
         this.reconnectAttempts++
 

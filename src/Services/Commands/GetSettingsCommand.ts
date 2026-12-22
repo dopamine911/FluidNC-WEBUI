@@ -1,29 +1,29 @@
-import { Command } from "./Command";
+import { Command } from "./Command"
 
 export type Settings = {
-    startMessage?: string;
-    firmwareBuild?: string;
-    wifiMode?: string;
-    stationSSID?: string;
-    stationPassword?: string;
-    stationMinSecurity?: string;
-    wifiFastScan?: string;
-    stationIpMode?: string;
-    stationIP?: string;
-    stationGateway?: string;
-    stationNetmask?: string;
-    stationSsdpEnable?: string;
-    apCountry?: string;
-    apSSID?: string;
-    apPassword?: string;
-    apIP?: string;
-    apChannel?: string;
-    hostname?: string;
-};
+    startMessage?: string
+    firmwareBuild?: string
+    wifiMode?: string
+    stationSSID?: string
+    stationPassword?: string
+    stationMinSecurity?: string
+    wifiFastScan?: string
+    stationIpMode?: string
+    stationIP?: string
+    stationGateway?: string
+    stationNetmask?: string
+    stationSsdpEnable?: string
+    apCountry?: string
+    apSSID?: string
+    apPassword?: string
+    apIP?: string
+    apChannel?: string
+    hostname?: string
+}
 
 export class GetSettingsCommand extends Command {
     constructor() {
-        super("$Settings/List");
+        super("$Settings/List")
     }
 
     getSettings(): Settings {
@@ -44,13 +44,11 @@ export class GetSettingsCommand extends Command {
             apPassword: this.getParam("$AP/Password="),
             apIP: this.getParam("$AP/IP="),
             apChannel: this.getParam("$AP/Channel="),
-            hostname: this.getParam("$Hostname=")
-        };
+            hostname: this.getParam("$Hostname="),
+        }
     }
 
     getParam(param: string): string | undefined {
-        return this.response
-            .find((line) => line.indexOf(param) === 0)
-            ?.substring(param.length);
+        return this.response.find((line) => line.indexOf(param) === 0)?.substring(param.length)
     }
 }

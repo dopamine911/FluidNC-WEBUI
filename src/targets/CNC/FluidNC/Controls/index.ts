@@ -20,4 +20,3 @@
 import { QuickButtonsBar } from "./QuickButtonsBar"
 import { BackgroundContainer } from "./BackgroundContainer"
 export { QuickButtonsBar, BackgroundContainer }
-

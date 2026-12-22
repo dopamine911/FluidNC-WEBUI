@@ -17,7 +17,7 @@ ContainerHelper.tsx - ESP3D WebUI component file
  Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 */
 
-import { Fragment,  FunctionalComponent } from "preact"
+import { Fragment, FunctionalComponent } from "preact"
 import { ModalContainer } from "../Modal"
 import { ToastsContainer } from "../Toast"
 import { useState, useEffect } from "preact/hooks"
@@ -39,7 +39,7 @@ const ContainerHelper: FunctionalComponent<ContainerHelperProps> = ({ id, active
     const listenerId = `listener_containerhelper_${id}`
     useEffect(() => {
         const handleUpdateState = (msg: UpdateStateMessage) => {
-            if ('isFullScreen' in msg) {
+            if ("isFullScreen" in msg) {
                 if (msg.isFullScreen) {
                     if (id == msg.id) {
                         setEnabled(true)
@@ -61,12 +61,13 @@ const ContainerHelper: FunctionalComponent<ContainerHelperProps> = ({ id, active
         }
     })
 
-    if (enabled) return (
-        <Fragment>
-            <ModalContainer />
-            <ToastsContainer />
-        </Fragment>
-    )
+    if (enabled)
+        return (
+            <Fragment>
+                <ModalContainer />
+                <ToastsContainer />
+            </Fragment>
+        )
     return null
 }
 export default ContainerHelper

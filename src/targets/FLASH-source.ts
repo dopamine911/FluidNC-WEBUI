@@ -32,7 +32,6 @@ const capabilities = {
     CreateDir: (): boolean => true,
 }
 
-
 const commands = {
     list: (path: string): UrlCommand => {
         return {
@@ -42,9 +41,7 @@ const commands = {
         }
     },
     upload: (path: string): UrlCommand => {
-        const upath = (
-            String(useSettingsContextFn.getValue("HostUploadPath")) + path
-        ).replaceAll("//", "/")
+        const upath = (String(useSettingsContextFn.getValue("HostUploadPath")) + path).replaceAll("//", "/")
         return {
             type: "url",
             url: "files",
@@ -53,7 +50,7 @@ const commands = {
     },
     formatResult: (resultTxT: string): any => {
         const res = JSON.parse(resultTxT)
-        if (useUiContextFn.getValue("sort_flashfs_files")){
+        if (useUiContextFn.getValue("sort_flashfs_files")) {
             res.files = sortedFilesList(res.files)
         }
         res.status = formatStatus(res.status)
@@ -98,4 +95,3 @@ const commands = {
 const FLASH = { capabilities, commands }
 
 export { FLASH }
-

@@ -23,18 +23,13 @@ import { useEffect, useState } from "preact/hooks"
 import { T } from "../components/Translations"
 import { useHttpFn } from "./useHttpQueue"
 import type { UseHttpFn } from "./useHttpQueue"
-import { useTargetCommands  } from "./useTargetCommands"
+import { useTargetCommands } from "./useTargetCommands"
 import { espHttpURL, getBrowserTime } from "../components/Helpers"
 import { useUiContextFn, useModalsContext, useToastsContext } from "../contexts"
 import { showModal, showConfirmationModal, showProgressModal } from "../components/Modal"
 import Progress from "../components/Controls/Progress"
 import { files, processor } from "../targets"
-import type {
-    FileEntry,
-    FilesList,
-    SupportedFileType,
-    UrlCommand,
-} from "../types/files.types"
+import type { FileEntry, FilesList, SupportedFileType, UrlCommand } from "../types/files.types"
 
 // Module-level state shared across hook instances
 let currentFS: string = ""
@@ -87,16 +82,13 @@ export function useFilesManager(): [FilesManagerState, FilesManagerActions] {
 
     if (currentFS === "") {
         currentFS = useUiContextFn.getValue("default_filesystem")
-        if (typeof currentFS === "undefined" || !valids.includes(currentFS))
-            currentFS = ""
+        if (typeof currentFS === "undefined" || !valids.includes(currentFS)) currentFS = ""
     }
 
     const [filePath, setFilePath] = useState<string>(currentPath[currentFS] || "/")
     const [isLoading, setIsLoading] = useState<boolean>(false)
     const [fileSystem, setFileSystem] = useState<string>(currentFS)
-    const [filesList, setFilesList] = useState<FilesList | undefined>(
-        filesListCache[currentFS]
-    )
+    const [filesList, setFilesList] = useState<FilesList | undefined>(filesListCache[currentFS])
     const { createNewRequest, abortRequest, removeAllRequests } = useHttpFn as UseHttpFn
     const { targetCommands } = useTargetCommands()
     const { modals } = useModalsContext()
@@ -109,7 +101,7 @@ export function useFilesManager(): [FilesManagerState, FilesManagerActions] {
         },
         set current(value: HTMLInputElement | null) {
             hookFileRef = value
-        }
+        },
     }
 
     const progressBar: { update?: (n: number) => void } = {}
@@ -152,11 +144,7 @@ export function useFilesManager(): [FilesManagerState, FilesManagerActions] {
             { method: "GET" },
             {
                 onSuccess: (result: string) => {
-                    filesListCache[currentFS] = files.command(
-                        currentFS,
-                        "formatResult",
-                        result
-                    )
+                    filesListCache[currentFS] = files.command(currentFS, "formatResult", result)
                     setFilesList(filesListCache[currentFS])
                     setIsLoading(false)
                 },
@@ -188,20 +176,13 @@ export function useFilesManager(): [FilesManagerState, FilesManagerActions] {
                     }
                     setFilesList(filesListCache[currentFS])
                 } else {
-                    filesListCache[currentFS] = files.command(
-                        currentFS,
-                        "formatResult",
-                        feedback
-                    )
+                    filesListCache[currentFS] = files.command(currentFS, "formatResult", feedback)
 
                     setFilesList(filesListCache[currentFS])
                 }
             } else {
                 //this is affected only by serial commands
-                if (
-                    feedback.command == "delete" ||
-                    feedback.command == "createdir"
-                ) {
+                if (feedback.command == "delete" || feedback.command == "createdir") {
                     if (feedback.status == "error") {
                         console.log("got error")
                         toasts.addToast({
@@ -234,17 +215,9 @@ export function useFilesManager(): [FilesManagerState, FilesManagerActions] {
             const fileEntries: Array<{ file: File; fileName: string }> = []
             for (let i = 0; i < list.length; i++) {
                 const file = list[i]
-                const needFormatFileName = files.command(
-                    currentFS,
-                    "needFormatFileName",
-                    cmd.args.path,
-                    file.name
-                )
+                const needFormatFileName = files.command(currentFS, "needFormatFileName", cmd.args.path, file.name)
                 const fileName =
-                    needFormatFileName.type != "error" &&
-                    needFormatFileName.name
-                        ? needFormatFileName.name
-                        : file.name
+                    needFormatFileName.type != "error" && needFormatFileName.name ? needFormatFileName.name : file.name
                 fileEntries.push({ file, fileName })
             }
 
@@ -258,18 +231,22 @@ export function useFilesManager(): [FilesManagerState, FilesManagerActions] {
                     },
                     text: T("S28"),
                 },
-                content: totalFiles > 1
-                    ? h("label", {
-                          ref: (el: HTMLElement) => {
-                              uploadStatusLabel.element = el
-                          },
-                          style: "display:block;margin-bottom:0.5rem;text-align:center;",
-                      }, `1 / ${totalFiles}: ${fileEntries[0].fileName}`)
-                    : null,
+                content:
+                    totalFiles > 1
+                        ? h(
+                              "label",
+                              {
+                                  ref: (el: HTMLElement) => {
+                                      uploadStatusLabel.element = el
+                                  },
+                                  style: "display:block;margin-bottom:0.5rem;text-align:center;",
+                              },
+                              `1 / ${totalFiles}: ${fileEntries[0].fileName}`
+                          )
+                        : null,
             })
 
-            const pathPrefix =
-                cmd.args.path + (cmd.args.path.endsWith("/") ? "" : "/")
+            const pathPrefix = cmd.args.path + (cmd.args.path.endsWith("/") ? "" : "/")
 
             //queue one request per file — the HTTP queue serializes them
             for (let i = 0; i < fileEntries.length; i++) {
@@ -297,24 +274,15 @@ export function useFilesManager(): [FilesManagerState, FilesManagerActions] {
                         onSuccess: (result: string) => {
                             if (isLast) {
                                 //all files uploaded
-                                modals.removeModal(
-                                    modals.getModalIndex("progression")
-                                )
+                                modals.removeModal(modals.getModalIndex("progression"))
                                 const cmdpost = files.command(
                                     currentFS,
                                     "postUpload",
                                     currentPath[currentFS],
                                     fileEntries[0].fileName
                                 )
-                                if (
-                                    cmdpost.type == "error" ||
-                                    cmdpost.type == "none"
-                                ) {
-                                    filesListCache[currentFS] = files.command(
-                                        currentFS,
-                                        "formatResult",
-                                        result
-                                    )
+                                if (cmdpost.type == "error" || cmdpost.type == "none") {
+                                    filesListCache[currentFS] = files.command(currentFS, "formatResult", result)
                                     setFilesList(filesListCache[currentFS])
                                     setIsLoading(false)
                                 } else if (cmdpost.type == "refresh") {
@@ -325,10 +293,7 @@ export function useFilesManager(): [FilesManagerState, FilesManagerActions] {
                             } else {
                                 //update status label for next file
                                 const next = fileIndex + 1
-                                if (
-                                    uploadStatusLabel.element &&
-                                    totalFiles > 1
-                                ) {
+                                if (uploadStatusLabel.element && totalFiles > 1) {
                                     uploadStatusLabel.element.textContent = `${next + 1} / ${totalFiles}: ${fileEntries[next].fileName}`
                                 }
                                 //reset progress bar for next file
@@ -338,17 +303,12 @@ export function useFilesManager(): [FilesManagerState, FilesManagerActions] {
                         onFail: (error) => {
                             //stop remaining uploads on error
                             removeAllRequests()
-                            modals.removeModal(
-                                modals.getModalIndex("progression")
-                            )
+                            modals.removeModal(modals.getModalIndex("progression"))
                             toasts.addToast({ content: error, type: "error" })
                             setIsLoading(false)
                         },
                         onProgress: (percent: number) => {
-                            if (
-                                progressBar.update &&
-                                typeof progressBar.update === "function"
-                            )
+                            if (progressBar.update && typeof progressBar.update === "function")
                                 progressBar.update(percent)
                         },
                     }
@@ -363,21 +323,8 @@ export function useFilesManager(): [FilesManagerState, FilesManagerActions] {
         for (let index = 0; index < length; index++) {
             const file = fileref.current!.files![index]
             content.push(h("li", {}, file.name))
-            if (
-                !files.capability(
-                    currentFS,
-                    "Upload",
-                    currentPath[currentFS],
-                    file.name
-                )
-            ) {
-                const eMsg = files.capability(
-                    currentFS,
-                    "Upload",
-                    currentPath[currentFS],
-                    file.name,
-                    true
-                )
+            if (!files.capability(currentFS, "Upload", currentPath[currentFS], file.name)) {
+                const eMsg = files.capability(currentFS, "Upload", currentPath[currentFS], file.name, true)
                 toasts.addToast({ content: T(eMsg), type: "error" })
             }
         }
@@ -395,12 +342,7 @@ export function useFilesManager(): [FilesManagerState, FilesManagerActions] {
     }
 
     const downloadFile = (element: FileEntry) => {
-        const cmd = files.command(
-            currentFS,
-            "download",
-            currentPath[currentFS],
-            element.name
-        )
+        const cmd = files.command(currentFS, "download", currentPath[currentFS], element.name)
         showProgressModal({
             modals,
             title: T("S108"),
@@ -415,11 +357,7 @@ export function useFilesManager(): [FilesManagerState, FilesManagerActions] {
             { method: "GET", id: "download" },
             {
                 onSuccess: (result: BlobPart) => {
-                    if (
-                        progressBar.update &&
-                        typeof progressBar.update === "function"
-                    )
-                        progressBar.update(100)
+                    if (progressBar.update && typeof progressBar.update === "function") progressBar.update(100)
                     setTimeout(() => {
                         modals.removeModal(modals.getModalIndex("progression"))
                     }, 2000)
@@ -452,34 +390,18 @@ export function useFilesManager(): [FilesManagerState, FilesManagerActions] {
                     toasts.addToast({ content: error, type: "error" })
                 },
                 onProgress: (percent: number) => {
-                    if (
-                        progressBar.update &&
-                        typeof progressBar.update === "function"
-                    )
-                        progressBar.update(percent)
+                    if (progressBar.update && typeof progressBar.update === "function") progressBar.update(percent)
                 },
             }
         )
     }
 
     const createDirectory = (name: string) => {
-        const cmd = files.command(
-            currentFS,
-            "createdir",
-            currentPath[currentFS],
-            name
-        )
+        const cmd = files.command(currentFS, "createdir", currentPath[currentFS], name)
         if (cmd.type == "url") {
             sendURLCmd(cmd)
         } else if (cmd.type == "cmd") {
-            if (
-                processor.startCatchResponse(
-                    currentFS,
-                    "createdir",
-                    processFeedback,
-                    name
-                )
-            ) {
+            if (processor.startCatchResponse(currentFS, "createdir", processFeedback, name)) {
                 setIsLoading(true)
                 sendSerialCmd(cmd.cmd)
             }
@@ -498,14 +420,7 @@ export function useFilesManager(): [FilesManagerState, FilesManagerActions] {
         } else if (cmd.type == "cmd") {
             //do the catching
 
-            if (
-                processor.startCatchResponse(
-                    currentFS,
-                    "delete",
-                    processFeedback,
-                    element.name
-                )
-            ) {
+            if (processor.startCatchResponse(currentFS, "delete", processFeedback, element.name)) {
                 setIsLoading(true)
                 sendSerialCmd(cmd.cmd)
             }
@@ -514,11 +429,7 @@ export function useFilesManager(): [FilesManagerState, FilesManagerActions] {
 
     const setupFileInput = () => {
         if (currentFS == "") return
-        if (fileref.current)
-            fileref.current.multiple = files.capability(
-                currentFS,
-                "UploadMultiple"
-            )
+        if (fileref.current) fileref.current.multiple = files.capability(currentFS, "UploadMultiple")
         if (files.capability(currentFS, "UseFilters")) {
             let f = useUiContextFn.getValue("filesfilter").trim()
             if (f.length > 0 && f != "*") {
@@ -557,10 +468,7 @@ export function useFilesManager(): [FilesManagerState, FilesManagerActions] {
 
     const ElementClicked = (e: Event, line: FileEntry) => {
         if (line.size == -1) {
-            currentPath[currentFS] =
-                currentPath[currentFS] +
-                (currentPath[currentFS] == "/" ? "" : "/") +
-                line.name
+            currentPath[currentFS] = currentPath[currentFS] + (currentPath[currentFS] == "/" ? "" : "/") + line.name
             onRefresh(e, false)
         } else {
             if (files.capability(currentFS, "Download")) {
@@ -596,11 +504,7 @@ export function useFilesManager(): [FilesManagerState, FilesManagerActions] {
                     { method: "GET" },
                     {
                         onSuccess: (result: string) => {
-                            filesListCache[currentFS] = files.command(
-                                currentFS,
-                                "formatResult",
-                                result
-                            )
+                            filesListCache[currentFS] = files.command(currentFS, "formatResult", result)
                             setFilesList(filesListCache[currentFS])
                             setIsLoading(false)
                         },
@@ -612,15 +516,7 @@ export function useFilesManager(): [FilesManagerState, FilesManagerActions] {
                     }
                 )
             } else if (cmd.type == "cmd") {
-                if (
-                    processor.startCatchResponse(
-                        currentFS,
-                        "list",
-                        processFeedback,
-                        undefined
-                    )
-                )
-                    sendSerialCmd(cmd.cmd)
+                if (processor.startCatchResponse(currentFS, "list", processFeedback, undefined)) sendSerialCmd(cmd.cmd)
             }
         }
     }

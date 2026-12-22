@@ -18,7 +18,7 @@
 */
 import { ComponentType, JSX } from "preact"
 import { useUiContextFn } from "../../contexts"
-import type { DependencyCondition, DependItem } from "../../types/dependencies.types"
+import type { DependItem } from "../../types/dependencies.types"
 
 interface ResponsiveProps {
     col: number
@@ -27,8 +27,7 @@ interface ResponsiveProps {
 
 const getColClasses = ({ col, ...responsive }: ResponsiveProps): string => {
     const responsiveClasses = Object.keys(responsive).reduce(
-        (acc, key, i) =>
-            i == 0 ? acc : `${acc} col-${key}-${responsive[key]}`,
+        (acc, key, i) => (i == 0 ? acc : `${acc} col-${key}-${responsive[key]}`),
         ""
     )
     return `col-${col} ${responsiveClasses}`
@@ -63,9 +62,7 @@ const createComponent =
             },
             { classes: [], props: {} }
         )
-        const classNames = `${className} ${splittedArgs.classes.join(
-            " "
-        )} ${c}`.trim()
+        const classNames = `${className} ${splittedArgs.classes.join(" ")} ${c}`.trim()
         return <Tag class={classNames} id={id} {...splittedArgs.props} />
     }
 
@@ -87,13 +84,13 @@ function disableNode(node: HTMLElement | null, state: boolean, ignore?: string):
         node.setAttribute("disabled", "true")
         //this is a hack to avoid tab stop on dropdown-toggle when disabled
         if (node.classList.contains("dropdown-toggle")) {
-            (node as any).tabIndex = "-1"
+            ;(node as any).tabIndex = "-1"
         }
     } else {
         node.removeAttribute("disabled")
         //remove the hack to avoid tab stop on dropdown-toggle when disabled
         if (node.classList.contains("dropdown-toggle")) {
-            (node as any).tabIndex = "0"
+            ;(node as any).tabIndex = "0"
         }
     }
 }
@@ -105,82 +102,78 @@ function disableUI(state: boolean = true, ignore?: string): void {
 }
 
 const generateDependIds = (depend: DependItem[] | undefined, settings: any): any[] => {
-    const dependIds: any[] = [];
+    const dependIds: any[] = []
     if (Array.isArray(depend)) {
         depend.forEach((d) => {
             if (d.id) {
-                const element = useUiContextFn.getElement(d.id, settings);
-                if (element) dependIds.push(element.value);
+                const element = useUiContextFn.getElement(d.id, settings)
+                if (element) dependIds.push(element.value)
             }
             if (d.orGroups) {
-                d.orGroups.forEach(group => {
-                    dependIds.push(...generateDependIds(group, settings));
-                });
+                d.orGroups.forEach((group) => {
+                    dependIds.push(...generateDependIds(group, settings))
+                })
             }
-        });
+        })
     }
-    return dependIds;
+    return dependIds
 }
 
 //this won't change as it is initalised with [ESP800] which is call at start
 const connectionDepend = (depend: DependItem[] | undefined, connectionsettings: any): boolean => {
     if (Array.isArray(depend)) {
-        return depend.every(d => {
+        return depend.every((d) => {
             if (d.connection_id && connectionsettings[d.connection_id]) {
-                const quote = d.value && d.value.trim().endsWith("'") ? "'" : "";
+                const quote = d.value && d.value.trim().endsWith("'") ? "'" : ""
                 if (d.value) {
-                    return eval(quote + connectionsettings[d.connection_id] + quote + d.value);
+                    return eval(quote + connectionsettings[d.connection_id] + quote + d.value)
                 } else if (d.contains) {
-                    return eval(`'${  connectionsettings[d.connection_id]  }'` + `.indexOf('${  d.contains  }')!=-1`);
+                    return eval(`'${connectionsettings[d.connection_id]}'` + `.indexOf('${d.contains}')!=-1`)
                 }
             }
-            return true;
-        });
+            return true
+        })
     }
-    return true;
+    return true
 }
 
 //this is dynamic as it is depending on the preferences settings
 const settingDepend = (depend: DependItem[] | undefined, settings: any, connectionsettings: any): boolean => {
     if (Array.isArray(depend)) {
-        return depend.every(d => {
+        return depend.every((d) => {
             if (d.id) {
-                const element = useUiContextFn.getElement(d.id, settings);
+                const element = useUiContextFn.getElement(d.id, settings)
                 if (typeof d.value !== "undefined") {
-                    return element ? element.value === d.value : false === d.value;
+                    return element ? element.value === d.value : false === d.value
                 } else if (typeof d.notvalue !== "undefined") {
-                    return element ? element.value !== d.notvalue : false !== d.notvalue;
+                    return element ? element.value !== d.notvalue : false !== d.notvalue
                 }
             }
             if (d.orGroups) {
-                return d.orGroups.some(group =>
-                    checkDependencies(group, settings, connectionsettings)
-                );
+                return d.orGroups.some((group) => checkDependencies(group, settings, connectionsettings))
             }
-            return true;
-        });
+            return true
+        })
     }
-    return true;
+    return true
 }
 
 const checkDependencies = (depend: DependItem[] | undefined, settings: any, connectionsettings: any): boolean => {
     if (Array.isArray(depend)) {
-        return depend.every(d => {
+        return depend.every((d) => {
             if (d.id) {
-                return settingDepend([d], settings, connectionsettings);
+                return settingDepend([d], settings, connectionsettings)
             }
             if (d.connection_id) {
-                return connectionDepend([d], connectionsettings);
+                return connectionDepend([d], connectionsettings)
             }
             if (d.orGroups) {
-                return d.orGroups.some(group =>
-                    checkDependencies(group, settings, connectionsettings)
-                );
+                return d.orGroups.some((group) => checkDependencies(group, settings, connectionsettings))
             }
-            return true;
-        });
+            return true
+        })
     }
-    return true;
+    return true
 }
 
 export {
@@ -191,6 +184,6 @@ export {
     getColClasses,
     generateDependIds,
     connectionDepend,
-    checkDependencies
+    checkDependencies,
 }
 export type { ResponsiveProps, CreateComponentProps, ClassModifier, DependItem }

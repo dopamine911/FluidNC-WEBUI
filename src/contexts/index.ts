@@ -18,16 +18,9 @@
  Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 */
 import { RouterContextProvider, useRouterContext } from "./RouterContext"
-import {
-    HttpQueueContextProvider,
-    useHttpQueueContext,
-} from "./HttpQueueContext"
+import { HttpQueueContextProvider, useHttpQueueContext } from "./HttpQueueContext"
 import { UiContextProvider, useUiContext, useUiContextFn } from "./UiContext"
-import {
-    SettingsContextProvider,
-    useSettingsContext,
-    useSettingsContextFn,
-} from "./SettingsContext"
+import { SettingsContextProvider, useSettingsContext, useSettingsContextFn } from "./SettingsContext"
 import { DatasContextProvider, useDatasContext } from "./DatasContext"
 import { ToastsContextProvider, useToastsContext, useToastsContextFn } from "./ToastsContext"
 import { ModalsContextProvider, useModalsContext } from "./ModalsContext"

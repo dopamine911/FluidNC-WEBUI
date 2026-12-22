@@ -50,16 +50,16 @@ async function compressFile(filePath) {
         const sourceDir = path.dirname(filePath)
         const gzipper = new Compress(filePath, sourceDir, { verbose: false })
         await gzipper.run()
-        
+
         // Renommer le fichier .gz pour correspondre au nom original
         fs.renameSync(`${filePath}.gz`, `${filePath}.gz`)
-        
+
         const originalSize = fs.statSync(filePath).size
         const compressedSize = fs.statSync(`${filePath}.gz`).size
-        
+
         // Afficher le message de génération du fichier gz
         console.log(chalk.green(`Generated ${path.basename(filePath)}.gz for ${path.basename(path.dirname(filePath))}`))
-        
+
         console.log(chalk.blue(`Compression for ${path.basename(filePath)}:`))
         console.log(
             chalk.blue(
@@ -80,15 +80,15 @@ const processAllPacks = async () => {
             const referenceFile = path.join(languagesPath, packName, "en.json")
             const referenceContent = fs.readFileSync(referenceFile, "UTF-8")
             const reference = JSON.parse(referenceContent)
-            
+
             // Création du nouveau fichier de traduction
             const newTranslations = {}
-            
+
             // Ajout de l'identifiant de la target
             newTranslations["target_lang"] = packName
-            
+
             // Copie des traductions correspondantes
-            Object.keys(reference).forEach(key => {
+            Object.keys(reference).forEach((key) => {
                 // Skip if reference value is null
                 if (reference[key] === null) {
                     console.log(chalk.yellow(`Skipping key "${key}" in ${packName} - null value in reference`))
@@ -101,34 +101,33 @@ const processAllPacks = async () => {
                     console.log(chalk.yellow(`Skipping key "${key}" in ${packName} - translation empty or missing`))
                     return
                 }
-                
+
                 // Add valid translation
                 newTranslations[key] = translationValue
             })
-            
+
             // Création du répertoire si nécessaire
             const outputDir = path.join(languagesPath, packName)
             if (!fs.existsSync(outputDir)) {
                 fs.mkdirSync(outputDir, { recursive: true })
             }
-            
+
             // Sauvegarde du nouveau fichier
             const outputFile = path.join(outputDir, languageFile)
             fs.writeFileSync(outputFile, JSON.stringify(newTranslations, null, 1), "UTF-8")
-            
+
             console.log(chalk.green(`Generated ${languageFile} for ${packName}`))
-            
+
             // Compression du fichier généré
             await compressFile(outputFile)
-            
+
             // Affichage des statistiques
             const totalKeys = Object.keys(reference).length
             const translatedKeys = Object.keys(newTranslations).length - 1 // -1 pour target_lang
             console.log(chalk.blue(`Statistics for ${packName}:`))
             console.log(chalk.blue(`- Total keys: ${totalKeys}`))
             console.log(chalk.blue(`- Translated keys: ${translatedKeys}`))
-            console.log(chalk.blue(`- Translation completion: ${((translatedKeys/totalKeys)*100).toFixed(2)}%`))
-            
+            console.log(chalk.blue(`- Translation completion: ${((translatedKeys / totalKeys) * 100).toFixed(2)}%`))
         } catch (error) {
             console.log(chalk.red(`Error processing ${packName}: ${error.message}`))
         }

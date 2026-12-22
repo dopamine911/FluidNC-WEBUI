@@ -16,7 +16,7 @@ ScanAp.tsx - ESP3D WebUI component file
  Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 */
 
-import { Fragment,  FunctionalComponent } from "preact"
+import { Fragment, FunctionalComponent } from "preact"
 import { useState, useEffect } from "preact/hooks"
 import { ButtonImg, Loading } from "./../Controls"
 import { useTargetCommands } from "../../hooks"
@@ -49,15 +49,11 @@ const ScanApList: FunctionalComponent<ScanApListProps> = ({ id, setValue, refres
             onSuccess: (result: string) => {
                 setIsLoading(false)
                 const jsonResult = JSON.parse(result)
-                if (
-                    jsonResult.cmd != 410 ||
-                    jsonResult.status == "error" ||
-                    !jsonResult.data
-                ) {
+                if (jsonResult.cmd != 410 || jsonResult.status == "error" || !jsonResult.data) {
                     toasts.addToast({ content: T("S194"), type: "error" })
                 } else {
-                setApList(jsonResult.data)
-}
+                    setApList(jsonResult.data)
+                }
             },
             onFail: (error: string) => {
                 setIsLoading(false)
@@ -86,10 +82,7 @@ const ScanApList: FunctionalComponent<ScanApListProps> = ({ id, setValue, refres
                     </thead>
                     <tbody>
                         {APList.map((e) => {
-                            const SSID = e.SSID.replace("&#39;", "'").replace(
-                                "&#34;",
-                                '"'
-                            )
+                            const SSID = e.SSID.replace("&#39;", "'").replace("&#34;", '"')
                             return (
                                 <tr key={e.SSID}>
                                     <td>{SSID}</td>
@@ -104,9 +97,7 @@ const ScanApList: FunctionalComponent<ScanApListProps> = ({ id, setValue, refres
                                             onClick={() => {
                                                 useUiContextFn.haptic()
                                                 setValue(SSID)
-                                                modals.removeModal(
-                                                    modals.getModalIndex(id)
-                                                )
+                                                modals.removeModal(modals.getModalIndex(id))
                                             }}
                                         />
                                     </td>

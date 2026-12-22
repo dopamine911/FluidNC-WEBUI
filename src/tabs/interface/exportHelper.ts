@@ -21,44 +21,44 @@ exportHelper.ts - ESP3D WebUI helper file
 
 // Navigator extension for IE10+ compatibility
 interface NavigatorWithMsSave extends Navigator {
-    msSaveOrOpenBlob?: (blob: Blob, filename: string) => void;
+    msSaveOrOpenBlob?: (blob: Blob, filename: string) => void
 }
 
 // Interface setting value type
 interface SettingValue {
-    id: string;
-    name: string;
-    initial: any;
-    value: any;
+    id: string
+    name: string
+    initial: any
+    value: any
 }
 
 // Interface settings subsection item
 interface SettingsSubItem {
-    id?: string;
-    type?: string;
-    value?: any;
-    initial?: any;
+    id?: string
+    type?: string
+    value?: any
+    initial?: any
 }
 
 // Interface settings section
 interface InterfaceSettingsSection {
     [key: string]: {
-        [subkey: string]: SettingsSubItem;
-    };
+        [subkey: string]: SettingsSubItem
+    }
 }
 
 // Complete interface settings data
 export interface InterfaceSettingsData {
-    settings: InterfaceSettingsSection;
-    custom?: any;
-    extensions?: any;
+    settings: InterfaceSettingsSection
+    custom?: any
+    extensions?: any
 }
 
 // Export preferences structure
 export interface ExportPreferences {
-    settings: { [key: string]: any };
-    custom?: any;
-    extensions?: any;
+    settings: { [key: string]: any }
+    custom?: any
+    extensions?: any
 }
 
 function exportPreferencesSection(
@@ -71,38 +71,25 @@ function exportPreferencesSection(
         for (let subkey in interfaceSettingsDataSection[key]) {
             if (interfaceSettingsDataSection[key][subkey].id) {
                 if (interfaceSettingsDataSection[key][subkey].type == "group") {
-                    interfaceSettingsDataSection[key][subkey].value.forEach(
-                        (element: SettingValue) => {
-                            section[element.id] = asFile
-                                ? element.initial
-                                : element.value
-                        }
-                    )
-                } else if (
-                    interfaceSettingsDataSection[key][subkey].type == "list"
-                ) {
+                    interfaceSettingsDataSection[key][subkey].value.forEach((element: SettingValue) => {
+                        section[element.id] = asFile ? element.initial : element.value
+                    })
+                } else if (interfaceSettingsDataSection[key][subkey].type == "list") {
                     const itemsList: any[] = []
-                    interfaceSettingsDataSection[key][subkey].value.forEach(
-                        (element: any) => {
-                            const item: any = {}
-                            item.id = element.id
-                            element.value.forEach((setting: SettingValue) => {
-                                item[setting.name] = asFile
-                                    ? setting.initial
-                                    : setting.value
-                            })
-                            itemsList.push(item)
-                        }
-                    )
-                    section[
-                        interfaceSettingsDataSection[key][subkey].id!
-                    ] = itemsList
+                    interfaceSettingsDataSection[key][subkey].value.forEach((element: any) => {
+                        const item: any = {}
+                        item.id = element.id
+                        element.value.forEach((setting: SettingValue) => {
+                            item[setting.name] = asFile ? setting.initial : setting.value
+                        })
+                        itemsList.push(item)
+                    })
+                    section[interfaceSettingsDataSection[key][subkey].id!] = itemsList
                 } else {
-                    section[
-                        interfaceSettingsDataSection[key][subkey].id!
-                    ] = asFile || initial_value
-                        ? interfaceSettingsDataSection[key][subkey].initial
-                        : interfaceSettingsDataSection[key][subkey].value
+                    section[interfaceSettingsDataSection[key][subkey].id!] =
+                        asFile || initial_value
+                            ? interfaceSettingsDataSection[key][subkey].initial
+                            : interfaceSettingsDataSection[key][subkey].value
                 }
             }
         }
@@ -114,13 +101,11 @@ function exportPreferences(interfaceSettingsData: InterfaceSettingsData, asFile:
     console.log("exportPreferences for")
     console.log(JSON.parse(JSON.stringify(interfaceSettingsData)))
     const preferences: ExportPreferences = {
-        settings: {}
+        settings: {},
     }
     const filename = "preferences.json"
-    if (interfaceSettingsData.custom)
-        preferences.custom = interfaceSettingsData.custom
-    if (interfaceSettingsData.extensions)
-        preferences.extensions = interfaceSettingsData.extensions
+    if (interfaceSettingsData.custom) preferences.custom = interfaceSettingsData.custom
+    if (interfaceSettingsData.extensions) preferences.extensions = interfaceSettingsData.extensions
     preferences.settings = exportPreferencesSection(interfaceSettingsData.settings, asFile)
     if (asFile) {
         const file = new Blob([JSON.stringify(preferences, null, " ")], {

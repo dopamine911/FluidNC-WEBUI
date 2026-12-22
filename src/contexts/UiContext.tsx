@@ -150,33 +150,32 @@ const UiContextProvider: FunctionalComponent<UiContextProviderProps> = ({ childr
     const [uiSetup, setUiSetup] = useState<boolean>(false)
 
     const removeFromVisibles = useCallback((id: string) => {
-        visiblePanelsListRef.current = visiblePanelsListRef.current.filter(
-            (element) => element.id != id
-        )
-        setUpdateTrigger(prev => prev + 1)
+        visiblePanelsListRef.current = visiblePanelsListRef.current.filter((element) => element.id != id)
+        setUpdateTrigger((prev) => prev + 1)
     }, [])
 
-    const addToVisibles = useCallback((id: string, fixed: boolean) => {
-        if (fixed && panelsOrder.length > 0) {
-            const unSortedVisiblePanelsList = [
-                ...visiblePanelsListRef.current.filter((element) => element.id != id),
-                ...panelsList.filter((element) => element.id == id),
-            ]
-            visiblePanelsListRef.current = panelsOrder.reduce((acc: Panel[], panel) => {
-                const paneldesc = unSortedVisiblePanelsList.filter(
-                    (p) => p.settingid == panel.id
-                )
-                if (paneldesc.length > 0) acc.push(...paneldesc)
-                return acc
-            }, [])
-        } else {
-            visiblePanelsListRef.current = [
-                ...panelsList.filter((element) => element.id == id),
-                ...visiblePanelsListRef.current.filter((element) => element.id != id),
-            ]
-        }
-        setUpdateTrigger(prev => prev + 1)
-    }, [panelsList, panelsOrder])
+    const addToVisibles = useCallback(
+        (id: string, fixed: boolean) => {
+            if (fixed && panelsOrder.length > 0) {
+                const unSortedVisiblePanelsList = [
+                    ...visiblePanelsListRef.current.filter((element) => element.id != id),
+                    ...panelsList.filter((element) => element.id == id),
+                ]
+                visiblePanelsListRef.current = panelsOrder.reduce((acc: Panel[], panel) => {
+                    const paneldesc = unSortedVisiblePanelsList.filter((p) => p.settingid == panel.id)
+                    if (paneldesc.length > 0) acc.push(...paneldesc)
+                    return acc
+                }, [])
+            } else {
+                visiblePanelsListRef.current = [
+                    ...panelsList.filter((element) => element.id == id),
+                    ...visiblePanelsListRef.current.filter((element) => element.id != id),
+                ]
+            }
+            setUpdateTrigger((prev) => prev + 1)
+        },
+        [panelsList, panelsOrder]
+    )
 
     const isPanelVisible = useCallback((id: string): boolean => {
         //console.log("Checking visibility for panel " + id)
@@ -184,113 +183,78 @@ const UiContextProvider: FunctionalComponent<UiContextProviderProps> = ({ childr
         return visiblePanelsListRef.current.some((element) => element.id == id)
     }, [])
 
-    const getElement = useCallback((Id: string, base: any = null): any => {
-        const settingsobject = base ? base : uiSettings
-        if (settingsobject) {
-            for (let key in settingsobject) {
-                if (Array.isArray(settingsobject[key])) {
-                    for (
-                        let index = 0;
-                        index < settingsobject[key].length;
-                        index++
-                    ) {
-                        if (settingsobject[key][index].id == Id) {
-                            return settingsobject[key][index]
-                        }
-                        if (Array.isArray(settingsobject[key][index].value)) {
-                            for (
-                                let subindex = 0;
-                                subindex <
-                                settingsobject[key][index].value.length;
-                                subindex++
-                            ) {
-                                if (
-                                    settingsobject[key][index].value[subindex]
-                                        .id == Id
-                                ) {
-                                    return settingsobject[key][index].value[
-                                        subindex
-                                    ]
+    const getElement = useCallback(
+        (Id: string, base: any = null): any => {
+            const settingsobject = base ? base : uiSettings
+            if (settingsobject) {
+                for (let key in settingsobject) {
+                    if (Array.isArray(settingsobject[key])) {
+                        for (let index = 0; index < settingsobject[key].length; index++) {
+                            if (settingsobject[key][index].id == Id) {
+                                return settingsobject[key][index]
+                            }
+                            if (Array.isArray(settingsobject[key][index].value)) {
+                                for (let subindex = 0; subindex < settingsobject[key][index].value.length; subindex++) {
+                                    if (settingsobject[key][index].value[subindex].id == Id) {
+                                        return settingsobject[key][index].value[subindex]
+                                    }
                                 }
                             }
                         }
-                    }
-                } else {
-                    for (let subkey in settingsobject[key]) {
-                        if (Array.isArray(settingsobject[key][subkey])) {
-                            for (
-                                let index = 0;
-                                index < settingsobject[key][subkey].length;
-                                index++
-                            ) {
-                                if (
-                                    settingsobject[key][subkey][index].id == Id
-                                ) {
-                                    return settingsobject[key][subkey][index]
+                    } else {
+                        for (let subkey in settingsobject[key]) {
+                            if (Array.isArray(settingsobject[key][subkey])) {
+                                for (let index = 0; index < settingsobject[key][subkey].length; index++) {
+                                    if (settingsobject[key][subkey][index].id == Id) {
+                                        return settingsobject[key][subkey][index]
+                                    }
                                 }
                             }
                         }
                     }
                 }
             }
-        }
-        return undefined
-    }, [uiSettings])
+            return undefined
+        },
+        [uiSettings]
+    )
 
-    const getValue = useCallback((Id: string, base: any = null): any => {
-        if (!Id) return undefined
-        const settingsobject = base ? base : uiSettings
-        if (settingsobject) {
-            for (let key in settingsobject) {
-                if (Array.isArray(settingsobject[key])) {
-                    for (
-                        let index = 0;
-                        index < settingsobject[key].length;
-                        index++
-                    ) {
-                        if (settingsobject[key][index].id == Id) {
-                            return settingsobject[key][index].value
-                        }
-                        if (Array.isArray(settingsobject[key][index].value)) {
-                            for (
-                                let subindex = 0;
-                                subindex <
-                                settingsobject[key][index].value.length;
-                                subindex++
-                            ) {
-                                if (
-                                    settingsobject[key][index].value[subindex]
-                                        .id == Id
-                                ) {
-                                    return settingsobject[key][index].value[
-                                        subindex
-                                    ].value
+    const getValue = useCallback(
+        (Id: string, base: any = null): any => {
+            if (!Id) return undefined
+            const settingsobject = base ? base : uiSettings
+            if (settingsobject) {
+                for (let key in settingsobject) {
+                    if (Array.isArray(settingsobject[key])) {
+                        for (let index = 0; index < settingsobject[key].length; index++) {
+                            if (settingsobject[key][index].id == Id) {
+                                return settingsobject[key][index].value
+                            }
+                            if (Array.isArray(settingsobject[key][index].value)) {
+                                for (let subindex = 0; subindex < settingsobject[key][index].value.length; subindex++) {
+                                    if (settingsobject[key][index].value[subindex].id == Id) {
+                                        return settingsobject[key][index].value[subindex].value
+                                    }
                                 }
                             }
                         }
-                    }
-                } else {
-                    for (let subkey in settingsobject[key]) {
-                        if (Array.isArray(settingsobject[key][subkey])) {
-                            for (
-                                let index = 0;
-                                index < settingsobject[key][subkey].length;
-                                index++
-                            ) {
-                                if (
-                                    settingsobject[key][subkey][index].id == Id
-                                ) {
-                                    return settingsobject[key][subkey][index]
-                                        .value
+                    } else {
+                        for (let subkey in settingsobject[key]) {
+                            if (Array.isArray(settingsobject[key][subkey])) {
+                                for (let index = 0; index < settingsobject[key][subkey].length; index++) {
+                                    if (settingsobject[key][subkey][index].id == Id) {
+                                        return settingsobject[key][subkey][index].value
+                                    }
                                 }
                             }
                         }
                     }
                 }
             }
-        }
-        return undefined
-    }, [uiSettings])
+            return undefined
+        },
+        [uiSettings]
+    )
 
     useUiContextFn.getValue = getValue
     useUiContextFn.getElement = getElement
@@ -377,9 +341,7 @@ const UiContextProvider: FunctionalComponent<UiContextProviderProps> = ({ childr
         play(seq)
     }
 
-
     useUiContextFn.panels = { hide: removeFromVisibles, isVisible: isPanelVisible }
-
 
     useEffect(() => {
         initAudio()
@@ -387,64 +349,67 @@ const UiContextProvider: FunctionalComponent<UiContextProviderProps> = ({ childr
 
     const setVisibles = useCallback((newList: Panel[]) => {
         visiblePanelsListRef.current = newList
-        setUpdateTrigger(prev => prev + 1)
+        setUpdateTrigger((prev) => prev + 1)
     }, [])
 
-    const store: UiContextValue = useMemo(() => ({
-        timerIDs: timersList,
-        panels: {
-            list: panelsList,
-            set: setPanelsList,
-            visibles: visiblePanelsListRef.current,
+    const store: UiContextValue = useMemo(
+        () => ({
+            timerIDs: timersList,
+            panels: {
+                list: panelsList,
+                set: setPanelsList,
+                visibles: visiblePanelsListRef.current,
+                setVisibles,
+                hide: removeFromVisibles,
+                show: addToVisibles,
+                isVisible: isPanelVisible,
+                initDone: initPanelsVisibles,
+                setInitDone: setInitPanelsVisibles,
+                setPanelsOrder: setPanelsOrder,
+                updateTrigger: updateTrigger,
+            },
+            shortcuts: {
+                enabled: isKeyboardEnabled,
+                enable: setIsKeyboardEnabled,
+            },
+            uisettings: {
+                current: uiSettings,
+                set: setUISettings,
+                getValue,
+                getElement,
+                refreshPaused: uiRefreshPaused.current,
+            },
+            connection: {
+                connectionState,
+                setConnectionState,
+            },
+
+            dialogs: {
+                showKeepConnected,
+                setShowKeepConnected,
+            },
+            ui: {
+                ready: uiSetup,
+                setReady: setUiSetup,
+            },
+        }),
+        [
+            panelsList,
             setVisibles,
-            hide: removeFromVisibles,
-            show: addToVisibles,
-            isVisible: isPanelVisible,
-            initDone: initPanelsVisibles,
-            setInitDone: setInitPanelsVisibles,
-            setPanelsOrder: setPanelsOrder,
-            updateTrigger: updateTrigger,
-        },
-        shortcuts: {
-            enabled: isKeyboardEnabled,
-            enable: setIsKeyboardEnabled,
-        },
-        uisettings: {
-            current: uiSettings,
-            set: setUISettings,
+            removeFromVisibles,
+            addToVisibles,
+            isPanelVisible,
+            initPanelsVisibles,
+            updateTrigger,
+            isKeyboardEnabled,
+            uiSettings,
             getValue,
             getElement,
-            refreshPaused: uiRefreshPaused.current,
-        },
-        connection: {
             connectionState,
-            setConnectionState,
-        },
-
-        dialogs: {
             showKeepConnected,
-            setShowKeepConnected,
-        },
-        ui: {
-            ready: uiSetup,
-            setReady: setUiSetup,
-        },
-    }), [
-        panelsList,
-        setVisibles,
-        removeFromVisibles,
-        addToVisibles,
-        isPanelVisible,
-        initPanelsVisibles,
-        updateTrigger,
-        isKeyboardEnabled,
-        uiSettings,
-        getValue,
-        getElement,
-        connectionState,
-        showKeepConnected,
-        uiSetup,
-    ])
+            uiSetup,
+        ]
+    )
 
     return <UiContext.Provider value={store}>{children}</UiContext.Provider>
 }

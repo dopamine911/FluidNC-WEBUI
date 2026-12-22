@@ -23,27 +23,18 @@ import { processor } from "./processor"
 import { gcode_parser_modes } from "./gcode_parser_modes"
 import { defaultPanelsList } from "./panels"
 import { MachineSettings, machineSettings } from "./MachineSettings"
-import {
-    QuickButtonsBar,
-    BackgroundContainer,
-} from "./Controls"
-import {
-    TargetContextProvider,
-    useTargetContext,
-    useTargetContextFn,
-} from "./TargetContext"
+import { QuickButtonsBar, BackgroundContainer } from "./Controls"
+import { TargetContextProvider, useTargetContext, useTargetContextFn } from "./TargetContext"
 import realCommandsTable from "./realCommandsTable"
 import variablesTable from "./variablesTable"
 import { AppLogo as WebUILogo } from "../../../components/Images/logo"
 import { AppLogo } from "./logo"
 import { addObjectItem, removeObjectItem } from "../../../components/Helpers"
 
-const Target: string = 'FluidNC'
-const webUIbuild: string = 'FluidNC'
-const Name: string = 'FluidNC'
-const fwUrl = [
-    'https://github.com/bdring/FluidNC',
-] as const
+const Target: string = "FluidNC"
+const webUIbuild: string = "FluidNC"
+const Name: string = "FluidNC"
+const fwUrl = ["https://github.com/bdring/FluidNC"] as const
 
 const restartdelay = 10
 type VariablesList = {
@@ -57,14 +48,12 @@ type VariablesList = {
 }
 const variablesList: VariablesList = {
     commands: [...(realCommandsTable as any[]), ...(variablesTable as any[])],
-    addCommand: (variable: any) =>
-        addObjectItem((variablesList as VariablesList).commands, "name", variable),
-    removeCommand: (name: string) =>
-        removeObjectItem((variablesList as VariablesList).commands, "name", name),
+    addCommand: (variable: any) => addObjectItem((variablesList as VariablesList).commands, "name", variable),
+    removeCommand: (name: string) => removeObjectItem((variablesList as VariablesList).commands, "name", name),
     modes: [...(gcode_parser_modes as any[])],
     hideFeatures: false,
     allowEmptyLine: true,
-    formatCommand: (command: any) => command && typeof command === "string" ? command : String(command || ""),
+    formatCommand: (command: any) => (command && typeof command === "string" ? command : String(command || "")),
 }
 type EventHandler = { fn: (...args: any[]) => void }
 type EventsMap = Record<string, EventHandler[]>

@@ -111,7 +111,7 @@ const About: FunctionalComponent = (): JSX.Element => {
     const [isFwUpdate, setIsFwUpdate] = useState<boolean>(false)
     const [latestRelease, setLatestRelease] = useState<GitHubRelease | null>(null)
     const [availableReleases, setAvailableReleases] = useState<GitHubRelease[]>([])
-    const [isCheckingUpdates, setIsCheckingUpdates] = useState(false)
+    const [_isCheckingUpdates, setIsCheckingUpdates] = useState(false)
     const [latestFirmwareRelease, setLatestFirmwareRelease] = useState<GitHubRelease | null>(null)
     const [availableFirmwareReleases, setAvailableFirmwareReleases] = useState<GitHubRelease[]>([])
     const inputFilesRef = useRef<HTMLInputElement>(null)
@@ -320,7 +320,7 @@ const About: FunctionalComponent = (): JSX.Element => {
             const githubService = new GitHubService({
                 owner: "bdring",
                 repo: "FluidNC",
-                assetName: "", 
+                assetName: "",
             })
             const latest = await githubService.getLatestRelease()
             setLatestFirmwareRelease(latest)
@@ -665,7 +665,7 @@ const About: FunctionalComponent = (): JSX.Element => {
 
     const valueTranslated = (value: string): string => {
         if (value.startsWith("ON (") || value.startsWith("OFF (") || value.startsWith("shared (")) {
-            const reg_search = /(?<label>[^\(]*)\s\((?<content>[^\)]*)/
+            const reg_search = /(?<label>[^(]*)\s\((?<content>[^)]*)/
             let res = reg_search.exec(value)
             if (res && res.groups) {
                 return `${T(res.groups.label)} (${T(res.groups.content)})`

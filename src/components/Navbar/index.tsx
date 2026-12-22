@@ -19,33 +19,18 @@
  License along with This code; if not, write to the Free Software
  Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 */
-import { Fragment,  ComponentChildren, TargetedMouseEvent } from "preact"
+import { Fragment, ComponentChildren, TargetedMouseEvent } from "preact"
 import { useState, useEffect, useRef } from "preact/hooks"
 import { iconsFeather } from "../Images"
 import { iconsTarget, AppLogo } from "../../targets"
 import { Link } from "../Router"
 import { T } from "../Translations"
-import {
-    useSettingsContext,
-    useUiContext,
-    useModalsContext,
-    useRouterContext,
-    useUiContextFn,
-} from "../../contexts"
-import { useWebSocketService } from "../../hooks/useWebSocketService";
+import { useSettingsContext, useUiContext, useModalsContext, useUiContextFn } from "../../contexts"
+import { useWebSocketService } from "../../hooks/useWebSocketService"
 import { useHttpQueue } from "../../hooks"
 import { espHttpURL } from "../Helpers"
 import { showConfirmationModal } from "../Modal"
-import {
-    Server,
-    Settings,
-    LogOut,
-    Trello,
-    ChevronDown,
-    Smartphone,
-    Maximize,
-    Minimize,
-} from "preact-feather"
+import { Server, Settings, LogOut, Trello, ChevronDown, Maximize, Minimize } from "preact-feather"
 
 /*
  * Local const
@@ -80,8 +65,10 @@ const defaultLinks: NavLinkItem[] = [
 
 // Utility to detect iOS/iPadOS
 function isIOS(): boolean {
-    return /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+    return (
+        /iPad|iPhone|iPod/.test(navigator.userAgent) ||
         (navigator.userAgent.includes("Macintosh") && "ontouchend" in document)
+    )
 }
 
 const Navbar = () => {
@@ -89,7 +76,7 @@ const Navbar = () => {
     const { uisettings } = useUiContext()
     const { modals } = useModalsContext()
     const { createNewRequest } = useHttpQueue()
-    const webSocketService = useWebSocketService();
+    const webSocketService = useWebSocketService()
     const buttonExtraPage = useRef<HTMLAnchorElement | null>(null)
     const menuExtraPage = useRef<HTMLUListElement | null>(null)
     const iconsList: Record<string, any> = { ...iconsTarget, ...iconsFeather }
@@ -107,9 +94,8 @@ const Navbar = () => {
     page resize and navbar from snapping out of viewport due to using fixed heights
     */
     window.visualViewport?.addEventListener("resize", () => {
-        window.scrollTo(0, 0);
-    });
-
+        window.scrollTo(0, 0)
+    })
 
     const disconnectNow = () => {
         const formData = new FormData()
@@ -139,13 +125,11 @@ const Navbar = () => {
                 }, {})
 
                 if (item.target == "page") {
-                    const pageIcon = iconsList[item.icon]
-                        ? iconsList[item.icon]
-                        : ""
+                    const pageIcon = iconsList[item.icon] ? iconsList[item.icon] : ""
                     acc.push({
                         label: item.name,
                         icon: pageIcon,
-                        href: `#/extrapage/${  curr.id}`,
+                        href: `#/extrapage/${curr.id}`,
                         id: curr.id,
                     })
                 }
@@ -155,7 +139,7 @@ const Navbar = () => {
             menuLinks.push(...extraPages)
         }
     }
- 
+
     const onDisconnect = () => {
         useUiContextFn.haptic()
         showConfirmationModal({
@@ -170,11 +154,14 @@ const Navbar = () => {
     const toggleFullscreen = () => {
         useUiContextFn.haptic()
         if (!document.fullscreenElement) {
-            document.documentElement.requestFullscreen().then(() => {
-                setIsFullscreen(true)
-            }).catch(err => {
-                console.log(`Error attempting to enable fullscreen: ${err.message}`)
-            })
+            document.documentElement
+                .requestFullscreen()
+                .then(() => {
+                    setIsFullscreen(true)
+                })
+                .catch((err) => {
+                    console.log(`Error attempting to enable fullscreen: ${err.message}`)
+                })
         } else {
             if (document.exitFullscreen) {
                 document.exitFullscreen().then(() => {
@@ -188,9 +175,9 @@ const Navbar = () => {
         const handleFullscreenChange = () => {
             setIsFullscreen(!!document.fullscreenElement)
         }
-        document.addEventListener('fullscreenchange', handleFullscreenChange)
+        document.addEventListener("fullscreenchange", handleFullscreenChange)
         return () => {
-            document.removeEventListener('fullscreenchange', handleFullscreenChange)
+            document.removeEventListener("fullscreenchange", handleFullscreenChange)
         }
     }, [])
 
@@ -200,39 +187,26 @@ const Navbar = () => {
                 <section class="navbar-section">
                     {defaultLinks &&
                         defaultLinks.map(({ label, icon, href, id }) => {
-                            if (
-                                href == "/informations" &&
-                                !uisettings.getValue("showinformationpage")
-                            )
-                                return
+                            if (href == "/informations" && !uisettings.getValue("showinformationpage")) return
                             return (
-                                <Link key={href}
+                                <Link
+                                    key={href}
                                     onClick={(_e: TargetedMouseEvent<HTMLAnchorElement>) => {
                                         useUiContextFn.haptic()
-                                        if (buttonExtraPage.current)
-                                            buttonExtraPage.current.classList.remove(
-                                                "active"
-                                            )
+                                        if (buttonExtraPage.current) buttonExtraPage.current.classList.remove("active")
                                     }}
                                     id={id}
                                     className={
                                         href == "/about"
                                             ? "navbar-brand logo no-box "
-                                            : connectionSettings.current
-                                                    .FWTarget == 0 &&
-                                                href == "/dashboard"
+                                            : connectionSettings.current.FWTarget == 0 && href == "/dashboard"
                                               ? "d-none"
                                               : "btn btn-link no-box feather-icon-container"
                                     }
                                     activeClassName="active"
-                                    href={href}
-                                >
+                                    href={href}>
                                     {icon}
-                                    <label
-                                        class={
-                                            href == "/about" ? "" : "hide-low"
-                                        }
-                                    >
+                                    <label class={href == "/about" ? "" : "hide-low"}>
                                         {typeof label === "string" ? T(label) : label}
                                     </label>
                                 </Link>
@@ -245,8 +219,7 @@ const Navbar = () => {
                                     id="extrapagebutton"
                                     className="btn btn-link no-box feather-icon-container"
                                     activeClassName="active"
-                                    href={hrefbutton}
-                                >
+                                    href={hrefbutton}>
                                     {textbutton}
                                 </Link>
                             )}
@@ -257,71 +230,41 @@ const Navbar = () => {
                                     ref={buttonExtraPage}
                                     onClick={(_e: TargetedMouseEvent<HTMLAnchorElement>) => {
                                         useUiContextFn.haptic()
-                                        if (menuExtraPage.current)
-                                            menuExtraPage.current.classList.remove(
-                                                "d-none"
-                                            )
+                                        if (menuExtraPage.current) menuExtraPage.current.classList.remove("d-none")
                                     }}
-                                    tabIndex={0}
-                                >
-                                    {!hrefbutton && (
-                                        <label class="hide-low">
-                                            {T("S155")}
-                                        </label>
-                                    )}
+                                    tabIndex={0}>
+                                    {!hrefbutton && <label class="hide-low">{T("S155")}</label>}
                                     <ChevronDown />
                                 </a>
                                 <ul class="menu" ref={menuExtraPage}>
                                     {menuLinks &&
-                                        menuLinks.map(
-                                            ({ label, icon, href, id }) => {
-                                                return (
-                                                    <li key={href} class="menu-item">
-                                                        <a
-                                                            id={id}
-                                                            class="feather-icon-container"
-                                                            href={href}
-                                                            onClick={(_e: TargetedMouseEvent<HTMLAnchorElement>) => {
-                                                                useUiContextFn.haptic()
-                                                                if (
-                                                                    menuExtraPage.current
-                                                                )
-                                                                    menuExtraPage.current.classList.add(
-                                                                        "d-none"
-                                                                    )
-                                                                if (
-                                                                    buttonExtraPage.current
-                                                                )
-                                                                    buttonExtraPage.current.classList.add(
-                                                                        "active"
-                                                                    )
-                                                                setTextButton(
-                                                                    <Fragment>
-                                                                        {icon}
-                                                                        <label class="hide-low">
-                                                                            {
-                                                                                label
-                                                                            }
-                                                                        </label>
-                                                                    </Fragment>
-                                                                )
-                                                                setHrefButton(
-                                                                    href.replace(
-                                                                        "#/",
-                                                                        ""
-                                                                    )
-                                                                )
-                                                            }}
-                                                        >
-                                                            {icon}
-                                                            <label>
-                                                                {label}
-                                                            </label>
-                                                        </a>
-                                                    </li>
-                                                )
-                                            }
-                                        )}
+                                        menuLinks.map(({ label, icon, href, id }) => {
+                                            return (
+                                                <li key={href} class="menu-item">
+                                                    <a
+                                                        id={id}
+                                                        class="feather-icon-container"
+                                                        href={href}
+                                                        onClick={(_e: TargetedMouseEvent<HTMLAnchorElement>) => {
+                                                            useUiContextFn.haptic()
+                                                            if (menuExtraPage.current)
+                                                                menuExtraPage.current.classList.add("d-none")
+                                                            if (buttonExtraPage.current)
+                                                                buttonExtraPage.current.classList.add("active")
+                                                            setTextButton(
+                                                                <Fragment>
+                                                                    {icon}
+                                                                    <label class="hide-low">{label}</label>
+                                                                </Fragment>
+                                                            )
+                                                            setHrefButton(href.replace("#/", ""))
+                                                        }}>
+                                                        {icon}
+                                                        <label>{label}</label>
+                                                    </a>
+                                                </li>
+                                            )
+                                        })}
                                 </ul>
                             </div>
                         </Fragment>
@@ -332,8 +275,7 @@ const Navbar = () => {
                         <span
                             className="btn btn-link no-box feather-icon-container"
                             onClick={toggleFullscreen}
-                            title={isFullscreen ? "Exit Fullscreen (F11)" : "Enter Fullscreen (F11)"}
-                        >
+                            title={isFullscreen ? "Exit Fullscreen (F11)" : "Enter Fullscreen (F11)"}>
                             {isFullscreen ? <Minimize /> : <Maximize />}
                             <label style="cursor:pointer;" class="hide-low">
                                 {/* {isFullscreen ? "Exit" : "Fullscreen"} */}
@@ -342,13 +284,11 @@ const Navbar = () => {
                     )}
                     <span
                         className={
-                            connectionSettings.current.Authentication ==
-                            "Disabled"
+                            connectionSettings.current.Authentication == "Disabled"
                                 ? "d-none"
                                 : "btn btn-link no-box mx-2 feather-icon-container"
                         }
-                        onClick={onDisconnect}
-                    >
+                        onClick={onDisconnect}>
                         <LogOut />
                         <label style="cursor:pointer;" class="hide-low">
                             {T("S151")}

@@ -24,15 +24,22 @@ import type {
     SelectOption,
     SettingFieldProps,
     FeaturesStructure,
-    FieldTypeName
+    FieldTypeName,
 } from "../../types/settings.types"
 
 // Re-export types for backwards compatibility
 export type { RawSettingItem, SelectOption, SettingFieldProps, FeaturesStructure }
 
-const getFieldTypeName = ({ value, type, options }: { value: string; type: string; options?: Array<{ [key: string]: string }> | SelectOption[] }): FieldTypeName => {
-    if (options !== undefined && !(type === "M" || type === "X"))
-        return "select" //boolean
+const getFieldTypeName = ({
+    value: _value,
+    type,
+    options,
+}: {
+    value: string
+    type: string
+    options?: Array<{ [key: string]: string }> | SelectOption[]
+}): FieldTypeName => {
+    if (options !== undefined && !(type === "M" || type === "X")) return "select" //boolean
     if (type === "B") return "number" //byte is input number
     if (type === "I") return "number" //integer is input number
     if (type === "F") return "number" //float is input number
@@ -87,9 +94,7 @@ const formatStructure = (settings: RawSettingItem[]): FeaturesStructure =>
         const [section, subSection] = curVal.F.split("/")
         if (Object.prototype.hasOwnProperty.call(acc, section)) {
             //if section exist
-            if (
-                Object.prototype.hasOwnProperty.call(acc[section], subSection)
-            ) {
+            if (Object.prototype.hasOwnProperty.call(acc[section], subSection)) {
                 // if subsection exist
                 const fields = [...acc[section][subSection], data]
                 return {

@@ -68,10 +68,7 @@ const DatasContextProvider: FunctionalComponent<DatasContextProviderProps> = ({ 
     const terminalBuffer = useRef<TerminalElement[]>([])
     const terminalBufferQuiet = useRef<TerminalElement[]>([])
     const [terminalContent, setTerminalContent] = useState<TerminalElement[]>([])
-    const [terminalInputHistory, setTerminalInputHistory] = useStoredState<string[]>(
-        "terminalInputHistory",
-        []
-    )
+    const [terminalInputHistory, setTerminalInputHistory] = useStoredState<string[]>("terminalInputHistory", [])
     const terminalInput = useRef<any>()
 
     const clearTerminal = useCallback(() => {
@@ -112,30 +109,32 @@ const DatasContextProvider: FunctionalComponent<DatasContextProviderProps> = ({ 
         else setTerminalContent([...terminalBufferQuiet.current])
     }, [])
 
-    const addTerminalInputHistory = useCallback((element: string) => {
-        setTerminalInputHistory((prev: string[]) =>
-            limitArr([...prev, element], 50)
-        )
-    }, [setTerminalInputHistory])
-
-    const store: DatasContextValue = useMemo(() => ({
-        terminal: {
-            input: terminalInput,
-            content: terminalContent,
-            add: addTerminalContent,
-            clear: clearTerminal,
-            inputHistory: terminalInputHistory,
-            addInputHistory: addTerminalInputHistory,
-            isAutoScroll,
-            isVerbose,
-            isAutoScrollPaused,
-            maxTerminalMessages,
+    const addTerminalInputHistory = useCallback(
+        (element: string) => {
+            setTerminalInputHistory((prev: string[]) => limitArr([...prev, element], 50))
         },
-    }), [terminalContent, terminalInputHistory, addTerminalContent, clearTerminal, addTerminalInputHistory])
-
-    return (
-        <DatasContext.Provider value={store}>{children}</DatasContext.Provider>
+        [setTerminalInputHistory]
     )
+
+    const store: DatasContextValue = useMemo(
+        () => ({
+            terminal: {
+                input: terminalInput,
+                content: terminalContent,
+                add: addTerminalContent,
+                clear: clearTerminal,
+                inputHistory: terminalInputHistory,
+                addInputHistory: addTerminalInputHistory,
+                isAutoScroll,
+                isVerbose,
+                isAutoScrollPaused,
+                maxTerminalMessages,
+            },
+        }),
+        [terminalContent, terminalInputHistory, addTerminalContent, clearTerminal, addTerminalInputHistory]
+    )
+
+    return <DatasContext.Provider value={store}>{children}</DatasContext.Provider>
 }
 
 export { DatasContextProvider, useDatasContext }

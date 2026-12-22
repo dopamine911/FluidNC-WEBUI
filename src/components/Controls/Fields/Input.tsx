@@ -19,27 +19,13 @@
 
 import { FunctionalComponent, TargetedMouseEvent, TargetedKeyboardEvent, TargetedEvent, JSX } from "preact"
 import { useRef, useState, useEffect } from "preact/hooks"
-import {
-    Eye,
-    EyeOff,
-    Search,
-    ChevronDown,
-    HelpCircle,
-    XCircle,
-} from "preact-feather"
+import { Eye, EyeOff, Search, ChevronDown, HelpCircle, XCircle } from "preact-feather"
 import { ButtonImg } from "../../Controls"
 import { ScanApList } from "../ScanAp"
 import { T } from "./../../Translations"
 import { showModal } from "../../Modal"
-import {
-    useUiContextFn,
-    useSettingsContext,
-    useModalsContext,
-} from "../../../contexts"
-import {
-    generateDependIds,
-    checkDependencies,
-} from "../../Helpers"
+import { useUiContextFn, useSettingsContext, useModalsContext } from "../../../contexts"
+import { generateDependIds, checkDependencies } from "../../Helpers"
 import type { DependencyCondition } from "../../../types/dependencies.types"
 
 interface RevealProps {
@@ -97,10 +83,7 @@ const Reveal: FunctionalComponent<RevealProps> = ({ applyTo }) => {
     return (
         <div class="form-icon passwordReveal" onClick={clickReveal}>
             {reveal ? (
-                <EyeOff
-                    style={{ width: "1rem", height: "1rem" }}
-                    class="has-error icon-reveal"
-                />
+                <EyeOff style={{ width: "1rem", height: "1rem" }} class="has-error icon-reveal" />
             ) : (
                 <Eye style={{ width: "1rem", height: "1rem" }} class="has-error icon-reveal" />
             )}
@@ -122,7 +105,7 @@ const ClearText: FunctionalComponent<ClearTextProps> = ({ setValue }) => {
 }
 
 const Input: FunctionalComponent<InputProps> = ({
-    label = "",
+    label: _label = "",
     type = "text",
     id = "",
     value = "",
@@ -141,10 +124,7 @@ const Input: FunctionalComponent<InputProps> = ({
     ...rest
 }) => {
     const { interfaceSettings, connectionSettings } = useSettingsContext()
-    const dependIds = generateDependIds(
-        depend,
-        interfaceSettings.current.settings
-    )
+    const dependIds = generateDependIds(depend, interfaceSettings.current.settings)
     const { step } = rest
     const inputref = useRef<HTMLInputElement>(null)
     const appendtooltip = prec ? "tooltip tooltip-left" : ""
@@ -155,15 +135,7 @@ const Input: FunctionalComponent<InputProps> = ({
         e.preventDefault()
         let v = ""
         let k = ""
-        if (
-            !(
-                e.key == "Control" ||
-                e.key == "Alt" ||
-                e.key == "Shift" ||
-                e.key == "Meta"
-            )
-        )
-            k = e.key.toUpperCase()
+        if (!(e.key == "Control" || e.key == "Alt" || e.key == "Shift" || e.key == "Meta")) k = e.key.toUpperCase()
 
         if (e.ctrlKey) v += "Control+"
         if (e.altKey) v += "Alt+"
@@ -195,14 +167,9 @@ const Input: FunctionalComponent<InputProps> = ({
 
     useEffect(() => {
         let visible = checkDependencies(depend, interfaceSettings.current.settings, connectionSettings.current)
-        if (document.getElementById(id))
-            document.getElementById(id)!.style.display = visible
-                ? "block"
-                : "none"
-        if (document.getElementById(`group-${  id}`))
-            document.getElementById(`group-${  id}`)!.style.display = visible
-                ? "block"
-                : "none"
+        if (document.getElementById(id)) document.getElementById(id)!.style.display = visible ? "block" : "none"
+        if (document.getElementById(`group-${id}`))
+            document.getElementById(`group-${id}`)!.style.display = visible ? "block" : "none"
     }, [...dependIds])
 
     useEffect(() => {
@@ -254,7 +221,7 @@ const Input: FunctionalComponent<InputProps> = ({
                     autocomplete="off"
                     lang="en-US"
                     ref={inputref}
-                    style={width ? `width:${  width}` : ""}
+                    style={width ? `width:${width}` : ""}
                     class="form-input"
                     {...props}
                     placeholder=""
@@ -263,10 +230,7 @@ const Input: FunctionalComponent<InputProps> = ({
                     onInput={onInput}
                 />
                 {append && (
-                    <span
-                        class={`input-group-addon ${appendtooltip}`}
-                        data-tooltip={appendtooltipdata}
-                    >
+                    <span class={`input-group-addon ${appendtooltip}`} data-tooltip={appendtooltipdata}>
                         {T(append)}
                     </span>
                 )}
@@ -278,7 +242,7 @@ const Input: FunctionalComponent<InputProps> = ({
                         onClick={(e: TargetedMouseEvent<HTMLButtonElement>) => {
                             useUiContextFn.haptic()
                             e.currentTarget.blur()
-                            const modalId = `list${  id}`
+                            const modalId = `list${id}`
                             showModal({
                                 modals,
                                 title: T("S198"),
@@ -289,18 +253,14 @@ const Input: FunctionalComponent<InputProps> = ({
                                     <ul class="selection-list">
                                         {options.map((option) => {
                                             return (
-                                                <li key={option.display}
+                                                <li
+                                                    key={option.display}
                                                     class="item-selection-list"
                                                     onClick={(_e: TargetedMouseEvent<HTMLLIElement>) => {
                                                         useUiContextFn.haptic()
                                                         setValue && setValue(option.value)
-                                                        modals.removeModal(
-                                                            modals.getModalIndex(
-                                                                modalId
-                                                            )
-                                                        )
-                                                    }}
-                                                >
+                                                        modals.removeModal(modals.getModalIndex(modalId))
+                                                    }}>
                                                     {option.display}
                                                 </li>
                                             )
@@ -353,9 +313,7 @@ const Input: FunctionalComponent<InputProps> = ({
                                 <ScanApList
                                     id={modalId}
                                     setValue={(value: string) => setValue && setValue(value)}
-                                    refreshfn={(scannetwork: () => void) =>
-                                        (ScanNetworks = scannetwork)
-                                    }
+                                    refreshfn={(scannetwork: () => void) => (ScanNetworks = scannetwork)}
                                 />
                             ),
                         })
@@ -373,8 +331,7 @@ const Input: FunctionalComponent<InputProps> = ({
             class={`input-group ${inline ? "column" : ""} ${
                 button ? "has-button-submit" : "no-button-submit"
             } ${help ? "tooltip" : ""}`}
-            data-tooltip={T(help)}
-        >
+            data-tooltip={T(help)}>
             <input
                 disabled={disabled}
                 spellcheck={false}
@@ -386,10 +343,7 @@ const Input: FunctionalComponent<InputProps> = ({
                 onInput={onInput}
             />
             {append && (
-                <span
-                    class={`input-group-addon  ${appendtooltip} ${classAddition}`}
-                    data-tooltip={appendtooltipdata}
-                >
+                <span class={`input-group-addon  ${appendtooltip} ${classAddition}`} data-tooltip={appendtooltipdata}>
                     {T(append)}
                 </span>
             )}

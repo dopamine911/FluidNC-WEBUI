@@ -44,10 +44,7 @@ const CloseButton: FunctionalComponent<CloseButtonProps> = ({ elementId, hideOnF
         document.addEventListener("fullscreenchange", handleFullScreenChange)
         //Remove event listener on unmount
         return () => {
-            document.removeEventListener(
-                "fullscreenchange",
-                handleFullScreenChange
-            )
+            document.removeEventListener("fullscreenchange", handleFullScreenChange)
         }
     })
     //Hide the button if fullscreen mode is active and hideOnFullScreen is true
@@ -62,14 +59,17 @@ const CloseButton: FunctionalComponent<CloseButtonProps> = ({ elementId, hideOnF
             onClick={(_e: TargetedMouseEvent<HTMLSpanElement>) => {
                 useUiContextFn.haptic()
                 panels.hide(elementId)
-                console.log(`Close button clicked for element ${  elementId}`)
+                console.log(`Close button clicked for element ${elementId}`)
                 if (elementsCache.isExtraContent(elementId)) {
-                    console.log(`emit for root element ${  elementsCache.getIdFromRoot(elementId)}`, " isVisible: false")
-                    eventBus.emit('updateState', { id: elementsCache.getIdFromRoot(elementId), isVisible: false, from: "closeButton" })
+                    console.log(`emit for root element ${elementsCache.getIdFromRoot(elementId)}`, " isVisible: false")
+                    eventBus.emit("updateState", {
+                        id: elementsCache.getIdFromRoot(elementId),
+                        isVisible: false,
+                        from: "closeButton",
+                    })
                 } else {
-                    console.log(`emit for element ${  elementId}`, " isVisible: false")
-                    eventBus.emit('updateState', { id: elementId, isVisible: false, from: "closeButton" })
-
+                    console.log(`emit for element ${elementId}`, " isVisible: false")
+                    eventBus.emit("updateState", { id: elementId, isVisible: false, from: "closeButton" })
                 }
                 if (onclick) {
                     onclick()

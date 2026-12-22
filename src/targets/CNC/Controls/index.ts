@@ -20,4 +20,3 @@
 import { QuickStopButton } from "./QuickStopButton"
 
 export { QuickStopButton }
-

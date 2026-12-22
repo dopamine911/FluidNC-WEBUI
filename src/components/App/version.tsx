@@ -17,8 +17,4 @@
 */
 import { webUIbuild } from "../../targets"
 export const webUIversion = "3.0.11"
-export const Esp3dVersion = () => (
-    <span>
-        {`${webUIversion}.${webUIbuild}`}
-    </span>
-)
+export const Esp3dVersion = () => <span>{`${webUIversion}.${webUIbuild}`}</span>

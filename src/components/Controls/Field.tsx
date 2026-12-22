@@ -17,19 +17,8 @@ Field.tsx - ESP3D WebUI component file
  Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 */
 
-import { Fragment,  FunctionalComponent } from "preact"
-import {
-    FormGroup,
-    Input,
-    Select,
-    Boolean,
-    PickUp,
-    ItemsList,
-    IconSelect,
-    LabelCtrl,
-    Slider,
-    Mask,
-} from "./Fields"
+import { Fragment, FunctionalComponent } from "preact"
+import { FormGroup, Input, Select, Boolean, PickUp, ItemsList, IconSelect, LabelCtrl, Slider, Mask } from "./Fields"
 
 interface FieldProps {
     type?: string
@@ -39,64 +28,64 @@ interface FieldProps {
 }
 
 const Field: FunctionalComponent<FieldProps> = (props) => {
-    const { type, id, help } = props
+    const { type, id: _id, help: _help } = props
     switch (type) {
         case "mask":
         case "xmask":
             return (
                 <div>
-                    <Mask {...props as any} />
-                    <FormGroup {...props as any}></FormGroup>
+                    <Mask {...(props as any)} />
+                    <FormGroup {...(props as any)}></FormGroup>
                 </div>
             )
         case "label":
             return (
-                <FormGroup {...props as any}>
-                    <LabelCtrl {...props as any} />
+                <FormGroup {...(props as any)}>
+                    <LabelCtrl {...(props as any)} />
                 </FormGroup>
             )
         case "list":
             return (
                 <Fragment>
-                    <ItemsList {...props as any} />
-                    <FormGroup {...props as any} />
+                    <ItemsList {...(props as any)} />
+                    <FormGroup {...(props as any)} />
                 </Fragment>
             )
         case "pickup":
             return (
-                <FormGroup {...props as any}>
-                    <PickUp {...props as any} />
+                <FormGroup {...(props as any)}>
+                    <PickUp {...(props as any)} />
                 </FormGroup>
             )
         case "icon":
             return (
-                <FormGroup {...props as any}>
-                    <IconSelect {...props as any} />
+                <FormGroup {...(props as any)}>
+                    <IconSelect {...(props as any)} />
                 </FormGroup>
             )
         case "select":
             return (
-                <FormGroup {...props as any}>
-                    <Select {...props as any} />
+                <FormGroup {...(props as any)}>
+                    <Select {...(props as any)} />
                 </FormGroup>
             )
         case "slider":
             return (
-                <FormGroup {...props as any}>
-                    <Slider {...props as any} />
+                <FormGroup {...(props as any)}>
+                    <Slider {...(props as any)} />
                 </FormGroup>
             )
         case "boolean":
             return (
-                <FormGroup {...props as any}>
-                    <Boolean {...props as any} />
+                <FormGroup {...(props as any)}>
+                    <Boolean {...(props as any)} />
                 </FormGroup>
             )
         default:
             //input
             return (
-                <FormGroup {...props as any}>
-                    <Input {...props as any} />
+                <FormGroup {...(props as any)}>
+                    <Input {...(props as any)} />
                 </FormGroup>
             )
     }

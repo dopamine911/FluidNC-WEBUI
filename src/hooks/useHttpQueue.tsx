@@ -65,23 +65,13 @@ const useHttpFn: UseHttpFn = {} as UseHttpFn
  *
  */
 const useHttpQueue = (): HttpQueueReturn => {
-    const {
-        addInQueue,
-        addInTopQueue,
-        removeRequests,
-        getCurrentRequest,
-        removeAllRequests,
-        processRequests,
-    } = useHttpQueueContext()
-    const [killOnUnmount, setKillOnUnmount] = useState<boolean>(true)
+    const { addInQueue, addInTopQueue, removeRequests, getCurrentRequest, removeAllRequests, processRequests } =
+        useHttpQueueContext()
+    const [_killOnUnmount, setKillOnUnmount] = useState<boolean>(true)
     const localRequests = useRef<string[]>([])
 
     const createNewTopRequest = (url: string, params: HttpRequestParams, callbacks: HttpCallbacks = {}): void => {
-        const {
-            onSuccess: onSuccessCb,
-            onFail: onFailCb,
-            onProgress: onProgressCb,
-        } = callbacks
+        const { onSuccess: onSuccessCb, onFail: onFailCb, onProgress: onProgressCb } = callbacks
         const id = params.id ? params.id : generateUID()
         localRequests.current = [...localRequests.current, id]
         addInTopQueue({
@@ -103,21 +93,14 @@ const useHttpQueue = (): HttpQueueReturn => {
     }
 
     const createNewRequest = (url: string, params: HttpRequestParams, callbacks: HttpCallbacks = {}): void => {
-        const {
-            onSuccess: onSuccessCb,
-            onFail: onFailCb,
-            onProgress: onProgressCb,
-        } = callbacks
+        const { onSuccess: onSuccessCb, onFail: onFailCb, onProgress: onProgressCb } = callbacks
         const id = params.id ? params.id : generateUID()
 
         if (params.max != undefined) {
-            const totalInQueue = localRequests.current.reduce(
-                (total, current) => {
-                    if (id == current) return total + 1
-                    else return total
-                },
-                0
-            )
+            const totalInQueue = localRequests.current.reduce((total, current) => {
+                if (id == current) return total + 1
+                else return total
+            }, 0)
             if (totalInQueue >= params.max) return
         }
         localRequests.current = [...localRequests.current, id]
@@ -127,19 +110,13 @@ const useHttpQueue = (): HttpQueueReturn => {
             params,
             onSuccess: (result: string | Blob) => {
                 if (onSuccessCb) onSuccessCb(result as string)
-                localRequests.current.splice(
-                    localRequests.current.indexOf(id),
-                    1
-                )
+                localRequests.current.splice(localRequests.current.indexOf(id), 1)
             },
             onProgress: (percent: number) => {
                 if (onProgressCb) onProgressCb(percent)
             },
             onFail: (error: string) => {
-                localRequests.current.splice(
-                    localRequests.current.indexOf(id),
-                    1
-                )
+                localRequests.current.splice(localRequests.current.indexOf(id), 1)
                 if (onFailCb) onFailCb(error)
             },
         })

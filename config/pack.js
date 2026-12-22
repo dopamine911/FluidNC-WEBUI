@@ -25,17 +25,11 @@ console.log(chalk.cyan("Running Package 1.0"))
 //Sanity check for command line
 const arg = process.argv[process.argv.length > 1 ? 2 : 0]
 if (process.argv.length < 3 || !arg.startsWith("target=")) {
-    console.log(
-        chalk.red(
-            "Error!\nSyntax: npm run package target=<relative path to file>"
-        )
-    )
+    console.log(chalk.red("Error!\nSyntax: npm run package target=<relative path to file>"))
     exit(0)
 }
 //Sanity check for file creation
-const sourcepath = path.normalize(
-    __dirname + "/../" + arg.replace("target=", "")
-)
+const sourcepath = path.normalize(__dirname + "/../" + arg.replace("target=", ""))
 console.log("Checking ", sourcepath)
 const sourcedir = path.dirname(sourcepath)
 if (!fs.existsSync(sourcepath)) {
@@ -55,13 +49,7 @@ const minifiedFile = sourcepath + ".minified.html"
 fs.writeFileSync(minifiedFile, result)
 //Compress minified file
 const compressedDir = sourcepath
-console.log(
-    chalk.blue(
-        "Minify: " + source.length + " Bytes => ",
-        result.length,
-        "Bytes"
-    )
-)
+console.log(chalk.blue("Minify: " + source.length + " Bytes => ", result.length, "Bytes"))
 //it seems it is ok for css but json is not really minimified
 //space are still present => Need to fix that
 let gzipper = new Compress(minifiedFile, sourcedir, { verbose: true })

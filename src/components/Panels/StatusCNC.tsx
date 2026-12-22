@@ -16,21 +16,14 @@
  Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 */
 
-import { Fragment,  TargetedMouseEvent } from "preact"
+import { Fragment, TargetedMouseEvent } from "preact"
 import type { FunctionalComponent, VNode } from "preact"
 import { T } from "../Translations"
 import { useUiContextFn } from "../../contexts"
 import { useTargetContext, variablesList } from "../../targets"
 import { ButtonImg, Button, FullScreenButton, CloseButton, ContainerHelper } from "../Controls"
 import { useTargetCommands } from "../../hooks"
-import {
-    Layers,
-    Unlock,
-    RefreshCcw,
-    Moon,
-    Play,
-    Pause,
-} from "preact-feather"
+import { Layers, Unlock, RefreshCcw, Moon, Play, Pause } from "preact-feather"
 
 /*
  * Local const
@@ -47,49 +40,39 @@ type StreamStatus = {
 }
 
 const StatusControls: FunctionalComponent = () => {
-    const { status, message, alarmCode, errorCode, streamStatus } =
-        useTargetContext() as unknown as {
-            status: { state?: string; code?: number }
-            message?: string
-            alarmCode: number
-            errorCode: number
-            streamStatus: StreamStatus
-        }
+    const { status, message, alarmCode, errorCode, streamStatus } = useTargetContext() as unknown as {
+        status: { state?: string; code?: number }
+        message?: string
+        alarmCode: number
+        errorCode: number
+        streamStatus: StreamStatus
+    }
     if (!useUiContextFn.getValue("showstatuspanel")) return null
     return (
         <Fragment>
             {status.state && (
                 <div class="status-ctrls">
-                    <div
-                        class="extra-control mt-1 tooltip tooltip-bottom"
-                        data-tooltip={T("CN34")}
-                    >
+                    <div class="extra-control mt-1 tooltip tooltip-bottom" data-tooltip={T("CN34")}>
                         <div
                             class={`extra-control-header big-text ${
-                                status.state == "Alarm" ||
-                                status.state == "Error"
+                                status.state == "Alarm" || status.state == "Error"
                                     ? "text-light bg-error"
-                                    : (status.state == "Door") ||
-                                        (status.state == "Hold")
+                                    : status.state == "Door" || status.state == "Hold"
                                       ? "text-light bg-warning"
                                       : status.state == "Sleep"
                                         ? "text-light bg-dark"
                                         : ""
-                            }`}
-                        >
+                            }`}>
                             {T(status.state)}
                         </div>
                         {streamStatus.status && (
                             <div class="extra-control-value">
                                 {T(streamStatus.status)}
                                 {streamStatus.name
-                                    ? ` (${streamStatus.type}) ${
-                                          streamStatus.name
-                                      } ${
+                                    ? ` (${streamStatus.type}) ${streamStatus.name} ${
                                           streamStatus.total
                                               ? (
-                                                    (Number(streamStatus.processed) /
-                                                        Number(streamStatus.total)) *
+                                                    (Number(streamStatus.processed) / Number(streamStatus.total)) *
                                                     100
                                                 ).toFixed(0)
                                               : streamStatus.processed
@@ -100,24 +83,14 @@ const StatusControls: FunctionalComponent = () => {
                         {streamStatus.code && (
                             <div class="extra-control-value text-error">
                                 {T("S22")}
-                                {`: ${  streamStatus.code}`}
+                                {`: ${streamStatus.code}`}
                             </div>
                         )}
-                        {status.code && (
-                            <div class="extra-control-value">
-                                {T(`${status.state  }:${  status.code}`)}
-                            </div>
-                        )}
-                        {message && (
-                            <div class="extra-control-value">{T(message)}</div>
-                        )}
+                        {status.code && <div class="extra-control-value">{T(`${status.state}:${status.code}`)}</div>}
+                        {message && <div class="extra-control-value">{T(message)}</div>}
                         {(alarmCode != 0 || errorCode != 0) && (
                             <div class="extra-control-value text-error">
-                                {T(
-                                    alarmCode != 0
-                                        ? `ALARM:${  alarmCode}`
-                                        : `error:${  errorCode}`
-                                )}
+                                {T(alarmCode != 0 ? `ALARM:${alarmCode}` : `error:${errorCode}`)}
                             </div>
                         )}
                     </div>
@@ -132,7 +105,12 @@ type PinsStates = Record<string, boolean>
 type StatesMap = Record<string, { value: string; pre?: string } | Array<{ value: string; pre?: string }> | unknown>
 
 const StatusPanel: FunctionalComponent = () => {
-    const { status, states, pinsStates, streamStatus } = useTargetContext() as unknown as {
+    const {
+        status,
+        states,
+        pinsStates,
+        streamStatus: _streamStatus,
+    } = useTargetContext() as unknown as {
         status: { state?: string }
         states: StatesMap
         pinsStates: PinsStates
@@ -172,19 +150,7 @@ const StatusPanel: FunctionalComponent = () => {
                     cmd: "#FEEDHOLD#",
                     icon: <Pause />,
                     desc: T("Hold"),
-                    depend: [
-                        "Door",
-                        "Sleep",
-                        "Alarm",
-                        "Error",
-                        "Check",
-                        "Run",
-                        "Idle",
-                        "Home",
-                        "Jog",
-                        "Tool",
-                        "?",
-                    ],
+                    depend: ["Door", "Sleep", "Alarm", "Error", "Check", "Run", "Idle", "Home", "Jog", "Tool", "?"],
                 },
                 {
                     cmd: "#CYCLESTART#",
@@ -194,12 +160,11 @@ const StatusPanel: FunctionalComponent = () => {
                 },
             ],
         },
-        
     ]
 
     return (
         <div class="panel panel-dashboard" id={id}>
-            <ContainerHelper id={id} /> 
+            <ContainerHelper id={id} />
             <div class="navbar">
                 <span class="navbar-section feather-icon-container">
                     <Layers />
@@ -207,13 +172,8 @@ const StatusPanel: FunctionalComponent = () => {
                 </span>
                 <span class="navbar-section">
                     <span class="full-height">
-                        <FullScreenButton
-                            elementId={id}
-                        />
-                        <CloseButton
-                            elementId={id}
-                            hideOnFullScreen={true}
-                        />
+                        <FullScreenButton elementId={id} />
+                        <CloseButton elementId={id} hideOnFullScreen={true} />
                     </span>
                 </span>
             </div>
@@ -222,28 +182,23 @@ const StatusPanel: FunctionalComponent = () => {
                 {pinsStates && Object.keys(pinsStates).length > 0 && (
                     <fieldset class="fieldset-top-separator fieldset-bottom-separator field-group">
                         <legend>
-                            <label class="m-1 buttons-bar-label">
-                                {T("CN92")}
-                            </label>
+                            <label class="m-1 buttons-bar-label">{T("CN92")}</label>
                         </legend>
                         <div class="field-group-content maxwidth">
                             <div class="states-buttons-container">
                                 {Object.keys(pinsStates).map((pin) => {
                                     return (
-                                        <div key={pin}
+                                        <div
+                                            key={pin}
                                             class={`badge-container m-1 s-circle ${
-                                                pinsStates[pin]
-                                                    ? "bg-primary"
-                                                    : "bg-secondary"
-                                            }`}
-                                        >
+                                                pinsStates[pin] ? "bg-primary" : "bg-secondary"
+                                            }`}>
                                             <div
                                                 class={`badge-label m-1 s-circle ${
                                                     pinsStates[pin]
                                                         ? "bg-primary text-white"
                                                         : "bg-secondary text-primary"
-                                                }`}
-                                            >
+                                                }`}>
                                                 {pin}
                                             </div>
                                         </div>
@@ -254,69 +209,58 @@ const StatusPanel: FunctionalComponent = () => {
                     </fieldset>
                 )}
 
-                {states &&
-                    Object.keys(states).length > 0 &&
-                    states["motion_mode"] &&
-                    variablesList.modes && (
-                        <fieldset class="fieldset-top-separator fieldset-bottom-separator field-group">
-                            <legend>
-                                <label class="m-1 buttons-bar-label">
-                                    {T("CN44")}
-                                </label>
-                            </legend>
-                            <div class="field-group-content maxwidth">
-                                <div class="states-buttons-container">
-                                    {(variablesList.modes as ModeDescriptor[]).map((element) => {
-                                        if ((states as StatesMap)[element.id]) {
-                                            const stateEntry = (states as StatesMap)[element.id]
-                                            if (Array.isArray(stateEntry)) {
-                                                return (stateEntry as Array<{ value: string; pre?: string }>).map((item) => {
-                                                    return(
-                                                        <Button key={item.value}
+                {states && Object.keys(states).length > 0 && states["motion_mode"] && variablesList.modes && (
+                    <fieldset class="fieldset-top-separator fieldset-bottom-separator field-group">
+                        <legend>
+                            <label class="m-1 buttons-bar-label">{T("CN44")}</label>
+                        </legend>
+                        <div class="field-group-content maxwidth">
+                            <div class="states-buttons-container">
+                                {(variablesList.modes as ModeDescriptor[]).map((element) => {
+                                    if ((states as StatesMap)[element.id]) {
+                                        const stateEntry = (states as StatesMap)[element.id]
+                                        if (Array.isArray(stateEntry)) {
+                                            return (stateEntry as Array<{ value: string; pre?: string }>).map(
+                                                (item) => {
+                                                    return (
+                                                        <Button
+                                                            key={item.value}
                                                             m1
                                                             tooltip
-                                                            data-tooltip={T(
-                                                                item.value
-                                                            )}
+                                                            data-tooltip={T(item.value)}
                                                             onClick={(e: TargetedMouseEvent<HTMLButtonElement>) => {
                                                                 useUiContextFn.haptic()
                                                                 e.currentTarget.blur()
                                                                 //TBD if need to change value from here
-                                                            }}
-                                                        >
-                                                            {item.pre
-                                                                ? item.pre
-                                                                : null}
+                                                            }}>
+                                                            {item.pre ? item.pre : null}
                                                             {item.value}
                                                         </Button>
                                                     )
-                                                })
-                                            } else
+                                                }
+                                            )
+                                        } else
                                             return (
-                                                <Button key={element.id}
+                                                <Button
+                                                    key={element.id}
                                                     m1
                                                     tooltip
-                                                    data-tooltip={T(
-                                                        element.label
-                                                    )}
+                                                    data-tooltip={T(element.label)}
                                                     onClick={(e: TargetedMouseEvent<HTMLButtonElement>) => {
                                                         useUiContextFn.haptic()
                                                         e.currentTarget.blur()
                                                         //TBD if need to change value from here
-                                                    }}
-                                                >
-                                                    {element.pre
-                                                        ? element.pre
-                                                        : null}
+                                                    }}>
+                                                    {element.pre ? element.pre : null}
                                                     {(stateEntry as { value: string }).value}
                                                 </Button>
                                             )
-                                        }
-                                    })}
-                                </div>
+                                    }
+                                })}
                             </div>
-                        </fieldset>
-                    )}
+                        </div>
+                    </fieldset>
+                )}
                 {buttonsList.map((list) => {
                     if (list.depend) {
                         if (list.depend) {
@@ -324,37 +268,27 @@ const StatusPanel: FunctionalComponent = () => {
                                 if (!list.depend()) {
                                     return
                                 }
-                            } else if (!list.depend.includes(status.state || ""))
-                                return
+                            } else if (!list.depend.includes(status.state || "")) return
                         }
                     }
                     return (
                         <fieldset key={list.name} class="fieldset-top-separator fieldset-bottom-separator field-group">
                             <legend>
-                                <label class="m-1 buttons-bar-label">
-                                    {T(list.name)}
-                                </label>
+                                <label class="m-1 buttons-bar-label">{T(list.name)}</label>
                             </legend>
                             <div class="field-group-content maxwidth">
                                 <div class="status-buttons-container">
                                     {list.buttons.map((button) => {
                                         if (button.depend) {
-                                            if (
-                                                typeof button.depend ===
-                                                "function"
-                                            ) {
+                                            if (typeof button.depend === "function") {
                                                 if (!button.depend()) {
                                                     return
                                                 }
-                                            } else if (
-                                                !button.depend.includes(
-                                                    status.state || ""
-                                                )
-                                            )
-                                                return
+                                            } else if (!button.depend.includes(status.state || "")) return
                                         }
                                         return (
-                                            <ButtonImg key={button.desc}
+                                            <ButtonImg
+                                                key={button.desc}
                                                 icon={button.icon}
                                                 tooltip
                                                 data-tooltip={T(button.desc)}

@@ -17,8 +17,7 @@
  Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 */
 
-const capitalize = (s: string): string =>
-    typeof s === "string" ? s.charAt(0).toUpperCase() + s.slice(1) : ""
+const capitalize = (s: string): string => (typeof s === "string" ? s.charAt(0).toUpperCase() + s.slice(1) : "")
 
 function compareStrings(a: string, b: string): number {
     // case-insensitive comparison
@@ -30,8 +29,7 @@ function compareStrings(a: string, b: string): number {
 function formatFileSizeToString(size: number | string): string {
     if (size == -1) return size.toString()
     let formatedSize = parseInt(size.toString())
-    if (formatedSize === -1 || isNaN(formatedSize) || size.toString().length == 0)
-        return ""
+    if (formatedSize === -1 || isNaN(formatedSize) || size.toString().length == 0) return ""
     const units = ["B", "KB", "MB", "GB"]
     let i = 0
     while (formatedSize >= 1024) {
@@ -57,7 +55,7 @@ const hslToHex = (h: number, s: number, l: number): string => {
 const beautifyJSONString = (jsonstring: string): string => {
     try {
         return JSON.stringify(JSON.parse(jsonstring), null, " ")
-    } catch (e) {
+    } catch {
         return "error"
     }
 }

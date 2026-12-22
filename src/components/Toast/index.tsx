@@ -22,58 +22,53 @@ import { Toast as SpectreToast } from "../Controls"
 import { T } from "../Translations"
 
 interface ToastProps {
-  index: string | number
-  type?: string
-  children?: ComponentChildren
-  timeout?: number
-  remove: (id: string | number) => void
+    index: string | number
+    type?: string
+    children?: ComponentChildren
+    timeout?: number
+    remove: (id: string | number) => void
 }
 
 const Toast = ({ index, type = "", children, timeout = 2000, remove }: ToastProps) => {
-  useEffect(() => {
-    let timer: any
-    if (timeout) {
-      timer = setTimeout(() => {
-        remove(index)
-      }, timeout)
-      return () => clearTimeout(timer)
-    }
-  }, [])
+    useEffect(() => {
+        let timer: any
+        if (timeout) {
+            timer = setTimeout(() => {
+                remove(index)
+            }, timeout)
+            return () => clearTimeout(timer)
+        }
+    }, [])
 
-  return (
-    <SpectreToast {...{ [type]: true }}>
-      <SpectreToast.Close
-        onClick={() => {
-          useUiContextFn.haptic()
-          remove(index)
-        }}
-      />
-      {children}
-    </SpectreToast>
-  )
+    return (
+        <SpectreToast {...{ [type]: true }}>
+            <SpectreToast.Close
+                onClick={() => {
+                    useUiContextFn.haptic()
+                    remove(index)
+                }}
+            />
+            {children}
+        </SpectreToast>
+    )
 }
 
 const ToastsContainer = () => {
-  const { toasts } = useToastsContext()
-  return (
-    toasts.toastList && (
-      <div class="toasts-container">
-        {toasts.toastList.map((toast: any) => {
-          const { id, type, content } = toast
-          return (
-            <Toast
-              remove={(id: any) => toasts.removeToast([String(id)])}
-              index={id}
-              type={type}
-              key={id}
-            >
-              {typeof content === 'string' ? T(content) : content}
-            </Toast>
-          )
-        })}
-      </div>
+    const { toasts } = useToastsContext()
+    return (
+        toasts.toastList && (
+            <div class="toasts-container">
+                {toasts.toastList.map((toast: any) => {
+                    const { id, type, content } = toast
+                    return (
+                        <Toast remove={(id: any) => toasts.removeToast([String(id)])} index={id} type={type} key={id}>
+                            {typeof content === "string" ? T(content) : content}
+                        </Toast>
+                    )
+                })}
+            </div>
+        )
     )
-  )
 }
 
 export { ToastsContainer }

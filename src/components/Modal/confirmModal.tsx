@@ -19,13 +19,7 @@ import { HelpCircle } from "preact-feather"
 import { showModal } from "./genericModal"
 import type { ShowConfirmationModalParams } from "../../types/modals.types"
 
-const showConfirmationModal = ({
-    modals,
-    title,
-    content,
-    button1,
-    button2,
-}: ShowConfirmationModalParams): void => {
+const showConfirmationModal = ({ modals, title, content, button1, button2 }: ShowConfirmationModalParams): void => {
     showModal({
         modals,
         title,

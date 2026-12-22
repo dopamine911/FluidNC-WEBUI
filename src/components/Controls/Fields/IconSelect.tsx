@@ -42,10 +42,7 @@ interface IconSelectProps {
  * Local const
  *
  */
-const IconSelect: FunctionalComponent<IconSelectProps> = ({
-    value,
-    setValue,
-}) => {
+const IconSelect: FunctionalComponent<IconSelectProps> = ({ value, setValue }) => {
     const { modals } = useModalsContext()
     const iconsList: Record<string, any> = { ...iconsTarget, ...iconsFeather }
     const showList = (_e: TargetedMouseEvent<HTMLButtonElement>) => {
@@ -53,9 +50,7 @@ const IconSelect: FunctionalComponent<IconSelectProps> = ({
         const content = (
             <div>
                 {Object.keys(iconsList).map((element) => {
-                    const displayIcon = iconsList[element]
-                        ? iconsList[element]
-                        : ""
+                    const displayIcon = iconsList[element] ? iconsList[element] : ""
                     const onSelect = (_e: TargetedMouseEvent<HTMLButtonElement>) => {
                         useUiContextFn.haptic()
                         setValue && setValue(element)
@@ -63,24 +58,9 @@ const IconSelect: FunctionalComponent<IconSelectProps> = ({
                     }
                     if (value == element)
                         return (
-                            <ButtonImg key={element}
-                                m05
-                                primary
-                                min1rem
-                                btn-xs
-                                icon={displayIcon}
-                                onClick={onSelect}
-                            />
+                            <ButtonImg key={element} m05 primary min1rem btn-xs icon={displayIcon} onClick={onSelect} />
                         )
-                    else
-                        return (
-                            <ButtonImg key={element}
-                                m05
-                                min2rem
-                                icon={displayIcon}
-                                onclick={onSelect}
-                            />
-                        )
+                    else return <ButtonImg key={element} m05 min2rem icon={displayIcon} onclick={onSelect} />
                 })}
             </div>
         )
@@ -103,12 +83,7 @@ const IconSelect: FunctionalComponent<IconSelectProps> = ({
     }, [value])
     return (
         <div class={`input-group  `}>
-            <ButtonImg
-                m1
-                min2rem
-                icon={controlIcon}
-                onClick={showList}
-            />
+            <ButtonImg m1 min2rem icon={controlIcon} onClick={showList} />
         </div>
     )
 }

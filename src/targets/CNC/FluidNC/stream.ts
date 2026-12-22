@@ -19,17 +19,16 @@
 */
 
 const isVerboseOnly = (type: string, data: string): boolean => {
-  const line = data.trim()
-  if (
-    line.trim().length == 0 ||
-    line.startsWith("[") ||
-    line.startsWith("ok") ||
-    line.startsWith("<") ||
-    (line.startsWith("{") && line.endsWith("}"))
-  )
-    return true
-  else return false
+    const line = data.trim()
+    if (
+        line.trim().length == 0 ||
+        line.startsWith("[") ||
+        line.startsWith("ok") ||
+        line.startsWith("<") ||
+        (line.startsWith("{") && line.endsWith("}"))
+    )
+        return true
+    else return false
 }
 
 export { isVerboseOnly }
-

@@ -17,8 +17,9 @@
 */
 import { TargetedMouseEvent } from "preact"
 import { HelpCircle } from "preact-feather"
-import { useUiContextFn, useModalsContext } from "../../contexts"
-import { useHttpQueue } from "../../hooks"
+import { useUiContextFn } from "../../contexts"
+import type { ModalsContextValue } from "../../contexts/ModalsContext"
+import type { HttpQueueReturn } from "../../hooks/useHttpQueue"
 import { T } from "../../components/Translations"
 import { uiURL } from "../../components/Helpers"
 
@@ -26,27 +27,28 @@ import { uiURL } from "../../components/Helpers"
  * Local const
  *
  */
-const showKeepConnected = (): void => {
-    const { modals } = useModalsContext()
-    const { createNewRequest } = useHttpQueue()
+const showKeepConnected = (
+    modals: ModalsContextValue["modals"],
+    createNewRequest: HttpQueueReturn["createNewRequest"]
+): void => {
     const id = "keepconnected"
-    const clickKeepConnected = (e: TargetedMouseEvent<HTMLButtonElement>): void => {
+    const clickKeepConnected = (_e: TargetedMouseEvent<HTMLButtonElement>): void => {
         useUiContextFn.haptic()
         createNewRequest(
             uiURL("command", { PING: "Yes" }),
             { method: "GET" },
             {
-                onSuccess: (result: string): void => {
+                onSuccess: (_result: string): void => {
                     //TODO:Need to do something ? TBD
                 },
-                onFail: (error: string): void => {
+                onFail: (_error: string): void => {
                     //TODO:Need to do something ? TBD
                 },
             }
         )
         modals.removeModal(modals.getModalIndex(id))
     }
-    const clickCancel = (e: TargetedMouseEvent<HTMLButtonElement>): void => {
+    const clickCancel = (_e: TargetedMouseEvent<HTMLButtonElement>): void => {
         useUiContextFn.haptic()
         modals.removeModal(modals.getModalIndex(id))
     }

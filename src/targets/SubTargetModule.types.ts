@@ -21,9 +21,6 @@
 import type { FunctionalComponent, VNode } from "preact"
 import type { TargetContextFn, TargetContextValue } from "./types"
 
-
-
-
 /**
  * Processor module - handles response processing
  */

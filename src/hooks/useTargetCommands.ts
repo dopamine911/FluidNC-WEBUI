@@ -19,14 +19,13 @@
 
 import { uiURL, replaceVariables } from "../components/Helpers"
 import { useState } from "preact/hooks"
-import { useUiContext } from "../contexts"
 import { useHttpFn } from "./useHttpQueue"
-import { variablesList, processor, useTargetContext } from "../targets"
+import { variablesList, processor } from "../targets"
 import { useToastsContext } from "../contexts/ToastsContext"
 import { getWebSocketService } from "../hooks/useWebSocketService"
 
 const useTargetCommands = () => {
-    const [isLoading, setIsLoading] = useState(false)
+    const [_isLoading, setIsLoading] = useState(false)
     const { createNewRequest } = useHttpFn
     const { toasts } = useToastsContext()
 
@@ -57,20 +56,25 @@ const useTargetCommands = () => {
     // Prior to sending each individual command, its string is processed with
     // "replaceVariables" to modify the command in a target-dependent manner
 
-    const targetCommands = (commands: (string | (()=> string[]) | (string | (() => string))[]), delimiter?: (string | null | undefined | number), methodID?: { id?: string, max?: number, echo?: boolean}, callbacks?: { onSuccess?: (result: string) => void, onFail?: (error: string) => void})=> {
+    const targetCommands = (
+        commands: string | (() => string[]) | (string | (() => string))[],
+        delimiter?: string | null | undefined | number,
+        methodID?: { id?: string; max?: number; echo?: boolean },
+        callbacks?: { onSuccess?: (result: string) => void; onFail?: (error: string) => void }
+    ) => {
         if (typeof commands === "function") {
-            commands = commands();
+            commands = commands()
         }
 
-        let cmdarr: (string| (() => string))[]
+        let cmdarr: (string | (() => string))[]
         if (typeof commands === "string") {
             if (typeof delimiter === "string") {
-                cmdarr = commands.split(delimiter);
+                cmdarr = commands.split(delimiter)
             } else {
                 cmdarr = [commands]
             }
         } else {
-            cmdarr = commands;
+            cmdarr = commands
         }
 
         let method = {
@@ -79,38 +83,38 @@ const useTargetCommands = () => {
 
         // Additional fields can be added to the method object
         if (methodID?.id != null) {
-            Object.assign(method, { id: methodID.id });
-        }       
+            Object.assign(method, { id: methodID.id })
+        }
 
         if (methodID?.max != null) {
-            Object.assign(method, { max: methodID.max });
+            Object.assign(method, { max: methodID.max })
         }
 
         if (!callbacks) {
             callbacks = {
                 // The default success action is to do nothing
-                onSuccess: (result) => {},
+                onSuccess: (_result) => {},
                 // The default failure action is to create a toast with the error message
                 onFail: (error) => {
                     toasts.addToast({ content: error, type: "error" })
                     console.log(error)
-                }
+                },
             }
         }
 
-        let sessionId:string | undefined = "";
+        let sessionId: string | undefined = ""
         const ws = getWebSocketService()
         if (ws) {
-            sessionId = ws.getSessionId();
+            sessionId = ws.getSessionId()
         }
 
         // Commands is now an object (probaby an array)
         cmdarr.forEach((command: string | (() => string)) => {
             let cmd: string
             if (typeof command === "string") {
-               cmd = command
+                cmd = command
             } else {
-               cmd = command()
+                cmd = command()
             }
             let replaced = replaceVariables(variablesList.commands, cmd)
 
@@ -118,19 +122,15 @@ const useTargetCommands = () => {
                 cmd: replaced,
             }
             if (sessionId) {
-                Object.assign(args, { PAGEID: sessionId });
+                Object.assign(args, { PAGEID: sessionId })
             }
 
-        if (methodID?.echo == undefined || methodID.echo === true) { 
-            Object.assign(method, { echo: replaceVariables(variablesList.commands, cmd, true) });
-         }
+            if (methodID?.echo == undefined || methodID.echo === true) {
+                Object.assign(method, { echo: replaceVariables(variablesList.commands, cmd, true) })
+            }
 
-            console.log(`cmd ${  replaced}`)
-            createNewRequest(
-                uiURL("command", args),
-                method,
-                callbacks
-            )
+            console.log(`cmd ${replaced}`)
+            createNewRequest(uiURL("command", args), method, callbacks)
         })
     }
 
@@ -155,7 +155,6 @@ const useTargetCommands = () => {
         sendSerialCmd,
         failToast,
     }
-
 }
 
 export { useTargetCommands }

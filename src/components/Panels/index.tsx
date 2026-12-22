@@ -15,14 +15,10 @@ const Menu = ({ items }: { items: MenuItem[] }) => {
     return (
         <div
             class="dropdown dropdown-right"
-            onClick={(e) => {
+            onClick={(_e) => {
                 useUiContextFn.haptic()
-            }}
-        >
-            <span
-                class="dropdown-toggle btn btn-xs btn-header m-1"
-                tabIndex={0}
-            >
+            }}>
+            <span class="dropdown-toggle btn btn-xs btn-header m-1" tabIndex={0}>
                 <ChevronDown style={{ width: "0.8rem", height: "0.8rem" }} />
             </span>
             <ul class="menu">
@@ -36,15 +32,10 @@ const Menu = ({ items }: { items: MenuItem[] }) => {
                                 <div
                                     className="menu-entry"
                                     onClick={item.disabled ? undefined : item.onClick}
-                                    style={item.disabled ? { opacity: 0.5, cursor: "not-allowed" } : undefined}
-                                >
+                                    style={item.disabled ? { opacity: 0.5, cursor: "not-allowed" } : undefined}>
                                     <div class="menu-panel-item">
-                                        <span class="text-menu-item">
-                                            {item.label}
-                                        </span>
-                                        {item.displayToggle
-                                            ? item.displayToggle()
-                                            : item.icon}
+                                        <span class="text-menu-item">{item.label}</span>
+                                        {item.displayToggle ? item.displayToggle() : item.icon}
                                     </div>
                                 </div>
                             </li>

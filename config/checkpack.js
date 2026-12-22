@@ -25,11 +25,7 @@ let targetPath = ""
 
 function raiseError() {
     console.log(chalk.red("Invalid parameters, please use:"))
-    console.log(
-        chalk.yellow(
-            "npm run check reference=<template path file> target=<not compressed language pack>"
-        )
-    )
+    console.log(chalk.yellow("npm run check reference=<template path file> target=<not compressed language pack>"))
     exit(0)
 }
 
@@ -53,10 +49,7 @@ if (process.argv.length == 4) {
     raiseError()
 }
 let count = 0
-const referenceFile = path.join(
-    path.normalize(__dirname + "/../"),
-    referencePath
-)
+const referenceFile = path.join(path.normalize(__dirname + "/../"), referencePath)
 const targetFile = path.join(path.normalize(__dirname + "/../"), targetPath)
 
 if (!fs.existsSync(referenceFile)) {
@@ -72,9 +65,7 @@ if (!fs.existsSync(targetFile)) {
 }
 console.log(chalk.cyan("Comparing files"))
 const fileTarget = JSON.parse(fs.readFileSync(targetFile, "UTF-8").toString())
-const fileReference = JSON.parse(
-    fs.readFileSync(referenceFile, "UTF-8").toString()
-)
+const fileReference = JSON.parse(fs.readFileSync(referenceFile, "UTF-8").toString())
 console.log("")
 console.log(chalk.green("Checking extra entries..."))
 Object.keys(fileTarget).map((key) => {
@@ -83,12 +74,7 @@ Object.keys(fileTarget).map((key) => {
         count++
     }
 })
-console.log(
-    chalk.green(
-        "...done, found ",
-        count ? chalk.yellow(count + " extra entries") : ""
-    )
-)
+console.log(chalk.green("...done, found ", count ? chalk.yellow(count + " extra entries") : ""))
 count = 0
 console.log("")
 console.log(chalk.green("Checking missing entries..."))
@@ -98,11 +84,6 @@ Object.keys(fileReference).map((key) => {
         console.log(chalk.red(key + " : " + fileReference[key]))
     }
 })
-console.log(
-    chalk.green(
-        "...done, found ",
-        count ? chalk.red(count + " missing entries") : ""
-    )
-)
+console.log(chalk.green("...done, found ", count ? chalk.red(count + " missing entries") : ""))
 console.log("")
 console.log(chalk.cyan("Comparaison done"))

@@ -19,14 +19,8 @@
 
 import { FunctionalComponent, TargetedEvent } from "preact"
 import { useEffect } from "preact/hooks"
-import {
-    useUiContextFn,
-    useSettingsContext,
-} from "../../../contexts"
-import {
-    generateDependIds,
-    checkDependencies,
-} from "../../Helpers"
+import { useUiContextFn, useSettingsContext } from "../../../contexts"
+import { generateDependIds, checkDependencies } from "../../Helpers"
 import type { DependencyCondition } from "../../../types/dependencies.types"
 
 import { T } from "./../../Translations"
@@ -52,9 +46,9 @@ interface BooleanProps {
 const Boolean: FunctionalComponent<BooleanProps> = ({
     id,
     label,
-    validation,
+    validation: _validation,
     value = false,
-    type,
+    type: _type,
     help,
     depend,
     setValue,
@@ -74,21 +68,13 @@ const Boolean: FunctionalComponent<BooleanProps> = ({
     }
 
     const { interfaceSettings, connectionSettings } = useSettingsContext()
-    const dependIds = generateDependIds(
-        depend,
-        interfaceSettings.current.settings
-    )
+    const dependIds = generateDependIds(depend, interfaceSettings.current.settings)
 
     useEffect(() => {
         let visible = checkDependencies(depend, interfaceSettings.current.settings, connectionSettings.current)
-        if (document.getElementById(id))
-            document.getElementById(id)!.style.display = visible
-                ? "block"
-                : "none"
-        if (document.getElementById(`group-${  id}`))
-            document.getElementById(`group-${  id}`)!.style.display = visible
-                ? "block"
-                : "none"
+        if (document.getElementById(id)) document.getElementById(id)!.style.display = visible ? "block" : "none"
+        if (document.getElementById(`group-${id}`))
+            document.getElementById(`group-${id}`)!.style.display = visible ? "block" : "none"
     }, [...dependIds])
 
     useEffect(() => {
@@ -96,18 +82,10 @@ const Boolean: FunctionalComponent<BooleanProps> = ({
         if (setValue) setValue(null, true)
     }, [value])
     return (
-        <label
-            class={`form-switch ${help ? "tooltip tooltip-right" : ""}`}
-            data-tooltip={T(help)}
-        >
-            <input
-                type="checkbox"
-                {...inputCheckboxProps}
-                onChange={onChange}
-            />
+        <label class={`form-switch ${help ? "tooltip tooltip-right" : ""}`} data-tooltip={T(help)}>
+            <input type="checkbox" {...inputCheckboxProps} onChange={onChange} />
             <i class="form-icon" />
             <span class={inline ? "text-dark" : "d-none"}>{label}</span>
-
         </label>
     )
 }

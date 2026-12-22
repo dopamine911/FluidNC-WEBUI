@@ -21,7 +21,7 @@ import { useEffect, useState } from "preact/hooks"
 import { Search } from "preact-feather"
 import { showModal } from "../../Modal"
 import { ScanPacksList } from "../ScanPacksList"
-import {  useUiContextFn, useModalsContext } from "../../../contexts"
+import { useUiContextFn, useModalsContext } from "../../../contexts"
 import { T, getLanguageName } from "../../Translations"
 
 interface PickUpProps {
@@ -33,16 +33,8 @@ interface PickUpProps {
     [key: string]: any
 }
 
-const PickUp: FunctionalComponent<PickUpProps> = ({
-    label = "",
-    id = "",
-    inline,
-    setValue,
-    value,
-}) => {
-    const [displayValue, setDisplayValue] = useState(
-        id == "language" ? T("lang") : T("none")
-    )
+const PickUp: FunctionalComponent<PickUpProps> = ({ label: _label = "", id = "", inline, setValue, value }) => {
+    const [displayValue, setDisplayValue] = useState(id == "language" ? T("lang") : T("none"))
     const { modals } = useModalsContext()
     const defaultDisplayValue = id == "language" ? T("lang", true) : T("none")
     const onChange = (value: string) => {
@@ -97,14 +89,11 @@ const PickUp: FunctionalComponent<PickUpProps> = ({
                             <ScanPacksList
                                 id={modalId}
                                 setValue={onChange}
-                                refreshfn={(scanpacks: () => void) =>
-                                    (ScanPacks = scanpacks)
-                                }
+                                refreshfn={(scanpacks: () => void) => (ScanPacks = scanpacks)}
                             />
                         ),
                     })
-                }}
-            >
+                }}>
                 {displayValue}
             </span>
         </div>

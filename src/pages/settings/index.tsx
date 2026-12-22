@@ -51,11 +51,7 @@ const Settings: FunctionalComponent = (): JSX.Element => {
     return (
         <div id="settings" class="container">
             <TabBar />
-            <Router
-                routesList={routes}
-                parentRoutes={mainRoutes}
-                localDefault={"/settings/features"}
-            />
+            <Router routesList={routes} parentRoutes={mainRoutes} localDefault={"/settings/features"} />
         </div>
     )
 }

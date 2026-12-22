@@ -5,70 +5,58 @@ Rewrite per @alxblog suggestion to use proper Preactjs API and lighter css code:
 
 ## Beta stage / Ready to test
 
-Only compatible with [ESP3DLib 3.0](https://github.com/luc-github/ESP3DLib/tree/3.0) , [ESP3D 3.0](https://github.com/luc-github/ESP3D/tree/3.0), [grblHAL](https://github.com/grblHAL), [ESP3D_TFT 1.0](https://github.com/luc-github/ESP3D-TFT/tree/main)   
+Only compatible with [ESP3DLib 3.0](https://github.com/luc-github/ESP3DLib/tree/3.0) , [ESP3D 3.0](https://github.com/luc-github/ESP3D/tree/3.0), [grblHAL](https://github.com/grblHAL), [ESP3D_TFT 1.0](https://github.com/luc-github/ESP3D-TFT/tree/main)
 
-[Latest development version ![Development Version](https://img.shields.io/badge/Devt-v3.0-yellow?style=plastic)](https://github.com/luc-github/ESP3D-WEBUI/tree/3.0) ![GitHub last commit (branch)](https://img.shields.io/github/last-commit/luc-github/ESP3D-WEBUI/3.0?style=plastic) [![github-ci](https://github.com/luc-github/ESP3D-WeBUI/workflows/build-ci/badge.svg)](https://github.com/luc-github/ESP3D-WEBUI/actions/workflows/build-ci.yml)  [![Project Page ESP3D 3.0](https://img.shields.io/badge/Project%20page-ESP3D%203.0-blue?style=plastic)](https://github.com/users/luc-github/projects/1/views/1) 
+[Latest development version ![Development Version](https://img.shields.io/badge/Devt-v3.0-yellow?style=plastic)](https://github.com/luc-github/ESP3D-WEBUI/tree/3.0) ![GitHub last commit (branch)](https://img.shields.io/github/last-commit/luc-github/ESP3D-WEBUI/3.0?style=plastic) [![github-ci](https://github.com/luc-github/ESP3D-WeBUI/workflows/build-ci/badge.svg)](https://github.com/luc-github/ESP3D-WEBUI/actions/workflows/build-ci.yml) [![Project Page ESP3D 3.0](https://img.shields.io/badge/Project%20page-ESP3D%203.0-blue?style=plastic)](https://github.com/users/luc-github/projects/1/views/1)
 
 > [!WARNING]
->### Disclaimer
+>
+> ### Disclaimer
+>
 > The software is provided 'as is,' without any warranty of any kind, expressed or implied, including but not limited to the warranties of merchantability, fitness for a particular purpose, and non-infringement. In no event shall the authors or copyright holders be liable for any claim, damages, or other liability, whether in an action of contract, tort, or otherwise, arising from, out of, or in connection with the software or the use or other dealings in the software.
->It is essential that you carefully read and understand this disclaimer before using this software and its components. If you do not agree with any part of this disclaimer, please refrain from using the software.
+> It is essential that you carefully read and understand this disclaimer before using this software and its components. If you do not agree with any part of this disclaimer, please refrain from using the software.
 
 ### Setup development tools
 
-1 - Install current nodejs LTS (currently using v20.8.0)
+The toolchain is [Vite+](https://viteplus.dev) (`vp`): Vite for dev and build, oxlint, oxfmt and Vitest.
+Configuration for all of them is in `vite.config.mts`.
+
+1 - Node.js 22 (see `.nvmrc`)
+
+2 - Install the packages in the repository root
 
 ```
-node -v
-v20.8.0
-
-npm -v
-10.2.0
-```
-
-2 - Download all necessary packages in ESP3D-WEBUI directory (repository root)
-
-```
-npm install
+npm ci
 ```
 
 ### Start dev server
 
-in ESP3D-WEBUI directory (repository root)
-
 ```
-npm run dev-<system>-<firmware>
+npm run dev
 ```
 
--   where `<system>` is `cnc` (CNC system, laser, spindle..) , `printer` (3D printer), `sand` (Sand Table)
--   where `<firmware>` is :
-    -   `grbl`, `grblhal` for `cnc`
-    -   `marlin`, `marlin-embedded` (esp3dlib), `repetier`, `smoothieware` for `printer` 
-    -   `grbl` for `sand`
+Starts the fake FluidNC machine (`config/server.js`, ports 8080 and 8090) and the Vite dev server at
+http://localhost:8088. To develop against a real board or a simulator instead, forward it to port 8080
+(and its WebSocket to 8090, the page port + 2) and run only `npm run front`.
 
-will open http://localhost:8088 which display the webUI using a local test server
+### Check and test
+
+```
+npx vp check        # format check, lint, type check (what CI runs)
+npx vp fmt          # format
+npx vp lint --fix   # lint with fixes
+npx vp test         # tests (watch mode); `npx vp test run` runs once
+```
 
 ### Build index.html.gz to /dist folder
 
-in ESP3D-WEBUI directory (repository root)
-
 ```
-npm run buildall
+npm run build
 ```
 
-Will generate production version for each target and firmware in dist directory
-
-to build specific index.html.gz
-
-```
-npm run <system>-<firmware>
-```
-
--   where `<system>` is `cnc` (CNC system, laser, spindle..) , `printer` (3D printer), `sand` (Sand Table)
--   where `<firmware>` is :
-    -   `grbl`, `grblhal` for `cnc`
-    -   `marlin`, `marlin-embedded` (esp3dlib), `repetier`, `smoothieware` for `printer` 
-    -   `grbl` for `sand`
+Type-checks, then writes `dist/index.html.gz` (one gzipped file with all JS and CSS inlined, for the
+controller's flash filesystem). `npm run analyze` also writes `bundle-report-CNC-FluidNC.html`, a map of
+what takes space in the bundle.
 
 # Chat
 

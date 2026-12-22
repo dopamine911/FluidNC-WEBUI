@@ -46,9 +46,7 @@ const BackgroundContainer = () => {
         if (alarmCode != 0 || errorCode != 0) {
             toasts.addToast({
                 type: "error",
-                content: T(
-                    alarmCode != 0 ? `ALARM:${  alarmCode}` : `error:${  errorCode}`
-                ),
+                content: T(alarmCode != 0 ? `ALARM:${alarmCode}` : `error:${errorCode}`),
             })
         }
     }, [alarmCode, errorCode])

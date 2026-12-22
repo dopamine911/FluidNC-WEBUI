@@ -3,12 +3,11 @@
  * Provides handlers for system notifications, errors, and status messages
  */
 
-import type { Toast, ToastType } from "../../src/contexts/ToastsContext";
-
+import type { Toast, ToastType } from "../../src/contexts/ToastsContext"
 
 export interface NotificationHandler {
-    addToast: (toast: Omit<Toast, "id">) => void;
-    clearModals: () => void;
+    addToast: (toast: Omit<Toast, "id">) => void
+    clearModals: () => void
 }
 
 /**
@@ -20,28 +19,28 @@ export interface NotificationHandler {
  * This matches the original WsContext behavior.
  */
 export function parseNotification(message: string): Omit<Toast, "id"> | null {
-    const parts = message.split(":");
+    const parts = message.split(":")
     if (parts.length < 3) {
-        return null;
+        return null
     }
 
-    const [, type, ...contentParts] = parts;
+    const [, type, ...contentParts] = parts
     // Include the type in the content display (e.g., "Success:File uploaded")
-    const content = `${type}${contentParts.length > 0 ? `:${  contentParts.join(":")}` : ""}`;
+    const content = `${type}${contentParts.length > 0 ? `:${contentParts.join(":")}` : ""}`
 
-    let toastType: ToastType = "notification";
+    let toastType: ToastType = "notification"
     if (type.startsWith("Error")) {
-        toastType = "error";
+        toastType = "error"
     } else if (type.startsWith("Success")) {
-        toastType = "success";
+        toastType = "success"
     } else if (type.startsWith("Warning")) {
-        toastType = "warning";
+        toastType = "warning"
     }
 
     return {
         content,
         type: toastType,
-    };
+    }
 }
 
 /**
@@ -49,18 +48,18 @@ export function parseNotification(message: string): Omit<Toast, "id"> | null {
  * Format: "ERROR:ErrorCode:ErrorMessage"
  */
 export function parseError(message: string): Omit<Toast, "id"> | null {
-    const parts = message.split(":");
+    const parts = message.split(":")
     if (parts.length < 3) {
-        return null;
+        return null
     }
 
-    const [, errorCode, ...messageParts] = parts;
-    const errorMessage = messageParts.join(":");
+    const [, errorCode, ...messageParts] = parts
+    const errorMessage = messageParts.join(":")
 
     return {
         content: `Error code ${errorCode}: ${errorMessage}`,
         type: "error",
-    };
+    }
 }
 
 /**
@@ -68,16 +67,16 @@ export function parseError(message: string): Omit<Toast, "id"> | null {
  */
 export function createConnectionErrorToast(reason: string): Omit<Toast, "id"> {
     const messages: Record<string, string> = {
-        "sessiontimeout": "Session timeout - please reconnect",
-        "connectionlost": "Connection lost - attempting to reconnect",
+        sessiontimeout: "Session timeout - please reconnect",
+        connectionlost: "Connection lost - attempting to reconnect",
         "already connected": "Already connected from another session",
-        "unknown": "Unknown connection error",
-    };
+        unknown: "Unknown connection error",
+    }
 
     return {
         content: messages[reason] || messages["unknown"],
         type: "error",
-    };
+    }
 }
 
 /**
@@ -85,25 +84,25 @@ export function createConnectionErrorToast(reason: string): Omit<Toast, "id"> {
  */
 export function createConnectionStatusToast(status: string): Omit<Toast, "id"> | null {
     const messages: Record<string, Omit<Toast, "id">> = {
-        "connected": {
+        connected: {
             content: "Connected to controller",
             type: "success",
         },
-        "connecting": {
+        connecting: {
             content: "Connecting to controller...",
             type: "notification",
         },
-        "reconnecting": {
+        reconnecting: {
             content: "Reconnecting to controller...",
             type: "warning",
         },
-        "disconnected": {
+        disconnected: {
             content: "Disconnected from controller",
             type: "notification",
         },
-    };
+    }
 
-    return messages[status] || null;
+    return messages[status] || null
 }
 
 /**
@@ -113,7 +112,7 @@ export function createReconnectionToast(attempt: number, maxAttempts: number): O
     return {
         content: `Reconnection attempt ${attempt}/${maxAttempts}`,
         type: "warning",
-    };
+    }
 }
 
 /**
@@ -123,5 +122,5 @@ export function createMaxReconnectionToast(): Omit<Toast, "id"> {
     return {
         content: "Maximum reconnection attempts reached. Please check your connection.",
         type: "error",
-    };
+    }
 }

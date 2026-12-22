@@ -21,14 +21,10 @@ interface HasId {
     id: string
 }
 
-const removeEntriesByIDs = <T extends HasId>(src: T[], uid: string[]): T[] =>
-    src.filter(({ id }) => !uid.includes(id))
+const removeEntriesByIDs = <T extends HasId>(src: T[], uid: string[]): T[] => src.filter(({ id }) => !uid.includes(id))
 
 const limitArr = <T>(arr: T[], limit: number): T[] =>
-    arr.slice(
-        arr.length - (arr.length <= limit ? arr.length : limit),
-        arr.length
-    )
+    arr.slice(arr.length - (arr.length <= limit ? arr.length : limit), arr.length)
 
 const splitArrayByLines = (arrayBuffer: ArrayBuffer): number[][] => {
     const bytes = new Uint8Array(arrayBuffer)
@@ -59,9 +55,7 @@ function mergeJSON<T = any>(o1: T, o2: Partial<T>): T {
         for (let index in o2) {
             if (JSON.stringify(o1).indexOf(JSON.stringify((o2 as any)[index])) === -1) {
                 //look for existing id in same section
-                let i = (tempNewObj as any[]).findIndex(
-                    (element) => element.id == (o2 as any)[index].id
-                )
+                let i = (tempNewObj as any[]).findIndex((element) => element.id == (o2 as any)[index].id)
                 if (i == -1) tempNewObj.push((o2 as any)[index])
                 else {
                     if (Array.isArray(tempNewObj[i].value)) {
@@ -78,8 +72,7 @@ function mergeJSON<T = any>(o1: T, o2: Partial<T>): T {
                         }
                     } else {
                         tempNewObj[i].value = (o2 as any)[index].value
-                        if (typeof (o2 as any)[index].hide != "undefined")
-                            tempNewObj[i].hide = (o2 as any)[index].hide
+                        if (typeof (o2 as any)[index].hide != "undefined") tempNewObj[i].hide = (o2 as any)[index].hide
                     }
                 }
             }
@@ -90,33 +83,20 @@ function mergeJSON<T = any>(o1: T, o2: Partial<T>): T {
     return tempNewObj
 }
 
-const addObjectItem = <T extends Record<string, any>>(
-    src: T[],
-    entry: keyof T,
-    variable: T
-): T[] => {
+const addObjectItem = <T extends Record<string, any>>(src: T[], entry: keyof T, variable: T): T[] => {
     let i = src.findIndex((element) => element[entry] == variable[entry])
     if (i == -1) {
         src.push(JSON.parse(JSON.stringify(variable)))
     } else {
         if (variable[entry]) src[i] = variable
         else {
-            console.log(
-                "error addObjectItem",
-                variable,
-                " has no entry: ",
-                entry
-            )
+            console.log("error addObjectItem", variable, " has no entry: ", entry)
         }
     }
     return src
 }
 
-const removeObjectItem = <T extends Record<string, any>>(
-    src: T[],
-    entry: keyof T,
-    entryValue: any
-): T[] => {
+const removeObjectItem = <T extends Record<string, any>>(src: T[], entry: keyof T, entryValue: any): T[] => {
     let i = src.findIndex((element) => element[entry] == entryValue)
     if (i != -1) {
         src.splice(i, 1)
@@ -143,11 +123,6 @@ const BitsArray: BitsArrayType = {
         //Sanity check to have proper size
         while (this.size > this.bits.length) {
             this.bits.push("0")
-        }
-        let t = ""
-        for (let i = 0; i < this.bits.length; i++) {
-            if (i > 0) t += ","
-            t += this.bits[i]
         }
         return this
     },
@@ -189,13 +164,5 @@ const BitsArray: BitsArrayType = {
     },
 }
 
-export {
-    limitArr,
-    mergeJSON,
-    removeEntriesByIDs,
-    splitArrayByLines,
-    addObjectItem,
-    removeObjectItem,
-    BitsArray,
-}
+export { limitArr, mergeJSON, removeEntriesByIDs, splitArrayByLines, addObjectItem, removeObjectItem, BitsArray }
 export type { BitsArrayType, HasId }

@@ -75,7 +75,7 @@ const getStatus = (str: string): StatusResponse => {
     const mpos_pattern = /\|MPos:(?<mpos>[^|>]+)/i
     const wpos_pattern = /\|WPos:(?<wpos>[^|>]+)/i
     const WCO_pattern = /\|WCO:(?<wco>[^|>]+)/i
-    const status_pattern = /<(?<state>[^:|]+):*(?<code>[^\|:]*)\|/i
+    const status_pattern = /<(?<state>[^:|]+):*(?<code>[^|:]*)\|/i
     const ov_patern = /\|Ov:(?<ov>[^|>]+)/i
     const pn_patern = /\|Pn:(?<pn>[^|>]+)/i
     const fs_patern = /\|Fs:(?<fs>[^|>]+)/i
@@ -116,17 +116,23 @@ const getStatus = (str: string): StatusResponse => {
     }
     //set each flag to a variable
     if ((result = a_patern.exec(str)) !== null) {
-        res.a = result.groups!.a.split("").reduce((acc, cur) => {
-            acc[cur] = true
-            return acc
-        }, {} as Record<string, boolean>)
+        res.a = result.groups!.a.split("").reduce(
+            (acc, cur) => {
+                acc[cur] = true
+                return acc
+            },
+            {} as Record<string, boolean>
+        )
     }
     //set each flag to a variable
     if ((result = pn_patern.exec(str)) !== null) {
-        res.pn = result.groups!.pn.split("").reduce((acc, cur) => {
-            acc[cur] = true
-            return acc
-        }, {} as Record<string, boolean>)
+        res.pn = result.groups!.pn.split("").reduce(
+            (acc, cur) => {
+                acc[cur] = true
+                return acc
+            },
+            {} as Record<string, boolean>
+        )
     }
     //extract status and optional message code
     if ((result = status_pattern.exec(str)) !== null) {
@@ -161,17 +167,11 @@ const getStatus = (str: string): StatusResponse => {
             }
 
             const precision = mpos_array[0].split(".")[1].length
-            mpos = mpos_array.map((e) =>
-                parseFloat(e).toFixed(precision).toString()
-            )
+            mpos = mpos_array.map((e) => parseFloat(e).toFixed(precision).toString())
 
             //Update Work coordinates
             try {
-                wpos = wcos.map((e, index) =>
-                    (parseFloat(mpos[index]) - parseFloat(e))
-                        .toFixed(precision)
-                        .toString()
-                )
+                wpos = wcos.map((e, index) => (parseFloat(mpos[index]) - parseFloat(e)).toFixed(precision).toString())
             } catch (e) {
                 console.error(e)
             }
@@ -184,18 +184,14 @@ const getStatus = (str: string): StatusResponse => {
         try {
             const wpos_array = result.groups!.wpos.split(",")
             const precision = wpos_array[0].split(".")[1].length
-            wpos = wpos_array.map((e) =>
-                parseFloat(e).toFixed(precision).toString()
-            )
+            wpos = wpos_array.map((e) => parseFloat(e).toFixed(precision).toString())
 
             //Work coordinates
             if ((result = WCO_pattern.exec(str)) !== null) {
                 try {
                     const mpos_array = result.groups!.wco.split(",")
                     mpos = mpos_array.map((e, index) =>
-                        (parseFloat(wpos[index]) + parseFloat(e))
-                            .toFixed(precision)
-                            .toString()
+                        (parseFloat(wpos[index]) + parseFloat(e)).toFixed(precision).toString()
                     )
                 } catch (e) {
                     console.error(e)
@@ -208,13 +204,10 @@ const getStatus = (str: string): StatusResponse => {
     //export positions
     const defaultletters = "xyzabc"
     const definedletters = useSettingsContextFn.getValue("Axisletters")
-    const letterslist = definedletters
-        ? definedletters.toLowerCase().split("")
-        : defaultletters.split("")
+    const letterslist = definedletters ? definedletters.toLowerCase().split("") : defaultletters.split("")
     letterslist.forEach((letter: string, index: number) => {
         res.positions[letter] = index < mpos.length ? mpos[index] : undefined
-        res.positions[`w${  letter}`] =
-            index < wpos.length ? wpos[index] : undefined
+        res.positions[`w${letter}`] = index < wpos.length ? wpos[index] : undefined
     })
     return res
 }
@@ -233,29 +226,24 @@ const getStates = (str: string): Record<string, any> => {
     let result: RegExpExecArray | null = null
     const reg_search = /\[GC:(?<states>.*)\]/g
     if ((result = reg_search.exec(str)) !== null) {
-        res = result.groups!.states.split(" ").reduce((acc, cur) => {
-            if (
-                cur.startsWith("F") ||
-                cur.startsWith("S") ||
-                cur.startsWith("T")
-            ) {
-                acc[
-                    cur[0] == "F"
-                        ? "feed_rate"
-                        : cur[0] == "T"
-                          ? "active_tool"
-                          : "spindle_speed"
-                ] = { value: parseFloat(cur.substring(1)) }
-            } else {
-                gcode_parser_modes.forEach((mode) => {
-                    const el = cur.split(":")[0]
-                    if ('values' in mode && mode.values && mode.values.includes(el)) {
-                        acc[mode.id] = { value: cur }
+        res = result.groups!.states.split(" ").reduce(
+            (acc, cur) => {
+                if (cur.startsWith("F") || cur.startsWith("S") || cur.startsWith("T")) {
+                    acc[cur[0] == "F" ? "feed_rate" : cur[0] == "T" ? "active_tool" : "spindle_speed"] = {
+                        value: parseFloat(cur.substring(1)),
                     }
-                })
-            }
-            return acc
-        }, {} as Record<string, any>)
+                } else {
+                    gcode_parser_modes.forEach((mode) => {
+                        const el = cur.split(":")[0]
+                        if ("values" in mode && mode.values && mode.values.includes(el)) {
+                            acc[mode.id] = { value: cur }
+                        }
+                    })
+                }
+                return acc
+            },
+            {} as Record<string, any>
+        )
     }
     return res
 }
@@ -331,8 +319,7 @@ interface GcodeParameter {
 
 const getGcodeParameter = (str: string): GcodeParameter | null => {
     let result: RegExpExecArray | null = null
-    const reg_search =
-        /\[(?<code>G54|G55|G56|G57|G58|G59|G28|G30|G92|TLO|PRB):(?<data>.+)\]/g
+    const reg_search = /\[(?<code>G54|G55|G56|G57|G58|G59|G28|G30|G92|TLO|PRB):(?<data>.+)\]/g
     if ((result = reg_search.exec(str)) !== null) {
         const datacontent = result.groups!.data.split(":")
         let gcodeParam: GcodeParameter = { code: result.groups!.code, data: datacontent[0].split(",") }
@@ -412,14 +399,14 @@ interface SensorData {
 
 const getSensor = (str: string): SensorData[] => {
     const result: SensorData[] = []
-    const data = ` ${  str.substring(7)}`
+    const data = ` ${str.substring(7)}`
     let res: RegExpExecArray | null = null
     const reg_search = /\s(?<value>[^[]+)\[(?<unit>[^\]]+)\]/g
     while ((res = reg_search.exec(data))) {
         if (res.groups) {
             result.push({
                 value: res.groups.value,
-                unit: res.groups.unit
+                unit: res.groups.unit,
             })
         }
     }
@@ -442,7 +429,7 @@ const isStreamingStatus = (str: string): boolean => {
         const res = JSON.parse(str)
         if (res.cmd == "701" && typeof res.data != "undefined") return true
         return false
-    } catch (e) {
+    } catch {
         return false
     }
 }

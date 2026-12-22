@@ -16,7 +16,7 @@
 */
 
 function getCookie(cname: string): string {
-    let name = `${cname  }=`
+    let name = `${cname}=`
     let decodedCookie = decodeURIComponent(document.cookie)
     let ca = decodedCookie.split(";")
     for (var i = 0; i < ca.length; i++) {
@@ -37,16 +37,14 @@ const espHttpURL = (base: string = "", args: Record<string, string> = {}): strin
     const url = (() => {
         try {
             return new URL(base)
-        } catch (error) {
+        } catch {
             // The page's own origin, so an https page (e.g. the FluidNC wasm
             // demo) does not make http requests, which the browser blocks
             // as mixed content
             return new URL(base, window.location.origin)
         }
     })()
-    Object.entries(args).forEach(([key, value]) =>
-        url.searchParams.append(key, value)
-    )
+    Object.entries(args).forEach(([key, value]) => url.searchParams.append(key, value))
     return url.toString()
 }
 

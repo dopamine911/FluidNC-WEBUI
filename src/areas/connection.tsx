@@ -22,13 +22,7 @@ import { useRef } from "preact/hooks"
 import { useUiContext, useSettingsContext, useUiContextFn } from "../contexts"
 import { Loading } from "../components/Controls"
 import { AppLogo } from "../targets"
-import {
-    Minus,
-    HardDrive,
-    Frown,
-    AlertTriangle,
-    Slash,
-} from "preact-feather"
+import { Minus, HardDrive, Frown, AlertTriangle, Slash } from "preact-feather"
 import { T } from "../components/Translations"
 import { uiURL } from "../components/Helpers"
 import { restartdelay } from "../targets"
@@ -47,10 +41,7 @@ const ConnectionContainer: FunctionalComponent = () => {
     let contentAction: any
     let intervalTimer = 0
 
-    if (
-        !connection.connectionState.connected ||
-        connection.connectionState.updating
-    ) {
+    if (!connection.connectionState.connected || connection.connectionState.updating) {
         const refreshTimer = () => {
             if (intervalTimer > 0) {
                 intervalTimer--
@@ -58,7 +49,7 @@ const ConnectionContainer: FunctionalComponent = () => {
                 setTimeout(refreshTimer, 1000)
             }
         }
-        const onclick = (e: TargetedMouseEvent<HTMLButtonElement>): void => {
+        const onclick = (_e: TargetedMouseEvent<HTMLButtonElement>): void => {
             useUiContextFn.haptic()
             connection.setConnectionState({
                 connected: false,
@@ -75,17 +66,12 @@ const ConnectionContainer: FunctionalComponent = () => {
                 contentTitle = T("S1") //"Connection error"
                 contentIcon = <Frown style={{ width: "50px", height: "50px" }} />
                 contentSubtitle = T("S5") //"Cannot connect with board"
-                if (connection.connectionState.extraMsg)
-                    contentSubtitle +=
-                        `: ${  connection.connectionState.extraMsg}`
-                document.title =
-                    `${connectionSettings.current &&
-                    connectionSettings.current.HostName
+                if (connection.connectionState.extraMsg) contentSubtitle += `: ${connection.connectionState.extraMsg}`
+                document.title = `${
+                    connectionSettings.current && connectionSettings.current.HostName
                         ? connectionSettings.current.HostName
-                        : "ESP3D" 
-                    }(${ 
-                    T("S22") 
-                    })`
+                        : "ESP3D"
+                }(${T("S22")})`
                 contentAction = (
                     <button class="btn" onClick={onclick}>
                         {T("S8")}
@@ -99,18 +85,12 @@ const ConnectionContainer: FunctionalComponent = () => {
                 useUiContextFn.beepError()
                 contentTitle = T("S1") //"Connection error"
                 contentIcon = <AlertTriangle style={{ width: "50px", height: "50px" }} />
-                contentSubtitle =
-                    connection.connectionState.page == "connectionlost"
-                        ? T("S10")
-                        : T("S173") //"Connection with board is lost"
-                document.title =
-                    `${connectionSettings.current &&
-                    connectionSettings.current.HostName
+                contentSubtitle = connection.connectionState.page == "connectionlost" ? T("S10") : T("S173") //"Connection with board is lost"
+                document.title = `${
+                    connectionSettings.current && connectionSettings.current.HostName
                         ? connectionSettings.current.HostName
-                        : "ESP3D" 
-                    }(${ 
-                    T("S9") 
-                    })`
+                        : "ESP3D"
+                }(${T("S9")})`
                 contentAction = (
                     <button class="btn" onClick={onclick}>
                         {T("S11")}
@@ -123,14 +103,11 @@ const ConnectionContainer: FunctionalComponent = () => {
                 contentTitle = T("S9")
                 contentIcon = <Slash style={{ width: "50px", height: "50px" }} />
                 contentSubtitle = T("S3")
-                document.title =
-                    `${connectionSettings.current &&
-                    connectionSettings.current.HostName
+                document.title = `${
+                    connectionSettings.current && connectionSettings.current.HostName
                         ? connectionSettings.current.HostName
-                        : "ESP3D" 
-                    }(${ 
-                    T("S9") 
-                    })`
+                        : "ESP3D"
+                }(${T("S9")})`
                 contentAction = (
                     <button class="btn" onClick={onclick}>
                         {T("S11")}
@@ -141,14 +118,11 @@ const ConnectionContainer: FunctionalComponent = () => {
             case "restart":
                 intervalTimer = restartdelay
                 setTimeout(refreshTimer, 1000)
-                document.title =
-                    `${connectionSettings.current &&
-                    connectionSettings.current.HostName
+                document.title = `${
+                    connectionSettings.current && connectionSettings.current.HostName
                         ? connectionSettings.current.HostName
-                        : "ESP3D" 
-                    }(${ 
-                    T("S35") 
-                    })`
+                        : "ESP3D"
+                }(${T("S35")})`
                 contentTitle = T("S35") //"restarting";
                 contentIcon = (
                     <div class="d-inline-block content-icon">
@@ -173,14 +147,11 @@ const ConnectionContainer: FunctionalComponent = () => {
                         updating: false,
                     })
                 } else {
-                    document.title =
-                        `${connectionSettings.current &&
-                        connectionSettings.current.HostName
+                    document.title = `${
+                        connectionSettings.current && connectionSettings.current.HostName
                             ? connectionSettings.current.HostName
-                            : "ESP3D" 
-                        }(${ 
-                        T("S2") 
-                        })`
+                            : "ESP3D"
+                    }(${T("S2")})`
                     contentTitle = T("S2") //"Connecting";
                 }
                 contentIcon = (
@@ -211,7 +182,7 @@ const ConnectionContainer: FunctionalComponent = () => {
         )
     }
 
-    return null;
+    return null
 }
 
 export { ConnectionContainer }
