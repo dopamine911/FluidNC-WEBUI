@@ -206,20 +206,19 @@ export function useFilesManager(): [FilesManagerState, FilesManagerActions] {
 
     const uploadFiles = (): void => {
         setIsLoading(true)
-        const cmd = files.command(currentFS, "upload", currentPath[currentFS])
-        const list = fileref.current?.files
-        if (list && list.length > 0) {
-            const totalFiles = list.length
-
-            //snapshot file list (FileList is live and could be cleared)
-            const fileEntries: Array<{ file: File; fileName: string }> = []
-            for (let i = 0; i < list.length; i++) {
-                const file = list[i]
-                const needFormatFileName = files.command(currentFS, "needFormatFileName", cmd.args.path, file.name)
-                const fileName =
-                    needFormatFileName.type != "error" && needFormatFileName.name ? needFormatFileName.name : file.name
-                fileEntries.push({ file, fileName })
-            }
+        // Selecting a file system sets "/" first; read the folder once for the command, the form and postUpload
+        const path = currentPath[currentFS] ?? "/"
+        const cmd = files.command(currentFS, "upload", path)
+        //snapshot file list (FileList is live and could be cleared)
+        const fileEntries = Array.from(fileref.current?.files ?? [], (file) => {
+            const needFormatFileName = files.command(currentFS, "needFormatFileName", cmd.args.path, file.name)
+            const fileName =
+                needFormatFileName.type != "error" && needFormatFileName.name ? needFormatFileName.name : file.name
+            return { file, fileName }
+        })
+        const [firstEntry] = fileEntries
+        if (firstEntry) {
+            const totalFiles = fileEntries.length
 
             showProgressModal({
                 modals,
@@ -241,7 +240,7 @@ export function useFilesManager(): [FilesManagerState, FilesManagerActions] {
                                   },
                                   style: "display:block;margin-bottom:0.5rem;text-align:center;",
                               },
-                              `1 / ${totalFiles}: ${fileEntries[0].fileName}`
+                              `1 / ${totalFiles}: ${firstEntry.fileName}`
                           )
                         : null,
             })
@@ -249,14 +248,13 @@ export function useFilesManager(): [FilesManagerState, FilesManagerActions] {
             const pathPrefix = cmd.args.path + (cmd.args.path.endsWith("/") ? "" : "/")
 
             //queue one request per file — the HTTP queue serializes them
-            for (let i = 0; i < fileEntries.length; i++) {
-                const { file, fileName } = fileEntries[i]
+            for (const [i, { file, fileName }] of fileEntries.entries()) {
                 const isLast = i === fileEntries.length - 1
                 const fileIndex = i
 
                 //build per-file FormData
                 const formData = new FormData()
-                formData.append("path", currentPath[currentFS])
+                formData.append("path", path)
                 const arg = `${pathPrefix}${fileName}S`
                 //append file size first to check upload is complete
                 formData.append(arg, String(file.size))
@@ -275,12 +273,7 @@ export function useFilesManager(): [FilesManagerState, FilesManagerActions] {
                             if (isLast) {
                                 //all files uploaded
                                 modals.removeModal(modals.getModalIndex("progression"))
-                                const cmdpost = files.command(
-                                    currentFS,
-                                    "postUpload",
-                                    currentPath[currentFS],
-                                    fileEntries[0].fileName
-                                )
+                                const cmdpost = files.command(currentFS, "postUpload", path, firstEntry.fileName)
                                 if (cmdpost.type == "error" || cmdpost.type == "none") {
                                     filesListCache[currentFS] = files.command(currentFS, "formatResult", result)
                                     setFilesList(filesListCache[currentFS])
@@ -293,8 +286,9 @@ export function useFilesManager(): [FilesManagerState, FilesManagerActions] {
                             } else {
                                 //update status label for next file
                                 const next = fileIndex + 1
-                                if (uploadStatusLabel.element && totalFiles > 1) {
-                                    uploadStatusLabel.element.textContent = `${next + 1} / ${totalFiles}: ${fileEntries[next].fileName}`
+                                const nextEntry = fileEntries[next]
+                                if (uploadStatusLabel.element && totalFiles > 1 && nextEntry) {
+                                    uploadStatusLabel.element.textContent = `${next + 1} / ${totalFiles}: ${nextEntry.fileName}`
                                 }
                                 //reset progress bar for next file
                                 if (progressBar.update) progressBar.update(0)
@@ -319,9 +313,7 @@ export function useFilesManager(): [FilesManagerState, FilesManagerActions] {
 
     const filesSelected = (_e: Event) => {
         const content: any[] = []
-        const length = fileref.current?.files?.length || 0
-        for (let index = 0; index < length; index++) {
-            const file = fileref.current!.files![index]
+        for (const file of fileref.current?.files ?? []) {
             content.push(h("li", {}, file.name))
             if (!files.capability(currentFS, "Upload", currentPath[currentFS], file.name)) {
                 const eMsg = files.capability(currentFS, "Upload", currentPath[currentFS], file.name, true)
@@ -492,7 +484,7 @@ export function useFilesManager(): [FilesManagerState, FilesManagerActions] {
     const onRefresh = (e?: Event | null, usecache: boolean = false) => {
         if (e) useUiContextFn.haptic()
         setIsLoading(true)
-        setFilePath(currentPath[currentFS])
+        setFilePath(currentPath[currentFS] ?? "/")
         if (usecache && filesListCache[currentFS]) {
             setFilesList(filesListCache[currentFS])
             setIsLoading(false)

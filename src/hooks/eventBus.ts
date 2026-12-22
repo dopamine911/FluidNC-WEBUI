@@ -76,16 +76,6 @@ class EventBus {
             listener.callback(data)
         })
     }
-
-    // List active listeners for debugging
-    list(): void {
-        //console.log("Active listeners:");
-        for (const event in this.listeners) {
-            this.listeners[event].forEach((_listener) => {
-                //console.log(`Event: ${event}, ID: ${listener.id}`);
-            })
-        }
-    }
 }
 
 export const eventBus = new EventBus()
