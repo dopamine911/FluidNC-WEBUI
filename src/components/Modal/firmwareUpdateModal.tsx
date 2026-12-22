@@ -275,7 +275,7 @@ const showFirmwareUpdateModal = ({
                     <div class="d-flex justify-content-around mb-3">
                         <button
                             id="firmware-download-win64"
-                            class="btn btn-primary"
+                            class="tw:btn tw:btn-primary"
                             onClick={() => downloadFirmware("win64")}
                             disabled={!filteredReleases[0]?.assets.some((a) => a.name.includes("win64"))}>
                             Download Windows (win64)
@@ -283,7 +283,7 @@ const showFirmwareUpdateModal = ({
 
                         <button
                             id="firmware-download-posix"
-                            class="btn btn-primary"
+                            class="tw:btn tw:btn-primary"
                             style={{ margin: "0 0 0 10px" }}
                             onClick={() => downloadFirmware("posix")}
                             disabled={!filteredReleases[0]?.assets.some((a) => a.name.includes("posix"))}>
@@ -295,7 +295,7 @@ const showFirmwareUpdateModal = ({
 
                     {/* Action button */}
                     {/* <div class="d-flex justify-content-center">
-                        <button class="btn" onClick={handleViewReleaseNotes}>
+                        <button class="tw:btn" onClick={handleViewReleaseNotes}>
                             View Release Notes
                         </button>
                     </div> */}
@@ -303,7 +303,7 @@ const showFirmwareUpdateModal = ({
             ),
             // footer: (
             //     <div>
-            //         <button class="btn mx-2" onClick={closeModal}>
+            //         <button class="tw:btn mx-2" onClick={closeModal}>
             //             Close
             //         </button>
             //     </div>

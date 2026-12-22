@@ -45,37 +45,6 @@ input[type="range"]::-ms-thumb {
     font-weight: bold;
 }
 
-.btn-xs {
-    font-size: 0.4rem;
-    height: 1rem;
-    margin-top: 0.1rem;
-    padding: 0.035rem 0.15rem;
-}
-
-.btn-close {
-    padding-left: 3px;
-}
-
-.btn-header {
-    background-color: #f1f1fc;
-}
-
-.emergency-btn {
-    color: #ff5160;
-    background-color: #ffffff;
-    border-color: #ff5160;
-}
-
-.emergency-btn:hover {
-    background-color: #ff0000;
-    color: #ffffff;
-}
-
-.emergency-btn:active {
-    color: #ff0000;
-    background-color: #ffffff;
-}
-
 .itemEditor {
     display: flex;
     flex-direction: column;
@@ -249,14 +218,6 @@ span.input-group-addon {
     padding-left: 0.5rem;
 }
 
-.submitBtn {
-    display: none;
-}
-
-.has-modification .submitBtn {
-    display: block;
-}
-
 .files-list-footer {
     color: #005b96;
 }
@@ -402,14 +363,6 @@ span.input-group-addon {
 
 .body-extension {
     overflow-y: auto !important;
-}
-
-.mobile-view .btn-header,
-.btn-header:hover,
-.mobile-view .btn-close,
-.btn-close:hover {
-    color: white !important;
-    background-color: blue !important;
 }
 
 .logo {
@@ -597,26 +550,6 @@ a label {
     .last-button {
         border-radius: 0px 0px 5px 5px;
     }
-}
-
-.btn.btn-screen {
-    background: transparent;
-    border: 0;
-    color: currentColor;
-    height: 1rem;
-    line-height: 0.8rem;
-    margin-left: 0.2rem;
-    margin-right: -2px;
-    opacity: 1;
-    padding: 0.1rem;
-    text-decoration: none;
-    width: 1rem;
-}
-
-.btn.btn-screen:hover {
-    background: blue;
-    color: #fff;
-    border: 0;
 }
 
 .nested-button {

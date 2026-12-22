@@ -22,22 +22,24 @@ import { createComponent } from "../Helpers"
  *
  */
 
+// daisyUI button (#31). Spectre's spacing utilities (m-1, mx-2…) and tooltips stay until their steps.
 const modifiers = {
+    // hook: disableNode (Helpers/components.tsx) skips nodes with this class
     donotdisable: "do-not-disable",
-    group: "input-group-btn",
-    link: "btn-link",
-    primary: "btn-primary",
-    error: "btn-error",
-    success: "btn-success",
-    lg: "btn-lg",
-    sm: "btn-sm",
-    xs: "btn-xs",
-    block: "btn-block",
-    action: "btn-action",
-    circle: "s-circle",
-    active: "active",
-    disable: "disable",
-    loading: "loading",
+    // inside a spectre input-group (fields, step 3b): square the side that touches the input
+    group: "input-group-btn tw:rounded-s-none",
+    link: "tw:btn-link",
+    primary: "tw:btn-primary",
+    error: "tw:btn-error",
+    success: "tw:btn-success",
+    lg: "tw:btn-lg",
+    sm: "tw:btn-sm",
+    xs: "tw:btn-xs",
+    block: "tw:btn-block",
+    action: "tw:btn-square",
+    circle: "tw:btn-circle",
+    active: "tw:btn-active",
+    disable: "tw:btn-disabled",
     tooltip: "tooltip",
     btooltip: "tooltip-bottom",
     ltooltip: "tooltip tooltip-left",
@@ -50,6 +52,6 @@ const modifiers = {
     min2rem: "min2rem",
     min1rem: "min1rem",
 }
-const Button = createComponent("button", "btn", modifiers)
+const Button = createComponent("button", "tw:btn", modifiers)
 
 export default Button

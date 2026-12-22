@@ -232,46 +232,11 @@
             font-weight: 500;
             color: $gray-color-dark;
         }
-
-        .btn-group {
-            display: flex;
-            gap: 0.25rem;
-
-            .btn {
-                display: flex;
-                align-items: center;
-                gap: 0.25rem;
-                white-space: nowrap;
-
-                svg {
-                    vertical-align: middle;
-                }
-            }
-        }
     }
 
     .files-toolbar-actions {
         flex: 0;
         flex-shrink: 0;
-
-        .btn {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            min-height: 1.2rem;
-            min-width: 2rem;
-            padding: 0.4rem;
-        }
-    }
-
-    .btn-group {
-        flex-wrap: wrap;
-
-        .btn {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
     }
 }
 
@@ -372,19 +337,6 @@
             color: $gray-color-dark;
             min-width: 4rem;
             text-align: right;
-        }
-
-        .btn {
-            padding: 0.4rem 0.6rem;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            min-height: 1.2rem;
-            min-width: 2rem;
-
-            svg {
-                display: block;
-            }
         }
     }
 }

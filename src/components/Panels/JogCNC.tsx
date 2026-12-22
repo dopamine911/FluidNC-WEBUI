@@ -354,7 +354,7 @@ const JogPanel = () => {
                 <span class="navbar-section">
                     <span class="H-100">
                         <div class="dropdown dropdown-right">
-                            <span class="dropdown-toggle btn btn-xs btn-header m-1" tabIndex={0}>
+                            <span class="dropdown-toggle tw:btn tw:btn-xs tw:btn-ghost m-1" tabIndex={0}>
                                 <ChevronDown size={"0.8rem" as any} />
                             </span>
 

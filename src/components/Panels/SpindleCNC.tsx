@@ -306,11 +306,11 @@ const SpindlePanel: FunctionalComponent = () => {
                             const modeVal = states[button.mode]
                             if (Array.isArray(modeVal)) {
                                 if (modeVal.some((item) => item.value == button.label)) {
-                                    classname += " btn-primary"
+                                    classname += " tw:btn-primary"
                                 }
                             } else {
                                 if ((modeVal as { value: string }).value == button.label) {
-                                    classname += " btn-primary"
+                                    classname += " tw:btn-primary"
                                 }
                             }
                         }

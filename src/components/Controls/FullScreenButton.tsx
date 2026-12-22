@@ -102,7 +102,9 @@ const FullScreenButton: FunctionalComponent<FullScreenButtonProps> = ({
         m1: true,
     }
 
-    const conditionalProps = asButton ? { id: "btn-screen" } : { xs: true, class: "btn btn-screen", nomin: "yes" }
+    const conditionalProps = asButton
+        ? { id: "btn-screen" }
+        : { xs: true, class: "tw:btn-ghost tw:btn-square", nomin: "yes" }
 
     //display the button according to the props
     return (

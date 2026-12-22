@@ -44,11 +44,13 @@ const Toast = ({ index, type = "", children, timeout = 2000, remove }: ToastProp
     return (
         <SpectreToast {...{ [type]: true }}>
             <SpectreToast.Close
+                aria-label="Close"
                 onClick={() => {
                     useUiContextFn.haptic()
                     remove(index)
-                }}
-            />
+                }}>
+                ✕
+            </SpectreToast.Close>
             {children}
         </SpectreToast>
     )

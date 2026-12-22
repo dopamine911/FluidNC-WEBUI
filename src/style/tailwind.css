@@ -24,10 +24,15 @@
     logs: false;
 }
 
-/* The built-in light theme with the WebUI's colours (src/style/_variables.scss), so ported parts look the same */
+/* The built-in light theme with the WebUI's colours (src/style/_variables.scss) */
 @plugin "daisyui/theme" {
     name: "light";
     default: true;
+    /* spectre sets the root font size to 20px (daisyUI expects 16px). 0.2rem = daisyUI's default 4px, so
+       buttons and fields keep daisyUI's heights (md 40px, sm 32px, xs 24px). Back to 0.25rem when
+       spectre goes (step 9). Text and padding in rem are still 25% larger until then. */
+    --size-field: 0.2rem;
+    --size-selector: 0.2rem;
     --color-primary: #005b96;
     --color-primary-content: #fff;
     --color-base-content: #3b4351;

@@ -273,7 +273,7 @@ const TerminalPanel: FunctionalComponent = () => {
                 useUiContextFn.haptic()
                 terminal.clear()
             },
-            icon: <span class="btn btn-clear" aria-label="Close" />,
+            icon: <span aria-hidden="true">✕</span>,
         },
     ]
 
