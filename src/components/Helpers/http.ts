@@ -16,7 +16,7 @@
 */
 
 function getCookie(cname: string): string {
-    let name = `${cname  }=`
+    let name = `${cname}=`
     let decodedCookie = decodeURIComponent(document.cookie)
     let ca = decodedCookie.split(";")
     for (var i = 0; i < ca.length; i++) {
@@ -44,9 +44,7 @@ const espHttpURL = (base: string = "", args: Record<string, string> = {}): strin
             return new URL(base, window.location.origin)
         }
     })()
-    Object.entries(args).forEach(([key, value]) =>
-        url.searchParams.append(key, value)
-    )
+    Object.entries(args).forEach(([key, value]) => url.searchParams.append(key, value))
     return url.toString()
 }
 

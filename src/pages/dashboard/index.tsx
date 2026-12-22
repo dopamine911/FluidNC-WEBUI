@@ -68,15 +68,7 @@ const keyboardEventHandlerDown = (e: KeyboardEvent): void => {
     if (e.altKey) keyval += "Alt+"
     if (e.shiftKey) keyval += "Shift+"
     if (e.metaKey) keyval += "Meta+"
-    if (
-        !(
-            e.key == "Control" ||
-            e.key == "Alt" ||
-            e.key == "Shift" ||
-            e.key == "Meta"
-        )
-    )
-        keyval += e.key.toUpperCase()
+    if (!(e.key == "Control" || e.key == "Alt" || e.key == "Shift" || e.key == "Meta")) keyval += e.key.toUpperCase()
     let cmdMatch: string | null = null
     const keysRefs: string[] = ["keymap", "macros"]
     keysRefs.forEach((list: string) => {
@@ -132,9 +124,7 @@ const Dashboard: FunctionalComponent = (): JSX.Element => {
     const { modals } = useModalsContext()
     const menuPanelsList = useRef<HTMLUListElement>(null)
     const isfixed = uisettings.getValue("fixedpanels")
-    const [isKeyboardEnabled, setIsKeyboardEnabled] = useState<boolean>(
-        shortcuts.enabled
-    )
+    const [isKeyboardEnabled, setIsKeyboardEnabled] = useState<boolean>(shortcuts.enabled)
 
     //Show keyboard mapped keys
     const showKeyboarHelp = (): void => {
@@ -191,11 +181,7 @@ const Dashboard: FunctionalComponent = (): JSX.Element => {
     //Remove keyboard listener
     const RemoveKeyboardListener = (): void => {
         if (keyTracker.keybListenerCounter != 0) {
-            window.removeEventListener(
-                "keydown",
-                keyboardEventHandlerDown as EventListener,
-                true
-            )
+            window.removeEventListener("keydown", keyboardEventHandlerDown as EventListener, true)
             window.removeEventListener("keyup", keyboardEventHandlerUp as EventListener, true)
             keyTracker.keybListenerCounter--
         }
@@ -212,7 +198,7 @@ const Dashboard: FunctionalComponent = (): JSX.Element => {
             //console.log("Init Done")
         }
         return () => {
-//console.log("Unmount dashboard")
+            //console.log("Unmount dashboard")
         }
     }, [])
 
@@ -239,31 +225,21 @@ const Dashboard: FunctionalComponent = (): JSX.Element => {
                 })
                 panels.setPanelsOrder(fixedPanels)
                 const newList = fixedPanels.reduce((acc: any[], panel) => {
-                    const paneldesc = panels.list.filter(
-                        (p: any) => p.settingid == panel.id
-                    )
+                    const paneldesc = panels.list.filter((p: any) => p.settingid == panel.id)
                     if (paneldesc.length > 0) acc.push(...paneldesc)
                     return acc
                 }, [])
                 panels.set([...newList])
                 panels.setVisibles(
                     newList.reduce((acc: any[], curr: any) => {
-                        if (
-                            uisettings.getValue(curr.onstart) &&
-                            uisettings.getValue(curr.show)
-                        )
-                            acc.push(curr)
+                        if (uisettings.getValue(curr.onstart) && uisettings.getValue(curr.show)) acc.push(curr)
                         return acc
                     }, [])
                 )
             } else {
                 panels.setVisibles(
                     panels.list.reduce((acc: any[], curr: any) => {
-                        if (
-                            uisettings.getValue(curr.onstart) &&
-                            uisettings.getValue(curr.show)
-                        )
-                            acc.push(curr)
+                        if (uisettings.getValue(curr.onstart) && uisettings.getValue(curr.show)) acc.push(curr)
                         return acc
                     }, [])
                 )
@@ -273,8 +249,7 @@ const Dashboard: FunctionalComponent = (): JSX.Element => {
         } else {
             //now remove if any visible that is not in list
             panels.visibles.forEach((element) => {
-                if (!panels.list.find((panel) => panel.id == element.id))
-                    panels.hide(element.id)
+                if (!panels.list.find((panel) => panel.id == element.id)) panels.hide(element.id)
             })
         }
     })
@@ -289,7 +264,7 @@ const Dashboard: FunctionalComponent = (): JSX.Element => {
                 }, {})
 
                 if (item.target == "panel") {
-                    acc.push(ExtraPanelElement(item,  curr.id))
+                    acc.push(ExtraPanelElement(item, curr.id))
                 }
                 return acc
             }, [])
@@ -317,8 +292,7 @@ const Dashboard: FunctionalComponent = (): JSX.Element => {
                             data-tooltip={T("S187")}
                             onClick={() => {
                                 useUiContextFn.haptic()
-                            }}
-                        >
+                            }}>
                             <List />
                         </span>
                         <ul class="menu" ref={menuPanelsList}>
@@ -335,31 +309,19 @@ const Dashboard: FunctionalComponent = (): JSX.Element => {
                                         } else {
                                             RemoveKeyboardListener()
                                         }
-                                    }}
-                                >
+                                    }}>
                                     <div class="menu-panel-item">
-                                        <span class="text-menu-item">
-                                            {T("S215")}
-                                        </span>
+                                        <span class="text-menu-item">{T("S215")}</span>
                                         <span class="feather-icon-container">
-                                            {isKeyboardEnabled ? (
-                                                <CheckCircle size={13} />
-                                            ) : (
-                                                <Circle size={13} />
-                                            )}
+                                            {isKeyboardEnabled ? <CheckCircle size={13} /> : <Circle size={13} />}
                                         </span>
                                     </div>
                                 </div>
                             </li>
                             <li class="menu-item">
-                                <div
-                                    class="menu-entry"
-                                    onClick={showKeyboarHelp}
-                                >
+                                <div class="menu-entry" onClick={showKeyboarHelp}>
                                     <div class="menu-panel-item">
-                                        <span class="text-menu-item">
-                                            {T("S216")}
-                                        </span>
+                                        <span class="text-menu-item">{T("S216")}</span>
                                         <span class="feather-icon-container">
                                             <HelpCircle size={13} />
                                         </span>
@@ -373,35 +335,20 @@ const Dashboard: FunctionalComponent = (): JSX.Element => {
                                     onClick={(_e: MouseEvent) => {
                                         useUiContextFn.haptic()
                                         panels.setVisibles([])
-                                    }}
-                                >
+                                    }}>
                                     <div class="menu-panel-item">
-                                        <span class="text-menu-item">
-                                            {T("S117")}
-                                        </span>
-                                        <span
-                                            class="btn btn-clear"
-                                            aria-label="Close"
-                                        />
+                                        <span class="text-menu-item">{T("S117")}</span>
+                                        <span class="btn btn-clear" aria-label="Close" />
                                     </div>
                                 </div>
                             </li>
                             {panels.list.map((panel: any) => {
                                 if (!uisettings.getValue(panel.show)) return
-                                const displayIcon = iconsList[panel.icon]
-                                    ? iconsList[panel.icon]
-                                    : ""
-                                const isvisible = panels.visibles.find(
-                                    (element: any) => element.id == panel.id
-                                )
-                                const [isVisible, setVisible] =
-                                    useState<any>(isvisible)
+                                const displayIcon = iconsList[panel.icon] ? iconsList[panel.icon] : ""
+                                const isvisible = panels.visibles.find((element: any) => element.id == panel.id)
+                                const [isVisible, setVisible] = useState<any>(isvisible)
                                 useEffect(() => {
-                                    setVisible(
-                                        panels.visibles.find(
-                                            (element: any) => element.id == panel.id
-                                        )
-                                    )
+                                    setVisible(panels.visibles.find((element: any) => element.id == panel.id))
                                 }, [panels.visibles])
                                 return (
                                     <li key={panel.id} class="menu-item">
@@ -412,27 +359,16 @@ const Dashboard: FunctionalComponent = (): JSX.Element => {
                                                 if (isVisible) {
                                                     panels.hide(panel.id)
                                                 } else {
-                                                    panels.show(
-                                                        panel.id,
-                                                        isfixed
-                                                    )
+                                                    panels.show(panel.id, isfixed)
                                                 }
                                                 setVisible(!isVisible)
-                                            }}
-                                        >
+                                            }}>
                                             <div class="menu-panel-item">
                                                 <span class="menu-panel-item feather-icon-container">
                                                     {displayIcon}
-                                                    <span class="text-menu-item">
-                                                        {T(panel.name)}
-                                                    </span>
+                                                    <span class="text-menu-item">{T(panel.name)}</span>
                                                 </span>
-                                                {isVisible && (
-                                                    <span
-                                                        class="btn btn-clear mt-2"
-                                                        aria-label="Close"
-                                                    />
-                                                )}
+                                                {isVisible && <span class="btn btn-clear mt-2" aria-label="Close" />}
                                             </div>
                                         </div>
                                     </li>

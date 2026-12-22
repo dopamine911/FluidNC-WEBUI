@@ -49,11 +49,7 @@ const useRouterContext = () => {
 
 const RouterContextProvider: FunctionalComponent<RouterContextProviderProps> = ({ children }) => {
     const defaultRoute = useRef<string>("/about")
-    const activeTab = useRef<string>(
-        variablesList.hideFeatures
-            ? "/settings/interface"
-            : "/settings/features"
-    )
+    const activeTab = useRef<string>(variablesList.hideFeatures ? "/settings/interface" : "/settings/features")
     const [activeRoute, setActiveRoute] = useState<string>(defaultRoute.current)
     const [routes, setRoutes] = useState<Record<string, any>>({})
 
@@ -66,11 +62,7 @@ const RouterContextProvider: FunctionalComponent<RouterContextProviderProps> = (
         activeTab,
     }
 
-    return (
-        <RouterContext.Provider value={store}>
-            {children}
-        </RouterContext.Provider>
-    )
+    return <RouterContext.Provider value={store}>{children}</RouterContext.Provider>
 }
 
 export { RouterContextProvider, useRouterContext }

@@ -24,11 +24,7 @@ import { useUiContext, useUiContextFn } from "../../contexts"
 import { ButtonImg, FullScreenButton, CloseButton, ContainerHelper } from "../Controls"
 import { useTargetCommands } from "../../hooks"
 import { iconsFeather } from "../Images"
-import {
-    iconsTarget,
-    useTargetContextFn,
-    files,
-} from "../../targets"
+import { iconsTarget, useTargetContextFn, files } from "../../targets"
 import type { TargetContextFn } from "../../targets/types"
 
 /*
@@ -97,17 +93,12 @@ const MacrosPanel: FunctionalComponent = () => {
             case "FS":
                 //[ESP700] //ESP700 should send status to telnet / websocket
                 //Todo: handle response from ESP700
-                sendCommand(`[ESP700]${  action}`)
+                sendCommand(`[ESP700]${action}`)
                 break
             case "SD": {
                 //get command accoring target FW
-                const response = files.command(
-                    getSDSource(),
-                    "play",
-                    "",
-                    action
-                )
-            
+                const response = files.command(getSDSource(), "play", "", action)
+
                 const cmds = response.cmd.split("\n")
                 cmds.forEach((cmd: string) => {
                     sendCommand(cmd)
@@ -136,7 +127,7 @@ const MacrosPanel: FunctionalComponent = () => {
                             }
                         })
                         .catch((error) => {
-                            console.log(`Request failed: ${  error.message}`)
+                            console.log(`Request failed: ${error.message}`)
                         })
                 } else {
                     window.open(action)
@@ -159,7 +150,7 @@ const MacrosPanel: FunctionalComponent = () => {
 
     return (
         <div class="panel panel-dashboard" id={id}>
-            <ContainerHelper id={id} /> 
+            <ContainerHelper id={id} />
             <div class="navbar">
                 <span class="navbar-section feather-icon-container">
                     <Cast />
@@ -167,22 +158,18 @@ const MacrosPanel: FunctionalComponent = () => {
                 </span>
                 <span class="navbar-section">
                     <span class="full-height">
-                        <FullScreenButton elementId={id}/>
-                        <CloseButton
-                            elementId={id}
-                            hideOnFullScreen={true}
-                        />
+                        <FullScreenButton elementId={id} />
+                        <CloseButton elementId={id} hideOnFullScreen={true} />
                     </span>
                 </span>
             </div>
             <div class="panel-body panel-body-dashboard">
                 <div class="macro-buttons-panel">
                     {macroButtons.map((element: MacroButton) => {
-                        const displayIcon = element.icon && iconsList[element.icon]
-                            ? iconsList[element.icon]
-                            : ""
+                        const displayIcon = element.icon && iconsList[element.icon] ? iconsList[element.icon] : ""
                         return (
-                            <ButtonImg key={element.id}
+                            <ButtonImg
+                                key={element.id}
                                 id={element.id}
                                 m1
                                 showlow

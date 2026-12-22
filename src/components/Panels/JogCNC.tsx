@@ -17,14 +17,7 @@ Jog.tsx - ESP3D WebUI component file
 */
 
 import { Fragment } from "preact"
-import {
-    Move,
-    Home,
-    ChevronDown,
-    Edit3,
-    StopCircle,
-    MoreHorizontal,
-} from "preact-feather"
+import { Move, Home, ChevronDown, Edit3, StopCircle, MoreHorizontal } from "preact-feather"
 import { useTargetCommands } from "../../hooks"
 import { useUiContextFn, useModalsContext } from "../../contexts"
 import { T } from "../Translations"
@@ -60,54 +53,37 @@ const PositionsControls = ({ onWPosClick }: PositionsControlsProps) => {
     return (
         <Fragment>
             {posLines.map((line) => {
-                if (
-                    typeof positions[line[0]] != "undefined" ||
-                    typeof positions[`w${line[0]}`] != "undefined"
-                )
+                if (typeof positions[line[0]] != "undefined" || typeof positions[`w${line[0]}`] != "undefined")
                     return (
-                        <div key={line.join('')} class="jog-positions-ctrls m-1">
+                        <div key={line.join("")} class="jog-positions-ctrls m-1">
                             {line.map((letter) => {
                                 if (
                                     (typeof positions[letter] != "undefined" ||
-                                        typeof positions[`w${letter}`] !=
-                                            "undefined") &&
+                                        typeof positions[`w${letter}`] != "undefined") &&
                                     useUiContextFn.getValue(`show${letter}`)
                                 ) {
                                     return (
                                         <div key={letter} class="jog-position-ctrl">
-                                            {typeof positions[letter] !=
-                                                "undefined" && (
+                                            {typeof positions[letter] != "undefined" && (
                                                 <Fragment>
                                                     <div class="jog-position-sub-header">
-                                                        MPos{" "}
-                                                        {letter.toUpperCase()}
+                                                        MPos {letter.toUpperCase()}
                                                     </div>
-                                                    <div class="m-1 jog-position-value">
-                                                        {positions[letter]}
-                                                    </div>
+                                                    <div class="m-1 jog-position-value">{positions[letter]}</div>
                                                 </Fragment>
                                             )}
-                                            {typeof positions[`w${letter}`] !=
-                                                "undefined" && (
+                                            {typeof positions[`w${letter}`] != "undefined" && (
                                                 <Fragment>
                                                     <div class="jog-position-sub-header">
-                                                        WPos{" "}
-                                                        {letter.toUpperCase()}
+                                                        WPos {letter.toUpperCase()}
                                                     </div>
                                                     <div
                                                         class="m-1 jog-position-value jog-position-clickable"
                                                         onClick={() => {
                                                             useUiContextFn.haptic()
-                                                            onWPosClick(letter, positions[
-                                                                `w${letter}`
-                                                            ])
-                                                        }}
-                                                    >
-                                                        {
-                                                            positions[
-                                                                `w${letter}`
-                                                            ]
-                                                        }
+                                                            onWPosClick(letter, positions[`w${letter}`])
+                                                        }}>
+                                                        {positions[`w${letter}`]}
                                                     </div>
                                                 </Fragment>
                                             )}
@@ -141,45 +117,38 @@ const JogPanel = () => {
         let selected_axis
         if (axis == "Axis") selected_axis = currentAxis
         else selected_axis = axis
-        const cmd = useUiContextFn
-            .getValue("homecmd")
-            .replace("#", selected_axis)
+        const cmd = useUiContextFn.getValue("homecmd").replace("#", selected_axis)
         targetCommands(cmd)
     }
 
     //Send Zero command
     const sendZeroCommand = (axis: string) => {
         let selected_axis: string
-        if (axis == "Axis") selected_axis = `${currentAxis  }0`
-        else selected_axis = `${axis  }0`
+        if (axis == "Axis") selected_axis = `${currentAxis}0`
+        else selected_axis = `${axis}0`
         if (axis.length == 0) {
             selected_axis = ""
             "xyzabcuvw".split("").reduce((acc, letter) => {
-                if (positions[letter] || positions[`w${letter}`])
-                    acc += selected_axis += ` ${letter.toUpperCase()  }0`
+                if (positions[letter] || positions[`w${letter}`]) acc += selected_axis += ` ${letter.toUpperCase()}0`
                 return acc
             }, "")
         }
-        const cmd = useUiContextFn
-            .getValue("zerocmd")
-            .replace("#", selected_axis.trim())
+        const cmd = useUiContextFn.getValue("zerocmd").replace("#", selected_axis.trim())
         targetCommands(cmd)
     }
 
     const sendMoveToCommand = (axis: string, targetPosition: string) => {
-       let upperAxis = axis.toUpperCase()
-       let selected_axis: string
+        let upperAxis = axis.toUpperCase()
+        let selected_axis: string
         let feedrate =
             upperAxis.startsWith("X") || upperAxis.startsWith("Y")
                 ? currentFeedRate["XY"]
                 : upperAxis.startsWith("Z")
                   ? currentFeedRate["Z"]
                   : currentFeedRate[currentAxis]
-        if (axis.startsWith("Axis"))
-            selected_axis = axis.replace("Axis", currentAxis)
+        if (axis.startsWith("Axis")) selected_axis = axis.replace("Axis", currentAxis)
         else selected_axis = axis
-        let cmd =
-            `$J=G90 G21 ${selected_axis.toUpperCase()}${targetPosition} F${feedrate}`
+        let cmd = `$J=G90 G21 ${selected_axis.toUpperCase()}${targetPosition} F${feedrate}`
         targetCommands(cmd)
     }
 
@@ -203,9 +172,7 @@ const JogPanel = () => {
             id: "inputMoveTo",
             content: (
                 <Fragment>
-                    <div>
-                        {T("CN15")?.replace("$", axisUpper) || `Enter target ${axisUpper} position:`}
-                    </div>
+                    <div>{T("CN15")?.replace("$", axisUpper) || `Enter target ${axisUpper} position:`}</div>
                     <input
                         class="form-input"
                         type="number"
@@ -243,11 +210,9 @@ const JogPanel = () => {
             distance = currentJogDistanceXY // Default for other axes
         }
 
-        if (axis.startsWith("Axis"))
-            selected_axis = axis.replace("Axis", currentAxis)
+        if (axis.startsWith("Axis")) selected_axis = axis.replace("Axis", currentAxis)
         else selected_axis = axis
-        let cmd =
-            `$J=G91 G21 ${selected_axis  }${distance  } F${feedrate}`
+        let cmd = `$J=G91 G21 ${selected_axis}${distance} F${feedrate}`
         targetCommands(cmd)
     }
 
@@ -278,7 +243,7 @@ const JogPanel = () => {
             button2: { text: T("S28") },
             button1: {
                 cb: () => {
-                    if (value.length > 0.1 as any) currentFeedRate[axis] = value
+                    if ((value.length > 0.1) as any) currentFeedRate[axis] = value
                 },
                 text: T("S43"),
                 id: "applyFrBtn",
@@ -315,22 +280,16 @@ const JogPanel = () => {
     // Axis selector for additional axes (A, B, C, U, V, W)
     const selectorBtn = (type: string) => {
         if (type == "prev" || type == "next") {
-            const axisList = selectableAxisLettersList.reduce(
-                (acc: string[], letter) => {
-                    if (
-                        (positions[letter.toLowerCase()] ||
-                            positions[`w${letter.toLowerCase()}`]) &&
-                        useUiContextFn.getValue(
-                            `show${[letter.toLowerCase()]}`
-                        )
-                    ) {
-                        acc.push(letter)
-                    }
+            const axisList = selectableAxisLettersList.reduce((acc: string[], letter) => {
+                if (
+                    (positions[letter.toLowerCase()] || positions[`w${letter.toLowerCase()}`]) &&
+                    useUiContextFn.getValue(`show${[letter.toLowerCase()]}`)
+                ) {
+                    acc.push(letter)
+                }
 
-                    return acc
-                },
-                []
-            )
+                return acc
+            }, [])
 
             if (axisList.length > 1) {
                 let index = axisList.indexOf(currentAxis)
@@ -344,8 +303,7 @@ const JogPanel = () => {
 
                 const selectElement = document.getElementById("selectAxisList") as HTMLSelectElement
                 if (selectElement) {
-                    selectElement.value =
-                        axisList[index]
+                    selectElement.value = axisList[index]
                     onChangeAxis(axisList[index])
                 }
             }
@@ -353,29 +311,24 @@ const JogPanel = () => {
     }
 
     useEffect(() => {
-        if(currentJogDistanceXY == "-1") {
+        if (currentJogDistanceXY == "-1") {
             currentJogDistanceXY = useUiContextFn.getValue("jogdistancedefault")
         }
-        if(currentJogDistanceZ == "-1") {
+        if (currentJogDistanceZ == "-1") {
             currentJogDistanceZ = useUiContextFn.getValue("zjogdistancedefault") || "10"
         }
 
         if (currentAxis == "-1") {
             feedList.forEach((letter) => {
                 if (!currentFeedRate[letter]) {
-                    currentFeedRate[letter] = useUiContextFn.getValue(
-                        `${letter.toLowerCase()  }feedrate`
-                    )
+                    currentFeedRate[letter] = useUiContextFn.getValue(`${letter.toLowerCase()}feedrate`)
                 }
                 feedList.forEach((letter) => {
                     if (!(letter == "XY" || letter == "Z")) {
                         if (
                             currentAxis == "-1" &&
-                            useUiContextFn.getValue(
-                                `show${letter.toLowerCase()}`
-                            ) &&
-                            (positions[letter.toLowerCase()] ||
-                                positions[`w${letter.toLowerCase()}`])
+                            useUiContextFn.getValue(`show${letter.toLowerCase()}`) &&
+                            (positions[letter.toLowerCase()] || positions[`w${letter.toLowerCase()}`])
                         ) {
                             currentAxis = letter
                         }
@@ -387,7 +340,7 @@ const JogPanel = () => {
     })
 
     return (
-        <div class="panel panel-dashboard" id={id} >
+        <div class="panel panel-dashboard" id={id}>
             <ContainerHelper id={id} />
             <div class="navbar">
                 <span class="navbar-section feather-icon-container">
@@ -397,10 +350,7 @@ const JogPanel = () => {
                 <span class="navbar-section">
                     <span class="H-100">
                         <div class="dropdown dropdown-right">
-                            <span
-                                class="dropdown-toggle btn btn-xs btn-header m-1"
-                                tabIndex={0}
-                            >
+                            <span class="dropdown-toggle btn btn-xs btn-header m-1" tabIndex={0}>
                                 <ChevronDown size={"0.8rem" as any} />
                             </span>
 
@@ -411,21 +361,14 @@ const JogPanel = () => {
                                     if (letter.length == 2) {
                                         help = T("CN2")
                                         condition =
-                                            (useUiContextFn.getValue("showx") &&
-                                                (positions.x ||
-                                                    positions.wx)) ||
-                                            (useUiContextFn.getValue("showy") &&
-                                                (positions.y || positions.wy))
+                                            (useUiContextFn.getValue("showx") && (positions.x || positions.wx)) ||
+                                            (useUiContextFn.getValue("showy") && (positions.y || positions.wy))
                                     } else {
                                         help = T("CN3").replace("$", letter)
                                         condition =
                                             (positions[letter.toLowerCase()] ||
-                                                positions[
-                                                    `w${letter.toLowerCase()}`
-                                                ]) &&
-                                            useUiContextFn.getValue(
-                                                `show${letter.toLowerCase()}`
-                                            )
+                                                positions[`w${letter.toLowerCase()}`]) &&
+                                            useUiContextFn.getValue(`show${letter.toLowerCase()}`)
                                     }
                                     if (condition)
                                         return (
@@ -435,12 +378,9 @@ const JogPanel = () => {
                                                     onClick={(_e: any) => {
                                                         useUiContextFn.haptic()
                                                         setFeedrate(letter)
-                                                    }}
-                                                >
+                                                    }}>
                                                     <div class="menu-panel-item">
-                                                        <span class="text-menu-item">
-                                                            {help}
-                                                        </span>
+                                                        <span class="text-menu-item">{help}</span>
                                                     </div>
                                                 </div>
                                             </li>
@@ -448,13 +388,8 @@ const JogPanel = () => {
                                 })}
                             </ul>
                         </div>
-                        <FullScreenButton
-                            elementId={id}
-                        />
-                        <CloseButton
-                            elementId={id}
-                            hideOnFullScreen={true}
-                        />
+                        <FullScreenButton elementId={id} />
+                        <CloseButton elementId={id} hideOnFullScreen={true} />
                     </span>
                 </span>
             </div>
@@ -464,184 +399,153 @@ const JogPanel = () => {
                     <div class="jog-buttons-main-container">
                         {/* XY Group */}
                         <div class="jog-axis-group">
-                        {/* X and Y axes with shared distance selector */}
-                        {["X", "Y"].map((letter) => {
-                            if (
-                                (positions[letter.toLowerCase()] ||
-                                    positions[`w${letter.toLowerCase()}`]) &&
-                                useUiContextFn.getValue(
-                                    `show${letter.toLowerCase()}`
-                                )
-                            ) {
-                                return (
-                                    <div key={letter} class="m-1 jog-buttons-container">
-                                        <Button
-                                            m2
-                                            tooltip
-                                            data-tooltip={T("CN12")}
-                                            id={`btn+${letter}`}
-                                            onClick={(e: any) => {
-                                                useUiContextFn.haptic();
-                                                (e.target as HTMLElement).blur();
-                                                sendJogCommand(`${letter  }+`)
-                                            }}
-                                        >
-                                            +{letter}
-                                        </Button>
-                                        {useUiContextFn.getValue(
-                                            "homesingleaxis"
-                                        ) && (
+                            {/* X and Y axes with shared distance selector */}
+                            {["X", "Y"].map((letter) => {
+                                if (
+                                    (positions[letter.toLowerCase()] || positions[`w${letter.toLowerCase()}`]) &&
+                                    useUiContextFn.getValue(`show${letter.toLowerCase()}`)
+                                ) {
+                                    return (
+                                        <div key={letter} class="m-1 jog-buttons-container">
                                             <Button
                                                 m2
                                                 tooltip
-                                                data-tooltip={T("CN10")}
-                                                id={`btnH${letter}`}
+                                                data-tooltip={T("CN12")}
+                                                id={`btn+${letter}`}
                                                 onClick={(e: any) => {
-                                                    useUiContextFn.haptic();
-                                                    (e.target as HTMLElement).blur();
-                                                    sendHomeCommand(letter)
-                                                }}
-                                            >
-                                                <Home size={"1rem" as any} />
-                                                <span class="text-tiny">
-                                                    {letter.toLowerCase()}
-                                                </span>
+                                                    useUiContextFn.haptic()
+                                                    ;(e.target as HTMLElement).blur()
+                                                    sendJogCommand(`${letter}+`)
+                                                }}>
+                                                +{letter}
                                             </Button>
-                                        )}
+                                            {useUiContextFn.getValue("homesingleaxis") && (
+                                                <Button
+                                                    m2
+                                                    tooltip
+                                                    data-tooltip={T("CN10")}
+                                                    id={`btnH${letter}`}
+                                                    onClick={(e: any) => {
+                                                        useUiContextFn.haptic()
+                                                        ;(e.target as HTMLElement).blur()
+                                                        sendHomeCommand(letter)
+                                                    }}>
+                                                    <Home size={"1rem" as any} />
+                                                    <span class="text-tiny">{letter.toLowerCase()}</span>
+                                                </Button>
+                                            )}
 
-                                        <Button
-                                            m2
-                                            tooltip
-                                            data-tooltip={T("CN19")}
-                                            id={`btnZ${letter}`}
+                                            <Button
+                                                m2
+                                                tooltip
+                                                data-tooltip={T("CN19")}
+                                                id={`btnZ${letter}`}
+                                                onClick={(e: any) => {
+                                                    useUiContextFn.haptic()
+                                                    ;(e.target as HTMLElement).blur()
+                                                    sendZeroCommand(letter)
+                                                }}>
+                                                &Oslash;
+                                                <span class="text-tiny">{letter.toLowerCase()}</span>
+                                            </Button>
+                                            <Button
+                                                m2
+                                                tooltip
+                                                data-tooltip={T("CN13")}
+                                                id={`btn-${letter}`}
+                                                onClick={(e: any) => {
+                                                    useUiContextFn.haptic()
+                                                    ;(e.target as HTMLElement).blur()
+                                                    sendJogCommand(`${letter}-`)
+                                                }}>
+                                                -{letter}
+                                            </Button>
+                                        </div>
+                                    )
+                                }
+                            })}
+                            {/* XY Distance Selector */}
+                            <div class="m-1 p-2 jog-buttons-container">
+                                <div class="btn-group jog-distance-selector-container">
+                                    <div class="jog-distance-selector-header">mm</div>
+                                    <div class="flatbtn tooltip tooltip-left" data-tooltip={T("CN18")}>
+                                        <input
+                                            type="radio"
+                                            id="move_xy_100"
+                                            name="select_distance_xy"
+                                            value="100"
+                                            checked={currentJogDistanceXY == 100}
                                             onClick={(e: any) => {
-                                                useUiContextFn.haptic();
-                                                (e.target as HTMLElement).blur();
-                                                sendZeroCommand(letter)
+                                                useUiContextFn.haptic()
+                                                onCheckXY(e, 100)
                                             }}
-                                        >
-                                            &Oslash;
-                                            <span class="text-tiny">
-                                                {letter.toLowerCase()}
-                                            </span>
-                                        </Button>
-                                        <Button
-                                            m2
-                                            tooltip
-                                            data-tooltip={T("CN13")}
-                                            id={`btn-${letter}`}
-                                            onClick={(e: any) => {
-                                                useUiContextFn.haptic();
-                                                (e.target as HTMLElement).blur();
-                                                sendJogCommand(`${letter  }-`)
-                                            }}
-                                        >
-                                            -{letter}
-                                        </Button>
+                                        />
+                                        <label for="move_xy_100">100</label>
                                     </div>
-                                )
-                            }
-                        })}
-                        {/* XY Distance Selector */}
-                        <div class="m-1 p-2 jog-buttons-container">
-                            <div class="btn-group jog-distance-selector-container">
-                                <div class="jog-distance-selector-header">
-                                    mm
-                                </div>
-                                <div
-                                    class="flatbtn tooltip tooltip-left"
-                                    data-tooltip={T("CN18")}
-                                >
-                                    <input
-                                        type="radio"
-                                        id="move_xy_100"
-                                        name="select_distance_xy"
-                                        value="100"
-                                        checked={currentJogDistanceXY == 100}
-                                        onClick={(e: any) => {
-                                            useUiContextFn.haptic()
-                                            onCheckXY(e, 100)
-                                        }}
-                                    />
-                                    <label for="move_xy_100">100</label>
-                                </div>
-                                <div
-                                    class="flatbtn tooltip tooltip-left"
-                                    data-tooltip={T("CN18")}
-                                >
-                                    <input
-                                        type="radio"
-                                        id="move_xy_50"
-                                        name="select_distance_xy"
-                                        value="50"
-                                        checked={currentJogDistanceXY == 50}
-                                        onClick={(e: any) => {
-                                            useUiContextFn.haptic()
-                                            onCheckXY(e, 50)
-                                        }}
-                                    />
-                                    <label for="move_xy_50">50</label>
-                                </div>
-                                <div
-                                    class="flatbtn tooltip tooltip-left"
-                                    data-tooltip={T("CN18")}
-                                >
-                                    <input
-                                        type="radio"
-                                        id="move_xy_10"
-                                        name="select_distance_xy"
-                                        value="10"
-                                        checked={currentJogDistanceXY == 10}
-                                        onClick={(e: any) => {
-                                            useUiContextFn.haptic()
-                                            onCheckXY(e, 10)
-                                        }}
-                                    />
-                                    <label for="move_xy_10">10</label>
-                                </div>
-                                <div
-                                    class="flatbtn tooltip tooltip-left"
-                                    data-tooltip={T("CN18")}
-                                >
-                                    <input
-                                        type="radio"
-                                        id="move_xy_1"
-                                        name="select_distance_xy"
-                                        value="1"
-                                        checked={currentJogDistanceXY == 1}
-                                        onClick={(e: any) => {
-                                            useUiContextFn.haptic()
-                                            onCheckXY(e, 1)
-                                        }}
-                                    />
-                                    <label for="move_xy_1">1</label>
-                                </div>
-                                <div
-                                    class="flatbtn tooltip tooltip-left"
-                                    data-tooltip={T("CN18")}
-                                >
-                                    <input
-                                        type="radio"
-                                        id="move_xy_0_1"
-                                        name="select_distance_xy"
-                                        value="0.1"
-                                        checked={currentJogDistanceXY == 0.1}
-                                        onClick={(e: any) => {
-                                            useUiContextFn.haptic()
-                                            onCheckXY(e, 0.1)
-                                        }}
-                                    />
-                                    <label class="last-button" for="move_xy_0_1">
-                                        0.1
-                                    </label>
+                                    <div class="flatbtn tooltip tooltip-left" data-tooltip={T("CN18")}>
+                                        <input
+                                            type="radio"
+                                            id="move_xy_50"
+                                            name="select_distance_xy"
+                                            value="50"
+                                            checked={currentJogDistanceXY == 50}
+                                            onClick={(e: any) => {
+                                                useUiContextFn.haptic()
+                                                onCheckXY(e, 50)
+                                            }}
+                                        />
+                                        <label for="move_xy_50">50</label>
+                                    </div>
+                                    <div class="flatbtn tooltip tooltip-left" data-tooltip={T("CN18")}>
+                                        <input
+                                            type="radio"
+                                            id="move_xy_10"
+                                            name="select_distance_xy"
+                                            value="10"
+                                            checked={currentJogDistanceXY == 10}
+                                            onClick={(e: any) => {
+                                                useUiContextFn.haptic()
+                                                onCheckXY(e, 10)
+                                            }}
+                                        />
+                                        <label for="move_xy_10">10</label>
+                                    </div>
+                                    <div class="flatbtn tooltip tooltip-left" data-tooltip={T("CN18")}>
+                                        <input
+                                            type="radio"
+                                            id="move_xy_1"
+                                            name="select_distance_xy"
+                                            value="1"
+                                            checked={currentJogDistanceXY == 1}
+                                            onClick={(e: any) => {
+                                                useUiContextFn.haptic()
+                                                onCheckXY(e, 1)
+                                            }}
+                                        />
+                                        <label for="move_xy_1">1</label>
+                                    </div>
+                                    <div class="flatbtn tooltip tooltip-left" data-tooltip={T("CN18")}>
+                                        <input
+                                            type="radio"
+                                            id="move_xy_0_1"
+                                            name="select_distance_xy"
+                                            value="0.1"
+                                            checked={currentJogDistanceXY == 0.1}
+                                            onClick={(e: any) => {
+                                                useUiContextFn.haptic()
+                                                onCheckXY(e, 0.1)
+                                            }}
+                                        />
+                                        <label class="last-button" for="move_xy_0_1">
+                                            0.1
+                                        </label>
+                                    </div>
                                 </div>
                             </div>
                         </div>
-                        </div>
 
                         {/* Z axis with its own distance selector */}
-                        {(positions.z || positions.wz) &&
-                            useUiContextFn.getValue("showz") && (
+                        {(positions.z || positions.wz) && useUiContextFn.getValue("showz") && (
                             <div class="jog-axis-group">
                                 <div class="m-1 jog-buttons-container">
                                     <Button
@@ -650,11 +554,10 @@ const JogPanel = () => {
                                         data-tooltip={T("CN12")}
                                         id="btn+Z"
                                         onClick={(e: any) => {
-                                            useUiContextFn.haptic();
-                                            (e.target as HTMLElement).blur();
+                                            useUiContextFn.haptic()
+                                            ;(e.target as HTMLElement).blur()
                                             sendJogCommand("Z+")
-                                        }}
-                                    >
+                                        }}>
                                         +Z
                                     </Button>
                                     {useUiContextFn.getValue("homesingleaxis") && (
@@ -664,11 +567,10 @@ const JogPanel = () => {
                                             data-tooltip={T("CN10")}
                                             id="btnHZ"
                                             onClick={(e: any) => {
-                                                useUiContextFn.haptic();
-                                                (e.target as HTMLElement).blur();
+                                                useUiContextFn.haptic()
+                                                ;(e.target as HTMLElement).blur()
                                                 sendHomeCommand("Z")
-                                            }}
-                                        >
+                                            }}>
                                             <Home size={"1rem" as any} />
                                             <span class="text-tiny">z</span>
                                         </Button>
@@ -679,11 +581,10 @@ const JogPanel = () => {
                                         data-tooltip={T("CN19")}
                                         id="btnZZ"
                                         onClick={(e: any) => {
-                                            useUiContextFn.haptic();
-                                            (e.target as HTMLElement).blur();
+                                            useUiContextFn.haptic()
+                                            ;(e.target as HTMLElement).blur()
                                             sendZeroCommand("Z")
-                                        }}
-                                    >
+                                        }}>
                                         &Oslash;
                                         <span class="text-tiny">z</span>
                                     </Button>
@@ -693,24 +594,18 @@ const JogPanel = () => {
                                         data-tooltip={T("CN13")}
                                         id="btn-Z"
                                         onClick={(e: any) => {
-                                            useUiContextFn.haptic();
-                                            (e.target as HTMLElement).blur();
+                                            useUiContextFn.haptic()
+                                            ;(e.target as HTMLElement).blur()
                                             sendJogCommand("Z-")
-                                        }}
-                                    >
+                                        }}>
                                         -Z
                                     </Button>
                                 </div>
                                 {/* Z Distance Selector */}
                                 <div class="m-1 p-2 jog-buttons-container">
                                     <div class="btn-group jog-distance-selector-container">
-                                        <div class="jog-distance-selector-header">
-                                            mm
-                                        </div>
-                                        <div
-                                            class="flatbtn tooltip tooltip-left"
-                                            data-tooltip={T("CN18")}
-                                        >
+                                        <div class="jog-distance-selector-header">mm</div>
+                                        <div class="flatbtn tooltip tooltip-left" data-tooltip={T("CN18")}>
                                             <input
                                                 type="radio"
                                                 id="move_z_50"
@@ -724,10 +619,7 @@ const JogPanel = () => {
                                             />
                                             <label for="move_z_50">50</label>
                                         </div>
-                                        <div
-                                            class="flatbtn tooltip tooltip-left"
-                                            data-tooltip={T("CN18")}
-                                        >
+                                        <div class="flatbtn tooltip tooltip-left" data-tooltip={T("CN18")}>
                                             <input
                                                 type="radio"
                                                 id="move_z_25"
@@ -741,10 +633,7 @@ const JogPanel = () => {
                                             />
                                             <label for="move_z_25">25</label>
                                         </div>
-                                        <div
-                                            class="flatbtn tooltip tooltip-left"
-                                            data-tooltip={T("CN18")}
-                                        >
+                                        <div class="flatbtn tooltip tooltip-left" data-tooltip={T("CN18")}>
                                             <input
                                                 type="radio"
                                                 id="move_z_10"
@@ -758,10 +647,7 @@ const JogPanel = () => {
                                             />
                                             <label for="move_z_10">10</label>
                                         </div>
-                                        <div
-                                            class="flatbtn tooltip tooltip-left"
-                                            data-tooltip={T("CN18")}
-                                        >
+                                        <div class="flatbtn tooltip tooltip-left" data-tooltip={T("CN18")}>
                                             <input
                                                 type="radio"
                                                 id="move_z_1"
@@ -775,10 +661,7 @@ const JogPanel = () => {
                                             />
                                             <label for="move_z_1">1</label>
                                         </div>
-                                        <div
-                                            class="flatbtn tooltip tooltip-left"
-                                            data-tooltip={T("CN18")}
-                                        >
+                                        <div class="flatbtn tooltip tooltip-left" data-tooltip={T("CN18")}>
                                             <input
                                                 type="radio"
                                                 id="move_z_0_1"
@@ -803,11 +686,8 @@ const JogPanel = () => {
 
                 {selectableAxisLettersList.reduce((acc, letter) => {
                     if (
-                        useUiContextFn.getValue(
-                            `show${letter.toLowerCase()}`
-                        ) &&
-                        (positions[letter.toLowerCase()] ||
-                            positions[`w${letter.toLowerCase()}`])
+                        useUiContextFn.getValue(`show${letter.toLowerCase()}`) &&
+                        (positions[letter.toLowerCase()] || positions[`w${letter.toLowerCase()}`])
                     )
                         acc = true
                     return acc
@@ -834,23 +714,13 @@ const JogPanel = () => {
                                 onChange={(e: any) => {
                                     onChangeAxis(e)
                                 }}
-                                value={currentSelectedAxis}
-                            >
+                                value={currentSelectedAxis}>
                                 {selectableAxisLettersList.map((letter) => {
                                     if (
-                                        (positions[letter.toLowerCase()] ||
-                                            positions[
-                                                `w${letter.toLowerCase()}`
-                                            ]) &&
-                                        useUiContextFn.getValue(
-                                            `show${letter.toLowerCase()}`
-                                        )
+                                        (positions[letter.toLowerCase()] || positions[`w${letter.toLowerCase()}`]) &&
+                                        useUiContextFn.getValue(`show${letter.toLowerCase()}`)
                                     )
-                                        return (
-                                            <option value={letter}>
-                                                {letter}
-                                            </option>
-                                        )
+                                        return <option value={letter}>{letter}</option>
                                 })}
                             </select>
                         </div>
@@ -860,11 +730,10 @@ const JogPanel = () => {
                             data-tooltip={T("CN12")}
                             id="btn+axis"
                             onClick={(e: any) => {
-                                useUiContextFn.haptic();
-                                (e.target as HTMLElement).blur();
+                                useUiContextFn.haptic()
+                                ;(e.target as HTMLElement).blur()
                                 sendJogCommand("Axis+")
-                            }}
-                        >
+                            }}>
                             +{currentSelectedAxis}
                         </Button>
                         {useUiContextFn.getValue("homesingleaxis") && (
@@ -874,15 +743,12 @@ const JogPanel = () => {
                                 data-tooltip={T("CN10")}
                                 id="btnHaxis"
                                 onClick={(e: any) => {
-                                    useUiContextFn.haptic();
-                                    (e.target as HTMLElement).blur();
+                                    useUiContextFn.haptic()
+                                    ;(e.target as HTMLElement).blur()
                                     sendHomeCommand("Axis")
-                                }}
-                            >
+                                }}>
                                 <Home size={"1rem" as any} />
-                                <span class="text-tiny">
-                                    {currentSelectedAxis}
-                                </span>
+                                <span class="text-tiny">{currentSelectedAxis}</span>
                             </Button>
                         )}
 
@@ -892,11 +758,10 @@ const JogPanel = () => {
                             data-tooltip={T("CN19")}
                             id="btnZaxis"
                             onClick={(e: any) => {
-                                useUiContextFn.haptic();
-                                (e.target as HTMLElement).blur();
+                                useUiContextFn.haptic()
+                                ;(e.target as HTMLElement).blur()
                                 sendZeroCommand("Axis")
-                            }}
-                        >
+                            }}>
                             &Oslash;
                             <span class="text-tiny">{currentSelectedAxis}</span>
                         </Button>
@@ -906,11 +771,10 @@ const JogPanel = () => {
                             data-tooltip={T("CN13")}
                             id="btn-axis"
                             onClick={(e: any) => {
-                                useUiContextFn.haptic();
-                                (e.target as HTMLElement).blur();
+                                useUiContextFn.haptic()
+                                ;(e.target as HTMLElement).blur()
                                 sendJogCommand("Axis-")
-                            }}
-                        >
+                            }}>
                             -{currentSelectedAxis}
                         </Button>
                     </div>
@@ -934,11 +798,10 @@ const JogPanel = () => {
                             data-tooltip={T("CN21")}
                             id="btnHAll"
                             onClick={(e: any) => {
-                                useUiContextFn.haptic();
-                                (e.target as HTMLElement).blur();
+                                useUiContextFn.haptic()
+                                ;(e.target as HTMLElement).blur()
                                 sendHomeCommand("")
-                            }}
-                        >
+                            }}>
                             <Home />
                             <MoreHorizontal />
                         </Button>
@@ -948,14 +811,11 @@ const JogPanel = () => {
                             data-tooltip={T("CN20")}
                             id="btnZAll"
                             onClick={(e: any) => {
-                                useUiContextFn.haptic();
-                                (e.target as HTMLElement).blur();
+                                useUiContextFn.haptic()
+                                ;(e.target as HTMLElement).blur()
                                 sendZeroCommand("")
-                            }}
-                        >
-                            <label class="text-like-icon">
-                                &Oslash;
-                            </label>
+                            }}>
+                            <label class="text-like-icon">&Oslash;</label>
                             <MoreHorizontal />
                         </Button>
                         <ButtonImg
@@ -970,10 +830,9 @@ const JogPanel = () => {
                             }
                             data-tooltip={T("CN23")}
                             onClick={(e: any) => {
-                                useUiContextFn.haptic();
-                                (e.target as HTMLElement).blur();
-                                const cmds = useUiContextFn
-                                    .getValue("jogstopcmd")
+                                useUiContextFn.haptic()
+                                ;(e.target as HTMLElement).blur()
+                                const cmds = useUiContextFn.getValue("jogstopcmd")
                                 targetCommands(cmds, ";")
                             }}
                         />

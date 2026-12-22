@@ -16,7 +16,6 @@
  Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 */
 
-
 function getBrowserTime(time?: number | Date): string {
     //ISO 8601 format string
     function padNumber(num: number, size: number): string {
@@ -27,10 +26,7 @@ function getBrowserTime(time?: number | Date): string {
     return `${d.getFullYear()}-${padNumber(d.getMonth() + 1, 2)}-${padNumber(
         d.getDate(),
         2
-    )}T${padNumber(d.getHours(), 2)}:${padNumber(
-        d.getMinutes(),
-        2
-    )}:${padNumber(d.getSeconds(), 2)}`
+    )}T${padNumber(d.getHours(), 2)}:${padNumber(d.getMinutes(), 2)}:${padNumber(d.getSeconds(), 2)}`
 }
 
 export { getBrowserTime }

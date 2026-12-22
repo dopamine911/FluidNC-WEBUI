@@ -55,24 +55,13 @@ const ButtonImg: FunctionalComponent<ButtonImgProps> = ({
             class={` ${icon ? "feather-icon-container" : ""}  ${nomin ? "" : "icon-button"} text-straight ${className ? className : ""} ${disabled ? "insensitive" : ""}`}
             {...rest}
             disabled={disabled}
-            style={style}
-        >
+            style={style}>
             <div class="insensitive text-straight">
                 {iconRight ? "" : icon}
                 {label && (
                     <label
-                        class={
-                            width
-                                ? `${shouldShowLow ? "" : "hide-low"}`
-                                : shouldShowLow
-                                  ? ""
-                                  : "hide-low"
-                        }
-                        style={
-                            `display:inline${ 
-                            width ? `max-width:${  width}` : "max-width:3rem"}`
-                        }
-                    >
+                        class={width ? `${shouldShowLow ? "" : "hide-low"}` : shouldShowLow ? "" : "hide-low"}
+                        style={`display:inline${width ? `max-width:${width}` : "max-width:3rem"}`}>
                         {label}
                     </label>
                 )}

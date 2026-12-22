@@ -16,7 +16,7 @@ LaserCNC.js - ESP3D WebUI component file
  Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 */
 
-import { Fragment,  TargetedMouseEvent } from "preact"
+import { Fragment, TargetedMouseEvent } from "preact"
 import type { FunctionalComponent } from "preact"
 import { useState } from "preact/hooks"
 import { T } from "../Translations"
@@ -60,21 +60,15 @@ const LaserControls: FunctionalComponent = () => {
                     {states_array.map((element) => {
                         if (states[element.id]) {
                             const sv = states[element.id] as StateValue
-                            const displayVal = Array.isArray(sv)
-                                ? sv.map((i) => i.value).join(" ")
-                                : sv.value
+                            const displayVal = Array.isArray(sv) ? sv.map((i) => i.value).join(" ") : sv.value
                             return (
-                                <div key={element.id}
+                                <div
+                                    key={element.id}
                                     class="extra-control mt-1 tooltip tooltip-bottom"
-                                    data-tooltip={T(element.label)}
-                                >
-                                    <div class="extra-control-header">
-                                        {T(element.label)}
-                                    </div>
+                                    data-tooltip={T(element.label)}>
+                                    <div class="extra-control-header">{T(element.label)}</div>
 
-                                    <div class="extra-control-value">
-                                        {displayVal}
-                                    </div>
+                                    <div class="extra-control-value">{displayVal}</div>
                                 </div>
                             )
                         }
@@ -101,11 +95,7 @@ const LaserPanel: FunctionalComponent = () => {
     }
 
     const hasError = (): boolean => {
-        return !(
-            !!laserPercentage.valid &&
-            !!lasertestduration.valid &&
-            !!laserMaxPower.valid
-        )
+        return !(!!laserPercentage.valid && !!lasertestduration.valid && !!laserMaxPower.valid)
     }
 
     const laser_controls = [
@@ -175,12 +165,13 @@ const LaserPanel: FunctionalComponent = () => {
                                 const commands = [
                                     "G1 F1",
                                     () => {
-                                        const power = (Number(laserMaxPower.current) * Number(laserPercentage.current)) / 100
-                                        return `M3 S${  power.toString()}`
+                                        const power =
+                                            (Number(laserMaxPower.current) * Number(laserPercentage.current)) / 100
+                                        return `M3 S${power.toString()}`
                                     },
                                     () => {
                                         const sec = Number(lasertestduration.current) / 1000
-                                        return `G4 P${  sec.toString()}`
+                                        return `G4 P${sec.toString()}`
                                     },
                                     "M5 S0",
                                 ]
@@ -209,7 +200,7 @@ const LaserPanel: FunctionalComponent = () => {
     ]
     return (
         <div class="panel panel-dashboard" id={id}>
-            <ContainerHelper id={id} /> 
+            <ContainerHelper id={id} />
             <div class="navbar">
                 <span class="navbar-section feather-icon-container">
                     <Loader />
@@ -217,13 +208,8 @@ const LaserPanel: FunctionalComponent = () => {
                 </span>
                 <span class="navbar-section">
                     <span class="full-height">
-                        <FullScreenButton
-                            elementId={id}
-                        />
-                        <CloseButton
-                            elementId={id}
-                            hideOnFullScreen={true}
-                        />
+                        <FullScreenButton elementId={id} />
+                        <CloseButton elementId={id} hideOnFullScreen={true} />
                     </span>
                 </span>
             </div>
@@ -233,9 +219,7 @@ const LaserPanel: FunctionalComponent = () => {
                     return (
                         <fieldset key={block.id} class="fieldset-top-separator fieldset-bottom-separator field-group">
                             <legend>
-                                <label class="m-1 buttons-bar-label">
-                                    {T(block.label)}
-                                </label>
+                                <label class="m-1 buttons-bar-label">{T(block.label)}</label>
                             </legend>
                             <div class="field-group-content maxwidth">
                                 {block.controls.map((control: any) => {
@@ -244,131 +228,82 @@ const LaserPanel: FunctionalComponent = () => {
                                             {control.elements.map((element: any) => {
                                                 if (element.type === "button") {
                                                     let classname = "tooltip"
-                                                    if (
-                                                        states &&
-                                                        element.mode &&
-                                                        states[element.mode]
-                                                    ) {
+                                                    if (states && element.mode && states[element.mode]) {
                                                         const modeVal = states[element.mode] as StateValue
-                                                        if (!Array.isArray(modeVal) && (modeVal as { value: string }).value == element.desc) {
-                                                            classname +=
-                                                                " btn-primary"
+                                                        if (
+                                                            !Array.isArray(modeVal) &&
+                                                            (modeVal as { value: string }).value == element.desc
+                                                        ) {
+                                                            classname += " btn-primary"
                                                         }
                                                     }
                                                     return (
-                                                        <ButtonImg key={element.id}
-                                                            label={T(
-                                                                element.label
-                                                            )}
-                                                            disabled={
-                                                                element.useinput
-                                                                    ? hasError()
-                                                                    : false
-                                                            }
+                                                        <ButtonImg
+                                                            key={element.id}
+                                                            label={T(element.label)}
+                                                            disabled={element.useinput ? hasError() : false}
                                                             icon={element.icon}
                                                             tooltip
-                                                            iconRight={
-                                                                element.iconRight
-                                                            }
-                                                            data-tooltip={T(
-                                                                element.tooltip
-                                                            )}
+                                                            iconRight={element.iconRight}
+                                                            data-tooltip={T(element.tooltip)}
                                                             mode={element.mode}
-                                                            useinput={
-                                                                element.useinput
-                                                            }
-                                                            onclick={
-                                                                element.onclick
-                                                            }
+                                                            useinput={element.useinput}
+                                                            onclick={element.onclick}
                                                         />
                                                     )
                                                 } else {
                                                     //we won't handle modified state just handle error
                                                     //too many user cases where changing value to show button is not suitable
-                                                    const [
-                                                        validation,
-                                                        setvalidation,
-                                                    ] = useState({
+                                                    const [validation, setvalidation] = useState({
                                                         message: null,
                                                         valid: true,
                                                         modified: false,
                                                     })
 
-                                                    const generateValidation = (
-                                                        element: any
-                                                    ) => {
+                                                    const generateValidation = (element: any) => {
                                                         let validation = {
                                                             message: null,
                                                             valid: true,
                                                             modified: false,
                                                         }
                                                         if (
-                                                            element.value
-                                                                .current <
-                                                                element.min ||
-                                                            element.value
-                                                                .current
-                                                                .length === 0
+                                                            element.value.current < element.min ||
+                                                            element.value.current.length === 0
                                                         ) {
                                                             //No error message to keep all control aligned
                                                             //may be have a better way ?
                                                             // validation.message = T("S42");
                                                             validation.valid = false
                                                         }
-                                                        element.value.valid =
-                                                            validation.valid
+                                                        element.value.valid = validation.valid
                                                         return validation
                                                     }
 
                                                     return (
-                                                        <Field key={element.id}
+                                                        <Field
+                                                            key={element.id}
                                                             inline
                                                             id={element.id}
                                                             type={element.type}
-                                                            label={T(
-                                                                element.label
-                                                            )}
-                                                            append={
-                                                                element.append
-                                                            }
+                                                            label={T(element.label)}
+                                                            append={element.append}
                                                             min={element.min}
                                                             max={element.max}
-                                                            value={
-                                                                element.value
-                                                                    .current
-                                                            }
-                                                            setValue={(
-                                                                val: any,
-                                                                update = false
-                                                            ) => {
+                                                            value={element.value.current}
+                                                            setValue={(val: any, update = false) => {
                                                                 if (!update) {
-                                                                    element.value.current =
-                                                                        val
+                                                                    element.value.current = val
                                                                 }
-                                                                const validationObj =
-                                                                    generateValidation(
-                                                                        element
-                                                                    )
-                                                                setvalidation(
-                                                                    validationObj
-                                                                )
-                                                                if (
-                                                                    validationObj.valid &&
-                                                                    element.variableName
-                                                                ) {
-                                                                    variablesList.addCommand(
-                                                                        {
-                                                                            name: element.variableName,
-                                                                            value: element
-                                                                                .value
-                                                                                .current,
-                                                                        }
-                                                                    )
+                                                                const validationObj = generateValidation(element)
+                                                                setvalidation(validationObj)
+                                                                if (validationObj.valid && element.variableName) {
+                                                                    variablesList.addCommand({
+                                                                        name: element.variableName,
+                                                                        value: element.value.current,
+                                                                    })
                                                                 }
                                                             }}
-                                                            validation={
-                                                                validation
-                                                            }
+                                                            validation={validation}
                                                         />
                                                     )
                                                 }

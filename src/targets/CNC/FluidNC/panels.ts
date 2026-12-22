@@ -42,4 +42,3 @@ const defaultPanelsList = [
 ] as const
 
 export { defaultPanelsList }
-

@@ -16,28 +16,17 @@
  Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 */
 
-import { Fragment,  FunctionalComponent, TargetedMouseEvent, JSX } from "preact"
+import { Fragment, FunctionalComponent, TargetedMouseEvent, JSX } from "preact"
 import { useState, useEffect } from "preact/hooks"
 import { ButtonImg } from "../../Controls"
 import { T } from "../../Translations"
 import { iconsFeather } from "../../Images"
 import { iconsTarget } from "../../../targets"
-import {
-    generateUID,
-    generateDependIds,
-    checkDependencies,
-} from "../../Helpers"
+import { generateUID, generateDependIds, checkDependencies } from "../../Helpers"
 import { Field } from "../../Controls"
 import { formatItem } from "../../../tabs/interface/importHelper"
 import { useUiContextFn, useSettingsContext } from "../../../contexts"
-import {
-    Plus,
-    ArrowUp,
-    ArrowDown,
-    Trash2,
-    Minimize2,
-    Flag,
-} from "preact-feather"
+import { Plus, ArrowUp, ArrowDown, Trash2, Minimize2, Flag } from "preact-feather"
 import defaultPanel from "./def_panel.json"
 import defaultMacro from "./def_macro.json"
 import defaultPolling from "./def_polling.json"
@@ -63,7 +52,7 @@ interface ItemData {
     [key: string]: any
 }
 
-type ValidationError = string | null | true  // true or null means valid, string is the error message
+type ValidationError = string | null | true // true or null means valid, string is the error message
 type ValidationFunction = (item: FieldItem) => ValidationError | Promise<ValidationError>
 
 interface ItemControlProps {
@@ -116,8 +105,8 @@ const ItemControl: FunctionalComponent<ItemControlProps> = ({
 }) => {
     const iconsList: Record<string, any> = { ...iconsTarget, ...iconsFeather }
     const { id, value, editionMode, ...rest } = itemData
-    const indexIcon = value.findIndex((element) => element.id == `${id  }-icon`)
-    const indexName = value.findIndex((element) => element.id == `${id  }-name`)
+    const indexIcon = value.findIndex((element) => element.id == `${id}-icon`)
+    const indexName = value.findIndex((element) => element.id == `${id}-name`)
     const icon = value ? value[indexIcon != -1 ? indexIcon : 0].value : null
     const name = value ? value[indexName != -1 ? indexName : 0].value : null
     const controlIcon = iconsList[icon] ? iconsList[icon] : ""
@@ -154,58 +143,32 @@ const ItemControl: FunctionalComponent<ItemControlProps> = ({
     }, [completeList])
 
     let colorStyle: string | undefined
-    if (
-        JSON.stringify(value).includes('"hasmodified":true') ||
-        JSON.stringify(itemData).includes('"newitem":true')
-    )
-        colorStyle =
-            "box-shadow: 0 0 0 .2rem rgba(255, 183, 0, .4);margin-right:0.5rem!important"
+    if (JSON.stringify(value).includes('"hasmodified":true') || JSON.stringify(itemData).includes('"newitem":true'))
+        colorStyle = "box-shadow: 0 0 0 .2rem rgba(255, 183, 0, .4);margin-right:0.5rem!important"
 
     if (JSON.stringify(value).includes('"haserror":true'))
-        colorStyle =
-            "box-shadow: 0 0 0 .2rem rgba(255, 0, 0, .4);margin-right:0.5rem!important"
+        colorStyle = "box-shadow: 0 0 0 .2rem rgba(255, 0, 0, .4);margin-right:0.5rem!important"
 
     const val = value.findIndex((e) => {
         return e.name == "key"
     })
 
-    const labelBtn =
-        val != -1
-            ? T(name) +
-              (value[val].value.length != 0
-                  ? ` [${  value[val].value  }]`
-                  : "")
-            : T(name)
+    const labelBtn = val != -1 ? T(name) + (value[val].value.length != 0 ? ` [${value[val].value}]` : "") : T(name)
 
     return (
         <Fragment>
             {!editionMode && (
                 <div class="fields-line">
-                    {((index > 0 && completeList.length > 1) ||
-                        (index == 0 && completeList.length > 1)) &&
-                        sorted && (
-                            <div class="item-list-move">
-                                {index > 0 && completeList.length > 1 && (
-                                    <ButtonImg
-                                        m1
-                                        tooltip
-                                        data-tooltip={T("S38")}
-                                        icon={<ArrowUp />}
-                                        onClick={upItem}
-                                    />
-                                )}
-                                {completeList.length != 1 &&
-                                    index < completeList.length - 1 && (
-                                        <ButtonImg
-                                            m1
-                                            tooltip
-                                            data-tooltip={T("S39")}
-                                            icon={<ArrowDown />}
-                                            onClick={downItem}
-                                        />
-                                    )}
-                            </div>
-                        )}
+                    {((index > 0 && completeList.length > 1) || (index == 0 && completeList.length > 1)) && sorted && (
+                        <div class="item-list-move">
+                            {index > 0 && completeList.length > 1 && (
+                                <ButtonImg m1 tooltip data-tooltip={T("S38")} icon={<ArrowUp />} onClick={upItem} />
+                            )}
+                            {completeList.length != 1 && index < completeList.length - 1 && (
+                                <ButtonImg m1 tooltip data-tooltip={T("S39")} icon={<ArrowDown />} onClick={downItem} />
+                            )}
+                        </div>
+                    )}
 
                     <div class="item-list-name">
                         {(!fixed || editable) && (
@@ -224,19 +187,11 @@ const ItemControl: FunctionalComponent<ItemControlProps> = ({
                                 }}
                             />
                         )}
-                        {fixed && !editable && (
-                            <label class="m-1">{T(name)}</label>
-                        )}
+                        {fixed && !editable && <label class="m-1">{T(name)}</label>}
                     </div>
 
                     {!(fixed || nodelete) && (
-                        <ButtonImg
-                            m2
-                            tooltip
-                            data-tooltip={T("S37")}
-                            icon={<Trash2 />}
-                            onClick={removeItem}
-                        />
+                        <ButtonImg m2 tooltip data-tooltip={T("S37")} icon={<Trash2 />} onClick={removeItem} />
                     )}
                 </div>
             )}
@@ -257,51 +212,22 @@ const ItemControl: FunctionalComponent<ItemControlProps> = ({
                         />
                         <div>
                             {index > 0 && completeList.length > 1 && sorted && (
-                                <ButtonImg
-                                    m1
-                                    tooltip
-                                    data-tooltip={T("S38")}
-                                    icon={<ArrowUp />}
-                                    onClick={upItem}
-                                />
+                                <ButtonImg m1 tooltip data-tooltip={T("S38")} icon={<ArrowUp />} onClick={upItem} />
                             )}
-                            {completeList.length != 1 &&
-                                sorted &&
-                                index < completeList.length - 1 && (
-                                    <ButtonImg
-                                        m1
-                                        tooltip
-                                        data-tooltip={T("S39")}
-                                        icon={<ArrowDown />}
-                                        onClick={downItem}
-                                    />
-                                )}
+                            {completeList.length != 1 && sorted && index < completeList.length - 1 && (
+                                <ButtonImg m1 tooltip data-tooltip={T("S39")} icon={<ArrowDown />} onClick={downItem} />
+                            )}
 
                             {!nodelete && (
-                                <ButtonImg
-                                    m2
-                                    tooltip
-                                    data-tooltip={T("S37")}
-                                    icon={<Trash2 />}
-                                    onClick={removeItem}
-                                />
+                                <ButtonImg m2 tooltip data-tooltip={T("S37")} icon={<Trash2 />} onClick={removeItem} />
                             )}
                         </div>
                     </div>
                     <div class="m-1">
                         {value &&
                             value.map((item) => {
-                                const {
-                                    id,
-                                    type,
-                                    label,
-                                    initial,
-                                    options,
-                                    ...rest
-                                } = item
-                                const [validation, setvalidation] = useState(
-                                    validationfn(item)
-                                )
+                                const { id, type, label, initial, options, ...rest } = item
+                                const [validation, setvalidation] = useState(validationfn(item))
                                 //Do translation if necessary
                                 const Options = options
                                     ? [...options].reduce((acc: any[], curr: any) => {
@@ -319,18 +245,10 @@ const ItemControl: FunctionalComponent<ItemControlProps> = ({
                                 return (
                                     <Field
                                         id={item.id}
-                                        label={
-                                            idList == "keymap"
-                                                ? T(itemData.id)
-                                                : T(label)
-                                        }
+                                        label={idList == "keymap" ? T(itemData.id) : T(label)}
                                         type={type}
                                         options={Options}
-                                        inline={
-                                            type == "boolean" || type == "icon"
-                                                ? true
-                                                : false
-                                        }
+                                        inline={type == "boolean" || type == "icon" ? true : false}
                                         {...rest}
                                         setValue={(val: any, update?: boolean) => {
                                             if (!update) item.value = val
@@ -364,25 +282,16 @@ const ItemsList: FunctionalComponent<ItemsListProps> = ({
     editable,
 }) => {
     const { interfaceSettings, connectionSettings } = useSettingsContext()
-    const dependIds = generateDependIds(
-        depend,
-        interfaceSettings.current.settings
-    )
+    const dependIds = generateDependIds(depend, interfaceSettings.current.settings)
     console.log(id)
     const addItem = (e: TargetedMouseEvent<HTMLButtonElement>) => {
         useUiContextFn.haptic()
         e.currentTarget.blur()
         const newItem: any = JSON.parse(
-            JSON.stringify(
-                id == "macros"
-                    ? defaultMacro
-                    : id == "pollingcmds"
-                      ? defaultPolling
-                      : defaultPanel
-            )
+            JSON.stringify(id == "macros" ? defaultMacro : id == "pollingcmds" ? defaultPolling : defaultPanel)
         )
         newItem.id = generateUID()
-        newItem.name += ` ${  newItem.id}`
+        newItem.name += ` ${newItem.id}`
         const formatedNewItem = formatItem(newItem, -1, id)
         formatedNewItem.editionMode = true
         formatedNewItem.newItem = true
@@ -397,40 +306,20 @@ const ItemsList: FunctionalComponent<ItemsListProps> = ({
 
     useEffect(() => {
         let visible = checkDependencies(depend, interfaceSettings.current.settings, connectionSettings.current)
-        if (document.getElementById(id))
-            document.getElementById(id)!.style.display = visible
-                ? "block"
-                : "none"
-        if (document.getElementById(`group-${  id}`))
-            document.getElementById(`group-${  id}`)!.style.display = visible
-                ? "block"
-                : "none"
+        if (document.getElementById(id)) document.getElementById(id)!.style.display = visible ? "block" : "none"
+        if (document.getElementById(`group-${id}`))
+            document.getElementById(`group-${id}`)!.style.display = visible ? "block" : "none"
     }, [...dependIds])
 
     return (
-        <fieldset
-            id={id}
-            class="fieldset-top-separator fieldset-bottom-separator field-group"
-        >
+        <fieldset id={id} class="fieldset-top-separator fieldset-bottom-separator field-group">
             <legend>
                 {!fixed && (
                     <ButtonImg
                         m2
-                        label={
-                            id == "macros"
-                                ? T("S128")
-                                : id == "pollingcmds"
-                                  ? T("S207")
-                                  : T("S156")
-                        }
+                        label={id == "macros" ? T("S128") : id == "pollingcmds" ? T("S207") : T("S156")}
                         tooltip
-                        data-tooltip={
-                            id == "macros"
-                                ? T("S128")
-                                : id == "pollingcmds"
-                                  ? T("S207")
-                                  : T("S156")
-                        }
+                        data-tooltip={id == "macros" ? T("S128") : id == "pollingcmds" ? T("S207") : T("S156")}
                         icon={<Plus />}
                         onClick={addItem}
                     />

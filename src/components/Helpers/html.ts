@@ -44,21 +44,21 @@ const invalidateIframeCache = (): void => {
 // Update the iframe cache
 const updateIframeCache = (): void => {
     const iframeList = document.querySelectorAll<HTMLIFrameElement>("iframe.extensionContainer")
-    iframeCache = Array.from(iframeList).map(element => ({
+    iframeCache = Array.from(iframeList).map((element) => ({
         element,
         contentWindow: element.contentWindow,
         id: element.id,
         // Cache visibility state for performance
-        isVisible: element.parentElement ? element.parentElement.style.display !== 'none' : false
+        isVisible: element.parentElement ? element.parentElement.style.display !== "none" : false,
     }))
     cacheInvalidated = false
 }
 
 // Setup MutationObserver to detect when iframes are added/removed
-if (typeof window !== 'undefined') {
+if (typeof window !== "undefined") {
     // Wait for DOM to be ready
-    if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', () => {
+    if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", () => {
             setupIframeObserver()
         })
     } else {
@@ -69,15 +69,19 @@ if (typeof window !== 'undefined') {
 function setupIframeObserver(): void {
     const observer = new MutationObserver((mutations) => {
         for (const mutation of mutations) {
-            if (mutation.type === 'childList') {
+            if (mutation.type === "childList") {
                 // Check if any added/removed nodes are iframes or contain iframes
-                const hasIframeChanges = Array.from(mutation.addedNodes).concat(Array.from(mutation.removedNodes))
-                    .some(node => {
-                        if (node.nodeType === 1) { // Element node
+                const hasIframeChanges = Array.from(mutation.addedNodes)
+                    .concat(Array.from(mutation.removedNodes))
+                    .some((node) => {
+                        if (node.nodeType === 1) {
+                            // Element node
                             const element = node as Element
-                            return element.tagName === 'IFRAME' ||
-                                   (element.classList && element.classList.contains('extensionContainer')) ||
-                                   (element.querySelector && element.querySelector('iframe.extensionContainer') !== null)
+                            return (
+                                element.tagName === "IFRAME" ||
+                                (element.classList && element.classList.contains("extensionContainer")) ||
+                                (element.querySelector && element.querySelector("iframe.extensionContainer") !== null)
+                            )
                         }
                         return false
                     })
@@ -91,7 +95,7 @@ function setupIframeObserver(): void {
 
     observer.observe(document.body, {
         childList: true,
-        subtree: true
+        subtree: true,
     })
 }
 
@@ -103,7 +107,7 @@ interface MessageData {
 
 const dispatchToExtensions = (type: string, data: any, targetId?: string): void => {
     // Update cache if invalidated, or if any cached elements are no longer in the DOM
-    if (cacheInvalidated || iframeCache.some(cache => !cache.element || !cache.element.isConnected)) {
+    if (cacheInvalidated || iframeCache.some((cache) => !cache.element || !cache.element.isConnected)) {
         updateIframeCache()
     }
 
@@ -111,15 +115,13 @@ const dispatchToExtensions = (type: string, data: any, targetId?: string): void 
     for (const cache of iframeCache) {
         // Skip hidden extensions for non-critical message types
         // Always send notification, modal, and toast messages
-        const isCriticalMessage = type === 'notification' || type === 'modal' || type === 'toast' || type === 'translate' || type === 'icon'
+        const isCriticalMessage =
+            type === "notification" || type === "modal" || type === "toast" || type === "translate" || type === "icon"
 
         if (isCriticalMessage || cache.isVisible) {
             try {
                 if (cache.element.contentWindow) {
-                    cache.element.contentWindow.postMessage(
-                        { type: type, content: data, id: targetId },
-                        "*"
-                    )
+                    cache.element.contentWindow.postMessage({ type: type, content: data, id: targetId }, "*")
                 }
             } catch (e) {
                 console.error(`Failed to send message to extension ${cache.id}:`, e)

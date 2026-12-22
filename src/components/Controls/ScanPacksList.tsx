@@ -21,12 +21,7 @@ import { useState, useEffect } from "preact/hooks"
 import { ButtonImg, Loading } from "./../Controls"
 import { useHttpQueue } from "../../hooks"
 import { espHttpURL } from "../../components/Helpers"
-import {
-    useUiContextFn,
-    useSettingsContextFn,
-    useModalsContext,
-    useToastsContext,
-} from "../../contexts"
+import { useUiContextFn, useSettingsContextFn, useModalsContext, useToastsContext } from "../../contexts"
 import { T, getLanguageName } from "./../Translations"
 import { CheckCircle } from "preact-feather"
 
@@ -36,7 +31,9 @@ interface ScanPacksListProps {
     refreshfn: (fn: () => void) => void
 }
 
-interface PackFileEntry { name: string }
+interface PackFileEntry {
+    name: string
+}
 
 const ScanPacksList = ({ id, setValue, refreshfn }: ScanPacksListProps) => {
     const { modals } = useModalsContext()
@@ -83,67 +80,40 @@ const ScanPacksList = ({ id, setValue, refreshfn }: ScanPacksListProps) => {
                 <table class="table">
                     <thead class="hide-low">
                         <tr>
-                            <th>
-                                {id == "languagePickup" ? T("S67") : T("S183")}
-                            </th>
+                            <th>{id == "languagePickup" ? T("S67") : T("S183")}</th>
                             <th>{T("S178")}</th>
                         </tr>
                     </thead>
                     <tbody>
                         <tr>
-                            <td>
-                                {id == "languagePickup"
-                                    ? T("lang", true)
-                                    : T("none")}
-                            </td>
+                            <td>{id == "languagePickup" ? T("lang", true) : T("none")}</td>
 
                             <td>
                                 <ButtonImg
                                     m2
                                     ltooltip
-                                    data-tooltip={
-                                        id == "languagePickup"
-                                            ? T("S179")
-                                            : T("S180")
-                                    }
+                                    data-tooltip={id == "languagePickup" ? T("S179") : T("S180")}
                                     icon={<CheckCircle />}
                                     onClick={() => {
                                         useUiContextFn.haptic()
                                         setValue("default")
-                                        modals.removeModal(
-                                            modals.getModalIndex(id)
-                                        )
+                                        modals.removeModal(modals.getModalIndex(id))
                                     }}
                                 />
                             </td>
                         </tr>
                         {packsList.map((e) => {
                             if (
-                                (id == "languagePickup" &&
-                                    e.name.match(/^lang-\w*.json(.gz)*/g)) ||
-                                (id == "themePickup" &&
-                                    e.name.match(/^theme-\w*(.gz)*/g))
+                                (id == "languagePickup" && e.name.match(/^lang-\w*.json(.gz)*/g)) ||
+                                (id == "themePickup" && e.name.match(/^theme-\w*(.gz)*/g))
                             )
                                 return (
                                     <tr>
                                         <td>
-                                            <span
-                                                class="tooltip tooltip-right"
-                                                data-tooltip={e.name}
-                                            >
+                                            <span class="tooltip tooltip-right" data-tooltip={e.name}>
                                                 {id == "languagePickup"
-                                                    ? getLanguageName(
-                                                          e.name.replace(
-                                                              ".gz",
-                                                              ""
-                                                          )
-                                                      )
-                                                    : e.name
-                                                          .replace(".gz", "")
-                                                          .replace(
-                                                              "theme-",
-                                                              ""
-                                                          )}
+                                                    ? getLanguageName(e.name.replace(".gz", ""))
+                                                    : e.name.replace(".gz", "").replace("theme-", "")}
                                             </span>
                                         </td>
 
@@ -151,19 +121,12 @@ const ScanPacksList = ({ id, setValue, refreshfn }: ScanPacksListProps) => {
                                             <ButtonImg
                                                 m2
                                                 ltooltip
-                                                data-tooltip={id == "languagePickup"?T("S179"):T("S180")}
+                                                data-tooltip={id == "languagePickup" ? T("S179") : T("S180")}
                                                 icon={<CheckCircle />}
                                                 onClick={() => {
                                                     useUiContextFn.haptic()
-                                                    setValue(
-                                                        e.name.replace(
-                                                            ".gz",
-                                                            ""
-                                                        )
-                                                    )
-                                                    modals.removeModal(
-                                                        modals.getModalIndex(id)
-                                                    )
+                                                    setValue(e.name.replace(".gz", ""))
+                                                    modals.removeModal(modals.getModalIndex(id))
                                                 }}
                                             />
                                         </td>
@@ -177,4 +140,3 @@ const ScanPacksList = ({ id, setValue, refreshfn }: ScanPacksListProps) => {
     )
 }
 export { ScanPacksList }
-

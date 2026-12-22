@@ -19,25 +19,25 @@ exportHelper.ts - ESP3D WebUI helper file
  Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 */
 
-import { FeaturesStructure } from './formatHelper';
+import { FeaturesStructure } from "./formatHelper"
 
 // Navigator extension for IE10+ compatibility
 interface NavigatorWithMsSave extends Navigator {
-    msSaveOrOpenBlob?: (blob: Blob, filename: string) => void;
+    msSaveOrOpenBlob?: (blob: Blob, filename: string) => void
 }
 
 // Simplified export entry
 export interface ExportEntry {
-    id: string;
-    label: string;
-    value: string;
+    id: string
+    label: string
+    value: string
 }
 
 // Export structure
 export interface ExportStructure {
     [category: string]: {
-        [subCategory: string]: ExportEntry[];
-    };
+        [subCategory: string]: ExportEntry[]
+    }
 }
 
 function filterProperties(rawFeatures: FeaturesStructure): ExportStructure {
@@ -45,9 +45,11 @@ function filterProperties(rawFeatures: FeaturesStructure): ExportStructure {
         const category = rawFeatures[categoryName]
         const subCategories = Object.keys(category).reduce(
             (acc, subCatName) => {
-                const subCatSettings = category[subCatName].map(
-                    ({ id, label, initial }) => ({ id, label, value: initial })
-                )
+                const subCatSettings = category[subCatName].map(({ id, label, initial }) => ({
+                    id,
+                    label,
+                    value: initial,
+                }))
                 return { ...acc, [subCatName]: subCatSettings }
             },
             {} as { [key: string]: ExportEntry[] }

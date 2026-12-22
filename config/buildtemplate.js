@@ -34,9 +34,7 @@ const cncFluidNCpack = [
     },
 ]
 
-const processList = [
-    { targetPath: "cncFluidNCpack", files: cncFluidNCpack},
-]
+const processList = [{ targetPath: "cncFluidNCpack", files: cncFluidNCpack }]
 
 // Object to store all unique translations
 let masterTranslations = {}
@@ -64,32 +62,16 @@ processList.map((element) => {
             } else {
                 if (resultfile[key] != currentFile[key]) {
                     console.log(chalk.red("In " + sourcepath))
-                    console.log(
-                        chalk.red(
-                            key,
-                            ":" + currentFile[key] + " vs " + resultfile[key]
-                        )
-                    )
+                    console.log(chalk.red(key, ":" + currentFile[key] + " vs " + resultfile[key]))
                 } else {
-                    console.log(
-                        chalk.yellow(
-                            "Ignoring duplicate: " + key,
-                            "=" + currentFile[key]
-                        )
-                    )
+                    console.log(chalk.yellow("Ignoring duplicate: " + key, "=" + currentFile[key]))
                 }
             }
         })
     })
     fs.mkdirSync(finalFilePath, { recursive: true })
-    console.log(
-        chalk.green("Saving result to :" + path.join(finalFilePath, "en.json"))
-    )
-    fs.writeFileSync(
-        path.join(finalFilePath, "en.json"),
-        JSON.stringify(resultfile, "", readable ? " " : ""),
-        "UTF-8"
-    )
+    console.log(chalk.green("Saving result to :" + path.join(finalFilePath, "en.json")))
+    fs.writeFileSync(path.join(finalFilePath, "en.json"), JSON.stringify(resultfile, "", readable ? " " : ""), "UTF-8")
 })
 
 // Save master translations file

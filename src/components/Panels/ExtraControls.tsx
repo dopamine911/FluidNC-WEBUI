@@ -23,13 +23,7 @@ import { T } from "../Translations"
 import { Sliders, Send } from "preact-feather"
 import { useUiContextFn } from "../../contexts"
 import { useTargetContext } from "../../targets"
-import {
-    ButtonImg,
-    Loading,
-    Field,
-    FullScreenButton,
-    CloseButton,
-} from "../Controls"
+import { ButtonImg, Loading, Field, FullScreenButton, CloseButton } from "../Controls"
 import { useTargetCommands } from "../../hooks"
 import { ContainerHelper } from "../Controls"
 
@@ -52,9 +46,7 @@ const target_values: ControlValue[][] = [[], [], []]
 const isVisible = (pos: number): boolean => {
     const setting = ["showfanctrls", "showflowratectrls", "showspeedctrls"]
 
-    return setting[pos] != undefined
-        ? useUiContextFn.getValue(setting[pos])
-        : false
+    return setting[pos] != undefined ? useUiContextFn.getValue(setting[pos]) : false
 }
 
 const presetList = (pos: number): any => {
@@ -63,7 +55,7 @@ const presetList = (pos: number): any => {
         const list = useUiContextFn.getValue(setting[pos])
         if (list)
             return list.split(";").map((item: string) => {
-                return { display: `${item  }%`, value: item }
+                return { display: `${item}%`, value: item }
             })
     }
     return ""
@@ -74,10 +66,7 @@ const controlCommand = (pos: number, index: number, value: any): string => {
 
     if (setting[pos] != undefined) {
         const cmd = useUiContextFn.getValue(setting[pos])
-        if (cmd)
-            return cmd
-                .replace("#", index)
-                .replace("$", pos == 0 ? (parseInt(value) * 255) / 100 : value)
+        if (cmd) return cmd.replace("#", index).replace("$", pos == 0 ? (parseInt(value) * 255) / 100 : value)
     }
     return ""
 }
@@ -92,30 +81,22 @@ const controlMinMax = (pos: number): any => {
 }
 
 const ExtraControls: FunctionalComponent = () => {
-    const { temperatures, fanSpeed, flowRate, feedRate, sensor } =
-        useTargetContext() as any
-    if (
-        !(
-            useUiContextFn.getValue("showfanctrls") ||
-            useUiContextFn.getValue("showflowratectrls") ||
-            useUiContextFn.getValue("showfeedratectrls") ||
-            useUiContextFn.getValue("showsensorctrls")
-        )
-    )
+    const { temperatures, fanSpeed, flowRate, feedRate, sensor } = useTargetContext() as any
+    if (!(
+        useUiContextFn.getValue("showfanctrls") ||
+        useUiContextFn.getValue("showflowratectrls") ||
+        useUiContextFn.getValue("showfeedratectrls") ||
+        useUiContextFn.getValue("showsensorctrls")
+    ))
         return null
     return (
         <div class="extra-ctrls">
             {useUiContextFn.getValue("showfanctrls") &&
                 fanSpeed.current.map((element: any, index: number) => {
-                    const desc =
-                        T("P31") +
-                        (temperatures["T"].length > 1 ? index + 1 : "")
+                    const desc = T("P31") + (temperatures["T"].length > 1 ? index + 1 : "")
                     if (typeof element != "undefined")
                         return (
-                            <div
-                                class="extra-control mt-1 tooltip tooltip-bottom"
-                                data-tooltip={desc}
-                            >
+                            <div class="extra-control mt-1 tooltip tooltip-bottom" data-tooltip={desc}>
                                 <div class="extra-control-header">{desc}</div>
                                 <div class="extra-control-value">{element}</div>
                             </div>
@@ -123,15 +104,10 @@ const ExtraControls: FunctionalComponent = () => {
                 })}
             {useUiContextFn.getValue("showflowratectrls") &&
                 flowRate.current.map((element: any, index: number) => {
-                    const desc =
-                        T("P30") +
-                        (temperatures["T"].length > 1 ? index + 1 : "")
+                    const desc = T("P30") + (temperatures["T"].length > 1 ? index + 1 : "")
                     if (typeof element != "undefined")
                         return (
-                            <div
-                                class="extra-control mt-1 tooltip tooltip-bottom"
-                                data-tooltip={desc}
-                            >
+                            <div class="extra-control mt-1 tooltip tooltip-bottom" data-tooltip={desc}>
                                 <div class="extra-control-header">{desc}</div>
                                 <div class="extra-control-value">{element}</div>
                             </div>
@@ -139,15 +115,10 @@ const ExtraControls: FunctionalComponent = () => {
                 })}
             {useUiContextFn.getValue("showspeedctrls") &&
                 feedRate.current.map((element: any, index: number) => {
-                    const desc =
-                        T("P12") +
-                        (feedRate.current.length > 1 ? index + 1 : "")
+                    const desc = T("P12") + (feedRate.current.length > 1 ? index + 1 : "")
                     if (typeof element != "undefined")
                         return (
-                            <div
-                                class="extra-control mt-1 tooltip tooltip-bottom"
-                                data-tooltip={desc}
-                            >
+                            <div class="extra-control mt-1 tooltip tooltip-bottom" data-tooltip={desc}>
                                 <div class="extra-control-header">{desc}</div>
                                 <div class="extra-control-value">{element}</div>
                             </div>
@@ -158,16 +129,9 @@ const ExtraControls: FunctionalComponent = () => {
                     return (
                         <div
                             class="extra-control mt-1 tooltip tooltip-bottom"
-                            data-tooltip={
-                                `${T("sensor")  } (${  element.unit  })`
-                            }
-                        >
-                            <div class="extra-control-header">
-                                {element.unit}
-                            </div>
-                            <div class="extra-control-value">
-                                {element.value}
-                            </div>
+                            data-tooltip={`${T("sensor")} (${element.unit})`}>
+                            <div class="extra-control-header">{element.unit}</div>
+                            <div class="extra-control-value">{element.value}</div>
                         </div>
                     )
                 })}
@@ -175,7 +139,17 @@ const ExtraControls: FunctionalComponent = () => {
     )
 }
 
-const ExtraInputControl = ({ element, index, size, pos }: { element: any; index: number; size: number; pos: number }) => {
+const ExtraInputControl = ({
+    element,
+    index,
+    size,
+    pos,
+}: {
+    element: any
+    index: number
+    size: number
+    pos: number
+}) => {
     if (!isVisible(pos)) return null
     const { targetCommands } = useTargetCommands()
     const [validation, setvalidation] = useState({
@@ -188,8 +162,7 @@ const ExtraInputControl = ({ element, index, size, pos }: { element: any; index:
     if (typeof target_values[pos][index] == "undefined") {
         target_values[pos][index] = {} as ControlValue
         target_values[pos][index].current =
-            typeof element.list.current[index] == "undefined" ||
-            element.list.current[index] == -1
+            typeof element.list.current[index] == "undefined" || element.list.current[index] == -1
                 ? pos == 0
                     ? 0
                     : 100
@@ -214,11 +187,7 @@ const ExtraInputControl = ({ element, index, size, pos }: { element: any; index:
             validation.valid = false
             return validation
         }
-        if (
-            (tv.current?.length ?? 0) == 0 ||
-            tv.current < (tv.min as number) ||
-            tv.current > (tv.max as number)
-        ) {
+        if ((tv.current?.length ?? 0) == 0 || tv.current < (tv.min as number) || tv.current > (tv.max as number)) {
             //No error message to keep all control aligned
             //may be have a better way ?
             // validation.message = T("S42");
@@ -237,7 +206,7 @@ const ExtraInputControl = ({ element, index, size, pos }: { element: any; index:
             <div class="extra-ctrls-container2">
                 <div>
                     <Field
-                        id={`input-extra-${  pos  }-${  index}`}
+                        id={`input-extra-${pos}-${index}`}
                         type="number"
                         value={target_values[pos][index].current}
                         min={boundaries.min}
@@ -256,24 +225,17 @@ const ExtraInputControl = ({ element, index, size, pos }: { element: any; index:
                     />
                 </div>
                 <ButtonImg
-                    id={`btn-send-extra-${  pos  }-${  index}`}
-                    class={`extra-ctrl-send ${
-                        !validation.valid ? "d-invisible" : ""
-                    }`}
+                    id={`btn-send-extra-${pos}-${index}`}
+                    class={`extra-ctrl-send ${!validation.valid ? "d-invisible" : ""}`}
                     icon={<Send />}
                     tooltip
                     data-tooltip={T("S43")}
                     onClick={(e: TargetedMouseEvent<HTMLButtonElement>) => {
                         useUiContextFn.haptic()
                         e.currentTarget.blur()
-                        const cmds = controlCommand(
-                            pos,
-                            index,
-                            target_values[pos][index].current
-                        )
-                        targetCommands(cmds, ';')
-                        element.list.current[index] =
-                            target_values[pos][index].current
+                        const cmds = controlCommand(pos, index, target_values[pos][index].current)
+                        targetCommands(cmds, ";")
+                        element.list.current[index] = target_values[pos][index].current
                     }}
                 />
             </div>
@@ -293,8 +255,8 @@ const ExtraControlsPanel: FunctionalComponent = () => {
     console.log("Extra Controls panel")
 
     return (
-        <div class="panel panel-dashboard" id={id} >
-            <ContainerHelper id={id} /> 
+        <div class="panel panel-dashboard" id={id}>
+            <ContainerHelper id={id} />
             <div class="navbar">
                 <span class="navbar-section feather-icon-container">
                     <Sliders />
@@ -302,13 +264,8 @@ const ExtraControlsPanel: FunctionalComponent = () => {
                 </span>
                 <span class="navbar-section">
                     <span class="full-height">
-                        <FullScreenButton
-                            elementId={id}
-                        />
-                        <CloseButton
-                            elementId={id}
-                            hideOnFullScreen={true}
-                        />
+                        <FullScreenButton elementId={id} />
+                        <CloseButton elementId={id} hideOnFullScreen={true} />
                     </span>
                 </span>
             </div>
@@ -323,11 +280,7 @@ const ExtraControlsPanel: FunctionalComponent = () => {
                                     <ExtraInputControl
                                         element={element}
                                         index={index}
-                                        size={
-                                            pos == 2
-                                                ? 1
-                                                : temperatures["T"].length
-                                        }
+                                        size={pos == 2 ? 1 : temperatures["T"].length}
                                         pos={pos}
                                     />
                                 )

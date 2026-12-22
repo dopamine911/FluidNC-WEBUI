@@ -16,7 +16,7 @@ SpindleCNC.js - ESP3D WebUI component file
  Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 */
 
-import { Fragment,  TargetedMouseEvent } from "preact"
+import { Fragment, TargetedMouseEvent } from "preact"
 import type { FunctionalComponent } from "preact"
 import { T } from "../Translations"
 import { Repeat } from "preact-feather"
@@ -49,17 +49,13 @@ const OverridesControls: FunctionalComponent = () => {
                     {overrides_array.map((element) => {
                         if (overrides[element.id] != null) {
                             return (
-                                <div key={element.id}
+                                <div
+                                    key={element.id}
                                     class="extra-control mt-1 tooltip tooltip-bottom"
-                                    data-tooltip={T(element.tooltip)}
-                                >
-                                    <div class="extra-control-header">
-                                        {T(element.label)}
-                                    </div>
+                                    data-tooltip={T(element.tooltip)}>
+                                    <div class="extra-control-header">{T(element.label)}</div>
 
-                                    <div class="extra-control-value">
-                                        {overrides[element.id]}%
-                                    </div>
+                                    <div class="extra-control-value">{overrides[element.id]}%</div>
                                 </div>
                             )
                         }
@@ -166,7 +162,7 @@ const OverridesPanel: FunctionalComponent = () => {
 
     return (
         <div class="panel panel-dashboard" id={id}>
-            <ContainerHelper id={id} /> 
+            <ContainerHelper id={id} />
             <div class="navbar">
                 <span class="navbar-section feather-icon-container">
                     <Repeat />
@@ -174,13 +170,8 @@ const OverridesPanel: FunctionalComponent = () => {
                 </span>
                 <span class="navbar-section">
                     <span class="full-height">
-                        <FullScreenButton
-                           elementId={id}
-                        />
-                        <CloseButton
-                            elementId={id}
-                            hideOnFullScreen={true}
-                        />
+                        <FullScreenButton elementId={id} />
+                        <CloseButton elementId={id} hideOnFullScreen={true} />
                     </span>
                 </span>
             </div>
@@ -190,19 +181,17 @@ const OverridesPanel: FunctionalComponent = () => {
                     return (
                         <fieldset key={item.label} class="fieldset-top-separator fieldset-bottom-separator field-group">
                             <legend>
-                                <label class="m-1 buttons-bar-label">
-                                    {T(item.label)}
-                                </label>
+                                <label class="m-1 buttons-bar-label">{T(item.label)}</label>
                             </legend>
                             <div class="field-group-content maxwidth">
                                 <div class="states-buttons-container">
                                     {item.buttons.map((button, index) => {
                                         return (
-                                            <ButtonImg key={button.label}
+                                            <ButtonImg
+                                                key={button.label}
                                                 mt1
                                                 className={
-                                                    item.buttons.length / 2 >
-                                                    index
+                                                    item.buttons.length / 2 > index
                                                         ? "tooltip tooltip-right"
                                                         : "tooltip tooltip-left"
                                                 }

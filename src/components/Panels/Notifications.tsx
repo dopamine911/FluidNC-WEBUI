@@ -20,14 +20,7 @@ import { TargetedEvent } from "preact"
 import type { FunctionalComponent } from "preact"
 import { useEffect, useRef, useState } from "preact/hooks"
 import { T } from "../Translations"
-import {
-    MessageSquare,
-    AlertCircle,
-    CheckCircle,
-    Circle,
-    PauseCircle,
-    Eye,
-} from "preact-feather"
+import { MessageSquare, AlertCircle, CheckCircle, Circle, PauseCircle, Eye } from "preact-feather"
 import { FullScreenButton, CloseButton, ContainerHelper } from "../Controls"
 import { useUiContext, useUiContextFn, useToastsContext } from "../../contexts"
 import type { Notification } from "../../contexts/ToastsContext"
@@ -41,11 +34,8 @@ const NotificationsPanel: FunctionalComponent = () => {
     const { uisettings } = useUiContext()
     const { notifications } = useToastsContext()
     if (notifications.isAutoScroll.current == undefined)
-        notifications.isAutoScroll.current =
-            uisettings.getValue("notifautoscroll")
-    const [isAutoScroll, setIsAutoScroll] = useState<boolean>(
-        notifications.isAutoScroll.current
-    )
+        notifications.isAutoScroll.current = uisettings.getValue("notifautoscroll")
+    const [isAutoScroll, setIsAutoScroll] = useState<boolean>(notifications.isAutoScroll.current)
     const [isAutoScrollPaused, setIsAutoScrollPaused] = useState<boolean>(false)
     let lastPos: number = 0
     const messagesEndRef = useRef<HTMLDivElement | null>(null)
@@ -53,12 +43,8 @@ const NotificationsPanel: FunctionalComponent = () => {
     const id = "notificationsPanel"
 
     const scrollToBottom = () => {
-        if (
-            notifications.isAutoScroll.current &&
-            !notifications.isAutoScrollPaused.current
-        ) {
-            notificationsOutput.current!.scrollTop =
-                notificationsOutput.current!.scrollHeight
+        if (notifications.isAutoScroll.current && !notifications.isAutoScrollPaused.current) {
+            notificationsOutput.current!.scrollTop = notificationsOutput.current!.scrollHeight
         }
     }
 
@@ -111,7 +97,7 @@ const NotificationsPanel: FunctionalComponent = () => {
 
     return (
         <div class="panel panel-dashboard" id={id}>
-            <ContainerHelper id={id} /> 
+            <ContainerHelper id={id} />
             <div class="navbar">
                 <span class="navbar-section feather-icon-container">
                     <MessageSquare />
@@ -120,13 +106,8 @@ const NotificationsPanel: FunctionalComponent = () => {
                 <span class="navbar-section">
                     <span class="full-height">
                         <PanelMenu items={menu} />
-                        <FullScreenButton
-                            elementId={id}
-                        />
-                        <CloseButton
-                            elementId={id}
-                            hideOnFullScreen={true}
-                        />
+                        <FullScreenButton elementId={id} />
+                        <CloseButton elementId={id} hideOnFullScreen={true} />
                     </span>
                 </span>
             </div>
@@ -136,27 +117,19 @@ const NotificationsPanel: FunctionalComponent = () => {
                 class="panel-body panel-body-dashboard terminal m-1"
                 onScroll={(e: TargetedEvent<HTMLDivElement, UIEvent>) => {
                     const el = e.currentTarget
-                    if (
-                        lastPos > el.scrollTop &&
-                        notifications.isAutoScroll.current
-                    ) {
+                    if (lastPos > el.scrollTop && notifications.isAutoScroll.current) {
                         notifications.isAutoScrollPaused.current = true
                         setIsAutoScrollPaused(true)
                     }
                     if (
                         notifications.isAutoScrollPaused.current &&
-                        Math.abs(
-                            el.scrollTop +
-                                el.offsetHeight -
-                                el.scrollHeight
-                        ) < 5
+                        Math.abs(el.scrollTop + el.offsetHeight - el.scrollHeight) < 5
                     ) {
                         notifications.isAutoScrollPaused.current = false
                         setIsAutoScrollPaused(false)
                     }
                     lastPos = el.scrollTop
-                }}
-            >
+                }}>
                 {notifications.list &&
                     notifications.list.map((line: Notification) => {
                         let icon: any = ""
@@ -182,9 +155,7 @@ const NotificationsPanel: FunctionalComponent = () => {
                         }
 
                         return (
-                            <div key={line.id}
-                                class={`${classText} feather-icon-container notification-line`}
-                            >
+                            <div key={line.id} class={`${classText} feather-icon-container notification-line`}>
                                 {icon}
                                 <label class="m-1">{line.time}</label>
                                 <label>{line.content}</label>

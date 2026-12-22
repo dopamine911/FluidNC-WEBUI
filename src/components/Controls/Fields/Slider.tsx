@@ -19,14 +19,8 @@
 
 import { Fragment, FunctionalComponent, TargetedEvent } from "preact"
 import { useEffect } from "preact/hooks"
-import {
-    useUiContextFn,
-    useSettingsContext,
-} from "../../../contexts"
-import {
-    generateDependIds,
-    checkDependencies
-} from "../../Helpers"
+import { useUiContextFn, useSettingsContext } from "../../../contexts"
+import { generateDependIds, checkDependencies } from "../../Helpers"
 import Input from "./Input"
 
 interface SliderProps {
@@ -73,22 +67,13 @@ const Slider: FunctionalComponent<SliderProps> = ({
         }
     }
     const { interfaceSettings, connectionSettings } = useSettingsContext()
-    const dependIds = generateDependIds(
-        depend,
-        interfaceSettings.current.settings
-    )
-
+    const dependIds = generateDependIds(depend, interfaceSettings.current.settings)
 
     useEffect(() => {
         let visible = checkDependencies(depend, interfaceSettings.current.settings, connectionSettings.current)
-        if (document.getElementById(id))
-            document.getElementById(id)!.style.display = visible
-                ? "block"
-                : "none"
-        if (document.getElementById(`group-${  id}`))
-            document.getElementById(`group-${  id}`)!.style.display = visible
-                ? "block"
-                : "none"
+        if (document.getElementById(id)) document.getElementById(id)!.style.display = visible ? "block" : "none"
+        if (document.getElementById(`group-${id}`))
+            document.getElementById(`group-${id}`)!.style.display = visible ? "block" : "none"
     }, [...dependIds])
 
     useEffect(() => {

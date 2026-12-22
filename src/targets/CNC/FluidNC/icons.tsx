@@ -88,4 +88,3 @@ const iconsTarget = {
 } as const
 
 export { Fan, FeedRate, FlowRate, iconsTarget }
-

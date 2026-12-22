@@ -16,16 +16,12 @@ SpindleCNC.js - ESP3D WebUI component file
  Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 */
 
-import { Fragment,  TargetedMouseEvent } from "preact"
+import { Fragment, TargetedMouseEvent } from "preact"
 import type { FunctionalComponent, JSX } from "preact"
 import { useState } from "preact/hooks"
 import { T } from "../Translations"
 import { Target, Zap, Wind, CloudDrizzle } from "preact-feather"
-import {
-    useUiContextFn,
-    useSettingsContext,
-    useToastsContext,
-} from "../../contexts"
+import { useUiContextFn, useSettingsContext, useToastsContext } from "../../contexts"
 import { useTargetContext, eventsList } from "../../targets"
 import { ButtonImg, Field, FullScreenButton, CloseButton, ContainerHelper } from "../Controls"
 import { checkDependencies } from "../Helpers"
@@ -69,45 +65,36 @@ const SpindleControls: FunctionalComponent = () => {
     ]
     return (
         <Fragment>
-            {states &&
-                (states.spindle_speed ||
-                    states.feed_rate ||
-                    states.spindle_mode) && (
-                    <div class="status-ctrls">
-                        {states_array.map((element) => {
-                            if (states[element.id]) {
-                                if (element.depend) {
-                                    if (
-                                        !checkDependencies(
-                                            element.depend,
-                                            interfaceSettings.current.settings,
-                                            connectionSettings.current
-                                        )
+            {states && (states.spindle_speed || states.feed_rate || states.spindle_mode) && (
+                <div class="status-ctrls">
+                    {states_array.map((element) => {
+                        if (states[element.id]) {
+                            if (element.depend) {
+                                if (
+                                    !checkDependencies(
+                                        element.depend,
+                                        interfaceSettings.current.settings,
+                                        connectionSettings.current
                                     )
-                                        return null
-                                }
-                                const sv = states[element.id] as StateValue
-                                const displayVal = Array.isArray(sv)
-                                    ? sv.map((i) => i.value).join(" ")
-                                    : sv.value
-                                return (
-                                    <div key={element.id}
-                                        class="extra-control mt-1 tooltip tooltip-bottom"
-                                        data-tooltip={T(element.label)}
-                                    >
-                                        <div class="extra-control-header">
-                                            {T(element.label)}
-                                        </div>
-
-                                        <div class="extra-control-value">
-                                            {displayVal}
-                                        </div>
-                                    </div>
                                 )
+                                    return null
                             }
-                        })}
-                    </div>
-                )}
+                            const sv = states[element.id] as StateValue
+                            const displayVal = Array.isArray(sv) ? sv.map((i) => i.value).join(" ") : sv.value
+                            return (
+                                <div
+                                    key={element.id}
+                                    class="extra-control mt-1 tooltip tooltip-bottom"
+                                    data-tooltip={T(element.label)}>
+                                    <div class="extra-control-header">{T(element.label)}</div>
+
+                                    <div class="extra-control-value">{displayVal}</div>
+                                </div>
+                            )
+                        }
+                    })}
+                </div>
+            )}
         </Fragment>
     )
 }
@@ -221,10 +208,7 @@ const SpindlePanel: FunctionalComponent = () => {
                     tooltip: "CN82",
                     tooltipclassic: true,
                     command: "#T-FLOODCOOLANT#",
-                    depend: [
-                        { states: ["Idle", "Run", "Hold"] },
-                        { id: "showCoolantctrls", value: true },
-                    ],
+                    depend: [{ states: ["Idle", "Run", "Hold"] }, { id: "showCoolantctrls", value: true }],
                 },
                 {
                     icon: <CloudDrizzle />,
@@ -266,7 +250,7 @@ const SpindlePanel: FunctionalComponent = () => {
 
     return (
         <div class="panel panel-dashboard" id={id}>
-            <ContainerHelper id={id} /> 
+            <ContainerHelper id={id} />
             <div class="navbar">
                 <span class="navbar-section feather-icon-container">
                     <Target />
@@ -274,13 +258,8 @@ const SpindlePanel: FunctionalComponent = () => {
                 </span>
                 <span class="navbar-section">
                     <span class="full-height">
-                        <FullScreenButton
-                            elementId={id}
-                        />
-                        <CloseButton
-                            elementId={id}
-                            hideOnFullScreen={true}
-                        />
+                        <FullScreenButton elementId={id} />
+                        <CloseButton elementId={id} hideOnFullScreen={true} />
                     </span>
                 </span>
             </div>
@@ -311,12 +290,7 @@ const SpindlePanel: FunctionalComponent = () => {
                                 return element.states
                             })
                             if (index !== -1) {
-                                if (
-                                    !button.depend[index].states.includes(
-                                        status.state || ""
-                                    )
-                                )
-                                    return null
+                                if (!button.depend[index].states.includes(status.state || "")) return null
                             }
                         }
                         let classname = "tooltip"
@@ -329,10 +303,10 @@ const SpindlePanel: FunctionalComponent = () => {
                         }
                         if (states && button.mode && states[button.mode]) {
                             const modeVal = states[button.mode]
-                            if (Array.isArray(modeVal)){
-                               if(modeVal.some(item => item.value==button.label)){
+                            if (Array.isArray(modeVal)) {
+                                if (modeVal.some((item) => item.value == button.label)) {
                                     classname += " btn-primary"
-                               }
+                                }
                             } else {
                                 if ((modeVal as { value: string }).value == button.label) {
                                     classname += " btn-primary"
@@ -340,10 +314,9 @@ const SpindlePanel: FunctionalComponent = () => {
                             }
                         }
                         return (
-                            <ButtonImg key={button.label}
-                                disabled={
-                                    button.useinput ? !validation.valid : false
-                                }
+                            <ButtonImg
+                                key={button.label}
+                                disabled={button.useinput ? !validation.valid : false}
                                 label={T(button.label)}
                                 icon={button.icon}
                                 className={classname}
@@ -353,32 +326,22 @@ const SpindlePanel: FunctionalComponent = () => {
                                     useUiContextFn.haptic()
                                     e.currentTarget.blur()
                                     if (button.useinput) {
-                                        targetCommands(
-                                            button.command.replace(
-                                                "S#",
-                                                `S${  spindleSpeedValue.current}`
-                                            )
-                                        )
+                                        targetCommands(button.command.replace("S#", `S${spindleSpeedValue.current}`))
                                     } else targetCommands(button.command)
                                 }}
                             />
                         )
                     })
 
-                    if (!(content.filter((item) => item != null).length != 0))
-                        return null
+                    if (!(content.filter((item) => item != null).length != 0)) return null
 
                     return (
                         <fieldset key={item.label} class="fieldset-top-separator fieldset-bottom-separator field-group">
                             <legend>
-                                <label class="m-1 buttons-bar-label">
-                                    {T(item.label)}
-                                </label>
+                                <label class="m-1 buttons-bar-label">{T(item.label)}</label>
                             </legend>
                             <div class="field-group-content maxwidth">
-                                <div class="states-buttons-container">
-                                    {content}
-                                </div>
+                                <div class="states-buttons-container">{content}</div>
                                 {item.control && (
                                     <div>
                                         <Field
@@ -391,15 +354,9 @@ const SpindlePanel: FunctionalComponent = () => {
                                             value={item.control!.value.current}
                                             setValue={(val: number, update = false) => {
                                                 if (!update) {
-                                                    item.control!.value.current =
-                                                        val
+                                                    item.control!.value.current = val
                                                 }
-                                                setvalidation(
-                                                    generateValidation(
-                                                        (item.control!.value
-                                                            .current) as number
-                                                    )
-                                                )
+                                                setvalidation(generateValidation(item.control!.value.current as number))
                                             }}
                                             validation={validation}
                                         />

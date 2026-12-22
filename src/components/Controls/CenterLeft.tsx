@@ -30,17 +30,8 @@ const CenterLeft: FunctionalComponent<CenterLeftProps> = ({ bordered, children }
     return (
         <div style="text-align: center">
             <div
-                class={
-                    bordered
-                        ? `${
-                              bordered == "warning"
-                                  ? "bordered_warning"
-                                  : "bordered "
-                          } m-2`
-                        : ""
-                }
-                style="display: inline-block;text-align: left;"
-            >
+                class={bordered ? `${bordered == "warning" ? "bordered_warning" : "bordered "} m-2` : ""}
+                style="display: inline-block;text-align: left;">
                 {children}
             </div>
         </div>

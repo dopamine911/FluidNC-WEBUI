@@ -79,7 +79,7 @@ const httpAdapter = (
     const cacheBustedUrl = (url: string): string => {
         const parsedUrl = new URL(url)
         // let params = parsedUrl.searchParams
-       // params.get("t") == null && params.append("t", Date.now())
+        // params.get("t") == null && params.append("t", Date.now())
         return parsedUrl.toString()
     }
 
@@ -88,22 +88,16 @@ const httpAdapter = (
     /** handle URL params ? */
 
     /** header part */
-    if (headers instanceof Headers)
-        headers.forEach((value, header) => xhr.setRequestHeader(header, value))
+    if (headers instanceof Headers) headers.forEach((value, header) => xhr.setRequestHeader(header, value))
     //handle Headers()
-    else
-        Object.entries(headers).forEach(([header, value]) =>
-            xhr.setRequestHeader(header, value)
-        ) //handle Object headers
+    else Object.entries(headers).forEach(([header, value]) => xhr.setRequestHeader(header, value)) //handle Object headers
 
     const response = new Promise<string | Blob>((resolve, reject) => {
         xhr.onload = () => {
             if (xhr.status >= 200 && xhr.status < 300) resolve(xhr.response)
             else {
                 const e: HttpError = new Error(
-                    `${xhr.status ? xhr.status : ""}${
-                        xhr.statusText ? ` - ${xhr.statusText}` : ""
-                    }`
+                    `${xhr.status ? xhr.status : ""}${xhr.statusText ? ` - ${xhr.statusText}` : ""}`
                 )
                 e.code = xhr.status
                 reject(e)
@@ -126,9 +120,7 @@ const httpAdapter = (
         }
     })
 
-    const sendBody = ["POST", "PUT", "CONNECT", "PATCH"].includes(sanitizedMethod)
-        ? body
-        : null
+    const sendBody = ["POST", "PUT", "CONNECT", "PATCH"].includes(sanitizedMethod) ? body : null
 
     xhr.send(sendBody)
 

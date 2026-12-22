@@ -29,7 +29,12 @@ interface FullScreenButtonProps {
     onclick?: () => void
 }
 
-const FullScreenButton: FunctionalComponent<FullScreenButtonProps> = ({ elementId, hideOnFullScreen, asButton, onclick }) => {
+const FullScreenButton: FunctionalComponent<FullScreenButtonProps> = ({
+    elementId,
+    hideOnFullScreen,
+    asButton,
+    onclick,
+}) => {
     const isFullScreenModeRef = useRef(false)
     const [isFullScreenMode, setIsFullScreenMode] = useState(isFullScreenModeRef.current)
 
@@ -54,7 +59,7 @@ const FullScreenButton: FunctionalComponent<FullScreenButtonProps> = ({ elementI
     //Handle fullscreen change event
     const handleFullscreenChange = () => {
         //we actuallyonly care about the event of exiting fullscreen because we control the entering one
-        console.log(`Fullscreen state changed to false for ${  elementId}`)
+        console.log(`Fullscreen state changed to false for ${elementId}`)
         if (!document.fullscreenElement) {
             exitFullscreen()
         }
@@ -68,22 +73,19 @@ const FullScreenButton: FunctionalComponent<FullScreenButtonProps> = ({ elementI
             element.requestFullscreen()
             setFullScreenMode(true)
             document.addEventListener("fullscreenchange", handleFullscreenChange)
-            console.log(`Fullscreen activated for ${  elementId}`)
+            console.log(`Fullscreen activated for ${elementId}`)
         } else {
-            console.log(`Element ${  elementId  } doesn't exist`)
+            console.log(`Element ${elementId} doesn't exist`)
         }
     }
 
     //Exit fullscreen mode
     function exitFullscreen() {
-        document.removeEventListener(
-            "fullscreenchange",
-            handleFullscreenChange
-        )
+        document.removeEventListener("fullscreenchange", handleFullscreenChange)
         eventBus.emit("updateState", { id: elementId, isFullScreen: false, from: "fullScreenButton" })
         if (document.fullscreenElement) document.exitFullscreen()
         setFullScreenMode(false)
-        console.log(`Fullscreen deactivated for ${  elementId}`)
+        console.log(`Fullscreen deactivated for ${elementId}`)
     }
 
     //Hide the button if fullscreen mode is active and hideOnFullScreen is true
@@ -92,13 +94,15 @@ const FullScreenButton: FunctionalComponent<FullScreenButtonProps> = ({ elementI
     }
 
     const commonProps = {
-        icon: isFullScreenMode ? <Minimize style={{ width: "0.8rem", height: "0.8rem" }} /> : <Maximize style={{ width: "0.8rem", height: "0.8rem" }} />,
+        icon: isFullScreenMode ? (
+            <Minimize style={{ width: "0.8rem", height: "0.8rem" }} />
+        ) : (
+            <Maximize style={{ width: "0.8rem", height: "0.8rem" }} />
+        ),
         m1: true,
     }
 
-    const conditionalProps = asButton
-        ? { id: "btn-screen" }
-        : { xs: true, class: "btn btn-screen", nomin: "yes" }
+    const conditionalProps = asButton ? { id: "btn-screen" } : { xs: true, class: "btn btn-screen", nomin: "yes" }
 
     //display the button according to the props
     return (

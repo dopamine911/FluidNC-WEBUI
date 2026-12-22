@@ -46,7 +46,7 @@ class EventBus {
         const listenerId = id !== null ? id : this.listenerId++
 
         // check if listener with this ID already exists
-        const existingListenerIndex = this.listeners[event].findIndex(listener => listener.id === listenerId)
+        const existingListenerIndex = this.listeners[event].findIndex((listener) => listener.id === listenerId)
         if (existingListenerIndex !== -1) {
             //console.warn(`Listener with ID ${listenerId} for event ${event} already exists. Replacing.`);
             // Replace existing listener
@@ -63,7 +63,7 @@ class EventBus {
     // Remove listener from memory
     off(event: string, id: string | number): void {
         if (!this.listeners[event]) return
-        this.listeners[event] = this.listeners[event].filter(listener => listener.id !== id)
+        this.listeners[event] = this.listeners[event].filter((listener) => listener.id !== id)
     }
 
     // Emitter
@@ -71,7 +71,7 @@ class EventBus {
         //console.log(`Emitting event: ${event}`, data);
         ////console.log(`Current listeners for ${event}:`, this.listeners[event]);
         if (!this.listeners[event]) return
-        this.listeners[event].forEach(listener => {
+        this.listeners[event].forEach((listener) => {
             ////console.log(`Calling listener with ID: ${listener.id}`);
             listener.callback(data)
         })
@@ -81,7 +81,7 @@ class EventBus {
     list(): void {
         //console.log("Active listeners:");
         for (const event in this.listeners) {
-            this.listeners[event].forEach(_listener => {
+            this.listeners[event].forEach((_listener) => {
                 //console.log(`Event: ${event}, ID: ${listener.id}`);
             })
         }

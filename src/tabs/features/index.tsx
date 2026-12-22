@@ -17,32 +17,16 @@
  License along with This code; if not, write to the Free Software
  Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 */
-import { Fragment,  TargetedMouseEvent, JSX } from "preact"
+import { Fragment, TargetedMouseEvent, JSX } from "preact"
 import { useEffect, useState, useRef } from "preact/hooks"
 import { ButtonImg, Loading, Progress } from "../../components/Controls"
 import { useHttpQueue, useTargetCommands } from "../../hooks"
 import { espHttpURL } from "../../components/Helpers"
 import { T } from "../../components/Translations"
-import { useWebSocketService } from "../../hooks/useWebSocketService";
-import {
-    useUiContext,
-    useModalsContext,
-    useToastsContext,
-    useSettingsContext,
-    useUiContextFn,
-} from "../../contexts"
-import {
-    RefreshCcw,
-    RotateCcw,
-    Save,
-    ExternalLink,
-    Flag,
-    Download,
-} from "preact-feather"
-import {
-    showConfirmationModal,
-    showProgressModal,
-} from "../../components/Modal"
+import { useWebSocketService } from "../../hooks/useWebSocketService"
+import { useUiContext, useModalsContext, useToastsContext, useSettingsContext, useUiContextFn } from "../../contexts"
+import { RefreshCcw, RotateCcw, Save, ExternalLink, Flag, Download } from "preact-feather"
+import { showConfirmationModal, showProgressModal } from "../../components/Modal"
 import { Field } from "../../components/Controls"
 import { formatStructure } from "./formatHelper"
 import { exportFeatures } from "./exportHelper"
@@ -53,32 +37,32 @@ import type {
     RawSettingItem,
     SettingFieldProps,
     FeaturesStructure,
-    ValidationFieldData
+    ValidationFieldData,
 } from "../../types/settings.types"
 
 // API Response interfaces
 interface ESP400Response {
-    cmd: number;
-    status: string;
-    data?: RawSettingItem[];
+    cmd: number
+    status: string
+    data?: RawSettingItem[]
 }
 
 interface ESP401Response {
-    cmd: number;
-    status: string;
-    data?: string;
+    cmd: number
+    status: string
+    data?: string
 }
 
 // Validation result interface
 interface ValidationResult {
-    message: JSX.Element | string | null;
-    valid: boolean;
-    modified: boolean;
+    message: JSX.Element | string | null
+    valid: boolean
+    modified: boolean
 }
 
 // Progress bar interface
 interface ProgressBarRef {
-    update?: (value: number) => void;
+    update?: (value: number) => void
 }
 
 const FeaturesTab = () => {
@@ -93,7 +77,7 @@ const FeaturesTab = () => {
     const progressBar: ProgressBarRef = {}
     const [features, setFeatures] = useState<FeaturesStructure>(featuresSettings.current)
     const inputFile = useRef<HTMLInputElement>(null)
-    const webSocketService = useWebSocketService();
+    const webSocketService = useWebSocketService()
 
     const getFeatures = () => {
         setIsLoading(true)
@@ -101,12 +85,7 @@ const FeaturesTab = () => {
             onSuccess: (result: string) => {
                 try {
                     const jsonResult: ESP400Response = JSON.parse(result)
-                    if (
-                        !jsonResult ||
-                        jsonResult.cmd != 400 ||
-                        jsonResult.status == "error" ||
-                        !jsonResult.data
-                    ) {
+                    if (!jsonResult || jsonResult.cmd != 400 || jsonResult.status == "error" || !jsonResult.data) {
                         toasts.addToast({
                             content: T("S194"),
                             type: "error",
@@ -129,7 +108,7 @@ const FeaturesTab = () => {
                 toasts.addToast({ content: error, type: "error" })
             },
         }
-        targetCommands("[ESP400]json=yes", undefined, { echo: false}, callbacks)
+        targetCommands("[ESP400]json=yes", undefined, { echo: false }, callbacks)
     }
 
     /**
@@ -173,18 +152,9 @@ const FeaturesTab = () => {
         const callbacks = {
             onSuccess: (result: string) => {
                 try {
-                    if (
-                        progressBar.update &&
-                        typeof progressBar.update === "function"
-                    )
-                        progressBar.update(index + 1)
+                    if (progressBar.update && typeof progressBar.update === "function") progressBar.update(index + 1)
                     const jsonResult: ESP401Response = JSON.parse(result)
-                    if (
-                        !jsonResult ||
-                        jsonResult.cmd != 401 ||
-                        jsonResult.status == "error" ||
-                        !jsonResult.data
-                    ) {
+                    if (!jsonResult || jsonResult.cmd != 401 || jsonResult.status == "error" || !jsonResult.data) {
                         if (jsonResult.cmd != 401)
                             toasts.addToast({
                                 content: T("S194"),
@@ -193,7 +163,7 @@ const FeaturesTab = () => {
                         else if (jsonResult.status == "error") {
                             let content = T("S195")
                             if (typeof jsonResult.data === "string") {
-                                content += `: ${  T(jsonResult.data)}`
+                                content += `: ${T(jsonResult.data)}`
                             }
                             toasts.addToast({
                                 content: content,
@@ -213,11 +183,7 @@ const FeaturesTab = () => {
                 }
             },
             onFail: (error: string) => {
-                if (
-                    progressBar.update &&
-                    typeof progressBar.update === "function"
-                )
-                    progressBar.update(index + 1)
+                if (progressBar.update && typeof progressBar.update === "function") progressBar.update(index + 1)
                 console.log(error)
                 toasts.addToast({ content: error, type: "error" })
                 if (index == total - 1) {
@@ -225,15 +191,11 @@ const FeaturesTab = () => {
                 }
             },
         }
-        let cmd =
-            `[ESP401]P=${ 
-            entry.id 
-            } T=${ 
-            entry.cast 
-            } V=${ 
-            entry.value.toString().replaceAll("\\", "\\\\").replaceAll(" ", "\\ ") 
-            } json=yes`
-       targetCommands(cmd, undefined, {id: "ESP401" }, callbacks)
+        let cmd = `[ESP401]P=${entry.id} T=${entry.cast} V=${entry.value
+            .toString()
+            .replaceAll("\\", "\\\\")
+            .replaceAll(" ", "\\ ")} json=yes`
+        targetCommands(cmd, undefined, { id: "ESP401" }, callbacks)
     }
 
     /**
@@ -285,10 +247,8 @@ const FeaturesTab = () => {
      */
     function checkSaveStatus(): boolean {
         let stringified = JSON.stringify(features)
-        let hasmodified =
-            stringified.indexOf('"hasmodified":true') == -1 ? false : true
-        let haserrors =
-            stringified.indexOf('"haserror":true') == -1 ? false : true
+        let hasmodified = stringified.indexOf('"hasmodified":true') == -1 ? false : true
+        let haserrors = stringified.indexOf('"haserror":true') == -1 ? false : true
         if (haserrors || !hasmodified) return false
         return true
     }
@@ -324,14 +284,11 @@ const FeaturesTab = () => {
             reader.onload = function (e) {
                 try {
                     const result = e.target?.result
-                    if (typeof result !== 'string') {
+                    if (typeof result !== "string") {
                         throw new Error("File result is not a string")
                     }
                     const importData = JSON.parse(result)
-                    const importResult: ImportResult = importFeatures(
-                        featuresSettings.current,
-                        importData
-                    )
+                    const importResult: ImportResult = importFeatures(featuresSettings.current, importData)
                     featuresSettings.current = importResult.features
                     if (importResult.hasErrors) {
                         toasts.addToast({ content: "S56", type: "error" })
@@ -395,10 +352,7 @@ const FeaturesTab = () => {
             if (fieldData.prec !== undefined) {
                 const valueNum = parseFloat(fieldData.value)
                 const precisionNum = parseInt(fieldData.prec)
-                if (
-                    valueNum !==
-                    parseFloat(valueNum.toFixed(precisionNum))
-                ) {
+                if (valueNum !== parseFloat(valueNum.toFixed(precisionNum))) {
                     validation.valid = false
                 }
             }
@@ -427,9 +381,7 @@ const FeaturesTab = () => {
             }
         } else if (fieldData.type === "select") {
             if (fieldData.options) {
-                const foundIndex = fieldData.options.findIndex(
-                    (element) => element.value === fieldData.value
-                )
+                const foundIndex = fieldData.options.findIndex((element) => element.value === fieldData.value)
                 if (foundIndex === -1) {
                     validation.valid = false
                 }
@@ -449,10 +401,7 @@ const FeaturesTab = () => {
         if (fieldData.value === fieldData.initial) {
             fieldData.hasmodified = false
         } else {
-            if (
-                fieldData.type === "number" &&
-                parseFloat(fieldData.value) === parseFloat(fieldData.initial)
-            ) {
+            if (fieldData.type === "number" && parseFloat(fieldData.value) === parseFloat(fieldData.initial)) {
                 fieldData.hasmodified = false
             } else {
                 fieldData.hasmodified = true
@@ -465,10 +414,7 @@ const FeaturesTab = () => {
     }
 
     useEffect(() => {
-        if (
-            featuresSettings.current &&
-            Object.keys(featuresSettings.current).length != 0
-        ) {
+        if (featuresSettings.current && Object.keys(featuresSettings.current).length != 0) {
             setFeatures(featuresSettings.current)
             setIsLoading(false)
         } else {
@@ -482,13 +428,7 @@ const FeaturesTab = () => {
     return (
         <div>
             <div id="features" style="max-height: calc(100dvh - 170px); overflow-y: scroll;">
-                <input
-                    ref={inputFile}
-                    type="file"
-                    class="d-none"
-                    accept=".json"
-                    onChange={fileSelected}
-                />
+                <input ref={inputFile} type="file" class="d-none" accept=".json" onChange={fileSelected} />
                 <h4 class="show-low title">{T("S36")}</h4>
                 <div class="m-2" />
                 {isLoading && <Loading large />}
@@ -502,122 +442,80 @@ const FeaturesTab = () => {
                                         const section = features[sectionId]
                                         return (
                                             <Fragment>
-                                                {Object.keys(section).map(
-                                                    (subsectionId) => {
-                                                        const subSection =
-                                                            section[subsectionId]
-                                                        return (
-                                                            <div class="panel panel-features">
-                                                                <div class="navbar">
-                                                                    <span class="navbar-section text-ellipsis">
-                                                                        <strong class="text-ellipsis">
-                                                                            {T(
-                                                                                subsectionId
-                                                                            )}
-                                                                        </strong>
-                                                                    </span>
-                                                                    <span class="navbar-section">
-                                                                        <span style="height: 100%;">
-                                                                            <span class="label label-primary align-top">
-                                                                                {T(
-                                                                                    sectionId
-                                                                                )}
-                                                                            </span>
+                                                {Object.keys(section).map((subsectionId) => {
+                                                    const subSection = section[subsectionId]
+                                                    return (
+                                                        <div class="panel panel-features">
+                                                            <div class="navbar">
+                                                                <span class="navbar-section text-ellipsis">
+                                                                    <strong class="text-ellipsis">
+                                                                        {T(subsectionId)}
+                                                                    </strong>
+                                                                </span>
+                                                                <span class="navbar-section">
+                                                                    <span style="height: 100%;">
+                                                                        <span class="label label-primary align-top">
+                                                                            {T(sectionId)}
                                                                         </span>
                                                                     </span>
-                                                                </div>
-
-                                                                <div class="panel-body panel-body-features">
-                                                                    {subSection.map(
-                                                                        (
-                                                                            fieldData
-                                                                        ) => {
-                                                                            const [
-                                                                                validation,
-                                                                                setvalidation,
-                                                                            ] =
-                                                                                useState<ValidationResult | null>()
-                                                                            const {
-                                                                                label,
-                                                                                options,
-                                                                                initial,
-                                                                                prec,
-                                                                                ...rest
-                                                                            } =
-                                                                                fieldData
-                                                                            const Options =
-                                                                                options
-                                                                                    ? options.reduce(
-                                                                                        (
-                                                                                            acc,
-                                                                                            curval
-                                                                                        ) => {
-                                                                                            return [
-                                                                                                ...acc,
-                                                                                                {
-                                                                                                    label: T(
-                                                                                                        curval.label
-                                                                                                    ),
-                                                                                                    value: curval.value,
-                                                                                                },
-                                                                                            ]
-                                                                                        },
-                                                                                        [] as { label: string; value: string }[]
-                                                                                    )
-                                                                                    : null
-
-                                                                            return (
-                                                                                <Field
-                                                                                    label={T(
-                                                                                        label
-                                                                                    )}
-                                                                                    options={
-                                                                                        Options
-                                                                                    }
-                                                                                    extra={
-                                                                                        useTargetContextFn.isStaId(
-                                                                                            subsectionId,
-                                                                                            label,
-                                                                                            fieldData
-                                                                                        )
-                                                                                            ? "scan"
-                                                                                            : null
-                                                                                    }
-                                                                                    initial={
-                                                                                        initial
-                                                                                    }
-                                                                                    prec={
-                                                                                        prec
-                                                                                    }
-                                                                                    {...rest}
-                                                                                    setValue={(
-                                                                                        val: string,
-                                                                                        update?: boolean
-                                                                                    ) => {
-                                                                                        if (
-                                                                                            !update
-                                                                                        )
-                                                                                            fieldData.value =
-                                                                                                val
-                                                                                        setvalidation(
-                                                                                            generateValidation(
-                                                                                                fieldData
-                                                                                            )
-                                                                                        )
-                                                                                    }}
-                                                                                    validation={
-                                                                                        validation
-                                                                                    }
-                                                                                />
-                                                                            )
-                                                                        }
-                                                                    )}
-                                                                    <div class="m-1" />
-                                                                </div>
+                                                                </span>
                                                             </div>
-                                                        )
-                                                    }
-                                                )}
+
+                                                            <div class="panel-body panel-body-features">
+                                                                {subSection.map((fieldData) => {
+                                                                    const [validation, setvalidation] =
+                                                                        useState<ValidationResult | null>()
+                                                                    const { label, options, initial, prec, ...rest } =
+                                                                        fieldData
+                                                                    const Options = options
+                                                                        ? options.reduce(
+                                                                              (acc, curval) => {
+                                                                                  return [
+                                                                                      ...acc,
+                                                                                      {
+                                                                                          label: T(curval.label),
+                                                                                          value: curval.value,
+                                                                                      },
+                                                                                  ]
+                                                                              },
+                                                                              [] as { label: string; value: string }[]
+                                                                          )
+                                                                        : null
+
+                                                                    return (
+                                                                        <Field
+                                                                            label={T(label)}
+                                                                            options={Options}
+                                                                            extra={
+                                                                                useTargetContextFn.isStaId(
+                                                                                    subsectionId,
+                                                                                    label,
+                                                                                    fieldData
+                                                                                )
+                                                                                    ? "scan"
+                                                                                    : null
+                                                                            }
+                                                                            initial={initial}
+                                                                            prec={prec}
+                                                                            {...rest}
+                                                                            setValue={(
+                                                                                val: string,
+                                                                                update?: boolean
+                                                                            ) => {
+                                                                                if (!update) fieldData.value = val
+                                                                                setvalidation(
+                                                                                    generateValidation(fieldData)
+                                                                                )
+                                                                            }}
+                                                                            validation={validation}
+                                                                        />
+                                                                    )
+                                                                })}
+                                                                <div class="m-1" />
+                                                            </div>
+                                                        </div>
+                                                    )
+                                                })}
                                             </Fragment>
                                         )
                                     })}
@@ -626,12 +524,9 @@ const FeaturesTab = () => {
                         </div>
                     </Fragment>
                 )}
-
-
             </div>
             <div>
                 <div style="margin-top: 10px; text-align: center">
-
                     {!isLoading && (
                         <ButtonImg
                             m2

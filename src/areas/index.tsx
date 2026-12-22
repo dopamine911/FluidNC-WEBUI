@@ -32,10 +32,7 @@ import {
     exportPreferencesSection,
     importPreferencesSection,
 } from "../tabs/interface"
-import {
-    useSettingsContext,
-    useSettingsContextFn,
-} from "../contexts/SettingsContext"
+import { useSettingsContext, useSettingsContextFn } from "../contexts/SettingsContext"
 import { useSettings, useHttpQueue, useTargetCommands } from "../hooks"
 import { useEffect } from "preact/hooks"
 import { Field, FieldGroup } from "../components/Controls"
@@ -55,10 +52,7 @@ const ViewContainer: FunctionalComponent = () => {
         dialogs.setShowKeepConnected(false)
         showKeepConnected()
     }
-    if (
-        connection.connectionState.connected &&
-        !connection.connectionState.updating
-    )
+    if (connection.connectionState.connected && !connection.connectionState.updating)
         return (
             <Fragment>
                 <Menu />
@@ -72,8 +66,7 @@ const ViewContainer: FunctionalComponent = () => {
 
 const ContentContainer: FunctionalComponent = () => {
     const { getConnectionSettings, getInterfaceSettings } = useSettings()
-    const { connectionSettings, interfaceSettings, featuresSettings } =
-        useSettingsContext()
+    const { connectionSettings, interfaceSettings, featuresSettings } = useSettingsContext()
     const { createNewRequest } = useHttpQueue()
     const { targetCommands } = useTargetCommands()
     const { toasts } = useToastsContext()
@@ -144,10 +137,10 @@ const ContentContainer: FunctionalComponent = () => {
                                     },
                                     eventMsg.data.id
                                 )
-                         },
+                        },
                     }
 
-                    if (eventMsg.data.url=="command" && !eventMsg.data.arg) {
+                    if (eventMsg.data.url == "command" && !eventMsg.data.arg) {
                         console.log("Command")
                         console.log(eventMsg.data)
                         targetCommands(eventMsg.data.args.cmd, undefined, undefined, queryCallbacks)
@@ -196,10 +189,7 @@ const ContentContainer: FunctionalComponent = () => {
                 }
                 case "upload": {
                     const formData = new FormData()
-                    const file = new File(
-                        [eventMsg.data.content],
-                        eventMsg.data.filename
-                    )
+                    const file = new File([eventMsg.data.content], eventMsg.data.filename)
                     const initiator = {
                         type: "upload",
                         id: eventMsg.data.id,
@@ -213,10 +203,7 @@ const ContentContainer: FunctionalComponent = () => {
                     }
                     //TODO add support for additional POST arguments if needed
                     formData.append("path", eventMsg.data.path)
-                    formData.append(
-                        `${eventMsg.data.filename  }S`,
-                        eventMsg.data.size
-                    )
+                    formData.append(`${eventMsg.data.filename}S`, eventMsg.data.size)
                     formData.append("myfiles", file, eventMsg.data.filename)
                     createNewRequest(
                         espHttpURL(eventMsg.data.url, eventMsg.data.args),
@@ -323,10 +310,7 @@ const ContentContainer: FunctionalComponent = () => {
                     const hasError = () => {
                         if (content.style == "fields") {
                             const stmp = JSON.stringify(content.fields)
-                            if (
-                                stmp.includes('haserror":true') ||
-                                stmp.includes("haserror':true")
-                            ) {
+                            if (stmp.includes('haserror":true') || stmp.includes("haserror':true")) {
                                 return true
                             }
                         }
@@ -337,10 +321,7 @@ const ContentContainer: FunctionalComponent = () => {
                         const settingsValues: any = {}
                         if (content.style == "fields") {
                             settingsValues.values = inputData
-                            settingsValues.export = exportPreferencesSection(
-                                settingsValues,
-                                false
-                            )
+                            settingsValues.export = exportPreferencesSection(settingsValues, false)
                         } else {
                             settingsValues.export = inputData
                         }
@@ -348,11 +329,7 @@ const ContentContainer: FunctionalComponent = () => {
                         return settingsValues.export
                     }
                     const cb1 = () => {
-                        if (
-                            (content.style == "fields" ||
-                                content.style == "input") &&
-                            content.validation == "bt1"
-                        ) {
+                        if ((content.style == "fields" || content.style == "input") && content.validation == "bt1") {
                             if (hasError()) {
                                 return
                             }
@@ -364,10 +341,7 @@ const ContentContainer: FunctionalComponent = () => {
                                 "modal",
                                 {
                                     response: content.response1,
-                                    inputData:
-                                        content.validation == "bt1"
-                                            ? exportResult()
-                                            : "",
+                                    inputData: content.validation == "bt1" ? exportResult() : "",
                                     initiator: eventMsg.data,
                                 },
                                 eventMsg.data.id
@@ -375,11 +349,7 @@ const ContentContainer: FunctionalComponent = () => {
                         }, 500)
                     }
                     const cb2 = () => {
-                        if (
-                            (content.style == "fields" ||
-                                content.style == "input") &&
-                            content.validation == "bt2"
-                        ) {
+                        if ((content.style == "fields" || content.style == "input") && content.validation == "bt2") {
                             if (hasError()) {
                                 return
                             }
@@ -392,12 +362,7 @@ const ContentContainer: FunctionalComponent = () => {
                                 {
                                     response: content.response2,
                                     inputData:
-                                        content.validation == "bt2"
-                                            ? exportPreferences(
-                                                  exportResult(),
-                                                  false
-                                              )
-                                            : "",
+                                        content.validation == "bt2" ? exportPreferences(exportResult(), false) : "",
                                     initiator: eventMsg.data,
                                 },
                                 eventMsg.data.id
@@ -406,14 +371,10 @@ const ContentContainer: FunctionalComponent = () => {
                     }
                     if (content.style == "fields") {
                         if (content.validation == "bt1") {
-                            validationBtn.id = content.bt1Id
-                                ? content.bt1Id
-                                : "bt1"
+                            validationBtn.id = content.bt1Id ? content.bt1Id : "bt1"
                         }
                         if (content.validation == "bt2") {
-                            validationBtn.id = content.bt2Id
-                                ? content.bt2Id
-                                : "bt2"
+                            validationBtn.id = content.bt2Id ? content.bt2Id : "bt2"
                         }
                     }
                     if (content.style == "input") {
@@ -423,25 +384,19 @@ const ContentContainer: FunctionalComponent = () => {
                     if (content.style == "fields") {
                         //merge format and fields
 
-                        const result = importPreferencesSection(
-                            content.fields,
-                            content.values
-                        )
+                        const result = importPreferencesSection(content.fields, content.values)
                         inputData = result.preferences
 
                         //This function is a replacement of the hook feature which is not available in this context
                         const checkValidation = (fieldData: any) => {
-                            const id_group = `group-${  fieldData.id}`
+                            const id_group = `group-${fieldData.id}`
                             if (typeof fieldData.initial == "undefined") {
                                 fieldData.initial = fieldData.value
                             }
                             const validation = generateValidation(fieldData)
                             const element = document.getElementById(id_group)
                             if (!element) return
-                            const divToRemove =
-                                element.getElementsByClassName(
-                                    "form-input-hint"
-                                )
+                            const divToRemove = element.getElementsByClassName("form-input-hint")
                             if (divToRemove.length > 0) {
                                 element.removeChild(divToRemove[0])
                             }
@@ -449,10 +404,7 @@ const ContentContainer: FunctionalComponent = () => {
                                 element.classList.add("has-modification")
                                 const newDiv = document.createElement("div")
                                 render(validation.message, newDiv)
-                                newDiv.classList.add(
-                                    "form-input-hint",
-                                    "text-center"
-                                )
+                                newDiv.classList.add("form-input-hint", "text-center")
                                 element.appendChild(newDiv)
                             } else {
                                 const groupElement = document.getElementById(id_group)
@@ -467,10 +419,7 @@ const ContentContainer: FunctionalComponent = () => {
                                 }
                                 const newDiv = document.createElement("div")
                                 newDiv.innerHTML = T(validation.message)
-                                newDiv.classList.add(
-                                    "form-input-hint",
-                                    "text-center"
-                                )
+                                newDiv.classList.add("form-input-hint", "text-center")
 
                                 element.appendChild(newDiv)
                             } else {
@@ -496,65 +445,36 @@ const ContentContainer: FunctionalComponent = () => {
                                 //console.log(fieldData)
                                 if (fieldData.type == "group") {
                                     return (
-                                        <FieldGroup
-                                            key={subsectionId}
-                                            id={fieldData.id}
-                                            label={T(fieldData.label)}
-                                        >
-                                            {Object.keys(fieldData.value).map(
-                                                (subData) => {
-                                                    const subFieldData =
-                                                        fieldData.value[subData]
-                                                    const {
-                                                        label,
-                                                        initial,
-                                                        type,
-                                                        ...rest
-                                                    } = subFieldData
-                                                    return (
-                                                        <Field key={subData}
-                                                            label={T(
-                                                                subFieldData.label
-                                                            )}
-                                                            value={
-                                                                subFieldData.value
+                                        <FieldGroup key={subsectionId} id={fieldData.id} label={T(fieldData.label)}>
+                                            {Object.keys(fieldData.value).map((subData) => {
+                                                const subFieldData = fieldData.value[subData]
+                                                const { label, initial, type, ...rest } = subFieldData
+                                                return (
+                                                    <Field
+                                                        key={subData}
+                                                        label={T(subFieldData.label)}
+                                                        value={subFieldData.value}
+                                                        type={subFieldData.type}
+                                                        setValue={(val: any, update = false) => {
+                                                            if (!update) {
+                                                                subFieldData.value = val
                                                             }
-                                                            type={
-                                                                subFieldData.type
-                                                            }
-                                                            setValue={(
-                                                                val: any,
-                                                                update = false
-                                                            ) => {
-                                                                if (!update) {
-                                                                    subFieldData.value =
-                                                                        val
-                                                                }
-                                                                checkValidation(
-                                                                    subFieldData
-                                                                )
-                                                            }}
-                                                            {...rest}
-                                                        />
-                                                    )
-                                                }
-                                            )}
+                                                            checkValidation(subFieldData)
+                                                        }}
+                                                        {...rest}
+                                                    />
+                                                )
+                                            })}
                                         </FieldGroup>
                                     )
                                 } else {
-                                    const { label, initial, type, ...rest } =
-                                        fieldData
+                                    const { label, initial, type, ...rest } = fieldData
                                     return (
                                         <Field
                                             key={subsectionId}
                                             label={T(label)}
                                             type={type}
-                                            inline={
-                                                type == "boolean" ||
-                                                type == "icon"
-                                                    ? true
-                                                    : false
-                                            }
+                                            inline={type == "boolean" || type == "icon" ? true : false}
                                             {...rest}
                                             setValue={(val: any, update = false) => {
                                                 if (!update) {
@@ -574,39 +494,34 @@ const ContentContainer: FunctionalComponent = () => {
                     }
                     let modal_content = modalContent.content
                     if (content.style != "fields") {
-                        modal_content = (<div dangerouslySetInnerHTML={{ __html: modalContent.content }}></div>)
+                        modal_content = <div dangerouslySetInnerHTML={{ __html: modalContent.content }}></div>
                     }
                     showModal({
                         modals,
                         title: T(content.title),
                         button2: content.bt2Txt
-                             ? {
+                            ? {
                                   cb: cb2,
                                   text: T(content.bt2Txt),
                                   id: "bt2",
-                                  noclose:
-                                      content.validation == "bt2"
-                                          ? true
-                                          : false,
+                                  noclose: content.validation == "bt2" ? true : false,
                               }
                             : undefined,
                         button1: content.bt1Txt
-                             ? {
+                            ? {
                                   cb: cb1,
                                   text: T(content.bt1Txt),
                                   id: "bt1",
-                                  noclose:
-                                      content.validation == "bt1"
-                                          ? true
-                                          : false,
+                                  noclose: content.validation == "bt1" ? true : false,
                               }
                             : undefined,
-                        icon:
-                        content.icon ? iconsFeather[content.icon as keyof typeof iconsFeather] : content.style == "question" ? (
-                                <HelpCircle />
-                            ) : (
-                                <Layout />
-                            ),
+                        icon: content.icon ? (
+                            iconsFeather[content.icon as keyof typeof iconsFeather]
+                        ) : content.style == "question" ? (
+                            <HelpCircle />
+                        ) : (
+                            <Layout />
+                        ),
                         id: content.id,
                         content: (
                             <Fragment>
@@ -629,10 +544,8 @@ const ContentContainer: FunctionalComponent = () => {
                 }
                 case "sound":
                     if (eventMsg.data.content == "beep") useUiContextFn.beep()
-                    if (eventMsg.data.content == "error")
-                        useUiContextFn.beepError()
-                    if (eventMsg.data.content == "seq")
-                        useUiContextFn.beepSeq(eventMsg.data.seq)
+                    if (eventMsg.data.content == "error") useUiContextFn.beepError()
+                    if (eventMsg.data.content == "seq") useUiContextFn.beepSeq(eventMsg.data.seq)
                     break
                 case "translate":
                     if (eventMsg.data.all) {
@@ -675,7 +588,7 @@ const ContentContainer: FunctionalComponent = () => {
                     dispatchToExtensions(
                         "icon",
                         {
-                            response: iconSvgString.replaceAll("\"", "'"),
+                            response: iconSvgString.replaceAll('"', "'"),
                             initiator: eventMsg.data,
                         },
                         eventMsg.data.id
@@ -699,20 +612,18 @@ const ContentContainer: FunctionalComponent = () => {
                     interfaceSettings.current.extensions[section] = data
 
                     //now do a copy of interfaceSettings
-                    const interfaceSettingsData = JSON.parse(
-                        JSON.stringify(interfaceSettings.current)
-                    )
+                    const interfaceSettingsData = JSON.parse(JSON.stringify(interfaceSettings.current))
 
                     //now update the settings section with export version
 
-                    interfaceSettingsData.settings = exportPreferencesSection(interfaceSettingsData.settings, false, true)
+                    interfaceSettingsData.settings = exportPreferencesSection(
+                        interfaceSettingsData.settings,
+                        false,
+                        true
+                    )
 
                     //now stringify and save
-                    const preferencestosave = JSON.stringify(
-                        interfaceSettingsData,
-                        null,
-                        " "
-                    )
+                    const preferencestosave = JSON.stringify(interfaceSettingsData, null, " ")
                     const saveCallbacks = {
                         onSuccess: (_result: string) => {
                             dispatchToExtensions(
@@ -754,25 +665,13 @@ const ContentContainer: FunctionalComponent = () => {
                         type: "application/json",
                     })
                     //Create a file
-                    const preferencesFileName =
-                        `${useSettingsContextFn.getValue("HostUploadPath") 
-                        }preferences.json`
+                    const preferencesFileName = `${useSettingsContextFn.getValue("HostUploadPath")}preferences.json`
                     const formDataExtensions = new FormData()
                     const file_to_save = new File([blob], preferencesFileName)
-                    formDataExtensions.append(
-                        "path",
-                        useSettingsContextFn.getValue("HostUploadPath")
-                    )
+                    formDataExtensions.append("path", useSettingsContextFn.getValue("HostUploadPath"))
                     formDataExtensions.append("creatPath", "true")
-                    formDataExtensions.append(
-                        `${preferencesFileName  }S`,
-                        preferencestosave.length.toString()
-                    )
-                    formDataExtensions.append(
-                        "myfiles",
-                        file_to_save,
-                        preferencesFileName
-                    )
+                    formDataExtensions.append(`${preferencesFileName}S`, preferencestosave.length.toString())
+                    formDataExtensions.append("myfiles", file_to_save, preferencesFileName)
                     //Send the file
                     createNewRequest(
                         espHttpURL(useSettingsContextFn.getValue("HostTarget")),
@@ -790,37 +689,22 @@ const ContentContainer: FunctionalComponent = () => {
                     let response: any = {}
                     switch (eventMsg.data.id) {
                         case "connection":
-                            response = JSON.parse(
-                                JSON.stringify(connectionSettings.current)
-                            )
+                            response = JSON.parse(JSON.stringify(connectionSettings.current))
                             break
                         case "settings":
-                            response = JSON.parse(
-                                JSON.stringify(machineSettings)
-                            )
+                            response = JSON.parse(JSON.stringify(machineSettings))
                             break
                         case "interface":
-                            response = JSON.parse(
-                                JSON.stringify(interfaceSettings.current)
-                            )
+                            response = JSON.parse(JSON.stringify(interfaceSettings.current))
                             break
                         case "features":
-                            response = JSON.parse(
-                                JSON.stringify(featuresSettings.current)
-                            )
+                            response = JSON.parse(JSON.stringify(featuresSettings.current))
                             break
                         case "extensions":
                             if (interfaceSettings.current.extensions) {
-                                if (
-                                    interfaceSettings.current.extensions[
-                                        eventMsg.data.name
-                                    ]
-                                ) {
+                                if (interfaceSettings.current.extensions[eventMsg.data.name]) {
                                     response = JSON.parse(
-                                        JSON.stringify(
-                                            interfaceSettings.current
-                                                .extensions[eventMsg.data.name]
-                                        )
+                                        JSON.stringify(interfaceSettings.current.extensions[eventMsg.data.name])
                                     )
                                 } else {
                                     response = "{}"

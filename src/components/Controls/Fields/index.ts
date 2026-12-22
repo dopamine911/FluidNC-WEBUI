@@ -29,15 +29,4 @@ import LabelCtrl from "./Label"
 import Slider from "./Slider"
 import Mask from "./Mask"
 
-export {
-    Boolean,
-    FormGroup,
-    Input,
-    Select,
-    PickUp,
-    ItemsList,
-    IconSelect,
-    LabelCtrl,
-    Slider,
-    Mask,
-}
+export { Boolean, FormGroup, Input, Select, PickUp, ItemsList, IconSelect, LabelCtrl, Slider, Mask }

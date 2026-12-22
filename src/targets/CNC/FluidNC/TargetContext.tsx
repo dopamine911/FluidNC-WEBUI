@@ -18,10 +18,7 @@
 */
 import { createContext, VNode } from "preact"
 import { useRef, useContext, useState, useMemo } from "preact/hooks"
-import {
-    dispatchToExtensions,
-    beautifyJSONString,
-} from "../../../components/Helpers"
+import { dispatchToExtensions, beautifyJSONString } from "../../../components/Helpers"
 import { useDatasContext, useSettingsContextFn } from "../../../contexts"
 import { processor } from "./processor"
 import { isVerboseOnly } from "./stream"
@@ -65,7 +62,6 @@ useTargetContextFn.isStaId = (subsectionId: string, label: string, _fieldData: a
     if (subsectionId == "sta" && label == "SSID") return true
     return false
 }
-
 
 interface TargetContextProviderProps {
     children: VNode | VNode[]
@@ -126,10 +122,7 @@ const TargetContextProvider = ({ children }: TargetContextProviderProps) => {
                 const response = getStatus(data)
                 //For Pn we need to keep the last value to keep trace the pin is detected or not,
                 //so we can display the pin icon when disabled even no data is received
-                if (
-                    Object.keys(lastPins).length > 0 ||
-                    Object.keys(response.pn).length > 0
-                ) {
+                if (Object.keys(lastPins).length > 0 || Object.keys(response.pn).length > 0) {
                     Object.keys(response.pn).forEach((key) => {
                         lastPins[key] = response.pn[key]
                     })
@@ -142,50 +135,26 @@ const TargetContextProvider = ({ children }: TargetContextProviderProps) => {
                 setPinStates(lastPins)
                 if (response.positions) {
                     setPositions(response.positions)
-                    const names = [
-                        "x",
-                        "y",
-                        "z",
-                        "a",
-                        "b",
-                        "c",
-                        "wx",
-                        "wy",
-                        "wz",
-                        "wa",
-                        "wb",
-                        "wc",
-                    ]
+                    const names = ["x", "y", "z", "a", "b", "c", "wx", "wy", "wz", "wa", "wb", "wc"]
                     names.forEach((element) => {
-                        let name = `#pos_${  element  }#`
+                        let name = `#pos_${element}#`
                         variablesList.addCommand({
                             name: name,
-                            value: parseFloat(
-                                response.positions[element]
-                                    ? response.positions[element]
-                                    : 0
-                            ),
+                            value: parseFloat(response.positions[element] ? response.positions[element] : 0),
                         })
                     })
                 }
                 if (response.status) {
                     setStatus(response.status)
                     if ((lastStatus as any).current !== response.status) {
-                        (lastStatus as any).current = response.status
-                        if (
-                            !(
-                                response.status.state == "Alarm" ||
-                                response.status.state == "Idle" ||
-                                response.status.state == "Sleep"
-                            )
-                        )
+                        ;(lastStatus as any).current = response.status
+                        if (!(
+                            response.status.state == "Alarm" ||
+                            response.status.state == "Idle" ||
+                            response.status.state == "Sleep"
+                        ))
                             setMessage("")
-                        if (
-                            !(
-                                response.status.state == "Alarm" ||
-                                response.status.state == "Error"
-                            )
-                        ) {
+                        if (!(response.status.state == "Alarm" || response.status.state == "Error")) {
                             setAlarmCode(0)
                             setErrorCode(0)
                         }
@@ -235,7 +204,7 @@ const TargetContextProvider = ({ children }: TargetContextProviderProps) => {
             //prefiltering
             if (data[0] === "[") {
                 if (isStates(data)) {
-                    (lastStates as any).current = getStates(data)
+                    ;(lastStates as any).current = getStates(data)
                     setStates((lastStates as any).current)
                 }
 
@@ -246,32 +215,29 @@ const TargetContextProvider = ({ children }: TargetContextProviderProps) => {
                 if (isGcodeParameter(data)) {
                     const response = getGcodeParameter(data)
                     if (response) {
-                        (gcodeParametersRef.current as any)[response.code] = {
+                        ;(gcodeParametersRef.current as any)[response.code] = {
                             data: [...response.data],
                         }
                         if (typeof response.success !== "undefined") {
-                            (gcodeParametersRef.current as any)[response.code].success =
-                                response.success
+                            ;(gcodeParametersRef.current as any)[response.code].success = response.success
                         }
                         if ((gcodeParametersRef.current as any).PRB) {
                             //the PRB is x y z even
                             //TODO:
                             //should use the xyzabc or xyzabcuv or xyzuvw instead
                             const defaultletters = "xyzabc"
-                            const definedletters =
-                                useSettingsContextFn.getValue("Axisletters")
-                            const letterslist = definedletters && typeof definedletters === 'string'
-                                ? definedletters.toLowerCase().split("")
-                                : defaultletters.split("");
-                            (gcodeParametersRef.current as any).PRB.data.forEach(
-                                (value: string, index: number) => {
-                                    let name = `#prb_${ letterslist[index] }#`
-                                    variablesList.addCommand({
-                                        name: name,
-                                        value: parseFloat(value),
-                                    })
-                                }
-                            )
+                            const definedletters = useSettingsContextFn.getValue("Axisletters")
+                            const letterslist =
+                                definedletters && typeof definedletters === "string"
+                                    ? definedletters.toLowerCase().split("")
+                                    : defaultletters.split("")
+                            ;(gcodeParametersRef.current as any).PRB.data.forEach((value: string, index: number) => {
+                                let name = `#prb_${letterslist[index]}#`
+                                variablesList.addCommand({
+                                    name: name,
+                                    value: parseFloat(value),
+                                })
+                            })
                         }
                         setGcodeParameters(gcodeParametersRef.current)
                     }
@@ -309,16 +275,11 @@ const TargetContextProvider = ({ children }: TargetContextProviderProps) => {
                 data.split("").forEach((element) => {
                     if (element == "\n" || element == "\r") {
                         if ((dataBuffer.current as any)[type].length > 0) {
-                            const isverboseOnly = isVerboseOnly(
-                                type,
-                                (dataBuffer.current as any)[type]
-                            )
+                            const isverboseOnly = isVerboseOnly(type, (dataBuffer.current as any)[type])
                             dispatchInternally(type, (dataBuffer.current as any)[type])
                             //format the output if needed
                             if ((dataBuffer.current as any)[type].startsWith("{")) {
-                                const newbuffer = beautifyJSONString(
-                                    (dataBuffer.current as any)[type]
-                                )
+                                const newbuffer = beautifyJSONString((dataBuffer.current as any)[type])
                                 if (newbuffer == "error")
                                     terminal.add({
                                         type,
@@ -341,10 +302,10 @@ const TargetContextProvider = ({ children }: TargetContextProviderProps) => {
                                 })
                             }
 
-                            (dataBuffer.current as any)[type] = ""
+                            ;(dataBuffer.current as any)[type] = ""
                         }
                     } else {
-                        (dataBuffer.current as any)[type] += element
+                        ;(dataBuffer.current as any)[type] += element
                     }
                 })
             } else if (type == "response") {
@@ -419,16 +380,11 @@ const TargetContextProvider = ({ children }: TargetContextProviderProps) => {
             overrides,
             gcodeParameters,
             grblVersion,
-            grblSettings
-            
+            grblSettings,
         ]
     )
 
-    return (
-        <TargetContext.Provider value={store}>
-            {children}
-        </TargetContext.Provider>
-    )
+    return <TargetContext.Provider value={store}>{children}</TargetContext.Provider>
 }
 
 export { TargetContextProvider, useTargetContext, useTargetContextFn }

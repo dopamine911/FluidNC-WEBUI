@@ -17,12 +17,7 @@
  Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 */
 import { h } from "preact"
-import {
-    espHttpURL,
-    uiBase,
-    uiURL,
-    isLimitedEnvironment,
-} from "../components/Helpers"
+import { espHttpURL, uiBase, uiURL, isLimitedEnvironment } from "../components/Helpers"
 import { useHttpQueue, useTargetCommands } from "../hooks/"
 import {
     useUiContext,
@@ -30,22 +25,11 @@ import {
     useSettingsContextFn,
     useSettingsContext,
     useToastsContext,
-    useModalsContext
+    useModalsContext,
 } from "../contexts"
-import {
-    baseLangRessource,
-    setCurrentLanguage,
-    T,
-} from "../components/Translations"
-import {
-    defaultPreferences,
-    useTargetContextFn,
-    variablesList,
-} from "../targets"
-import {
-    importPreferencesSection,
-    formatPreferences,
-} from "../tabs/interface/importHelper"
+import { baseLangRessource, setCurrentLanguage, T } from "../components/Translations"
+import { defaultPreferences, useTargetContextFn, variablesList } from "../targets"
+import { importPreferencesSection, formatPreferences } from "../tabs/interface/importHelper"
 import { Frown, Info } from "preact-feather"
 import { showModal } from "../components/Modal"
 
@@ -65,58 +49,39 @@ const useSettings = (): UseSettingsReturn => {
     const { toasts } = useToastsContext()
     const { modals } = useModalsContext()
     const { processData } = useTargetContextFn
-    const { interfaceSettings, connectionSettings, activity } =
-        useSettingsContext()
+    const { interfaceSettings, connectionSettings, activity } = useSettingsContext()
     const { defaultRoute, setActiveRoute } = useRouterContext()
 
     const sendCommand = (cmd: string, id: string) => {
         const callbacks = {
             onSuccess: (result: string) => {
-                if ( cmd.startsWith("[ESP") && !result.startsWith("ESP3D says:") ) {
+                if (cmd.startsWith("[ESP") && !result.startsWith("ESP3D says:")) {
                     processData("response", result, result.startsWith("{"))
                 }
             },
             onFail: failToast,
         }
 
-        targetCommands(cmd, undefined, { id: id, max: 1, }, callbacks)
+        targetCommands(cmd, undefined, { id: id, max: 1 }, callbacks)
     }
 
     const initPolling = () => {
         //polling commands
-        if (
-            uisettings.getValue(
-                "enablepolling",
-                interfaceSettings.current.settings
-            )
-        ) {
-            const pollingList = uisettings.getValue(
-                "pollingcmds",
-                interfaceSettings.current.settings
-            )
+        if (uisettings.getValue("enablepolling", interfaceSettings.current.settings)) {
+            const pollingList = uisettings.getValue("pollingcmds", interfaceSettings.current.settings)
             if (Array.isArray(pollingList)) {
                 pollingList.forEach((cmdEntry: any) => {
                     const cmds = cmdEntry.value
                         .find((item: any) => item.name == "cmds")
                         .value.trim()
                         .split(";")
-                    const refreshtime = parseInt(
-                        cmdEntry.value.find(
-                            (item: any) => item.name == "refreshtime"
-                        ).value
-                    )
+                    const refreshtime = parseInt(cmdEntry.value.find((item: any) => item.name == "refreshtime").value)
                     //Send commands at start
                     if (cmds.length > 0) {
                         cmds.forEach((cmd: string, index: number) => {
                             if (cmd.trim().length > 0) {
-                                if (
-                                    typeof variablesList.formatCommand !==
-                                    "undefined"
-                                ) {
-                                    sendCommand(
-                                        variablesList.formatCommand(cmd),
-                                        `${cmdEntry.id}-${index}`
-                                    )
+                                if (typeof variablesList.formatCommand !== "undefined") {
+                                    sendCommand(variablesList.formatCommand(cmd), `${cmdEntry.id}-${index}`)
                                 } else {
                                     sendCommand(cmd, `${cmdEntry.id}-${index}`)
                                 }
@@ -125,29 +90,17 @@ const useSettings = (): UseSettingsReturn => {
 
                         if (refreshtime != 0) {
                             if (cmds.length > 0) {
-                                activity.startPolling(
-                                    cmdEntry.id,
-                                    refreshtime,
-                                    () => {
-                                        cmds.forEach((cmd: string, index: number) => {
-                                            if (cmd.trim().length > 0) {
-                                                if (
-                                                    typeof variablesList.formatCommand !==
-                                                    "undefined"
-                                                ) {
-                                                    sendCommand(
-                                                        variablesList.formatCommand(
-                                                            cmd
-                                                        ),
-                                                        `${cmdEntry.id}-${index}`
-                                                    )
-                                                } else {
-                                                    sendCommand(cmd, `${cmdEntry.id}-${index}`)
-                                                }
+                                activity.startPolling(cmdEntry.id, refreshtime, () => {
+                                    cmds.forEach((cmd: string, index: number) => {
+                                        if (cmd.trim().length > 0) {
+                                            if (typeof variablesList.formatCommand !== "undefined") {
+                                                sendCommand(variablesList.formatCommand(cmd), `${cmdEntry.id}-${index}`)
+                                            } else {
+                                                sendCommand(cmd, `${cmdEntry.id}-${index}`)
                                             }
-                                        })
-                                    }
-                                )
+                                        }
+                                    })
+                                })
                             }
                         }
                     }
@@ -160,13 +113,9 @@ const useSettings = (): UseSettingsReturn => {
         const callbacks = {
             onSuccess: (result: string) => {
                 const jsonResult = JSON.parse(result)
-                if (
-                    jsonResult.cmd != 800 ||
-                    jsonResult.status == "error" ||
-                    !jsonResult.data
-                ) {
+                if (jsonResult.cmd != 800 || jsonResult.status == "error" || !jsonResult.data) {
                     toasts.addToast({ content: T("S194"), type: "error" })
-                     connection.setConnectionState({
+                    connection.setConnectionState({
                         connected: false,
                         page: "error",
                         extraMsg: T("S194"),
@@ -174,82 +123,62 @@ const useSettings = (): UseSettingsReturn => {
                     return
                 }
                 connectionSettings.current = jsonResult.data
-                if (
-                    typeof connectionSettings.current.Screen == "undefined"
-                ) {
+                if (typeof connectionSettings.current.Screen == "undefined") {
                     connectionSettings.current.Screen = "none"
                 }
                 processData("core", "ESP800", true)
                 //console.log(connectionSettings.current)
                 document.title = connectionSettings.current.HostName || "ESP3D"
-                if (
-                    !connectionSettings.current.HostPath ||
-                    !connectionSettings.current.HostPath.length
-                ) {
+                if (!connectionSettings.current.HostPath || !connectionSettings.current.HostPath.length) {
                     connectionSettings.current.HostPath = "/"
                 }
-                 if (!connectionSettings.current.HostPath.endsWith("/")) {
-                    connectionSettings.current.HostPath =
-                        connectionSettings.current.HostPath.concat("/")
+                if (!connectionSettings.current.HostPath.endsWith("/")) {
+                    connectionSettings.current.HostPath = connectionSettings.current.HostPath.concat("/")
                 }
                 if (connectionSettings.current.FlashFileSystem == "none") {
                     // no flash filesystem so host path is on SD card
                     connectionSettings.current.HostTarget = "sdfiles"
-                    connectionSettings.current.HostUploadPath =
-                        connectionSettings.current.HostPath
-                    connectionSettings.current.HostDownloadPath =
-                        connectionSettings.current.HostPath
+                    connectionSettings.current.HostUploadPath = connectionSettings.current.HostPath
+                    connectionSettings.current.HostDownloadPath = connectionSettings.current.HostPath
                 } else {
                     //Flashs is supported but stil can use sd card to host files
                     if (
-                        connectionSettings.current.HostPath.startsWith(
-                            "/sd/"
-                        ) &&
+                        connectionSettings.current.HostPath.startsWith("/sd/") &&
                         connectionSettings.current.SDConnection != "none"
                     ) {
                         connectionSettings.current.HostTarget = "sdfiles"
-                        connectionSettings.current.HostUploadPath =
-                            connectionSettings.current.HostPath.substring(3)
-                        connectionSettings.current.HostDownloadPath =
-                            connectionSettings.current.HostPath
+                        connectionSettings.current.HostUploadPath = connectionSettings.current.HostPath.substring(3)
+                        connectionSettings.current.HostDownloadPath = connectionSettings.current.HostPath
                     } else {
                         //Flash filesystem is supported and host files are on flash filesystem
                         connectionSettings.current.HostTarget = "files"
-                        connectionSettings.current.HostUploadPath =
-                            connectionSettings.current.HostPath
-                        connectionSettings.current.HostDownloadPath =
-                            connectionSettings.current.HostPath
+                        connectionSettings.current.HostUploadPath = connectionSettings.current.HostPath
+                        connectionSettings.current.HostDownloadPath = connectionSettings.current.HostPath
                     }
                 }
-                 if (
+                if (
                     (connectionSettings.current.WiFiMode &&
-                        isLimitedEnvironment(
-                            connectionSettings.current.WiFiMode
-                        )) ||
-                    (connectionSettings.current.RadioMode &&
-                        isLimitedEnvironment(
-                            connectionSettings.current.RadioMode
-                        ))
+                        isLimitedEnvironment(connectionSettings.current.WiFiMode)) ||
+                    (connectionSettings.current.RadioMode && isLimitedEnvironment(connectionSettings.current.RadioMode))
                 ) {
                     // change here to account for FluidNC having to have the 2nd WebSocket port
-                    const url =
-                        `http://${ 
-                        connectionSettings.current.WebSocketIP 
-                        }${connectionSettings.current.WebSocketPort != "82"
+                    const url = `http://${connectionSettings.current.WebSocketIP}${
+                        connectionSettings.current.WebSocketPort != "82"
                             ? `:${parseInt(connectionSettings.current.WebSocketPort) - 2}`
-                            : ""}`
+                            : ""
+                    }`
                     const translatedParts = T("S124").split("%s")
-                    const linkElement = h('a', { href: url, target: '_blank' }, url)
+                    const linkElement = h("a", { href: url, target: "_blank" }, url)
                     showModal({
                         modals,
                         title: T("S123"),
                         icon: h(Info, {}),
                         id: "notification",
-                        content: h('div', {}, translatedParts[0], ' ', linkElement, ' ', translatedParts[1]),
+                        content: h("div", {}, translatedParts[0], " ", linkElement, " ", translatedParts[1]),
                         hideclose: false,
                     })
-                 }
-                 if (jsonResult.FWTarget == 0) {
+                }
+                if (jsonResult.FWTarget == 0) {
                     setActiveRoute("/settings")
                     defaultRoute.current = "/settings"
                 } else {
@@ -269,12 +198,7 @@ const useSettings = (): UseSettingsReturn => {
                 }
             },
         }
-        targetCommands(
-            `[ESP800]json=yes`,
-            undefined,
-            { id: "connection", echo: false },
-            callbacks
-        )
+        targetCommands(`[ESP800]json=yes`, undefined, { id: "connection", echo: false }, callbacks)
     }
 
     const getInterfaceSettings = (setLoading?: (loading: boolean) => void, next?: () => void) => {
@@ -305,10 +229,7 @@ const useSettings = (): UseSettingsReturn => {
             if (themepack != "default") {
                 //console.log("Loading theme: " + themepack)
                 createNewRequest(
-                    espHttpURL(
-                        useSettingsContextFn.getValue("HostDownloadPath") +
-                            themepack
-                    ),
+                    espHttpURL(useSettingsContextFn.getValue("HostDownloadPath") + themepack),
                     { method: "GET" },
                     {
                         onSuccess: (result: string) => {
@@ -330,7 +251,7 @@ const useSettings = (): UseSettingsReturn => {
                             finalizeDisplay()
                             console.log("error")
                             toasts.addToast({
-                                content: `${error  } ${  themepack}`,
+                                content: `${error} ${themepack}`,
                                 type: "error",
                             })
                         },
@@ -347,118 +268,94 @@ const useSettings = (): UseSettingsReturn => {
             }
         }
         const preferencesCallbacks = {
-                onSuccess: (result: string) => {
-                    const jsonResult = JSON.parse(result)
+            onSuccess: (result: string) => {
+                const jsonResult = JSON.parse(result)
 
-                    //console.log("preferences.json")
-                    //console.log(jsonResult)
-                    const importResult = importPreferencesSection(
-                        defaultPreferences.settings,
-                        jsonResult.settings
-                    )
-                    //console.log("Format preferences.settings")
-                    formatPreferences(importResult.preferences)
-                    //console.log(importResult.preferences)
-                    uisettings.set(
-                        JSON.parse(JSON.stringify(importResult.preferences))
-                    )
-                    if (importResult.hasErrors) {
-                        // toasts.addToast({
-                        //     content: h('span', { class: 'feather-icon-container' },
-                        //         h(Frown, {}),
-                        //         h('span', { class: 'm-1' }, 'preferences.json')
-                        //     ),
-                        //     type: "error",
-                        // })
-                        console.log("error")
-                    }
-                    interfaceSettings.current.settings = importResult.preferences
-                    if (jsonResult.custom) {
-                        interfaceSettings.current.custom = jsonResult.custom
-                    }
-                    if (jsonResult.extensions) {
-                        interfaceSettings.current.extensions = jsonResult.extensions
-                    }
-                    //console.log("interfaceSettings.current")
-                    //console.log(interfaceSettings.current)
+                //console.log("preferences.json")
+                //console.log(jsonResult)
+                const importResult = importPreferencesSection(defaultPreferences.settings, jsonResult.settings)
+                //console.log("Format preferences.settings")
+                formatPreferences(importResult.preferences)
+                //console.log(importResult.preferences)
+                uisettings.set(JSON.parse(JSON.stringify(importResult.preferences)))
+                if (importResult.hasErrors) {
+                    // toasts.addToast({
+                    //     content: h('span', { class: 'feather-icon-container' },
+                    //         h(Frown, {}),
+                    //         h('span', { class: 'm-1' }, 'preferences.json')
+                    //     ),
+                    //     type: "error",
+                    // })
+                    console.log("error")
+                }
+                interfaceSettings.current.settings = importResult.preferences
+                if (jsonResult.custom) {
+                    interfaceSettings.current.custom = jsonResult.custom
+                }
+                if (jsonResult.extensions) {
+                    interfaceSettings.current.extensions = jsonResult.extensions
+                }
+                //console.log("interfaceSettings.current")
+                //console.log(interfaceSettings.current)
 
-                    //Mobile view
-                    const appElement = document.getElementById("app")
-                    if (uisettings.getValue("mobileview", importResult.preferences)) {
-                        if (appElement) appElement.classList.add("mobile-view")
-                    } else {
-                        if (appElement) appElement.classList.remove("mobile-view")
-                    }
-                    //language
-                    const languagepack = uisettings.getValue(
-                        "language",
-                        importResult.preferences
-                    )
-                    const themepack = uisettings.getValue(
-                        "theme",
-                        importResult.preferences
-                    )
-                    //set default first
-                    setCurrentLanguage(baseLangRessource)
-                    if (
-                        !(
-                            languagepack == "default" ||
-                            languagepack == undefined
-                        )
-                    ) {
-                        if (setLoading) {
-                            setLoading(false)
-                        }
-                        createNewRequest(
-                            espHttpURL(
-                                useSettingsContextFn.getValue(
-                                    "HostDownloadPath"
-                                ) + languagepack
-                            ),
-                            { method: "GET" },
-                            {
-                                onSuccess: (result: string) => {
-                                    const langjson = JSON.parse(result)
-                                    setCurrentLanguage(langjson)
-                                    loadTheme(themepack)
-                                },
-                                onFail: (error: string) => {
-                                    loadTheme(themepack)
-                                    console.log("Error")
-                                    toasts.addToast({
-                                        content: `${error  } ${  languagepack}`,
-                                        type: "error",
-                                    })
-                                },
-                            }
-                        )
-                    } else {
-                        loadTheme(themepack)
-                    }
-                },
-                onFail: (error: string) => {
-                    const preferences = defaultPreferences
-                    formatPreferences(preferences.settings)
-                    uisettings.set(
-                        JSON.parse(JSON.stringify(preferences.settings))
-                    )
-                    interfaceSettings.current = preferences
-
+                //Mobile view
+                const appElement = document.getElementById("app")
+                if (uisettings.getValue("mobileview", importResult.preferences)) {
+                    if (appElement) appElement.classList.add("mobile-view")
+                } else {
+                    if (appElement) appElement.classList.remove("mobile-view")
+                }
+                //language
+                const languagepack = uisettings.getValue("language", importResult.preferences)
+                const themepack = uisettings.getValue("theme", importResult.preferences)
+                //set default first
+                setCurrentLanguage(baseLangRessource)
+                if (!(languagepack == "default" || languagepack == undefined)) {
                     if (setLoading) {
                         setLoading(false)
                     }
-                    if (error != "404 - Not Found")
-                        toasts.addToast({
-                            content: `${error  } preferences.json`,
-                            type: "error",
-                        })
-                    console.log("No valid preferences.json")
-                    loadTheme()
-                },
+                    createNewRequest(
+                        espHttpURL(useSettingsContextFn.getValue("HostDownloadPath") + languagepack),
+                        { method: "GET" },
+                        {
+                            onSuccess: (result: string) => {
+                                const langjson = JSON.parse(result)
+                                setCurrentLanguage(langjson)
+                                loadTheme(themepack)
+                            },
+                            onFail: (error: string) => {
+                                loadTheme(themepack)
+                                console.log("Error")
+                                toasts.addToast({
+                                    content: `${error} ${languagepack}`,
+                                    type: "error",
+                                })
+                            },
+                        }
+                    )
+                } else {
+                    loadTheme(themepack)
+                }
+            },
+            onFail: (error: string) => {
+                const preferences = defaultPreferences
+                formatPreferences(preferences.settings)
+                uisettings.set(JSON.parse(JSON.stringify(preferences.settings)))
+                interfaceSettings.current = preferences
+
+                if (setLoading) {
+                    setLoading(false)
+                }
+                if (error != "404 - Not Found")
+                    toasts.addToast({
+                        content: `${error} preferences.json`,
+                        type: "error",
+                    })
+                console.log("No valid preferences.json")
+                loadTheme()
+            },
         }
-        const sharedPreferencesURL = espHttpURL(
-            `${useSettingsContextFn.getValue("HostDownloadPath")}preferences.json`
-        )
+        const sharedPreferencesURL = espHttpURL(`${useSettingsContextFn.getValue("HostDownloadPath")}preferences.json`)
         if (uiBase) {
             // Under /ui/<name>/, use this WebUI's own preferences once they
             // have been saved there, and the shared ones until then
@@ -467,8 +364,7 @@ const useSettings = (): UseSettingsReturn => {
                 { method: "GET" },
                 {
                     onSuccess: preferencesCallbacks.onSuccess,
-                    onFail: () =>
-                        createNewRequest(sharedPreferencesURL, { method: "GET" }, preferencesCallbacks),
+                    onFail: () => createNewRequest(sharedPreferencesURL, { method: "GET" }, preferencesCallbacks),
                 }
             )
         } else {

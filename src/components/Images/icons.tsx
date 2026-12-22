@@ -243,4 +243,3 @@ const iconsFeather: Record<string, VNode<any> | null> = {
 }
 
 export { iconsFeather }
-

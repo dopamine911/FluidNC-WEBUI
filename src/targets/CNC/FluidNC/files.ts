@@ -23,27 +23,21 @@ import { useSettingsContextFn, useUiContextFn } from "../../../contexts"
 import { FileCommand, FilesModule, SupportedFileType } from "../../../types/files.types"
 
 //List of supported files systems
-const supportedFileSystems : SupportedFileType[] = [
+const supportedFileSystems: SupportedFileType[] = [
     {
         value: "FLASH",
         name: "S137",
         depend: () => {
-            return (
-                useUiContextFn.getValue("flashfs") &&
-                useSettingsContextFn.getValue("FlashFileSystem") != "none"
-            )
+            return useUiContextFn.getValue("flashfs") && useSettingsContextFn.getValue("FlashFileSystem") != "none"
         },
     },
     {
         value: "DIRECTSD",
         name: "S190",
         depend: () => {
-            return (
-                useUiContextFn.getValue("directsd") &&
-                useSettingsContextFn.getValue("SDConnection") != "none"
-            )
+            return useUiContextFn.getValue("directsd") && useSettingsContextFn.getValue("SDConnection") != "none"
         },
-    }
+    },
 ] as const
 
 const capabilities: Record<string, any> = {
@@ -65,13 +59,10 @@ function capability(filesystem: string, capability: string, ...rest: any[]): any
 }
 
 function command(filesystem: string, cmd: string, ...rest: any[]): FileCommand {
-    if (commands[filesystem] && commands[filesystem][cmd])
-        return commands[filesystem][cmd](...rest)
+    if (commands[filesystem] && commands[filesystem][cmd]) return commands[filesystem][cmd](...rest)
     //console.log("Unknow command ", cmd, " for ", filesystem)
     return { type: "error" }
 }
-
-
 
 //everything in one object
 const files: FilesModule = {
@@ -81,4 +72,3 @@ const files: FilesModule = {
 }
 
 export { files }
-

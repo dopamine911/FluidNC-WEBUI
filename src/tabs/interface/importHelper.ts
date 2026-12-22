@@ -21,46 +21,46 @@ importHelper.ts - ESP3D WebUI helper file
 
 // Item setting field
 interface ItemSettingField {
-    id: string;
-    name?: string;
-    value: any;
-    initial: any;
-    type?: string;
-    label?: string;
-    help?: string;
-    shortkey?: boolean;
-    min?: number | string;
-    minsecondary?: number;
-    step?: number;
-    append?: string;
-    options?: any[];
-    newItem?: boolean;
+    id: string
+    name?: string
+    value: any
+    initial: any
+    type?: string
+    label?: string
+    help?: string
+    shortkey?: boolean
+    min?: number | string
+    minsecondary?: number
+    step?: number
+    append?: string
+    options?: any[]
+    newItem?: boolean
 }
 
 // Formatted item
 export interface FormattedItem {
-    id: string;
-    index: number;
-    value: ItemSettingField[];
-    editionMode?: boolean;
-    newItem?: boolean;
+    id: string
+    index: number
+    value: ItemSettingField[]
+    editionMode?: boolean
+    newItem?: boolean
 }
 
 // Raw item data
 export interface RawItemData {
-    id: string;
-    [key: string]: any;
+    id: string
+    [key: string]: any
 }
 
 // Preferences section structure
 export interface PreferencesSection {
-    [key: string]: any[];
+    [key: string]: any[]
 }
 
 // Import result interface
 export interface ImportPreferencesResult {
-    preferences: PreferencesSection;
-    hasErrors: boolean;
+    preferences: PreferencesSection
+    hasErrors: boolean
 }
 
 /**
@@ -75,7 +75,7 @@ function formatItem(itemData: RawItemData, index: number = -1, origineId: string
     const itemFormated: FormattedItem = {
         id: itemData.id,
         index: index,
-        value: []
+        value: [],
     }
     Object.keys(itemData).forEach((key) => {
         if (key != "id") {
@@ -83,7 +83,7 @@ function formatItem(itemData: RawItemData, index: number = -1, origineId: string
                 id: `${itemData.id}-${key}`,
                 name: key,
                 value: itemData[key],
-                initial: itemData[key]
+                initial: itemData[key],
             }
             if (index == -1) newItem.newItem = true
             switch (key) {
@@ -226,7 +226,6 @@ function formatItemsList(itemsList: RawItemData[], origineId: string): Formatted
     return formatedItems
 }
 
-
 /**
  * Formats the preferences section to add inital value when missing
  *
@@ -243,10 +242,7 @@ function formatPreferences(section: PreferencesSection): PreferencesSection {
                     })
                 } else if (section[key][index].type == "list") {
                     section[key][index].nb = section[key][index].value.length
-                    section[key][index].value = formatItemsList(
-                        [...section[key][index].value],
-                        section[key][index].id
-                    )
+                    section[key][index].value = formatItemsList([...section[key][index].value], section[key][index].id)
                 } else section[key][index].initial = section[key][index].value
             }
         }
@@ -264,42 +260,42 @@ function importPreferencesSection(
     currentPreferencesData: PreferencesSection,
     importedPreferences: Record<string, any>
 ): ImportPreferencesResult {
-    let hasErrors = false;
-    const currentPreferences: PreferencesSection = JSON.parse(JSON.stringify(currentPreferencesData));
+    let hasErrors = false
+    const currentPreferences: PreferencesSection = JSON.parse(JSON.stringify(currentPreferencesData))
 
     function updateElement(id: string, value: any): boolean {
         function traverse(obj: any): boolean {
             for (let key in obj) {
                 if (Object.prototype.hasOwnProperty.call(obj, key)) {
-                    if (obj[key] && typeof obj[key] === 'object') {
+                    if (obj[key] && typeof obj[key] === "object") {
                         if (obj[key].id === id) {
-                            obj[key].value = value;
-                            return true;
+                            obj[key].value = value
+                            return true
                         }
                         if (traverse(obj[key])) {
-                            return true;
+                            return true
                         }
                     }
                 }
             }
-            return false;
+            return false
         }
 
-        return traverse(currentPreferences);
+        return traverse(currentPreferences)
     }
 
     if (importedPreferences) {
         for (let key in importedPreferences) {
             if (Object.prototype.hasOwnProperty.call(importedPreferences, key)) {
                 if (!updateElement(key, importedPreferences[key])) {
-                    hasErrors = true;
-                    console.log("Error with ", key);
+                    hasErrors = true
+                    console.log("Error with ", key)
                 }
             }
         }
     }
 
-    return { preferences: currentPreferences, hasErrors };
+    return { preferences: currentPreferences, hasErrors }
 }
 
 export { importPreferencesSection, formatPreferences, formatItem }

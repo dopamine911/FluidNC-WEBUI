@@ -42,47 +42,71 @@ interface WifiStatsProps {
 const WifiStats: FunctionalComponent<WifiStatsProps> = ({ stats, onRefresh }) => {
     return (
         <Fragment>
-            <div class="card"  style={{ background: "var(--highlight-color)" }}>
+            <div class="card" style={{ background: "var(--highlight-color)" }}>
                 <div class="card-body">
-                   
                     <div class="container">
                         <div class="columns">
                             <div class="column col-10">
                                 <div class="columns">
-                                    <div class="column col-11"> <h4>WiFi Statistics</h4></div>
-                                    <div class="column col-1" > <ButtonImg
-                                    tooltip className="px-2"
-                                    data-tooltip={T("S23")}
-                                    icon={<RefreshCw />}
-                                    onClick={(e: TargetedMouseEvent<HTMLButtonElement>) => {
-                                        useUiContextFn.haptic()
-                                        e.currentTarget.blur()
-                                        onRefresh()
-                                    }}
-                                /></div>
+                                    <div class="column col-11">
+                                        {" "}
+                                        <h4>WiFi Statistics</h4>
+                                    </div>
+                                    <div class="column col-1">
+                                        {" "}
+                                        <ButtonImg
+                                            tooltip
+                                            className="px-2"
+                                            data-tooltip={T("S23")}
+                                            icon={<RefreshCw />}
+                                            onClick={(e: TargetedMouseEvent<HTMLButtonElement>) => {
+                                                useUiContextFn.haptic()
+                                                e.currentTarget.blur()
+                                                onRefresh()
+                                            }}
+                                        />
+                                    </div>
                                 </div>
                                 <div class="columns">
-                                    <div class="column col-3"> <b>WiFi mode:</b></div>
+                                    <div class="column col-3">
+                                        {" "}
+                                        <b>WiFi mode:</b>
+                                    </div>
                                     <div class="column col-9">{stats?.currentWifiMode}</div>
                                 </div>
                                 <div class="columns">
-                                    <div class="column col-3"> <b>Signal:</b></div>
+                                    <div class="column col-3">
+                                        {" "}
+                                        <b>Signal:</b>
+                                    </div>
                                     <div class="column col-9">{stats?.signal}</div>
                                 </div>
                                 <div class="columns">
-                                    <div class="column col-3"> <b>SSID:</b></div>
+                                    <div class="column col-3">
+                                        {" "}
+                                        <b>SSID:</b>
+                                    </div>
                                     <div class="column col-9">{stats?.connectedTo ?? stats?.apSSID ?? "—"}</div>
                                 </div>
                                 <div class="columns">
-                                    <div class="column col-3"> <b>IP:</b></div>
+                                    <div class="column col-3">
+                                        {" "}
+                                        <b>IP:</b>
+                                    </div>
                                     <div class="column col-9">{stats?.ip}</div>
                                 </div>
                                 <div class="columns">
-                                    <div class="column col-3"> <b>Netmask:</b></div>
+                                    <div class="column col-3">
+                                        {" "}
+                                        <b>Netmask:</b>
+                                    </div>
                                     <div class="column col-9">{stats?.netmask}</div>
                                 </div>
                                 <div class="columns">
-                                    <div class="column col-3"> <b>Gateway:</b></div>
+                                    <div class="column col-3">
+                                        {" "}
+                                        <b>Gateway:</b>
+                                    </div>
                                     <div class="column col-9">{stats?.gateway}</div>
                                 </div>
                             </div>

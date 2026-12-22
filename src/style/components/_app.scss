@@ -19,8 +19,6 @@ body {
     height: 100vh;
 }
 
-
-
 .flex-row-between {
     display: flex;
     justify-content: space-between;
@@ -39,8 +37,6 @@ body {
         padding: 0em;
     }
 }
-
-
 
 .footer-container {
     height: 0.5rem;
@@ -87,7 +83,7 @@ body {
 }
 
 .modal-overlay {
-   opacity: 0.70;
+    opacity: 0.7;
 }
 
 .modal-container {
@@ -97,6 +93,5 @@ body {
 .page_extra {
     height: 100%;
     display: flex;
-    flex-direction: column; 
+    flex-direction: column;
 }
-

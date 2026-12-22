@@ -19,4 +19,3 @@
 import { iconsFeather } from "./icons"
 
 export { iconsFeather }
-

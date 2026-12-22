@@ -30,8 +30,8 @@ interface VersionBadgeProps {
  * @returns -1 if current < latest, 0 if equal, 1 if current > latest
  */
 const compareVersions = (current: string, latest: string): number => {
-    const currentParts = current.split('.').map(Number)
-    const latestParts = latest.split('.').map(Number)
+    const currentParts = current.split(".").map(Number)
+    const latestParts = latest.split(".").map(Number)
 
     for (let i = 0; i < Math.max(currentParts.length, latestParts.length); i++) {
         const currentPart = currentParts[i] || 0
@@ -46,22 +46,18 @@ const compareVersions = (current: string, latest: string): number => {
 
 const VersionBadge: FunctionalComponent<VersionBadgeProps> = ({ current, latest }) => {
     // Remove 'v' prefix if present and get just major.minor.patch
-    const cleanCurrent = current.split('.').slice(0, 3).join('.')
-    const cleanLatest = latest.replace(/^v/, '').split('.').slice(0, 3).join('.')
+    const cleanCurrent = current.split(".").slice(0, 3).join(".")
+    const cleanLatest = latest.replace(/^v/, "").split(".").slice(0, 3).join(".")
 
     const comparison = compareVersions(cleanCurrent, cleanLatest)
     const isUpdateAvailable = comparison < 0
 
     if (isUpdateAvailable) {
-        return (
-            <span class="text-warning mx-2">
-                (Update available: {latest})
-            </span>
-        )
+        return <span class="text-warning mx-2">(Update available: {latest})</span>
     }
 
     // Up to date - don't show anything to reduce clutter
-    return <span/>
+    return <span />
 }
 
 export { VersionBadge }

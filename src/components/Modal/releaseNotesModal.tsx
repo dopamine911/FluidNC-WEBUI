@@ -87,7 +87,7 @@ const showReleaseNotesModal = ({ modals, releases, githubUrl }: ReleaseNotesModa
         if (modalIndex !== -1) {
             modals.removeModal(modalIndex)
         }
-        (window as any).open(githubUrl, "_blank")
+        ;(window as any).open(githubUrl, "_blank")
     }
 
     const closeModal = (e?: Event) => {
@@ -212,13 +212,9 @@ const showReleaseNotesModal = ({ modals, releases, githubUrl }: ReleaseNotesModa
                                         <h5 class="text-primary mb-1">
                                             {release.name}
                                             {index === 0 && <span class="text-success ml-2">(Latest)</span>}
-                                            {release.prerelease && (
-                                                <span class="text-warning ml-2">(Pre-release)</span>
-                                            )}
+                                            {release.prerelease && <span class="text-warning ml-2">(Pre-release)</span>}
                                         </h5>
-                                        <small class="text-muted">
-                                            Released on {formatDate(release.published_at)}
-                                        </small>
+                                        <small class="text-muted">Released on {formatDate(release.published_at)}</small>
                                     </div>
                                 </div>
                                 {release.body && (

@@ -24,15 +24,8 @@ import { processor } from "./processor"
 import { useTargetCommands } from "../../../hooks"
 import { useToastsContext, useUiContext, useUiContextFn } from "../../../contexts"
 import { Target } from "./index"
-import {
-    formatFileSizeToString,
-} from "../../../components/Helpers"
-import {
-    Field,
-    Loading,
-    ButtonImg,
-    CenterLeft,
-} from "../../../components/Controls"
+import { formatFileSizeToString } from "../../../components/Helpers"
+import { Field, Loading, ButtonImg, CenterLeft } from "../../../components/Controls"
 import { RefreshCcw, XCircle, Send, Flag } from "preact-feather"
 import { CMD } from "./CMD-source"
 
@@ -63,9 +56,7 @@ const MachineSettings = () => {
             if (feedback.status == "error") {
                 console.log("got error")
                 toasts.addToast({
-                    content: feedback.content
-                        ? `${T("S22")}:${T(feedback.content)}`
-                        : T("S4"),
+                    content: feedback.content ? `${T("S22")}:${T(feedback.content)}` : T("S4"),
                     type: "error",
                 })
             } else if (feedback.command == "eeprom") {
@@ -91,15 +82,7 @@ const MachineSettings = () => {
         //get command
         const response = CMD.command("eeprom")
         //send query
-        if (
-            processor.startCatchResponse(
-                "CMD",
-                "eeprom",
-                processFeedback,
-                null,
-                processCallBack
-            )
-        ) {
+        if (processor.startCatchResponse("CMD", "eeprom", processFeedback, null, processCallBack)) {
             setCollected("0 B")
             setIsLoading(true)
             sendSerialCmd(response.cmd, () => {})
@@ -107,7 +90,7 @@ const MachineSettings = () => {
     }
 
     const sendCommand = (element: MachineSettingElement, setvalidation: (v: any) => void) => {
-        sendSerialCmd(`${element.cmd}=${(element.value || '').trim()}`, () => {
+        sendSerialCmd(`${element.cmd}=${(element.value || "").trim()}`, () => {
             element.initial = element.value
             setvalidation(generateValidation(element))
         })
@@ -126,7 +109,7 @@ const MachineSettings = () => {
             } else {
                 fieldData.hasmodified = true
             }
-            if ((fieldData.value || '').trim().length == 0) validation.valid = false
+            if ((fieldData.value || "").trim().length == 0) validation.valid = false
         }
         if (!validation.valid) {
             validation.message = T("S42")
@@ -181,8 +164,7 @@ const MachineSettings = () => {
                                                     {T(element.value)}({element.value})
                                                 </div>
                                             )
-                                        const [validation, setvalidation] =
-                                            useState<any>()
+                                        const [validation, setvalidation] = useState<any>()
                                         const button = (
                                             <ButtonImg
                                                 className="submitBtn"
@@ -193,10 +175,7 @@ const MachineSettings = () => {
                                                 data-tooltip={T("S82")}
                                                 onClick={() => {
                                                     useUiContextFn.haptic()
-                                                    sendCommand(
-                                                        element,
-                                                        setvalidation
-                                                    )
+                                                    sendCommand(element, setvalidation)
                                                 }}
                                             />
                                         )
@@ -205,18 +184,11 @@ const MachineSettings = () => {
                                                 <Field
                                                     type={(element as any).type}
                                                     value={(element as any).value}
-                                                    setValue={(
-                                                        val: any,
-                                                        update: boolean = false
-                                                    ) => {
+                                                    setValue={(val: any, update: boolean = false) => {
                                                         if (!update) {
-                                                            (element as any).value = val
+                                                            ;(element as any).value = val
                                                         }
-                                                        setvalidation(
-                                                            generateValidation(
-                                                                element
-                                                            )
-                                                        )
+                                                        setvalidation(generateValidation(element))
                                                     }}
                                                     validation={validation}
                                                     button={button}
@@ -243,4 +215,3 @@ const MachineSettings = () => {
 }
 
 export { MachineSettings, machineSettings }
-

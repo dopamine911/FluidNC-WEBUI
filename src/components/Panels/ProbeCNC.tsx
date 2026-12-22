@@ -16,15 +16,12 @@ ProbeCNC.js - ESP3D WebUI component file
  Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 */
 
-import { Fragment,  TargetedMouseEvent } from "preact"
+import { Fragment, TargetedMouseEvent } from "preact"
 import type { FunctionalComponent } from "preact"
 import { useState } from "preact/hooks"
 import { T } from "../Translations"
 import { Underline } from "preact-feather"
-import {
-    useUiContextFn,
-    useSettingsContext,
-} from "../../contexts"
+import { useUiContextFn, useSettingsContext } from "../../contexts"
 import { useTargetContext, variablesList } from "../../targets"
 import { ButtonImg, Field, FullScreenButton, CloseButton, ContainerHelper } from "../Controls"
 import { checkDependencies } from "../Helpers"
@@ -50,30 +47,18 @@ const ProbeControls: FunctionalComponent = () => {
     return (
         <Fragment>
             <div class="status-ctrls">
-                <div
-                    class="extra-control mt-1 tooltip tooltip-bottom"
-                    data-tooltip={T("CN103")}
-                >
+                <div class="extra-control mt-1 tooltip tooltip-bottom" data-tooltip={T("CN103")}>
                     <div class="extra-control-header">{T("CN104")}</div>
                     <div class="extra-control-value">
-                        {gcodeParameters.PRB
-                            ? T(gcodeParameters.PRB.success ? "CN101" : "CN102")
-                            : "?"}
+                        {gcodeParameters.PRB ? T(gcodeParameters.PRB.success ? "CN101" : "CN102") : "?"}
                     </div>
                     {pinsStates && (
                         <div class="extra-control-value">
-                            <div
-                                class={`badge-container m-1 s-circle ${
-                                    pinsStates.P ? "bg-primary" : "bg-secondary"
-                                }`}
-                            >
+                            <div class={`badge-container m-1 s-circle ${pinsStates.P ? "bg-primary" : "bg-secondary"}`}>
                                 <div
                                     class={`badge-label m-1 s-circle ${
-                                        pinsStates.P
-                                            ? "bg-primary text-white"
-                                            : "bg-secondary text-primary"
-                                    }`}
-                                >
+                                        pinsStates.P ? "bg-primary text-white" : "bg-secondary text-primary"
+                                    }`}>
                                     P
                                 </div>
                             </div>
@@ -111,12 +96,7 @@ const ProbePanel: FunctionalComponent = () => {
     }
 
     const hasError = (): boolean => {
-        return !(
-            !!probefeedrate.valid &&
-            !!probethickness.valid &&
-            !!proberetract.valid &&
-            !!maxprobe.valid
-        )
+        return !(!!probefeedrate.valid && !!probethickness.valid && !!proberetract.valid && !!maxprobe.valid)
     }
 
     const probe_controls = [
@@ -140,9 +120,9 @@ const ProbePanel: FunctionalComponent = () => {
                                         { id: "showx", value: true },
                                         {
                                             connection_id: "Axisletters",
-                                            contains: "X"
-                                        }
-                                    ]
+                                            contains: "X",
+                                        },
+                                    ],
                                 },
                                 {
                                     label: "Y",
@@ -153,7 +133,7 @@ const ProbePanel: FunctionalComponent = () => {
                                             connection_id: "Axisletters",
                                             contains: "Y",
                                         },
-                                    ]
+                                    ],
                                 },
                                 {
                                     label: "Z",
@@ -164,7 +144,7 @@ const ProbePanel: FunctionalComponent = () => {
                                             connection_id: "Axisletters",
                                             contains: "Z",
                                         },
-                                    ]
+                                    ],
                                 },
                                 {
                                     label: "A",
@@ -290,8 +270,7 @@ const ProbePanel: FunctionalComponent = () => {
                             label: "CN94",
                             tooltip: "CN94",
                             min: 0,
-                            step: useUiContextFn.getElement("probethickness")
-                                .step,
+                            step: useUiContextFn.getElement("probethickness").step,
                             value: probethickness,
                             append: "CN96",
                             variableName: "#probe_thickness#",
@@ -307,8 +286,7 @@ const ProbePanel: FunctionalComponent = () => {
                             label: "CN200",
                             tooltip: "CN200",
                             min: 0,
-                            step: useUiContextFn.getElement("proberetract")
-                                .step,
+                            step: useUiContextFn.getElement("proberetract").step,
                             value: proberetract,
                             append: "CN96",
                             variableName: "#probe_retract#",
@@ -339,25 +317,14 @@ const ProbePanel: FunctionalComponent = () => {
                                     "G91",
                                     () => {
                                         const signe =
-                                            probetype.current == "G38.2" ||
-                                            probetype.current == "G38.3"
-                                                ? "-"
-                                                : ""
-                                        return (
-                                            `${probetype.current 
-                                            } ${ 
-                                            probeaxis.current 
-                                            }${signe 
-                                            }${maxprobe.current 
-                                            } F${ 
-                                            probefeedrate.current}`
-                                        )
+                                            probetype.current == "G38.2" || probetype.current == "G38.3" ? "-" : ""
+                                        return `${probetype.current} ${probeaxis.current}${signe}${maxprobe.current} F${
+                                            probefeedrate.current
+                                        }`
                                     },
                                     "G90",
 
-                                    ...useUiContextFn
-                                        .getValue("probepostcommand")
-                                        .split(";"),
+                                    ...useUiContextFn.getValue("probepostcommand").split(";"),
                                 ]
                                 e.currentTarget.blur()
                                 useUiContextFn.haptic()
@@ -380,13 +347,8 @@ const ProbePanel: FunctionalComponent = () => {
                 </span>
                 <span class="navbar-section">
                     <span class="full-height">
-                        <FullScreenButton
-                            elementId={id}
-                        />
-                        <CloseButton
-                            elementId={id}
-                            hideOnFullScreen={true}
-                        />
+                        <FullScreenButton elementId={id} />
+                        <CloseButton elementId={id} hideOnFullScreen={true} />
                     </span>
                 </span>
             </div>
@@ -394,18 +356,14 @@ const ProbePanel: FunctionalComponent = () => {
                 <ProbeControls />
                 {probe_controls.map((block) => {
                     return (
-                        <fieldset key={block.id}
+                        <fieldset
+                            key={block.id}
                             class={`field-group${
-                                block.label.length > 0
-                                    ? " fieldset-top-separator fieldset-bottom-separator"
-                                    : ""
-                            }`}
-                        >
+                                block.label.length > 0 ? " fieldset-top-separator fieldset-bottom-separator" : ""
+                            }`}>
                             <legend>
                                 {block.label.length > 0 && (
-                                    <label class="m-1 buttons-bar-label">
-                                        {T(block.label)}
-                                    </label>
+                                    <label class="m-1 buttons-bar-label">{T(block.label)}</label>
                                 )}
                             </legend>
 
@@ -416,64 +374,41 @@ const ProbePanel: FunctionalComponent = () => {
                                             {control.elements.map((element: any) => {
                                                 if (element.type === "m2") {
                                                     return <div key={element.id} class="m-2" />
-                                                } else if (
-                                                    element.type === "button"
-                                                ) {
+                                                } else if (element.type === "button") {
                                                     return (
-                                                        <ButtonImg key={element.id}
-                                                            label={T(
-                                                                element.label
-                                                            )}
+                                                        <ButtonImg
+                                                            key={element.id}
+                                                            label={T(element.label)}
                                                             disabled={hasError()}
                                                             icon={element.icon}
                                                             tooltip
-                                                            iconRight={
-                                                                element.iconRight
-                                                            }
-                                                            data-tooltip={T(
-                                                                element.tooltip
-                                                            )}
+                                                            iconRight={element.iconRight}
+                                                            data-tooltip={T(element.tooltip)}
                                                             mode={element.mode}
-                                                            useinput={
-                                                                element.useinput
-                                                            }
-                                                            onclick={
-                                                                element.onclick
-                                                            }
+                                                            useinput={element.useinput}
+                                                            onclick={element.onclick}
                                                         />
                                                     )
                                                 } else {
                                                     //we won't handle modified state just handle error
                                                     //too many user cases where changing value to show button is not suitable
-                                                    const [
-                                                        validation,
-                                                        setvalidation,
-                                                    ] = useState({
+                                                    const [validation, setvalidation] = useState({
                                                         message: null,
                                                         valid: true,
                                                         modified: false,
                                                     })
 
-                                                    const generateValidation = (
-                                                        element: any
-                                                    ) => {
+                                                    const generateValidation = (element: any) => {
                                                         let validation = {
                                                             message: null,
                                                             valid: true,
                                                             modified: false,
                                                         }
                                                         if (
-                                                            element.type ===
-                                                                "select" &&
+                                                            element.type === "select" &&
                                                             -1 ==
-                                                                filterOptions(
-                                                                    element.options
-                                                                ).findIndex(
-                                                                    (item: any) =>
-                                                                        item.value ==
-                                                                        element
-                                                                            .value
-                                                                            .current
+                                                                filterOptions(element.options).findIndex(
+                                                                    (item: any) => item.value == element.value.current
                                                                 )
                                                         ) {
                                                             const filteredOptions = filterOptions(element.options)
@@ -481,25 +416,12 @@ const ProbePanel: FunctionalComponent = () => {
                                                                 element.value.current = filteredOptions[0].value
                                                             }
                                                         }
-                                                        if (
-                                                            typeof element.step !==
-                                                            "undefined"
-                                                        ) {
+                                                        if (typeof element.step !== "undefined") {
                                                             //hack to avoid float precision issue
                                                             const inv = 1 / element.step
                                                             const mult = inv > 0 ? Number(inv.toFixed(0)) : 1
-                                                            const valueMult =
-                                                                Math.round(
-                                                                    element
-                                                                        .value
-                                                                        .current *
-                                                                        mult
-                                                                )
-                                                            const stepMult =
-                                                                Math.round(
-                                                                    element.step *
-                                                                        mult
-                                                                )
+                                                            const valueMult = Math.round(element.value.current * mult)
+                                                            const stepMult = Math.round(element.step * mult)
                                                             // console.log(
                                                             //     "Element:",
                                                             //     element.value
@@ -517,11 +439,7 @@ const ProbePanel: FunctionalComponent = () => {
                                                             //     valueMult %
                                                             //         stepMult
                                                             // )
-                                                            if (
-                                                                valueMult %
-                                                                    stepMult !=
-                                                                0
-                                                            ) {
+                                                            if (valueMult % stepMult != 0) {
                                                                 // console.log(
                                                                 //     "not valid"
                                                                 // )
@@ -529,15 +447,9 @@ const ProbePanel: FunctionalComponent = () => {
                                                             }
                                                         }
                                                         if (
-                                                            element.type ===
-                                                                "number" &&
-                                                            (element.value
-                                                                .current <
-                                                                element.min ||
-                                                                element.value
-                                                                    .current
-                                                                    .length ===
-                                                                    0)
+                                                            element.type === "number" &&
+                                                            (element.value.current < element.min ||
+                                                                element.value.current.length === 0)
                                                         ) {
                                                             //No error message to keep all control aligned
                                                             //may be have a better way ?
@@ -545,80 +457,47 @@ const ProbePanel: FunctionalComponent = () => {
                                                             validation.valid = false
                                                         }
 
-                                                        element.value.valid =
-                                                            validation.valid
+                                                        element.value.valid = validation.valid
                                                         return validation
                                                     }
-                                                    const filterOptions = (
-                                                        options: any[]
-                                                    ) => {
+                                                    const filterOptions = (options: any[]) => {
                                                         if (options)
-                                                            return options.filter(
-                                                                (option: any) => {
-                                                                    return checkDependencies(
-                                                                        option.depend,
-                                                                        interfaceSettings
-                                                                            .current
-                                                                            .settings,
-                                                                        connectionSettings.current
-                                                                    )
-                                                                }
-                                                            )
+                                                            return options.filter((option: any) => {
+                                                                return checkDependencies(
+                                                                    option.depend,
+                                                                    interfaceSettings.current.settings,
+                                                                    connectionSettings.current
+                                                                )
+                                                            })
                                                         return options
                                                     }
                                                     return (
-                                                        <Field key={element.id}
+                                                        <Field
+                                                            key={element.id}
                                                             inline
                                                             id={element.id}
                                                             type={element.type}
-                                                            label={T(
-                                                                element.label
-                                                            )}
-                                                            append={
-                                                                element.append
-                                                            }
-                                                            options={filterOptions(
-                                                                element.options
-                                                            )}
+                                                            label={T(element.label)}
+                                                            append={element.append}
+                                                            options={filterOptions(element.options)}
                                                             min={element.min}
                                                             max={element.max}
                                                             step={element.step}
-                                                            value={
-                                                                element.value
-                                                                    .current
-                                                            }
-                                                            setValue={(
-                                                                val: any,
-                                                                update = false
-                                                            ) => {
+                                                            value={element.value.current}
+                                                            setValue={(val: any, update = false) => {
                                                                 if (!update) {
-                                                                    element.value.current =
-                                                                        val
+                                                                    element.value.current = val
                                                                 }
-                                                                const validationObj =
-                                                                    generateValidation(
-                                                                        element
-                                                                    )
-                                                                setvalidation(
-                                                                    validationObj
-                                                                )
-                                                                if (
-                                                                    validationObj.valid &&
-                                                                    element.variableName
-                                                                ) {
-                                                                    variablesList.addCommand(
-                                                                        {
-                                                                            name: element.variableName,
-                                                                            value: element
-                                                                                .value
-                                                                                .current,
-                                                                        }
-                                                                    )
+                                                                const validationObj = generateValidation(element)
+                                                                setvalidation(validationObj)
+                                                                if (validationObj.valid && element.variableName) {
+                                                                    variablesList.addCommand({
+                                                                        name: element.variableName,
+                                                                        value: element.value.current,
+                                                                    })
                                                                 }
                                                             }}
-                                                            validation={
-                                                                validation
-                                                            }
+                                                            validation={validation}
                                                         />
                                                     )
                                                 }

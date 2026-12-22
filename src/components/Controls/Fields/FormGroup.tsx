@@ -52,41 +52,31 @@ const FormGroup: FunctionalComponent<FormGroupProps> = ({
             if (validation.modified) return `form-group has-modification`
             if (validation.success) return `form-group has-success`
         }
-        if (validation != null && validation.valid == false)
-            return `form-group has-error`
+        if (validation != null && validation.valid == false) return `form-group has-error`
         return `${inline ? "form-group-inline " : ""} form-group`
     }
     return (
         <div
-            class={`${className ? `${className  } ` : ""}${getValidationClass(
-                validation
-            )}`}
-            id={id ? `group-${  id}` : ""}
-        >
+            class={`${className ? `${className} ` : ""}${getValidationClass(validation)}`}
+            id={id ? `group-${id}` : ""}>
             <div class={inline ? "columns mt-2" : "flex-cols"}>
-                {!(type == "list" || type == "mask" || type == "xmask") &&
-                    label && (
-                        <label
-                            class={
-                                inline && type == "boolean"
-                                    ? "d-none"
-                                    : `form-label ${
-                                          forctrl ? "text-primary" : "text-dark"
-                                      } ${inline ? "column col-auto" : ""}`
-                            }
-                            htmlFor={forctrl ? forctrl : id}
-                        >
-                            {label}
-                        </label>
-                    )}
+                {!(type == "list" || type == "mask" || type == "xmask") && label && (
+                    <label
+                        class={
+                            inline && type == "boolean"
+                                ? "d-none"
+                                : `form-label ${
+                                      forctrl ? "text-primary" : "text-dark"
+                                  } ${inline ? "column col-auto" : ""}`
+                        }
+                        htmlFor={forctrl ? forctrl : id}>
+                        {label}
+                    </label>
+                )}
 
                 {children}
                 {validation && validation.message && (
-                    <div
-                        className={`form-input-hint ${
-                            inline ? "text-left" : "text-center"
-                        }`}
-                    >
+                    <div className={`form-input-hint ${inline ? "text-left" : "text-center"}`}>
                         {validation.message}
                     </div>
                 )}

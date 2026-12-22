@@ -20,7 +20,7 @@ import { createContext, FunctionalComponent } from "preact"
 import { useContext, useRef } from "preact/hooks"
 import { httpAdapter } from "../adapters"
 import { useUiContext } from "./UiContext"
-import { getWebSocketService } from "../hooks/useWebSocketService";
+import { getWebSocketService } from "../hooks/useWebSocketService"
 import { useTargetContext } from "../targets"
 
 // Type definitions
@@ -64,7 +64,7 @@ const useHttpQueueContext = (): HttpQueueContextValue => {
             removeRequests: () => {},
             getCurrentRequest: () => null,
             removeAllRequests: () => {},
-            processRequests: () => {}
+            processRequests: () => {},
         }
     }
     return context
@@ -98,11 +98,9 @@ const HttpQueueContextProvider: FunctionalComponent<HttpQueueContextProviderProp
     //Remove finished request from queue
     const removeRequests = (requestIds: string | string[]) => {
         const idsArray = Array.isArray(requestIds) ? requestIds : [requestIds]
-        const updatedRequestQueue = [...requestQueue.current].filter(
-            ({ id }) => {
-                return !idsArray.includes(id)
-            }
-        )
+        const updatedRequestQueue = [...requestQueue.current].filter(({ id }) => {
+            return !idsArray.includes(id)
+        })
         requestQueue.current = updatedRequestQueue
     }
 
@@ -126,11 +124,10 @@ const HttpQueueContextProvider: FunctionalComponent<HttpQueueContextProviderProp
     //Process query in queue
     const executeHttpCall = async () => {
         if (!isBusy.current) isBusy.current = true
-        const { url, params, onSuccess, onFail, onProgress } =
-            requestQueue.current[0]
+        const { url, params, onSuccess, onFail, onProgress } = requestQueue.current[0]
         let is401Error = false
         try {
-            currentRequest.current = httpAdapter(url, params, onProgress || ((percent: number) => {     }))
+            currentRequest.current = httpAdapter(url, params, onProgress || ((percent: number) => {}))
             if (params.echo) {
                 processData("echo", params.echo)
             }
@@ -185,8 +182,7 @@ const HttpQueueContextProvider: FunctionalComponent<HttpQueueContextProviderProp
                 getCurrentRequest,
                 removeAllRequests,
                 processRequests,
-            }}
-        >
+            }}>
             {children}
         </HttpQueueContext.Provider>
     )

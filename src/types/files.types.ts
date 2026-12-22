@@ -59,7 +59,6 @@ export interface SupportedFileType {
     depend: () => boolean
 }
 
-
 /**
  * File command function type - executes file operations
  */
@@ -70,8 +69,6 @@ export type FileCommands = (filesystem: string, cmd: string, ...args: any[]) => 
  */
 export type CapabilityCheck = (filesystem: string, capability: string, ...args: any[]) => any
 
-
-
 /**
  * Files module - handles file operations and capabilities
  */
@@ -80,8 +77,6 @@ export interface FilesModule {
     capability: CapabilityCheck
     supported: readonly SupportedFileType[]
 }
-
-
 
 // Panel menu item configuration
 export interface PanelMenuItem {

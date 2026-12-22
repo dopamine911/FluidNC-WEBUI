@@ -22,11 +22,7 @@ import { useEffect, useCallback, useState } from "preact/hooks"
 import { elementsCache } from "../../areas/elementsCache"
 import { ExtraContentItem } from "./extraContentItem"
 import { eventBus } from "../../hooks/eventBus"
-import {
-    ButtonImg,
-    FullScreenButton,
-    CloseButton,
-} from "../Controls"
+import { ButtonImg, FullScreenButton, CloseButton } from "../Controls"
 import { T } from "../Translations"
 import { RefreshCcw } from "preact-feather"
 import { iconsFeather } from "../Images"
@@ -49,7 +45,7 @@ const ExtraContent = ({ id, source, refreshtime, label, type, target, icon }: Ex
     const extra_content_id = `extra_content_${id}`
     const target_id = `target_${id}`
     const iconsList = { ...iconsTarget, ...iconsFeather } as Record<string, any>
-    console.log(`Extra Content ${  id}`)
+    console.log(`Extra Content ${id}`)
 
     const updateContentPosition = () => {
         if (!useUiContextFn.panels.isVisible(id) && target == "panel") {
@@ -58,9 +54,14 @@ const ExtraContent = ({ id, source, refreshtime, label, type, target, icon }: Ex
         const container = document.getElementById(target_id)
         if (container) {
             const { top, left, width, height } = container.getBoundingClientRect()
-            eventBus.emit('updateState', { id: extra_content_id, position: { top, left, width, height }, isVisible: true, from: "extraContent(position)" })
+            eventBus.emit("updateState", {
+                id: extra_content_id,
+                position: { top, left, width, height },
+                isVisible: true,
+                from: "extraContent(position)",
+            })
         } else {
-            console.error(`Element ${  target_id  } doesn't exist`)
+            console.error(`Element ${target_id} doesn't exist`)
         }
     }
 
@@ -72,15 +73,15 @@ const ExtraContent = ({ id, source, refreshtime, label, type, target, icon }: Ex
         if (useUiContextFn.panels.isVisible(id)) {
             const main = document.getElementById("main")
             if (main) {
-                main.removeEventListener('scroll', handleScrollAndResize)
-                main.removeEventListener('resize', handleScrollAndResize)
+                main.removeEventListener("scroll", handleScrollAndResize)
+                main.removeEventListener("resize", handleScrollAndResize)
             }
-            window.removeEventListener('resize', handleScrollAndResize)
+            window.removeEventListener("resize", handleScrollAndResize)
             if (main) {
-                main.addEventListener('scroll', handleScrollAndResize)
-                main.addEventListener('resize', handleScrollAndResize)
+                main.addEventListener("scroll", handleScrollAndResize)
+                main.addEventListener("resize", handleScrollAndResize)
             }
-            window.addEventListener('resize', handleScrollAndResize)
+            window.addEventListener("resize", handleScrollAndResize)
             updateContentPosition()
         }
     }, [panels.updateTrigger])
@@ -99,7 +100,7 @@ const ExtraContent = ({ id, source, refreshtime, label, type, target, icon }: Ex
 
     useEffect(() => {
         if (!elementsCache.has(extra_content_id)) {
-            console.error(`Error display element ${  extra_content_id}`, " because it doesn't exist")
+            console.error(`Error display element ${extra_content_id}`, " because it doesn't exist")
         } else {
             if (target == "page") {
                 updateContentPosition()
@@ -108,25 +109,30 @@ const ExtraContent = ({ id, source, refreshtime, label, type, target, icon }: Ex
 
         const main = document.getElementById("main")
         if (main) {
-            main.addEventListener('scroll', handleScrollAndResize)
-            main.addEventListener('resize', handleScrollAndResize)
+            main.addEventListener("scroll", handleScrollAndResize)
+            main.addEventListener("resize", handleScrollAndResize)
         }
-        window.addEventListener('resize', handleScrollAndResize)
+        window.addEventListener("resize", handleScrollAndResize)
 
         return () => {
             const main = document.getElementById("main")
             if (main) {
-                main.removeEventListener('scroll', handleScrollAndResize)
-                main.removeEventListener('resize', handleScrollAndResize)
+                main.removeEventListener("scroll", handleScrollAndResize)
+                main.removeEventListener("resize", handleScrollAndResize)
             }
-            window.removeEventListener('resize', handleScrollAndResize)
-            eventBus.emit('updateState', { id: extra_content_id, isVisible: false, from: "extraContent(return)" })
+            window.removeEventListener("resize", handleScrollAndResize)
+            eventBus.emit("updateState", { id: extra_content_id, isVisible: false, from: "extraContent(return)" })
         }
     }, [])
 
     const handleRefresh = () => {
         useUiContextFn.haptic()
-        eventBus.emit('updateState', { id: extra_content_id, isVisible: true, forceRefresh: true, from: `extraContent(refresh)-${  Date.now()}` })
+        eventBus.emit("updateState", {
+            id: extra_content_id,
+            isVisible: true,
+            forceRefresh: true,
+            from: `extraContent(refresh)-${Date.now()}`,
+        })
         updateContentPosition()
     }
 
@@ -177,11 +183,11 @@ const ExtraContent = ({ id, source, refreshtime, label, type, target, icon }: Ex
                             {displayIcon}
                             <strong class="text-ellipsis">{T(label)}</strong>
                         </span>
-                        <span class="navbar-section">
-                            {PanelRenderControls()}
-                        </span>
+                        <span class="navbar-section">{PanelRenderControls()}</span>
                     </div>
-                    <div class="panel-body panel-body-dashboard no-margin-no-padding panel-target-container" id={target_id}>
+                    <div
+                        class="panel-body panel-body-dashboard no-margin-no-padding panel-target-container"
+                        id={target_id}>
                         {/* content should fit this container */}
                     </div>
                 </div>
@@ -189,8 +195,7 @@ const ExtraContent = ({ id, source, refreshtime, label, type, target, icon }: Ex
         )
     }
 
-    return null;
+    return null
 }
 
 export { ExtraContent, ExtraContentItem }
-

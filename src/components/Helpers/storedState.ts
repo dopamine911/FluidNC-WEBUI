@@ -17,10 +17,7 @@
 */
 import { useState, useMemo } from "preact/hooks"
 
-export const useStoredState = <T>(
-    key: string,
-    defaultValue: T
-): [T, (newState: T | ((prev: T) => T)) => void] => {
+export const useStoredState = <T>(key: string, defaultValue: T): [T, (newState: T | ((prev: T) => T)) => void] => {
     const stored = useMemo(() => {
         try {
             const item = localStorage.getItem(key)
@@ -33,7 +30,7 @@ export const useStoredState = <T>(
     const [state, setInternalState] = useState<T>(stored ?? defaultValue)
 
     const setState = (newState: T | ((prev: T) => T)): void => {
-        setInternalState(prev => {
+        setInternalState((prev) => {
             const value = typeof newState === "function" ? (newState as (p: T) => T)(prev) : newState
             localStorage.setItem(key, JSON.stringify(value))
             return value

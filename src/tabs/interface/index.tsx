@@ -17,22 +17,12 @@
  License along with This code; if not, write to the Free Software
  Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 */
-import { Fragment,  TargetedMouseEvent, JSX } from "preact"
+import { Fragment, TargetedMouseEvent, JSX } from "preact"
 import { useState, useRef } from "preact/hooks"
-import {
-    useSettingsContext,
-    useSettingsContextFn,
-    useUiContextFn,
-    useToastsContext,
-} from "../../contexts"
+import { useSettingsContext, useSettingsContextFn, useUiContextFn, useToastsContext } from "../../contexts"
 import { ButtonImg, Loading } from "../../components/Controls"
 import { useHttpQueue, useSettings } from "../../hooks"
-import {
-    espHttpURL,
-    uiBase,
-    uiURL,
-    checkDependencies,
-} from "../../components/Helpers"
+import { espHttpURL, uiBase, uiURL, checkDependencies } from "../../components/Helpers"
 import { T } from "../../components/Translations"
 import { RefreshCcw, Save, ExternalLink, Flag, Download } from "preact-feather"
 import { Field, FieldGroup } from "../../components/Controls"
@@ -41,40 +31,40 @@ import { importPreferencesSection, formatPreferences, ImportPreferencesResult } 
 
 // Option for select fields
 interface SelectOption {
-    label: string;
-    value: string;
-    depend?: any[];
+    label: string
+    value: string
+    depend?: any[]
 }
 
 // Field data interface
 interface FieldData {
-    id: string;
-    type: string;
-    value: any;
-    initial: any;
-    label?: string;
-    depend?: any[];
-    shortkey?: boolean;
-    step?: number;
-    min?: number | string;
-    max?: number | string;
-    minSecondary?: number;
-    minsecondary?: number;
-    options?: SelectOption[];
-    name?: string;
-    regexpattern?: string;
-    nb?: number;
-    haserror?: boolean;
-    hasmodified?: boolean;
-    newItem?: boolean;
-    hide?: boolean;
+    id: string
+    type: string
+    value: any
+    initial: any
+    label?: string
+    depend?: any[]
+    shortkey?: boolean
+    step?: number
+    min?: number | string
+    max?: number | string
+    minSecondary?: number
+    minsecondary?: number
+    options?: SelectOption[]
+    name?: string
+    regexpattern?: string
+    nb?: number
+    haserror?: boolean
+    hasmodified?: boolean
+    newItem?: boolean
+    hide?: boolean
 }
 
 // Validation result interface
 interface ValidationResult {
-    message: JSX.Element | string | null;
-    valid: boolean;
-    modified: boolean;
+    message: JSX.Element | string | null
+    valid: boolean
+    modified: boolean
 }
 
 const isDependenciesMet = (depend: any): boolean => {
@@ -92,7 +82,7 @@ const generateValidationGlobal = (
     checkSaveStatus?: () => boolean
 ): ValidationResult => {
     const validation: ValidationResult = {
-        message: <Flag  style={{ width: "1rem", height: "1rem" }} />,
+        message: <Flag style={{ width: "1rem", height: "1rem" }} />,
         valid: true,
         modified: true,
     }
@@ -123,11 +113,7 @@ const generateValidationGlobal = (
                     let counter = 0
                     keysmap.value.forEach((element: any) => {
                         element.value.forEach((sub: any) => {
-                            if (
-                                sub.name == "key" &&
-                                sub.value == fieldData.value &&
-                                sub.id != fieldData.id
-                            ) {
+                            if (sub.name == "key" && sub.value == fieldData.value && sub.id != fieldData.id) {
                                 counter++
                             }
                         })
@@ -143,15 +129,12 @@ const generateValidationGlobal = (
     } else {
         if (typeof fieldData.step !== "undefined") {
             //hack to avoid float precision issue
-            const mult =
-                (1 / fieldData.step).toFixed(0) > "0"
-                    ? parseFloat((1 / fieldData.step).toFixed(0))
-                    : 1
+            const mult = (1 / fieldData.step).toFixed(0) > "0" ? parseFloat((1 / fieldData.step).toFixed(0)) : 1
             const valueMult = Math.round(fieldData.value * mult)
             const stepMult = Math.round(fieldData.step * mult)
 
             if (valueMult % stepMult != 0) {
-                validation.message = <Flag  style={{ width: "1rem", height: "1rem" }} color="red" />
+                validation.message = <Flag style={{ width: "1rem", height: "1rem" }} color="red" />
                 validation.valid = false
                 console.log("Error")
             }
@@ -159,14 +142,9 @@ const generateValidationGlobal = (
         if (fieldData.type == "list") {
             const stringified = JSON.stringify(fieldData.value)
             //check new item or modified item
-            if (
-                stringified.includes('"newItem":true') ||
-                fieldData.nb != fieldData.value.length
-            )
+            if (stringified.includes('"newItem":true') || fieldData.nb != fieldData.value.length)
                 fieldData.hasmodified = true
-            else
-                fieldData.hasmodified =
-                    stringified.includes('"hasmodified":true')
+            else fieldData.hasmodified = stringified.includes('"hasmodified":true')
             //check order change
             fieldData.value.forEach((element: any, index: number) => {
                 if (element.index != index) fieldData.hasmodified = true
@@ -184,7 +162,7 @@ const generateValidationGlobal = (
 
             // Text length validation
             if (fieldData.min !== undefined) {
-                const minValue = typeof fieldData.min === 'number' ? fieldData.min : parseInt(fieldData.min || '0')
+                const minValue = typeof fieldData.min === "number" ? fieldData.min : parseInt(fieldData.min || "0")
                 if (fieldData.value.trim().length < minValue) {
                     validation.valid = false
                     console.log("Error")
@@ -200,7 +178,7 @@ const generateValidationGlobal = (
             }
 
             if (fieldData.max) {
-                const maxValue = typeof fieldData.max === 'number' ? fieldData.max : parseInt(fieldData.max)
+                const maxValue = typeof fieldData.max === "number" ? fieldData.max : parseInt(fieldData.max)
                 if (fieldData.value.trim().length > maxValue) {
                     validation.valid = false
                     console.log("Error")
@@ -209,20 +187,17 @@ const generateValidationGlobal = (
         } else if (fieldData.type == "number") {
             // Number range validation
             if (fieldData.max !== undefined) {
-                const maxValue = typeof fieldData.max === 'number' ? fieldData.max : parseInt(fieldData.max)
+                const maxValue = typeof fieldData.max === "number" ? fieldData.max : parseInt(fieldData.max)
                 if (fieldData.value > maxValue) {
                     validation.valid = false
                     console.log("Error")
                 }
             }
             if (fieldData.min !== undefined) {
-                const minValue = typeof fieldData.min === 'number' ? fieldData.min : parseInt(fieldData.min)
+                const minValue = typeof fieldData.min === "number" ? fieldData.min : parseInt(fieldData.min)
                 const minSecondaryValue = fieldData.minsecondary ?? 0
                 if (fieldData.minSecondary != undefined || fieldData.minsecondary != undefined) {
-                    if (
-                        fieldData.value != minValue &&
-                        fieldData.value < minSecondaryValue
-                    ) {
+                    if (fieldData.value != minValue && fieldData.value < minSecondaryValue) {
                         validation.valid = false
                         console.log("Error")
                     }
@@ -232,9 +207,7 @@ const generateValidationGlobal = (
                 }
             }
         } else if (fieldData.type == "select") {
-            const opt = fieldData.options?.find(
-                (element) => element.value === fieldData.value
-            )
+            const opt = fieldData.options?.find((element) => element.value === fieldData.value)
             if (opt && opt.depend) {
                 if (interfaceSettings && connectionSettings) {
                     const canshow = checkDependencies(
@@ -248,16 +221,11 @@ const generateValidationGlobal = (
                     }
                 }
             }
-            if (
-                fieldData.name == "type" &&
-                fieldData.value == "camera" &&
-                interfaceSettings
-            ) {
+            if (fieldData.name == "type" && fieldData.value == "camera" && interfaceSettings) {
                 //Update camera source automaticaly
                 //Note: is there a less complexe way to do ?
                 const sourceId = fieldData.id.split("-")[0]
-                const extraList =
-                    interfaceSettings.current.settings.extracontents
+                const extraList = interfaceSettings.current.settings.extracontents
                 //look for extra panels entry
                 const subextraList =
                     extraList[
@@ -276,7 +244,7 @@ const generateValidationGlobal = (
                 const sourceItemValue =
                     datavalue[
                         datavalue.findIndex((element: any) => {
-                            return element.id == `${sourceId  }-source`
+                            return element.id == `${sourceId}-source`
                         })
                     ]
                 //force /snap as source
@@ -284,8 +252,7 @@ const generateValidationGlobal = (
             }
             const index = fieldData.options?.findIndex((element) => {
                 return (
-                    (parseInt(element.value) === parseInt(fieldData.value) &&
-                        !isNaN(parseInt(element.value))) ||
+                    (parseInt(element.value) === parseInt(fieldData.value) && !isNaN(parseInt(element.value))) ||
                     element.value == fieldData.value
                 )
             })
@@ -338,12 +305,8 @@ const InterfaceTab = () => {
     const [showSave, setShowSave] = useState<boolean>(true)
     const inputFile = useRef<HTMLInputElement>(null)
     console.log("Interface")
-    const isFlashFS =
-        useSettingsContextFn.getValue("FlashFileSystem") == "none"
-            ? false
-            : true
-    const isSDFS =
-        useSettingsContextFn.getValue("SDConnection") == "none" ? false : true
+    const isFlashFS = useSettingsContextFn.getValue("FlashFileSystem") == "none" ? false : true
+    const isSDFS = useSettingsContextFn.getValue("SDConnection") == "none" ? false : true
 
     const generateValidation = (fieldData: FieldData): ValidationResult => {
         return generateValidationGlobal(
@@ -377,23 +340,21 @@ const InterfaceTab = () => {
             reader.onload = function (e) {
                 try {
                     const result = e.target?.result
-                    if (typeof result !== 'string') {
+                    if (typeof result !== "string") {
                         throw new Error("File result is not a string")
                     }
                     const importData = JSON.parse(result)
 
-                    const importResult: ImportPreferencesResult =
-                        importPreferencesSection(
-                            interfaceSettings.current.settings,
-                            importData.settings
-                        )
+                    const importResult: ImportPreferencesResult = importPreferencesSection(
+                        interfaceSettings.current.settings,
+                        importData.settings
+                    )
                     interfaceSettings.current.settings = importResult.preferences
                     if (importData.custom) {
                         interfaceSettings.current.custom = importData.custom
                     }
                     if (importData.extensions) {
-                        interfaceSettings.current.extensions =
-                            importData.extensions
+                        interfaceSettings.current.extensions = importData.extensions
                     }
                     formatPreferences(interfaceSettings.current.settings)
                     //console.log("Imported")
@@ -449,14 +410,13 @@ const InterfaceTab = () => {
             type: "application/json",
         })
 
-        const preferencesFileName =
-            `${useSettingsContextFn.getValue("HostUploadPath")  }preferences.json`
+        const preferencesFileName = `${useSettingsContextFn.getValue("HostUploadPath")}preferences.json`
         const formData = new FormData()
         const file = new File([blob], preferencesFileName)
         formData.append("path", useSettingsContextFn.getValue("HostUploadPath"))
         formData.append("creatPath", "true")
         formData.append("myfiles", file, preferencesFileName)
-        formData.append(`${preferencesFileName  }S`, String(preferencestosave.length))
+        formData.append(`${preferencesFileName}S`, String(preferencestosave.length))
         setIsLoading(true)
         createNewRequest(
             espHttpURL(useSettingsContextFn.getValue("HostTarget")),
@@ -468,13 +428,7 @@ const InterfaceTab = () => {
     return (
         <div>
             <div id="interface" style="max-height: calc(100dvh - 170px); overflow-y: scroll;">
-                <input
-                    ref={inputFile}
-                    type="file"
-                    class="d-none"
-                    accept=".json"
-                    onChange={fileSelected}
-                />
+                <input ref={inputFile} type="file" class="d-none" accept=".json" onChange={fileSelected} />
                 <h4 class="show-low title">{T("S17")}</h4>
                 <div class="m-2" />
                 {isLoading && <Loading large />}
@@ -483,184 +437,96 @@ const InterfaceTab = () => {
                     <Fragment>
                         {interfaceSettings.current.settings && (
                             <div class="panels-container">
-                                {Object.keys(
-                                    interfaceSettings.current.settings
-                                ).map((sectionId) => {
-                                    const section =
-                                        interfaceSettings.current.settings[
-                                        sectionId
-                                        ]
+                                {Object.keys(interfaceSettings.current.settings).map((sectionId) => {
+                                    const section = interfaceSettings.current.settings[sectionId]
                                     return (
                                         <Fragment>
                                             <div class="panel panel-interface">
                                                 <div class="navbar">
                                                     <span class="navbar-section text-ellipsis">
-                                                        <strong class="text-ellipsis">
-                                                            {T(sectionId)}
-                                                        </strong>
+                                                        <strong class="text-ellipsis">{T(sectionId)}</strong>
                                                     </span>
                                                 </div>
                                                 <div class="panel-body panel-body-interface">
-                                                    {Object.keys(section).map(
-                                                        (subsectionId) => {
-                                                            const fieldData: FieldData =
-                                                                section[
-                                                                subsectionId
-                                                                ]
-                                                            if (
-                                                                fieldData.type ==
-                                                                "group"
-                                                            ) {
-                                                                //show group
-                                                                if (
-                                                                    fieldData.depend
-                                                                ) {
-                                                                    if (
-                                                                        !isDependenciesMet(
-                                                                            fieldData.depend
-                                                                        )
-                                                                    ) {
-                                                                        return
-                                                                    }
+                                                    {Object.keys(section).map((subsectionId) => {
+                                                        const fieldData: FieldData = section[subsectionId]
+                                                        if (fieldData.type == "group") {
+                                                            //show group
+                                                            if (fieldData.depend) {
+                                                                if (!isDependenciesMet(fieldData.depend)) {
+                                                                    return
                                                                 }
-                                                                return (
-                                                                    <FieldGroup
-                                                                        id={
-                                                                            fieldData.id
-                                                                        }
-                                                                        label={T(
-                                                                            fieldData.label || ''
-                                                                        )}
-                                                                        depend={
-                                                                            fieldData.depend
-                                                                        }
-                                                                    >
-                                                                        {Object.keys(
-                                                                            fieldData.value
-                                                                        ).map(
-                                                                            (
-                                                                                subData
-                                                                            ) => {
-                                                                                const subFieldData: FieldData =
-                                                                                    fieldData
-                                                                                        .value[
-                                                                                    subData
-                                                                                    ]
-                                                                                const [
-                                                                                    validation,
-                                                                                    setvalidation,
-                                                                                ] =
-                                                                                    useState<ValidationResult | undefined>()
-                                                                                const {
-                                                                                    label,
-                                                                                    initial,
-                                                                                    type,
-                                                                                    ...rest
-                                                                                } =
-                                                                                    subFieldData
-                                                                                return (
-                                                                                    <Field
-                                                                                        label={T(
-                                                                                            label || ''
-                                                                                        )}
-                                                                                        type={
-                                                                                            type
-                                                                                        }
-                                                                                        validationfn={
-                                                                                            generateValidation
-                                                                                        }
-                                                                                        inline={
-                                                                                            type ==
-                                                                                                "boolean" ||
-                                                                                                type ==
-                                                                                                "icon"
-                                                                                                ? true
-                                                                                                : false
-                                                                                        }
-                                                                                        {...rest}
-                                                                                        setValue={(
-                                                                                            val: any,
-                                                                                            update: boolean = false
-                                                                                        ) => {
-                                                                                            if (
-                                                                                                !update
-                                                                                            ) {
-                                                                                                subFieldData.value =
-                                                                                                    val
-                                                                                            }
-                                                                                            setvalidation(
-                                                                                                generateValidation(
-                                                                                                    subFieldData
-                                                                                                )
-                                                                                            )
-                                                                                        }}
-                                                                                        validation={
-                                                                                            validation
-                                                                                        }
-                                                                                    />
-                                                                                )
-                                                                            }
-                                                                        )}
-                                                                    </FieldGroup>
-                                                                )
-                                                            } else if (
-                                                                !fieldData.hide
-                                                            ) {
-                                                                const [
-                                                                    validation,
-                                                                    setvalidation,
-                                                                ] = useState<ValidationResult | undefined>()
-                                                                const {
-                                                                    label,
-                                                                    initial,
-                                                                    type,
-                                                                    ...rest
-                                                                } = fieldData
-                                                                return (
-                                                                    <Field
-                                                                        label={T(
-                                                                            label || ''
-                                                                        )}
-                                                                        type={type}
-                                                                        validationfn={
-                                                                            type ==
-                                                                                "list"
-                                                                                ? generateValidation
-                                                                                : null
-                                                                        }
-                                                                        inline={
-                                                                            type ==
-                                                                                "boolean" ||
-                                                                                type ==
-                                                                                "icon"
-                                                                                ? true
-                                                                                : false
-                                                                        }
-                                                                        {...rest}
-                                                                        setValue={(
-                                                                            val: any,
-                                                                            update: boolean = false
-                                                                        ) => {
-                                                                            if (
-                                                                                !update
-                                                                            ) {
-                                                                                fieldData.value =
-                                                                                    val
-                                                                            }
-                                                                            setvalidation(
-                                                                                generateValidation(
-                                                                                    fieldData
-                                                                                )
-                                                                            )
-                                                                        }}
-                                                                        validation={
-                                                                            validation
-                                                                        }
-                                                                    />
-                                                                )
                                                             }
+                                                            return (
+                                                                <FieldGroup
+                                                                    id={fieldData.id}
+                                                                    label={T(fieldData.label || "")}
+                                                                    depend={fieldData.depend}>
+                                                                    {Object.keys(fieldData.value).map((subData) => {
+                                                                        const subFieldData: FieldData =
+                                                                            fieldData.value[subData]
+                                                                        const [validation, setvalidation] = useState<
+                                                                            ValidationResult | undefined
+                                                                        >()
+                                                                        const { label, initial, type, ...rest } =
+                                                                            subFieldData
+                                                                        return (
+                                                                            <Field
+                                                                                label={T(label || "")}
+                                                                                type={type}
+                                                                                validationfn={generateValidation}
+                                                                                inline={
+                                                                                    type == "boolean" || type == "icon"
+                                                                                        ? true
+                                                                                        : false
+                                                                                }
+                                                                                {...rest}
+                                                                                setValue={(
+                                                                                    val: any,
+                                                                                    update: boolean = false
+                                                                                ) => {
+                                                                                    if (!update) {
+                                                                                        subFieldData.value = val
+                                                                                    }
+                                                                                    setvalidation(
+                                                                                        generateValidation(subFieldData)
+                                                                                    )
+                                                                                }}
+                                                                                validation={validation}
+                                                                            />
+                                                                        )
+                                                                    })}
+                                                                </FieldGroup>
+                                                            )
+                                                        } else if (!fieldData.hide) {
+                                                            const [validation, setvalidation] = useState<
+                                                                ValidationResult | undefined
+                                                            >()
+                                                            const { label, initial, type, ...rest } = fieldData
+                                                            return (
+                                                                <Field
+                                                                    label={T(label || "")}
+                                                                    type={type}
+                                                                    validationfn={
+                                                                        type == "list" ? generateValidation : null
+                                                                    }
+                                                                    inline={
+                                                                        type == "boolean" || type == "icon"
+                                                                            ? true
+                                                                            : false
+                                                                    }
+                                                                    {...rest}
+                                                                    setValue={(val: any, update: boolean = false) => {
+                                                                        if (!update) {
+                                                                            fieldData.value = val
+                                                                        }
+                                                                        setvalidation(generateValidation(fieldData))
+                                                                    }}
+                                                                    validation={validation}
+                                                                />
+                                                            )
                                                         }
-                                                    )}
+                                                    })}
                                                     <div class="m-1" />
                                                 </div>
                                             </div>
@@ -669,7 +535,6 @@ const InterfaceTab = () => {
                                 })}
                             </div>
                         )}
-
                     </Fragment>
                 )}
             </div>

@@ -50,7 +50,7 @@ export class GitHubApiError extends Error {
         public rateLimitReset?: Date
     ) {
         super(message)
-        this.name = 'GitHubApiError'
+        this.name = "GitHubApiError"
     }
 }
 

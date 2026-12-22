@@ -146,7 +146,11 @@ const FilesPanel: FunctionalComponent = () => {
                                     {files.supported.map((element: any) => {
                                         if (element.depend)
                                             if (element.depend())
-                                                return <option key={element.value} value={element.value}>{T(element.name)}</option>
+                                                return (
+                                                    <option key={element.value} value={element.value}>
+                                                        {T(element.name)}
+                                                    </option>
+                                                )
                                     })}
                                 </select>
                             </div>
@@ -215,10 +219,7 @@ const FilesPanel: FunctionalComponent = () => {
                                                 )
 
                                                 currentPath[state.fileSystem] = newpath.length == 0 ? "/" : newpath
-                                                actions.onRefresh(
-                                                    e,
-                                                    false
-                                                )
+                                                actions.onRefresh(e, false)
                                             }}>
                                             <div class="form-control go-previous file-line-name file-line-action">
                                                 <CornerRightUp />

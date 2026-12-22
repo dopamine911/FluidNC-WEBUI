@@ -19,15 +19,7 @@
 import { TargetedKeyboardEvent, TargetedEvent, type FunctionalComponent, type VNode } from "preact"
 import { useEffect, useRef, useState, useMemo } from "preact/hooks"
 import { T } from "../Translations"
-import {
-    Terminal,
-    Send,
-    CheckCircle,
-    Circle,
-    PauseCircle,
-    ChevronLeft,
-    ChevronRight,
-} from "preact-feather"
+import { Terminal, Send, CheckCircle, Circle, PauseCircle, ChevronLeft, ChevronRight } from "preact-feather"
 import { useUiContext, useDatasContext, useUiContextFn, type TerminalElement } from "../../contexts"
 import { useTargetContext, variablesList } from "../../targets"
 import { useTargetCommands } from "../../hooks"
@@ -52,16 +44,12 @@ const TerminalPanel: FunctionalComponent = () => {
     const { terminal } = useDatasContext()
     const { processData } = useTargetContext()
     const { targetCommands } = useTargetCommands()
-    if (terminal.isVerbose.current == undefined)
-        terminal.isVerbose.current = uisettings.getValue("verbose")
-    if (terminal.isAutoScroll.current == undefined)
-        terminal.isAutoScroll.current = uisettings.getValue("autoscroll")
+    if (terminal.isVerbose.current == undefined) terminal.isVerbose.current = uisettings.getValue("verbose")
+    if (terminal.isAutoScroll.current == undefined) terminal.isAutoScroll.current = uisettings.getValue("autoscroll")
     if (terminal.maxTerminalMessages.current == undefined)
         terminal.maxTerminalMessages.current = uisettings.getValue("MaxTerminalMessages") || 400
     const [isVerbose, setIsVerbose] = useState<boolean | undefined>(terminal.isVerbose.current)
-    const [isAutoScroll, setIsAutoScroll] = useState<boolean>(
-        terminal.isAutoScroll.current
-    )
+    const [isAutoScroll, setIsAutoScroll] = useState<boolean>(terminal.isAutoScroll.current)
     const [isAutoScrollPaused, setIsAutoScrollPaused] = useState<boolean>(false)
     let lastPos: number = 0
     const inputRef = useRef<HTMLInputElement | null>(null)
@@ -74,12 +62,8 @@ const TerminalPanel: FunctionalComponent = () => {
     const lastFirstMessage = useRef<TerminalLine | null>(null)
     const lastVerboseState = useRef<boolean | undefined>(isVerbose)
     const scrollToBottom = () => {
-        if (
-            terminal.isAutoScroll.current &&
-            !terminal.isAutoScrollPaused.current
-        ) {
-            terminalOutput.current!.scrollTop =
-                terminalOutput.current!.scrollHeight
+        if (terminal.isAutoScroll.current && !terminal.isAutoScrollPaused.current) {
+            terminalOutput.current!.scrollTop = terminalOutput.current!.scrollHeight
         }
     }
 
@@ -90,10 +74,7 @@ const TerminalPanel: FunctionalComponent = () => {
                     {line.content}
                 </pre>
             )
-        } else if (
-            isVerbose ||
-            isVerbose === line.isverboseOnly
-        ) {
+        } else if (isVerbose || isVerbose === line.isverboseOnly) {
             let className = ""
             switch (line.type) {
                 case "echo":
@@ -103,34 +84,72 @@ const TerminalPanel: FunctionalComponent = () => {
                     className = "error"
                     break
                 case "stream":
-                    if (line.content.startsWith("ALARM:") || line.content.startsWith("Hold:") || line.content.startsWith("Door:") ) {
+                    if (
+                        line.content.startsWith("ALARM:") ||
+                        line.content.startsWith("Hold:") ||
+                        line.content.startsWith("Door:")
+                    ) {
                         className = "warning"
                     } else if (line.content.startsWith("error:")) {
                         className = "error"
                     } else if (line.content.startsWith("<Hold:")) {
-                        return <pre key={index}>&lt;<span class="warning">Hold</span>{line.content.substring(5)}</pre>
+                        return (
+                            <pre key={index}>
+                                &lt;<span class="warning">Hold</span>
+                                {line.content.substring(5)}
+                            </pre>
+                        )
                     } else if (line.content.startsWith("<Door:")) {
-                        return <pre key={index}>&lt;<span class="warning">Door</span>{line.content.substring(5)}</pre>
+                        return (
+                            <pre key={index}>
+                                &lt;<span class="warning">Door</span>
+                                {line.content.substring(5)}
+                            </pre>
+                        )
                     } else if (line.content.startsWith("<Alarm")) {
-                        return <pre key={index}>&lt;<span class="warning">Alarm</span>{line.content.substring(6)}</pre>
+                        return (
+                            <pre key={index}>
+                                &lt;<span class="warning">Alarm</span>
+                                {line.content.substring(6)}
+                            </pre>
+                        )
                     } else if (line.content.startsWith("[MSG:ERR")) {
-                        return <pre key={index}>[<span class="error">MSG:ERR</span>{line.content.substring(8)}</pre>
+                        return (
+                            <pre key={index}>
+                                [<span class="error">MSG:ERR</span>
+                                {line.content.substring(8)}
+                            </pre>
+                        )
                     } else if (line.content.startsWith("[MSG:WARN")) {
-                        return <pre key={index}>[<span class="warning">MSG:WARN</span>{line.content.substring(9)}</pre>
+                        return (
+                            <pre key={index}>
+                                [<span class="warning">MSG:WARN</span>
+                                {line.content.substring(9)}
+                            </pre>
+                        )
                     } else if (line.content.startsWith("[MSG:INFO")) {
-                        return <pre key={index}>[<span class="info">MSG:INFO</span>{line.content.substring(9)}</pre>
+                        return (
+                            <pre key={index}>
+                                [<span class="info">MSG:INFO</span>
+                                {line.content.substring(9)}
+                            </pre>
+                        )
                     }
                     break
                 default:
-                    //do nothing
+                //do nothing
             }
 
-            return <pre key={index} class={className}>{line.content}</pre>
+            return (
+                <pre key={index} class={className}>
+                    {line.content}
+                </pre>
+            )
         }
         return null
     }
     const historyPrev = (): void => {
-        if (terminal.inputHistory.length > 0 && inputHistoryIndex.current > 0) { 
+        if (terminal.inputHistory.length > 0 && inputHistoryIndex.current > 0) {
             inputHistoryIndex.current--
             if (inputRef.current) inputRef.current.value = terminal.inputHistory[inputHistoryIndex.current]
             terminal.input.current = inputRef.current ? inputRef.current.value : ""
@@ -138,10 +157,7 @@ const TerminalPanel: FunctionalComponent = () => {
     }
 
     const historyNext = (): void => {
-        if (
-            terminal.inputHistory.length > 0 &&
-            inputHistoryIndex.current < terminal.inputHistory.length-1 
-        ) {
+        if (terminal.inputHistory.length > 0 && inputHistoryIndex.current < terminal.inputHistory.length - 1) {
             inputHistoryIndex.current++
             if (inputRef.current) inputRef.current.value = terminal.inputHistory[inputHistoryIndex.current]
             terminal.input.current = inputRef.current ? inputRef.current.value : ""
@@ -149,7 +165,7 @@ const TerminalPanel: FunctionalComponent = () => {
             if (inputRef.current) inputRef.current.value = ""
             terminal.input.current = inputRef.current ? inputRef.current.value : ""
             inputHistoryIndex.current = terminal.inputHistory.length
-        } 
+        }
     }
     const onKeyUp = (e: TargetedKeyboardEvent<HTMLInputElement>) => {
         switch (e.key) {
@@ -169,33 +185,22 @@ const TerminalPanel: FunctionalComponent = () => {
     const onSend = (_e?: Event) => {
         useUiContextFn.haptic()
         inputRef.current?.focus()
-        if (!terminal.input.current && variablesList.allowEmptyLine)
-            terminal.input.current = ""
-        if (
-            (terminal.input.current &&
-                terminal.input.current.trim().length > 0) ||
-            variablesList.allowEmptyLine
-        ) {
+        if (!terminal.input.current && variablesList.allowEmptyLine) terminal.input.current = ""
+        if ((terminal.input.current && terminal.input.current.trim().length > 0) || variablesList.allowEmptyLine) {
             const cmd = terminal.input.current.trim()
-            if (
-                cmd.length > 0 &&
-                terminal.inputHistory[terminal.inputHistory.length - 1] != cmd
-            ) {
+            if (cmd.length > 0 && terminal.inputHistory[terminal.inputHistory.length - 1] != cmd) {
                 terminal.addInputHistory(cmd)
             }
-            inputHistoryIndex.current = terminal.inputHistory.length 
+            inputHistoryIndex.current = terminal.inputHistory.length
 
             // echo here to prevent verbose mode from filtering out
             // polling commands and whatnot.  If the user sends it
             // explicitly, we want to echo it.
-            processData(
-                "echo",
-                replaceVariables(variablesList.commands, cmd, true)
-            )
+            processData("echo", replaceVariables(variablesList.commands, cmd, true))
             // echo:false because it was echoed above
             targetCommands(cmd, null, { echo: false })
-        } 
-        inputHistoryIndex.current = terminal.inputHistory.length 
+        }
+        inputHistoryIndex.current = terminal.inputHistory.length
         terminal.input.current = ""
         if (inputRef.current) inputRef.current.value = ""
     }
@@ -208,9 +213,9 @@ const TerminalPanel: FunctionalComponent = () => {
     useEffect(() => {
         return () => {
             //console.log('Resetting terminal history');
-            inputHistoryIndex.current = terminal.inputHistory.length - 1;
-        };
-    }, []);
+            inputHistoryIndex.current = terminal.inputHistory.length - 1
+        }
+    }, [])
 
     const toggleVerboseMode = (): void => {
         useUiContextFn.haptic()
@@ -273,7 +278,7 @@ const TerminalPanel: FunctionalComponent = () => {
 
     return (
         <div class="panel panel-dashboard" id={id}>
-            <ContainerHelper id={id}/>
+            <ContainerHelper id={id} />
             <div class="navbar">
                 <span class="navbar-section feather-icon-container">
                     <Terminal />
@@ -282,13 +287,8 @@ const TerminalPanel: FunctionalComponent = () => {
                 <span class="navbar-section">
                     <span class="full-height">
                         <PanelMenu items={menu} />
-                        <FullScreenButton
-                            elementId={id}
-                        />
-                        <CloseButton
-                            elementId={id}
-                            hideOnFullScreen={true}
-                        />
+                        <FullScreenButton elementId={id} />
+                        <CloseButton elementId={id} hideOnFullScreen={true} />
                     </span>
                 </span>
             </div>
@@ -302,53 +302,30 @@ const TerminalPanel: FunctionalComponent = () => {
                     value={terminal.input.current as unknown as string}
                     placeholder={T("S80")}
                 />
-                <ButtonImg
-                    group
-                    ltooltip
-                    data-tooltip={T("S82")}
-                    label={T("S81")}
-                    icon={<Send />}
-                    onClick={onSend}
-                />
+                <ButtonImg group ltooltip data-tooltip={T("S82")} label={T("S81")} icon={<Send />} onClick={onSend} />
             </div>
             <div class="show-low">
-                <ButtonImg
-                    class=" m-2"
-                    icon={<ChevronLeft />}
-                    onClick={historyPrev}
-                />
-                <ButtonImg
-                    class=" m-2"
-                    icon={<ChevronRight />}
-                    onClick={historyNext}
-                />
+                <ButtonImg class=" m-2" icon={<ChevronLeft />} onClick={historyPrev} />
+                <ButtonImg class=" m-2" icon={<ChevronRight />} onClick={historyNext} />
             </div>
             <div
                 ref={terminalOutput}
                 class="panel-body panel-body-dashboard terminal m-1"
                 onScroll={(e: TargetedEvent<HTMLDivElement, UIEvent>) => {
                     const el = e.currentTarget
-                    if (
-                        lastPos > el.scrollTop &&
-                        terminal.isAutoScroll.current
-                    ) {
+                    if (lastPos > el.scrollTop && terminal.isAutoScroll.current) {
                         terminal.isAutoScrollPaused.current = true
                         setIsAutoScrollPaused(true)
                     }
                     if (
                         terminal.isAutoScrollPaused.current &&
-                        Math.abs(
-                            el.scrollTop +
-                                el.offsetHeight -
-                                el.scrollHeight
-                        ) < 5
+                        Math.abs(el.scrollTop + el.offsetHeight - el.scrollHeight) < 5
                     ) {
                         terminal.isAutoScrollPaused.current = false
                         setIsAutoScrollPaused(false)
                     }
                     lastPos = el.scrollTop
-                }}
-            >
+                }}>
                 {useMemo(() => {
                     if (!terminal.content) return null
 
@@ -357,11 +334,15 @@ const TerminalPanel: FunctionalComponent = () => {
                     const verboseChanged = isVerbose !== lastVerboseState.current
 
                     // If verbose mode changed, content was cleared, or messages rolled off (first message changed), re-render everything
-                    if (verboseChanged ||
+                    if (
+                        verboseChanged ||
                         currentCount < lastRenderedCount.current ||
-                        (currentCount > 0 && firstMessage !== lastFirstMessage.current)) {
+                        (currentCount > 0 && firstMessage !== lastFirstMessage.current)
+                    ) {
                         // Re-render all current messages
-                        renderedMessages.current = terminal.content.map((line, index) => renderLine(line as unknown as TerminalLine, index))
+                        renderedMessages.current = terminal.content.map((line, index) =>
+                            renderLine(line as unknown as TerminalLine, index)
+                        )
                         lastRenderedCount.current = currentCount
                         lastFirstMessage.current = firstMessage as unknown as TerminalLine
                         lastVerboseState.current = isVerbose

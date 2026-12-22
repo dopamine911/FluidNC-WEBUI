@@ -22,11 +22,7 @@ import { VNode, TargetedMouseEvent } from "preact"
 import { Link } from "../Router"
 import { T } from "../Translations"
 import { AppLogo, WebUILogo, variablesList, Target } from "../../targets"
-import {
-    useSettingsContext,
-    useUiContext,
-    useUiContextFn,
-} from "../../contexts"
+import { useSettingsContext, useUiContext, useUiContextFn } from "../../contexts"
 import { Tool, Wifi } from "preact-feather"
 
 interface NavItem {
@@ -62,22 +58,13 @@ const TabBar = () => {
         <ul class="tab tab-block">
             {defaultLinks &&
                 defaultLinks.map(({ label, icon, href }) => {
-                    if (
-                        href == "/settings/machine" &&
-                        !uisettings.getValue("showmachinesettings")
-                    )
-                        return
-                    if (
-                        (variablesList as any).hideFeatures &&
-                        href == "/settings/features"
-                    )
-                        return
+                    if (href == "/settings/machine" && !uisettings.getValue("showmachinesettings")) return
+                    if ((variablesList as any).hideFeatures && href == "/settings/features") return
                     return (
                         <li key={label} class="tab-item">
                             <Link
                                 className={
-                                    connectionSettings.current.FWTarget == 0 &&
-                                    href == "/settings/machine"
+                                    connectionSettings.current.FWTarget == 0 && href == "/settings/machine"
                                         ? "d-none"
                                         : "btn btn-link no-box feather-icon-container"
                                 }
@@ -85,8 +72,7 @@ const TabBar = () => {
                                 href={href}
                                 onClick={(e: TargetedMouseEvent<HTMLAnchorElement>) => {
                                     useUiContextFn.haptic()
-                                }}
-                            >
+                                }}>
                                 {icon}
                                 <label class="hide-low">{T(label)}</label>
                             </Link>

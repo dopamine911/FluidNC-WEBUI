@@ -320,7 +320,7 @@ const About: FunctionalComponent = (): JSX.Element => {
             const githubService = new GitHubService({
                 owner: "bdring",
                 repo: "FluidNC",
-                assetName: "", 
+                assetName: "",
             })
             const latest = await githubService.getLatestRelease()
             setLatestFirmwareRelease(latest)

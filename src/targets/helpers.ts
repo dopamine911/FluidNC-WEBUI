@@ -23,10 +23,7 @@ import { useUiContextFn } from "../contexts"
 const canProcessFile = (filename: string): boolean => {
     const filters = String(useUiContextFn.getValue("filesfilter")).split(";")
     for (let index = 0; index < filters.length; index++) {
-        if (
-            filters[index] == "*" ||
-            filename.trim().endsWith(`.${filters[index]}`)
-        ) {
+        if (filters[index] == "*" || filename.trim().endsWith(`.${filters[index]}`)) {
             return true
         }
     }
@@ -34,4 +31,3 @@ const canProcessFile = (filename: string): boolean => {
 }
 
 export { canProcessFile }
-

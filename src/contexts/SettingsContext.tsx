@@ -112,9 +112,7 @@ const SettingsContextProvider: FunctionalComponent<SettingsContextProviderProps>
             })
             pollingInterval.current = []
         } else {
-            const index = pollingInterval.current.findIndex(
-                (item) => item.id == id
-            )
+            const index = pollingInterval.current.findIndex((item) => item.id == id)
             if (index != -1) {
                 clearInterval(pollingInterval.current[index].interval)
                 pollingInterval.current.splice(index, 1)
@@ -129,11 +127,7 @@ const SettingsContextProvider: FunctionalComponent<SettingsContextProviderProps>
         activity: { startPolling, stopPolling },
     }
 
-    return (
-        <SettingsContext.Provider value={store}>
-            {children}
-        </SettingsContext.Provider>
-    )
+    return <SettingsContext.Provider value={store}>{children}</SettingsContext.Provider>
 }
 
 export { SettingsContextProvider, useSettingsContext, useSettingsContextFn }

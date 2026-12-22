@@ -141,8 +141,14 @@ const showFirmwareUpdateModal = ({
     const compareVersions = (current: string, target: string): string => {
         // Remove 'FluidNC ' prefix, 'v' prefix and any prerelease suffix
         // Examples: "FluidNC v3.9.9" -> "3.9.9", "v3.9.9" -> "3.9.9", "v3.7-rc4" -> "3.7"
-        const cleanCurrent = current.replace(/^FluidNC\s+/i, "").replace(/^v/, "").split(/[-_]/)[0]
-        const cleanTarget = target.replace(/^FluidNC\s+/i, "").replace(/^v/, "").split(/[-_]/)[0]
+        const cleanCurrent = current
+            .replace(/^FluidNC\s+/i, "")
+            .replace(/^v/, "")
+            .split(/[-_]/)[0]
+        const cleanTarget = target
+            .replace(/^FluidNC\s+/i, "")
+            .replace(/^v/, "")
+            .split(/[-_]/)[0]
 
         const currentParts = cleanCurrent.split(".").map(Number)
         const targetParts = cleanTarget.split(".").map(Number)
@@ -239,8 +245,7 @@ const showFirmwareUpdateModal = ({
                                     ).toLocaleDateString()}`
                                 }
                                 updateDownloadButtons()
-                            }}
-                        >
+                            }}>
                             {filteredReleases.map((release, index) => (
                                 <option key={release.id} value={index}>
                                     {release.name}
@@ -274,18 +279,16 @@ const showFirmwareUpdateModal = ({
                             id="firmware-download-win64"
                             class="btn btn-primary"
                             onClick={() => downloadFirmware("win64")}
-                            disabled={!filteredReleases[0]?.assets.some((a) => a.name.includes("win64"))}
-                        >
+                            disabled={!filteredReleases[0]?.assets.some((a) => a.name.includes("win64"))}>
                             Download Windows (win64)
                         </button>
-                       
+
                         <button
                             id="firmware-download-posix"
                             class="btn btn-primary"
-                            style={{margin: "0 0 0 10px"}}
+                            style={{ margin: "0 0 0 10px" }}
                             onClick={() => downloadFirmware("posix")}
-                            disabled={!filteredReleases[0]?.assets.some((a) => a.name.includes("posix"))}
-                        >
+                            disabled={!filteredReleases[0]?.assets.some((a) => a.name.includes("posix"))}>
                             Download Linux/Mac (posix)
                         </button>
                     </div>
