@@ -15,7 +15,6 @@
         "buildlangpack": "node ./config/buildlangpack.mts",
         "check": "node ./config/checkpack.mts",
         "type-check": "tsc -b",
-        "check:indexed": "node ./config/checkIndexedAccess.mts",
         "lint": "vp lint",
         "lint:fix": "vp lint --fix",
         "analyze": "vp build --mode analyze"
