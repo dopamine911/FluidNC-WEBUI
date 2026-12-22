@@ -49,7 +49,7 @@ const PositionsControls = ({ onWPosClick }: PositionsControlsProps) => {
         ["x", "y", "z"],
         ["a", "b", "c"],
         ["u", "v", "w"],
-    ]
+    ] as const
     return (
         <Fragment>
             {posLines.map((line) => {
@@ -303,10 +303,12 @@ const JogPanel = () => {
                     if (index < 0) index = axisList.length - 1
                 }
 
+                // index wrapped into 0..length-1 above
+                const axis = axisList[index]
                 const selectElement = document.getElementById("selectAxisList") as HTMLSelectElement
-                if (selectElement) {
-                    selectElement.value = axisList[index]
-                    onChangeAxis(axisList[index])
+                if (selectElement && axis) {
+                    selectElement.value = axis
+                    onChangeAxis(axis)
                 }
             }
         }

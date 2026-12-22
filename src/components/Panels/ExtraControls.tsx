@@ -161,24 +161,28 @@ const ExtraInputControl = ({
         modified: false,
     })
     if (!isVisible(pos)) return null
-    //Sanity check
-    //value
-    if (typeof target_values[pos][index] == "undefined") {
-        target_values[pos][index] = {} as ControlValue
-        target_values[pos][index].current =
-            typeof element.list.current[index] == "undefined" || element.list.current[index] == -1
-                ? pos == 0
-                    ? 0
-                    : 100
-                : element.list.current[index]
+    // The value object is created once per control and kept across renders (module-level store)
+    const row = (target_values[pos] ??= [])
+    let value = row[index]
+    if (!value) {
+        value = {
+            current:
+                typeof element.list.current[index] == "undefined" || element.list.current[index] == -1
+                    ? pos == 0
+                        ? 0
+                        : 100
+                    : element.list.current[index],
+        }
+        row[index] = value
     }
-    if (typeof target_values[pos][index].min == "undefined") {
+    if (typeof value.min == "undefined") {
         const minmax: any = controlMinMax(pos)
         if (minmax) {
-            target_values[pos][index].min = parseInt(minmax.min)
-            target_values[pos][index].max = parseInt(minmax.max)
+            value.min = parseInt(minmax.min)
+            value.max = parseInt(minmax.max)
         }
     }
+    const control = value
     const boundaries: any = controlMinMax(pos)
     const generateValidation = (tool: number, index: number) => {
         let validation = {
@@ -186,7 +190,7 @@ const ExtraInputControl = ({
             valid: true,
             modified: false,
         }
-        const tv = target_values[tool][index] as ControlValue | undefined
+        const tv = target_values[tool]?.[index]
         if (!tv) {
             validation.valid = false
             return validation
@@ -212,7 +216,7 @@ const ExtraInputControl = ({
                     <Field
                         id={`input-extra-${pos}-${index}`}
                         type="number"
-                        value={target_values[pos][index].current}
+                        value={control.current}
                         min={boundaries.min}
                         step="1"
                         max={boundaries.max}
@@ -221,7 +225,7 @@ const ExtraInputControl = ({
                         options={presetList(pos)}
                         setValue={(val: any, update?: boolean) => {
                             if (!update) {
-                                target_values[pos][index].current = val
+                                control.current = val
                             }
                             setvalidation(generateValidation(pos, index))
                         }}
@@ -237,9 +241,9 @@ const ExtraInputControl = ({
                     onClick={(e: TargetedMouseEvent<HTMLButtonElement>) => {
                         useUiContextFn.haptic()
                         e.currentTarget.blur()
-                        const cmds = controlCommand(pos, index, target_values[pos][index].current)
+                        const cmds = controlCommand(pos, index, control.current)
                         targetCommands(cmds, ";")
-                        element.list.current[index] = target_values[pos][index].current
+                        element.list.current[index] = control.current
                     }}
                 />
             </div>

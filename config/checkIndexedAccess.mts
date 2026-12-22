@@ -13,6 +13,7 @@ const fixed = [
     "src/contexts/",
     "src/components/Helpers/",
     "src/tabs/features/",
+    "src/components/Panels/",
 ]
 
 const root = join(import.meta.dirname, "..")
