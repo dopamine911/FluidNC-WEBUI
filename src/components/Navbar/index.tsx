@@ -79,7 +79,6 @@ const Navbar = () => {
     const { createNewRequest } = useHttpQueue()
     const webSocketService = useWebSocketService()
     const buttonExtraPage = useRef<HTMLAnchorElement | null>(null)
-    const menuExtraPage = useRef<HTMLUListElement | null>(null)
     const iconsList: Record<string, any> = { ...iconsTarget, ...iconsFeather }
     const [textbutton, setTextButton] = useState<ComponentChildren>(
         <Fragment>
@@ -184,8 +183,11 @@ const Navbar = () => {
 
     if (uisettings.current) {
         return (
-            <header class="navbar">
-                <section class="navbar-section">
+            // daisyUI navbar (#31), sized like the spectre one it replaces: no min-height, 15px left padding.
+            // "navbar" stays only as a hook for theme packs (.navbar, .menu-container .navbar) until
+            // daisyUI themes replace them (step 8); the tw: utilities win over spectre's .navbar rules.
+            <header class="navbar tw:navbar tw:min-h-0 tw:p-0 tw:pl-[15px] tw:items-stretch tw:justify-between tw:flex-wrap tw:bg-[#eef0f3]">
+                <section class="tw:navbar-start tw:grow tw:basis-0">
                     {defaultLinks &&
                         defaultLinks.map(({ label, icon, href, id }) => {
                             if (href == "/informations" && !uisettings.getValue("showinformationpage")) return
@@ -199,7 +201,7 @@ const Navbar = () => {
                                     id={id}
                                     className={
                                         href == "/about"
-                                            ? "navbar-brand logo no-box "
+                                            ? "tw:text-[0.9rem] tw:no-underline logo no-box "
                                             : connectionSettings.current.FWTarget == 0 && href == "/dashboard"
                                               ? "d-none"
                                               : "btn btn-link no-box feather-icon-container"
@@ -225,31 +227,37 @@ const Navbar = () => {
                                 </Link>
                             )}
 
-                            <div class="dropdown dropdown-right">
+                            {/* daisyUI dropdown: opens while the toggle has focus, closes on blur */}
+                            <div class="tw:dropdown tw:dropdown-end">
+                                {/* "dropdown-toggle" is a hook for disableNode (Helpers/components.tsx), which
+                                    sets tabIndex -1 on it while the UI is disabled; no spectre style matches it here */}
                                 <a
                                     class="btn btn-link no-box dropdown-toggle feather-icon-container"
                                     ref={buttonExtraPage}
+                                    role="button"
                                     onClick={(_e: TargetedMouseEvent<HTMLAnchorElement>) => {
                                         useUiContextFn.haptic()
-                                        if (menuExtraPage.current) menuExtraPage.current.classList.remove("d-none")
                                     }}
                                     tabIndex={0}>
                                     {!hrefbutton && <label class="hide-low">{T("S155")}</label>}
                                     <ChevronDown />
                                 </a>
-                                <ul class="menu" ref={menuExtraPage}>
+                                <ul
+                                    tabIndex={0}
+                                    // no display utility here: daisyUI hides the closed menu with display:none
+                                    class="tw:dropdown-content tw:list-none tw:m-0 tw:mt-[0.2rem] tw:z-300 tw:min-w-[180px] tw:max-h-[50vh] tw:overflow-y-auto tw:p-[0.4rem] tw:bg-white tw:rounded-[0.2rem] tw:shadow-[0_0.05rem_0.2rem_#3037424d]">
                                     {menuLinks &&
                                         menuLinks.map(({ label, icon, href, id }) => {
                                             return (
-                                                <li key={href} class="menu-item">
+                                                <li key={href} class="tw:m-0 tw:not-first:mt-[0.2rem] tw:text-primary">
                                                     <a
                                                         id={id}
-                                                        class="feather-icon-container"
+                                                        class="feather-icon-container tw:block tw:px-[0.4rem] tw:py-[0.2rem] tw:rounded-[0.2rem] tw:hover:bg-[#56bdff] tw:hover:text-primary tw:focus:bg-[#56bdff] tw:focus:text-primary"
                                                         href={href}
                                                         onClick={(_e: TargetedMouseEvent<HTMLAnchorElement>) => {
                                                             useUiContextFn.haptic()
-                                                            if (menuExtraPage.current)
-                                                                menuExtraPage.current.classList.add("d-none")
+                                                            // close the dropdown: it stays open while it has focus
+                                                            ;(document.activeElement as HTMLElement | null)?.blur()
                                                             if (buttonExtraPage.current)
                                                                 buttonExtraPage.current.classList.add("active")
                                                             setTextButton(
@@ -271,7 +279,7 @@ const Navbar = () => {
                         </Fragment>
                     )}
                 </section>
-                <section class="navbar-section">
+                <section class="tw:navbar-end tw:grow tw:basis-0">
                     {!isIOS() && (
                         <span
                             className="btn btn-link no-box feather-icon-container"
