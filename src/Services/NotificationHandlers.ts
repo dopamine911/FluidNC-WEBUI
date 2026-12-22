@@ -63,18 +63,18 @@ export function parseError(message: string): Omit<Toast, "id"> | null {
     }
 }
 
-/**
- * Creates a connection error toast
- */
-export function createConnectionErrorToast(reason: string): Omit<Toast, "id"> {
-    const messages: Record<string, string> = {
-        sessiontimeout: "Session timeout - please reconnect",
-        connectionlost: "Connection lost - attempting to reconnect",
-        "already connected": "Already connected from another session",
-    }
+const connectionErrorMessages = {
+    sessiontimeout: "Session timeout - please reconnect",
+    connectionlost: "Connection lost - attempting to reconnect",
+    "already connected": "Already connected from another session",
+} as const
 
+/**
+ * Creates a connection error toast. Only the reasons above are accepted, so the lookup cannot miss.
+ */
+export function createConnectionErrorToast(reason: keyof typeof connectionErrorMessages): Omit<Toast, "id"> {
     return {
-        content: messages[reason] ?? "Unknown connection error",
+        content: connectionErrorMessages[reason],
         type: "error",
     }
 }

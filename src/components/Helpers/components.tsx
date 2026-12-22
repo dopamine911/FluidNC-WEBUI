@@ -49,7 +49,7 @@ const createComponent =
     ({ is: Tag = is, class: c = "", id = "", ...props }: CreateComponentProps) => {
         const splittedArgs = Object.keys(props).reduce<{ classes: string[]; props: Record<string, any> }>(
             (acc, curr) => {
-                // own keys only: a prop named "constructor" is not a modifier
+                // own keys only, as before; read the value once so it is narrowed to string
                 const modifier = Object.hasOwn(classModifier, curr) ? classModifier[curr] : undefined
                 if (modifier !== undefined) {
                     return {
