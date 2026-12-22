@@ -359,16 +359,18 @@ const WifiTab = () => {
                 {isLoading && <Loading large />}
                 {!isLoading && (
                     <Fragment>
-                        {/*<h1 class="title">{T("S35")}</h1>*/}
-                        <div class="container my-2">
-                            <div class="columns">
-                                <div class="column col-2 col-lg-2 col-md-1 col-sm-0 col-xs-0"></div>
-                                <div class="column col-8 col-lg-8 col-md-10 col-sm-12 col-xs-12">
+                        {/*<h1>{T("S35")}</h1>*/}
+                        <div class="tw:w-full tw:mx-auto tw:px-2 tw:my-2">
+                            <div class="tw:flex tw:flex-wrap tw:-mx-2">
+                                <div class="tw:max-w-full tw:px-2 tw:flex-none tw:w-2/12 tw:max-lg:w-2/12 tw:max-md:w-1/12 tw:max-xs:basis-full tw:max-xs:w-full"></div>
+                                <div class="tw:max-w-full tw:px-2 tw:flex-none tw:w-8/12 tw:max-lg:w-8/12 tw:max-md:w-10/12 tw:max-sm:w-full tw:max-xs:basis-full tw:max-xs:w-full">
                                     {/* Main Settings - Label and Input on same row */}
 
-                                    <div className="columns">
-                                        <div className="column col-3 col-lg-3 col-md-4 col-sm-4 my-2">Hostname:</div>
-                                        <div className="column col-9 col-lg-9 col-md-8 col-sm-8">
+                                    <div className="tw:flex tw:flex-wrap tw:-mx-2">
+                                        <div className="tw:max-w-full tw:px-2 tw:flex-none tw:w-3/12 tw:max-lg:w-3/12 tw:max-md:w-4/12 tw:max-sm:w-4/12 tw:max-xs:basis-full tw:max-xs:w-full tw:my-2">
+                                            Hostname:
+                                        </div>
+                                        <div className="tw:max-w-full tw:px-2 tw:flex-none tw:w-9/12 tw:max-lg:w-9/12 tw:max-md:w-8/12 tw:max-sm:w-8/12 tw:max-xs:basis-full tw:max-xs:w-full">
                                             <Input
                                                 id="hostname"
                                                 type="text"
@@ -379,9 +381,11 @@ const WifiTab = () => {
                                         </div>
                                     </div>
 
-                                    <div className="columns">
-                                        <div className="column col-3 col-lg-3 col-md-4 col-sm-4 my-2">WiFi Mode:</div>
-                                        <div className="column col-9 col-lg-9 col-md-8 col-sm-8">
+                                    <div className="tw:flex tw:flex-wrap tw:-mx-2">
+                                        <div className="tw:max-w-full tw:px-2 tw:flex-none tw:w-3/12 tw:max-lg:w-3/12 tw:max-md:w-4/12 tw:max-sm:w-4/12 tw:max-xs:basis-full tw:max-xs:w-full tw:my-2">
+                                            WiFi Mode:
+                                        </div>
+                                        <div className="tw:max-w-full tw:px-2 tw:flex-none tw:w-9/12 tw:max-lg:w-9/12 tw:max-md:w-8/12 tw:max-sm:w-8/12 tw:max-xs:basis-full tw:max-xs:w-full">
                                             <Select
                                                 id="wifiMode"
                                                 value={wifiMode}
@@ -410,9 +414,9 @@ const WifiTab = () => {
                                     </div>
 
                                     {/* WiFi Stats Box */}
-                                    <div class="columns" style="margin-top: 10px">
-                                        <div class="column col-4 col-lg-4 col-md-2 col-sm-0 col-xs-0"></div>
-                                        <div class="column col-8 col-lg-8 col-md-10 col-sm-12 col-xs-12">
+                                    <div class="tw:flex tw:flex-wrap tw:-mx-2" style="margin-top: 10px">
+                                        <div class="tw:max-w-full tw:px-2 tw:flex-none tw:w-4/12 tw:max-lg:w-4/12 tw:max-md:w-2/12 tw:max-xs:basis-full tw:max-xs:w-full"></div>
+                                        <div class="tw:max-w-full tw:px-2 tw:flex-none tw:w-8/12 tw:max-lg:w-8/12 tw:max-md:w-10/12 tw:max-sm:w-full tw:max-xs:basis-full tw:max-xs:w-full">
                                             <WifiStats stats={wifiStats} onRefresh={refreshWifiStats} />{" "}
                                         </div>
                                     </div>
@@ -422,11 +426,11 @@ const WifiTab = () => {
                                         <Fragment>
                                             <h4 style={{ marginTop: "24px" }}>Client Station Settings</h4>
                                             {/* SSID and Password */}
-                                            <div className="columns">
-                                                <div className="column col-3 col-lg-3 col-md-4 col-sm-4 my-2">
+                                            <div className="tw:flex tw:flex-wrap tw:-mx-2">
+                                                <div className="tw:max-w-full tw:px-2 tw:flex-none tw:w-3/12 tw:max-lg:w-3/12 tw:max-md:w-4/12 tw:max-sm:w-4/12 tw:max-xs:basis-full tw:max-xs:w-full tw:my-2">
                                                     SSID:
                                                 </div>
-                                                <div className="column col-9 col-lg-9 col-md-8 col-sm-8">
+                                                <div className="tw:max-w-full tw:px-2 tw:flex-none tw:w-9/12 tw:max-lg:w-9/12 tw:max-md:w-8/12 tw:max-sm:w-8/12 tw:max-xs:basis-full tw:max-xs:w-full">
                                                     <Input
                                                         id="ssid_sta"
                                                         type="text"
@@ -438,11 +442,11 @@ const WifiTab = () => {
                                                 </div>
                                             </div>
 
-                                            <div className="columns">
-                                                <div className="column col-3 col-lg-3 col-md-4 col-sm-4 my-2">
+                                            <div className="tw:flex tw:flex-wrap tw:-mx-2">
+                                                <div className="tw:max-w-full tw:px-2 tw:flex-none tw:w-3/12 tw:max-lg:w-3/12 tw:max-md:w-4/12 tw:max-sm:w-4/12 tw:max-xs:basis-full tw:max-xs:w-full tw:my-2">
                                                     Password:
                                                 </div>
-                                                <div className="column col-9 col-lg-9 col-md-8 col-sm-8">
+                                                <div className="tw:max-w-full tw:px-2 tw:flex-none tw:w-9/12 tw:max-lg:w-9/12 tw:max-md:w-8/12 tw:max-sm:w-8/12 tw:max-xs:basis-full tw:max-xs:w-full">
                                                     <Input
                                                         id="password_sta"
                                                         type="password"
@@ -454,11 +458,11 @@ const WifiTab = () => {
                                             </div>
 
                                             {/* Min Security and IP Mode */}
-                                            <div className="columns">
-                                                <div className="column col-3 col-lg-3 col-md-4 col-sm-4 my-2">
+                                            <div className="tw:flex tw:flex-wrap tw:-mx-2">
+                                                <div className="tw:max-w-full tw:px-2 tw:flex-none tw:w-3/12 tw:max-lg:w-3/12 tw:max-md:w-4/12 tw:max-sm:w-4/12 tw:max-xs:basis-full tw:max-xs:w-full tw:my-2">
                                                     Min Security:
                                                 </div>
-                                                <div className="column col-9 col-lg-9 col-md-8 col-sm-8">
+                                                <div className="tw:max-w-full tw:px-2 tw:flex-none tw:w-9/12 tw:max-lg:w-9/12 tw:max-md:w-8/12 tw:max-sm:w-8/12 tw:max-xs:basis-full tw:max-xs:w-full">
                                                     <Select
                                                         id="minSecurity_sta"
                                                         value={stationMinSecurity}
@@ -494,11 +498,11 @@ const WifiTab = () => {
                                                 </div>
                                             </div>
 
-                                            <div className="columns">
-                                                <div className="column col-3 col-lg-3 col-md-4 col-sm-4 my-2">
+                                            <div className="tw:flex tw:flex-wrap tw:-mx-2">
+                                                <div className="tw:max-w-full tw:px-2 tw:flex-none tw:w-3/12 tw:max-lg:w-3/12 tw:max-md:w-4/12 tw:max-sm:w-4/12 tw:max-xs:basis-full tw:max-xs:w-full tw:my-2">
                                                     IP Mode:
                                                 </div>
-                                                <div className="column col-9 col-lg-9 col-md-8 col-sm-8">
+                                                <div className="tw:max-w-full tw:px-2 tw:flex-none tw:w-9/12 tw:max-lg:w-9/12 tw:max-md:w-8/12 tw:max-sm:w-8/12 tw:max-xs:basis-full tw:max-xs:w-full">
                                                     <Select
                                                         id="ipMode_sta"
                                                         value={stationIpMode}
@@ -584,11 +588,11 @@ const WifiTab = () => {
                                             <h4 style={{ marginTop: "24px" }}>Access Point Settings</h4>
 
                                             {/* AP SSID and Password */}
-                                            <div className="columns">
-                                                <div className="column col-3 col-lg-3 col-md-4 col-sm-4 my-2">
+                                            <div className="tw:flex tw:flex-wrap tw:-mx-2">
+                                                <div className="tw:max-w-full tw:px-2 tw:flex-none tw:w-3/12 tw:max-lg:w-3/12 tw:max-md:w-4/12 tw:max-sm:w-4/12 tw:max-xs:basis-full tw:max-xs:w-full tw:my-2">
                                                     SSID:
                                                 </div>
-                                                <div className="column col-9 col-lg-9 col-md-8 col-sm-8">
+                                                <div className="tw:max-w-full tw:px-2 tw:flex-none tw:w-9/12 tw:max-lg:w-9/12 tw:max-md:w-8/12 tw:max-sm:w-8/12 tw:max-xs:basis-full tw:max-xs:w-full">
                                                     <Input
                                                         id="ssid_ap"
                                                         type="text"
@@ -599,11 +603,11 @@ const WifiTab = () => {
                                                 </div>
                                             </div>
 
-                                            <div className="columns">
-                                                <div className="column col-3 col-lg-3 col-md-4 col-sm-4 my-2">
+                                            <div className="tw:flex tw:flex-wrap tw:-mx-2">
+                                                <div className="tw:max-w-full tw:px-2 tw:flex-none tw:w-3/12 tw:max-lg:w-3/12 tw:max-md:w-4/12 tw:max-sm:w-4/12 tw:max-xs:basis-full tw:max-xs:w-full tw:my-2">
                                                     Password:
                                                 </div>
-                                                <div className="column col-9 col-lg-9 col-md-8 col-sm-8">
+                                                <div className="tw:max-w-full tw:px-2 tw:flex-none tw:w-9/12 tw:max-lg:w-9/12 tw:max-md:w-8/12 tw:max-sm:w-8/12 tw:max-xs:basis-full tw:max-xs:w-full">
                                                     <Input
                                                         id="password_ap"
                                                         type="password"
@@ -615,11 +619,11 @@ const WifiTab = () => {
                                             </div>
 
                                             {/* AP Country and Channel */}
-                                            <div className="columns">
-                                                <div className="column col-3 col-lg-3 col-md-4 col-sm-4 my-2">
+                                            <div className="tw:flex tw:flex-wrap tw:-mx-2">
+                                                <div className="tw:max-w-full tw:px-2 tw:flex-none tw:w-3/12 tw:max-lg:w-3/12 tw:max-md:w-4/12 tw:max-sm:w-4/12 tw:max-xs:basis-full tw:max-xs:w-full tw:my-2">
                                                     Country:
                                                 </div>
-                                                <div className="column col-9 col-lg-9 col-md-8 col-sm-8">
+                                                <div className="tw:max-w-full tw:px-2 tw:flex-none tw:w-9/12 tw:max-lg:w-9/12 tw:max-md:w-8/12 tw:max-sm:w-8/12 tw:max-xs:basis-full tw:max-xs:w-full">
                                                     <Select
                                                         id="country_ap"
                                                         value={apCountry}
@@ -811,11 +815,11 @@ const WifiTab = () => {
                                                 </div>
                                             </div>
 
-                                            <div className="columns">
-                                                <div className="column col-3 col-lg-3 col-md-4 col-sm-4 my-2">
+                                            <div className="tw:flex tw:flex-wrap tw:-mx-2">
+                                                <div className="tw:max-w-full tw:px-2 tw:flex-none tw:w-3/12 tw:max-lg:w-3/12 tw:max-md:w-4/12 tw:max-sm:w-4/12 tw:max-xs:basis-full tw:max-xs:w-full tw:my-2">
                                                     Channel:
                                                 </div>
-                                                <div className="column col-9 col-lg-9 col-md-8 col-sm-8">
+                                                <div className="tw:max-w-full tw:px-2 tw:flex-none tw:w-9/12 tw:max-lg:w-9/12 tw:max-md:w-8/12 tw:max-sm:w-8/12 tw:max-xs:basis-full tw:max-xs:w-full">
                                                     <Input
                                                         id="channel_ap"
                                                         type="text"
@@ -827,11 +831,11 @@ const WifiTab = () => {
                                             </div>
 
                                             {/* AP IP */}
-                                            <div className="columns">
-                                                <div className="column col-3 col-lg-3 col-md-4 col-sm-4 my-2">
+                                            <div className="tw:flex tw:flex-wrap tw:-mx-2">
+                                                <div className="tw:max-w-full tw:px-2 tw:flex-none tw:w-3/12 tw:max-lg:w-3/12 tw:max-md:w-4/12 tw:max-sm:w-4/12 tw:max-xs:basis-full tw:max-xs:w-full tw:my-2">
                                                     IP Address:
                                                 </div>
-                                                <div className="column col-9 col-lg-9 col-md-8 col-sm-8">
+                                                <div className="tw:max-w-full tw:px-2 tw:flex-none tw:w-9/12 tw:max-lg:w-9/12 tw:max-md:w-8/12 tw:max-sm:w-8/12 tw:max-xs:basis-full tw:max-xs:w-full">
                                                     <Input
                                                         id="ip_ap"
                                                         type="text"

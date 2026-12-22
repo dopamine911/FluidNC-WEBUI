@@ -190,7 +190,7 @@ const Mask: FunctionalComponent<MaskProps> = ({
     const [controlEnabled, setControlEnabled] = useState(type == "xmask" ? mask.getBit(0) : true)
 
     return (
-        <FieldGroup className="m-1" id={id} label={label}>
+        <FieldGroup className="tw:m-1" id={id} label={label}>
             {options.map((option, index) => (
                 <MaskItem
                     key={option.label}

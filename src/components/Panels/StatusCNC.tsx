@@ -19,7 +19,24 @@
 import { Fragment } from "preact"
 import type { FunctionalComponent, VNode, TargetedMouseEvent } from "preact"
 import { T } from "../Translations"
-import { panelClass, panelHeaderClass, panelTitleClass, panelControlsClass, panelBodyClass } from "./classes"
+import {
+    panelClass,
+    panelHeaderClass,
+    panelTitleClass,
+    panelControlsClass,
+    panelBodyClass,
+    statusCtrlsClass,
+    extraControlClass,
+    extraControlHeaderClass,
+    extraControlValueClass,
+    fieldGroupClass,
+    fieldGroupSeparatorsClass,
+    fieldGroupLabelClass,
+    fieldGroupContentClass,
+    statesButtonsContainerClass,
+    pinBadgeClass,
+    pinBadgeLabelClass,
+} from "./classes"
 import { useUiContextFn } from "../../contexts"
 import { useTargetContext, variablesList } from "../../targets"
 import { ButtonImg, Button, FullScreenButton, CloseButton, ContainerHelper } from "../Controls"
@@ -52,24 +69,22 @@ const StatusControls: FunctionalComponent = () => {
     return (
         <Fragment>
             {status.state && (
-                <div class="status-ctrls">
-                    <div
-                        class="extra-control mt-1 tw:tooltip tw:tooltip-bottom tw:flex tw:flex-col tw:items-center"
-                        data-tip={T("CN34")}>
+                <div class={statusCtrlsClass}>
+                    <div class={`${extraControlClass} tw:tooltip tw:tooltip-bottom`} data-tip={T("CN34")}>
                         <div
-                            class={`extra-control-header big-text ${
+                            class={`${extraControlHeaderClass} tw:text-[18px]! ${
                                 status.state == "Alarm" || status.state == "Error"
-                                    ? "text-light bg-error"
+                                    ? "tw:text-error-content! tw:bg-error!"
                                     : status.state == "Door" || status.state == "Hold"
-                                      ? "text-light bg-warning"
+                                      ? "tw:text-warning-content! tw:bg-warning!"
                                       : status.state == "Sleep"
-                                        ? "text-light bg-dark"
+                                        ? "tw:text-base-100! tw:bg-base-content!"
                                         : ""
                             }`}>
                             {T(status.state)}
                         </div>
                         {streamStatus.status && (
-                            <div class="extra-control-value">
+                            <div class={extraControlValueClass}>
                                 {T(streamStatus.status)}
                                 {streamStatus.name
                                     ? ` (${streamStatus.type}) ${streamStatus.name} ${
@@ -84,15 +99,15 @@ const StatusControls: FunctionalComponent = () => {
                             </div>
                         )}
                         {streamStatus.code && (
-                            <div class="extra-control-value text-error">
+                            <div class={`${extraControlValueClass} tw:text-error!`}>
                                 {T("S22")}
                                 {`: ${streamStatus.code}`}
                             </div>
                         )}
-                        {status.code && <div class="extra-control-value">{T(`${status.state}:${status.code}`)}</div>}
-                        {message && <div class="extra-control-value">{T(message)}</div>}
+                        {status.code && <div class={extraControlValueClass}>{T(`${status.state}:${status.code}`)}</div>}
+                        {message && <div class={extraControlValueClass}>{T(message)}</div>}
                         {(alarmCode != 0 || errorCode != 0) && (
-                            <div class="extra-control-value text-error">
+                            <div class={`${extraControlValueClass} tw:text-error!`}>
                                 {T(alarmCode != 0 ? `ALARM:${alarmCode}` : `error:${errorCode}`)}
                             </div>
                         )}
@@ -171,39 +186,28 @@ const StatusPanel: FunctionalComponent = () => {
             <div class={panelHeaderClass}>
                 <span class={panelTitleClass}>
                     <Layers />
-                    <strong class="text-ellipsis">{T("CN34")}</strong>
+                    <strong class="tw:truncate">{T("CN34")}</strong>
                 </span>
                 <span class={panelControlsClass}>
-                    <span class="full-height">
+                    <span class="tw:h-full">
                         <FullScreenButton elementId={id} />
                         <CloseButton elementId={id} hideOnFullScreen={true} />
                     </span>
                 </span>
             </div>
-            <div class={`${panelBodyClass} panel-body-dashboard`}>
+            <div class={panelBodyClass}>
                 <StatusControls />
                 {pinsStates && Object.keys(pinsStates).length > 0 && (
-                    <fieldset class="fieldset-top-separator fieldset-bottom-separator field-group">
+                    <fieldset class={`${fieldGroupClass} ${fieldGroupSeparatorsClass}`}>
                         <legend>
-                            <label class="m-1 buttons-bar-label">{T("CN92")}</label>
+                            <label class={fieldGroupLabelClass}>{T("CN92")}</label>
                         </legend>
-                        <div class="field-group-content maxwidth">
-                            <div class="states-buttons-container">
+                        <div class={fieldGroupContentClass}>
+                            <div class={statesButtonsContainerClass}>
                                 {Object.keys(pinsStates).map((pin) => {
                                     return (
-                                        <div
-                                            key={pin}
-                                            class={`badge-container m-1 s-circle ${
-                                                pinsStates[pin] ? "bg-primary" : "bg-secondary"
-                                            }`}>
-                                            <div
-                                                class={`badge-label m-1 s-circle ${
-                                                    pinsStates[pin]
-                                                        ? "bg-primary text-white"
-                                                        : "bg-secondary text-primary"
-                                                }`}>
-                                                {pin}
-                                            </div>
+                                        <div key={pin} class={pinBadgeClass(pinsStates[pin])}>
+                                            <div class={pinBadgeLabelClass(pinsStates[pin])}>{pin}</div>
                                         </div>
                                     )
                                 })}
@@ -213,12 +217,12 @@ const StatusPanel: FunctionalComponent = () => {
                 )}
 
                 {states && Object.keys(states).length > 0 && states["motion_mode"] && variablesList.modes && (
-                    <fieldset class="fieldset-top-separator fieldset-bottom-separator field-group">
+                    <fieldset class={`${fieldGroupClass} ${fieldGroupSeparatorsClass}`}>
                         <legend>
-                            <label class="m-1 buttons-bar-label">{T("CN44")}</label>
+                            <label class={fieldGroupLabelClass}>{T("CN44")}</label>
                         </legend>
-                        <div class="field-group-content maxwidth">
-                            <div class="states-buttons-container">
+                        <div class={fieldGroupContentClass}>
+                            <div class={statesButtonsContainerClass}>
                                 {(variablesList.modes as ModeDescriptor[]).map((element) => {
                                     if ((states as StatesMap)[element.id]) {
                                         const stateEntry = (states as StatesMap)[element.id]
@@ -276,12 +280,12 @@ const StatusPanel: FunctionalComponent = () => {
                         }
                     }
                     return (
-                        <fieldset key={list.name} class="fieldset-top-separator fieldset-bottom-separator field-group">
+                        <fieldset key={list.name} class={`${fieldGroupClass} ${fieldGroupSeparatorsClass}`}>
                             <legend>
-                                <label class="m-1 buttons-bar-label">{T(list.name)}</label>
+                                <label class={fieldGroupLabelClass}>{T(list.name)}</label>
                             </legend>
-                            <div class="field-group-content maxwidth">
-                                <div class="status-buttons-container">
+                            <div class={fieldGroupContentClass}>
+                                <div class="tw:flex tw:w-full tw:items-center tw:justify-around tw:p-2.5">
                                     {list.buttons.map((button) => {
                                         if (button.depend) {
                                             if (typeof button.depend === "function") {

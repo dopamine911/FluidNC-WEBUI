@@ -67,7 +67,7 @@ const TabBar = () => {
                             role="tab"
                             className={
                                 connectionSettings.current.FWTarget == 0 && href == "/settings/machine"
-                                    ? "d-none"
+                                    ? "tw:hidden"
                                     : "tw:tab tw:flex-1 tw:gap-2 tw:no-underline"
                             }
                             activeClassName="tw:tab-active"
@@ -76,7 +76,7 @@ const TabBar = () => {
                                 useUiContextFn.haptic()
                             }}>
                             {icon}
-                            <label class="hide-low">{T(label)}</label>
+                            <label class="tw:mobile:hidden">{T(label)}</label>
                         </Link>
                     )
                 })}

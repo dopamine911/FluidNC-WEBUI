@@ -20,7 +20,7 @@ import { Fragment } from "preact"
 import { useState, useEffect } from "preact/hooks"
 import { ButtonImg, Loading } from "./../Controls"
 import { useHttpQueue } from "../../hooks"
-import { espHttpURL } from "../../components/Helpers"
+import { espHttpURL, tableClass } from "../../components/Helpers"
 import { useUiContextFn, useSettingsContextFn, useModalsContext, useToastsContext } from "../../contexts"
 import { T, getLanguageName } from "./../Translations"
 import { CheckCircle } from "preact-feather"
@@ -77,8 +77,8 @@ const ScanPacksList = ({ id, setValue, refreshfn }: ScanPacksListProps) => {
             {isLoading && <Loading />}
 
             {!isLoading && (
-                <table class="table">
-                    <thead class="hide-low">
+                <table class={tableClass}>
+                    <thead class="tw:mobile:hidden">
                         <tr>
                             <th>{id == "languagePickup" ? T("S67") : T("S183")}</th>
                             <th>{T("S178")}</th>

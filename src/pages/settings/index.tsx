@@ -49,7 +49,7 @@ const routes: RoutesMap = {
 
 const Settings: FunctionalComponent = (): JSX.Element => {
     return (
-        <div id="settings" class="container">
+        <div id="settings" class="tw:w-full tw:mx-auto tw:px-2">
             <TabBar />
             <Router routesList={routes} parentRoutes={mainRoutes} localDefault={"/settings/features"} />
         </div>

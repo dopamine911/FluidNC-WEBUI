@@ -22,8 +22,7 @@
     "dependencies": {
         "preact": "^10.27.2",
         "preact-feather": "^4.2.1",
-        "smoothie": "^1.36.0",
-        "spectre.css": "michmela44/spectre"
+        "smoothie": "^1.36.0"
     },
     "devDependencies": {
         "@hono/node-server": "^2.1.13",
@@ -36,7 +35,6 @@
         "hono": "^5.0.5",
         "html-minifier-terser": "^7.2.0",
         "rollup-plugin-visualizer": "^7.3.0",
-        "sass": "^1.53.0",
         "tailwindcss": "^4.3.5",
         "typescript": "^7.1.2",
         "vite": "npm:@voidzero-dev/vite-plus-core@8.4.4001",

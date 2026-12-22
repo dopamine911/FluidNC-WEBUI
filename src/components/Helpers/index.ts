@@ -23,7 +23,8 @@ import {
     disableNode,
     disableUI,
     generateUID,
-    getColClasses,
+    columnClass,
+    tableClass,
     generateDependIds,
     connectionDepend,
     checkDependencies,
@@ -70,7 +71,8 @@ export {
     formatStatus,
     generateUID,
     getBrowserTime,
-    getColClasses,
+    columnClass,
+    tableClass,
     generateDependIds,
     connectionDepend,
     checkDependencies,
@@ -90,7 +92,7 @@ export {
 }
 
 // Re-export types
-export type { ResponsiveProps, CreateComponentProps, ClassModifier, DependItem } from "./components"
+export type { CreateComponentProps, ClassModifier, DependItem } from "./components"
 export type { Variable } from "./strings"
 export type { BitsArrayType, HasId } from "./arrays"
 export type { IframeCache, MessageData } from "./html"

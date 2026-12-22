@@ -53,7 +53,9 @@ const ModalContainer: FunctionalComponent<ModalContainerProps> = ({ id }) => {
                                     <div className="tw:text-lg tw:font-bold">{modal.title && modal.title}</div>
                                     <button
                                         className={
-                                            modal.hideclose ? "d-none" : "tw:btn tw:btn-sm tw:btn-circle tw:btn-ghost"
+                                            modal.hideclose
+                                                ? "tw:hidden"
+                                                : "tw:btn tw:btn-sm tw:btn-circle tw:btn-ghost"
                                         }
                                         aria-label="Close"
                                         onClick={() => {
@@ -64,7 +66,7 @@ const ModalContainer: FunctionalComponent<ModalContainerProps> = ({ id }) => {
                                     </button>
                                 </SpectreModal.Header>
                                 <SpectreModal.Body>
-                                    <div className="content">{modal.content && modal.content}</div>
+                                    <div>{modal.content && modal.content}</div>
                                 </SpectreModal.Body>
                                 {modal.footer && <SpectreModal.Footer>{modal.footer}</SpectreModal.Footer>}
                             </SpectreModal.Container>

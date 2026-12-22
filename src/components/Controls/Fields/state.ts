@@ -12,6 +12,6 @@ const controlState =
 
 // "form-input-hint" is a hook: areas/index.tsx finds and removes hints by it
 const hintClass =
-    "form-input-hint tw:block tw:mt-1 tw:text-xs tw:in-[.has-modification]:text-warning tw:in-[.has-error]:text-error tw:in-[.has-success]:text-success"
+    "form-input-hint tw:block tw:mt-1 tw:text-sm tw:in-[.has-modification]:text-warning tw:in-[.has-error]:text-error tw:in-[.has-success]:text-success"
 
 export { controlState, hintClass }

@@ -19,7 +19,22 @@ SpindleCNC.js - ESP3D WebUI component file
 import { Fragment } from "preact"
 import type { FunctionalComponent, TargetedMouseEvent } from "preact"
 import { T } from "../Translations"
-import { panelClass, panelHeaderClass, panelTitleClass, panelControlsClass, panelBodyClass } from "./classes"
+import {
+    panelClass,
+    panelHeaderClass,
+    panelTitleClass,
+    panelControlsClass,
+    panelBodyClass,
+    statusCtrlsClass,
+    extraControlClass,
+    extraControlHeaderClass,
+    extraControlValueClass,
+    fieldGroupClass,
+    fieldGroupSeparatorsClass,
+    fieldGroupLabelClass,
+    fieldGroupContentClass,
+    statesButtonsContainerClass,
+} from "./classes"
 import { Repeat } from "preact-feather"
 import { useUiContextFn } from "../../contexts"
 import { useTargetContext } from "../../targets"
@@ -46,17 +61,17 @@ const OverridesControls: FunctionalComponent = () => {
     return (
         <Fragment>
             {overrides && (
-                <div class="status-ctrls">
+                <div class={statusCtrlsClass}>
                     {overrides_array.map((element) => {
                         if (overrides[element.id] != null) {
                             return (
                                 <div
                                     key={element.id}
-                                    class="extra-control mt-1 tw:tooltip tw:tooltip-bottom tw:flex tw:flex-col tw:items-center"
+                                    class={`${extraControlClass} tw:tooltip tw:tooltip-bottom`}
                                     data-tip={T(element.tooltip)}>
-                                    <div class="extra-control-header">{T(element.label)}</div>
+                                    <div class={extraControlHeaderClass}>{T(element.label)}</div>
 
-                                    <div class="extra-control-value">{overrides[element.id]}%</div>
+                                    <div class={extraControlValueClass}>{overrides[element.id]}%</div>
                                 </div>
                             )
                         }
@@ -168,25 +183,25 @@ const OverridesPanel: FunctionalComponent = () => {
             <div class={panelHeaderClass}>
                 <span class={panelTitleClass}>
                     <Repeat />
-                    <strong class="text-ellipsis">{T("CN65")}</strong>
+                    <strong class="tw:truncate">{T("CN65")}</strong>
                 </span>
                 <span class={panelControlsClass}>
-                    <span class="full-height">
+                    <span class="tw:h-full">
                         <FullScreenButton elementId={id} />
                         <CloseButton elementId={id} hideOnFullScreen={true} />
                     </span>
                 </span>
             </div>
-            <div class={`${panelBodyClass} panel-body-dashboard`}>
+            <div class={panelBodyClass}>
                 <OverridesControls />
                 {buttons_list.map((item) => {
                     return (
-                        <fieldset key={item.label} class="fieldset-top-separator fieldset-bottom-separator field-group">
+                        <fieldset key={item.label} class={`${fieldGroupClass} ${fieldGroupSeparatorsClass}`}>
                             <legend>
-                                <label class="m-1 buttons-bar-label">{T(item.label)}</label>
+                                <label class={fieldGroupLabelClass}>{T(item.label)}</label>
                             </legend>
-                            <div class="field-group-content maxwidth">
-                                <div class="states-buttons-container">
+                            <div class={fieldGroupContentClass}>
+                                <div class={statesButtonsContainerClass}>
                                     {item.buttons.map((button, index) => {
                                         return (
                                             <ButtonImg

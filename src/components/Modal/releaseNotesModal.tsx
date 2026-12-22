@@ -44,18 +44,16 @@ const showReleaseNotesModal = ({ modals, releases, githubUrl }: ReleaseNotesModa
 
         filteredReleases.forEach((release, index) => {
             const releaseDiv = document.createElement("div")
-            releaseDiv.className = index > 0 ? "mt-4" : ""
-
             const headerDiv = document.createElement("div")
-            headerDiv.className = "d-flex justify-content-between align-items-start"
+            headerDiv.className = "tw:flex"
 
             const titleDiv = document.createElement("div")
             const title = document.createElement("h5")
-            title.className = "text-primary mb-1"
-            title.innerHTML = `${release.name}${index === 0 ? '<span class="text-success ml-2">(Latest)</span>' : ""}${release.prerelease ? '<span class="text-warning ml-2">(Pre-release)</span>' : ""}`
+            title.className = "tw:text-primary tw:mb-1"
+            title.innerHTML = `${release.name}${index === 0 ? '<span class="tw:text-success tw:ml-2">(Latest)</span>' : ""}${release.prerelease ? '<span class="tw:text-warning tw:ml-2">(Pre-release)</span>' : ""}`
 
             const dateSmall = document.createElement("small")
-            dateSmall.className = "text-muted"
+            dateSmall.className = "tw:opacity-80"
             dateSmall.textContent = `Released on ${formatDate(release.published_at)}`
 
             titleDiv.appendChild(title)
@@ -66,7 +64,7 @@ const showReleaseNotesModal = ({ modals, releases, githubUrl }: ReleaseNotesModa
 
             if (release.body) {
                 const bodyDiv = document.createElement("div")
-                bodyDiv.className = "mt-2"
+                bodyDiv.className = "tw:mt-2"
                 bodyDiv.innerHTML = getTruncatedBody(release.body)
                 releaseDiv.appendChild(bodyDiv)
             }
@@ -179,15 +177,15 @@ const showReleaseNotesModal = ({ modals, releases, githubUrl }: ReleaseNotesModa
         modals.addModal({
             id: "release-notes",
             title: (
-                <div class="text-primary feather-icon-container modal_title">
+                <div class="tw:text-primary tw:leading-[24px] tw:[&_label]:align-top tw:[&_label]:ml-1">
                     <BookOpen />
                     <label>Recent Releases</label>
                 </div>
             ),
             content: (
-                <div class="text-left">
+                <div class="tw:text-left">
                     {/* Prerelease toggle */}
-                    <div class="mb-3">
+                    <div>
                         <label class="tw:inline-flex tw:items-center tw:gap-2 tw:cursor-pointer">
                             <input
                                 type="checkbox"
@@ -206,20 +204,24 @@ const showReleaseNotesModal = ({ modals, releases, githubUrl }: ReleaseNotesModa
                     {/* Dynamic releases container */}
                     <div id="release-notes-container">
                         {filteredReleases.map((release, index) => (
-                            <div key={release.id} class={index > 0 ? "mt-4" : ""}>
-                                <div class="d-flex justify-content-between align-items-start">
+                            <div key={release.id}>
+                                <div class="tw:flex">
                                     <div>
-                                        <h5 class="text-primary mb-1">
+                                        <h5 class="tw:text-primary tw:mb-1">
                                             {release.name}
-                                            {index === 0 && <span class="text-success ml-2">(Latest)</span>}
-                                            {release.prerelease && <span class="text-warning ml-2">(Pre-release)</span>}
+                                            {index === 0 && <span class="tw:text-success tw:ml-2">(Latest)</span>}
+                                            {release.prerelease && (
+                                                <span class="tw:text-warning tw:ml-2">(Pre-release)</span>
+                                            )}
                                         </h5>
-                                        <small class="text-muted">Released on {formatDate(release.published_at)}</small>
+                                        <small class="tw:opacity-80">
+                                            Released on {formatDate(release.published_at)}
+                                        </small>
                                     </div>
                                 </div>
                                 {release.body && (
                                     <div
-                                        class="mt-2"
+                                        class="tw:mt-2"
                                         dangerouslySetInnerHTML={{ __html: getTruncatedBody(release.body) }}
                                     />
                                 )}
@@ -231,7 +233,7 @@ const showReleaseNotesModal = ({ modals, releases, githubUrl }: ReleaseNotesModa
             ),
             footer: (
                 <div>
-                    <button class="tw:btn mx-2" onClick={openGitHub}>
+                    <button class="tw:btn tw:mx-2" onClick={openGitHub}>
                         View More on GitHub
                     </button>
                 </div>

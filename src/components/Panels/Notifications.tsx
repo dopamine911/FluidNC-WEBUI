@@ -20,7 +20,8 @@ import type { TargetedEvent } from "preact"
 import type { FunctionalComponent } from "preact"
 import { useEffect, useRef, useState } from "preact/hooks"
 import { T } from "../Translations"
-import { panelClass, panelHeaderClass, panelTitleClass, panelControlsClass, panelBodyClass } from "./classes"
+import { panelClass, panelHeaderClass, panelTitleClass, panelControlsClass } from "./classes"
+import { outputClass } from "./Terminal"
 import { MessageSquare, AlertCircle, CheckCircle, Circle, PauseCircle, Eye } from "preact-feather"
 import { FullScreenButton, CloseButton, ContainerHelper } from "../Controls"
 import { useUiContext, useUiContextFn, useToastsContext } from "../../contexts"
@@ -68,7 +69,7 @@ const NotificationsPanel: FunctionalComponent = () => {
         {
             label: T("S77"),
             displayToggle: () => (
-                <span class="feather-icon-container">
+                <span class="tw:align-middle tw:mt-1">
                     {isAutoScroll ? (
                         isAutoScrollPaused ? (
                             <PauseCircle style={{ width: "0.8rem", height: "0.8rem" }} />
@@ -102,20 +103,20 @@ const NotificationsPanel: FunctionalComponent = () => {
             <div class={panelHeaderClass}>
                 <span class={panelTitleClass}>
                     <MessageSquare />
-                    <strong class="text-ellipsis">{T("notification")}</strong>
+                    <strong class="tw:truncate">{T("notification")}</strong>
                 </span>
                 <span class={panelControlsClass}>
-                    <span class="full-height">
+                    <span class="tw:h-full">
                         <PanelMenu items={menu} />
                         <FullScreenButton elementId={id} />
                         <CloseButton elementId={id} hideOnFullScreen={true} />
                     </span>
                 </span>
             </div>
-            <div class="m-1" />
+            <div class="tw:m-1" />
             <div
                 ref={notificationsOutput}
-                class={`${panelBodyClass} panel-body-dashboard terminal m-1 tw:h-[300px] tw:min-h-[300px]`}
+                class={outputClass}
                 onScroll={(e: TargetedEvent<HTMLDivElement, UIEvent>) => {
                     const el = e.currentTarget
                     if (lastPos > el.scrollTop && notifications.isAutoScroll.current) {
@@ -134,31 +135,33 @@ const NotificationsPanel: FunctionalComponent = () => {
                 {notifications.list &&
                     notifications.list.map((line: Notification) => {
                         let icon: any = ""
-                        let classText = "text-primary"
+                        let classText = "tw:text-primary"
                         switch (line.type) {
                             case "error":
                                 icon = <AlertCircle style={{ width: "1rem", height: "1rem" }} />
-                                classText = "text-error"
+                                classText = "tw:text-error"
                                 break
                             case "notification":
                                 icon = <MessageSquare style={{ width: "1rem", height: "1rem" }} />
                                 break
                             case "success":
                                 icon = <CheckCircle style={{ width: "1rem", height: "1rem" }} />
-                                classText = "text-success"
+                                classText = "tw:text-success"
                                 break
                             case "warning":
                                 icon = <Eye style={{ width: "1rem", height: "1rem" }} />
-                                classText = "text-warning"
+                                classText = "tw:text-warning"
                                 break
                             default:
                                 break
                         }
 
                         return (
-                            <div key={line.id} class={`${classText} feather-icon-container notification-line`}>
+                            <div
+                                key={line.id}
+                                class={`${classText} tw:cursor-pointer tw:px-1 tw:pt-1 tw:hover:bg-base-200 tw:[&_label]:align-top tw:[&_label]:ml-[5px]`}>
                                 {icon}
-                                <label class="m-1">{line.time}</label>
+                                <label class="tw:m-1">{line.time}</label>
                                 <label>{line.content}</label>
                             </div>
                         )

@@ -22,7 +22,7 @@ import { createComponent } from "../Helpers"
  *
  */
 
-// daisyUI button (#31). Spectre's spacing utilities (m-1, mx-2…) stay until spectre goes (step 9).
+// daisyUI button (#31). Spacing modifiers keep spectre's px (m-1 4px, m-2 8px, m-05 1px).
 // Tooltips are daisyUI's: the text comes from the data-tip attribute.
 const modifiers = {
     // hook: disableNode (Helpers/components.tsx) skips nodes with this class
@@ -45,13 +45,13 @@ const modifiers = {
     btooltip: "tw:tooltip tw:tooltip-bottom",
     ltooltip: "tw:tooltip tw:tooltip-left",
     rtooltip: "tw:tooltip tw:tooltip-right",
-    mx2: "mx-2",
-    m05: "m-05",
-    m2: "m-2",
-    m1: "m-1",
-    mt1: "mt-1",
-    min2rem: "min2rem",
-    min1rem: "min1rem",
+    mx2: "tw:mx-2",
+    m05: "tw:m-px",
+    m2: "tw:m-2",
+    m1: "tw:m-1",
+    mt1: "tw:mt-1",
+    min2rem: "tw:min-w-10",
+    min1rem: "tw:min-w-5",
 }
 const Button = createComponent("button", "tw:btn", modifiers)
 

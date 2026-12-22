@@ -236,8 +236,8 @@ const useSettings = (): UseSettingsReturn => {
                             const styleItem = document.createElement("style")
                             styleItem.id = "themestyle"
                             // Twice: unlayered so its normal rules beat every cascade layer, and in the
-                            // first layer "themepack" so its !important rules beat spectre's (layers reverse
-                            // the order for !important). See src/style/tailwind.css; goes away with theme
+                            // first layer "themepack" so its !important rules win too (layers reverse the
+                            // order for !important). See src/style/tailwind.css; goes away with theme
                             // packs in step 8 of #31.
                             styleItem.innerHTML = `${result}\n@layer themepack {\n${result}\n}`
                             document.head.appendChild(styleItem)

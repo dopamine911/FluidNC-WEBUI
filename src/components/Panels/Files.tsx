@@ -74,7 +74,7 @@ const FilesPanel: FunctionalComponent = () => {
                     capability: "CreateDir",
                     label: T("S90"),
                     icon: (
-                        <span class="feather-icon-container">
+                        <span>
                             <FolderPlus style={{ width: "0.8rem", height: "0.8rem" }} />
                         </span>
                     ),
@@ -85,7 +85,7 @@ const FilesPanel: FunctionalComponent = () => {
                     capability: "Upload",
                     label: T("S89"),
                     displayToggle: () => (
-                        <span class="feather-icon-container">
+                        <span>
                             <Upload style={{ width: "0.8rem", height: "0.8rem" }} />
                         </span>
                     ),
@@ -97,7 +97,7 @@ const FilesPanel: FunctionalComponent = () => {
                     label: T("S50"),
                     onClick: actions.onRefresh,
                     icon: (
-                        <span class="feather-icon-container">
+                        <span>
                             <RefreshCcw style={{ width: "0.8rem", height: "0.8rem" }} />
                         </span>
                     ),
@@ -119,26 +119,28 @@ const FilesPanel: FunctionalComponent = () => {
         const currentPath = getCurrentPath()
 
         return (
-            <div class={`${panelClass} panel-dashboard`} id={id}>
+            <div
+                class={`${panelClass} panel-dashboard tw:has-[.tablet-files-container]:border-0! tw:has-[.tablet-files-container]:m-0! tw:has-[.tablet-files-container]:p-0! tw:has-[.tablet-files-container]:bg-base-100! tw:has-[.tablet-files-container]:shadow-none!`}
+                id={id}>
                 <ContainerHelper id={id} />
                 {!isFullScreen && (
                     <Fragment>
-                        <input type="file" ref={fileref} class="d-none" onChange={(e) => actions.filesSelected(e)} />
+                        <input type="file" ref={fileref} class="tw:hidden" onChange={(e) => actions.filesSelected(e)} />
                         <div class={panelHeaderClass}>
                             <span class={panelTitleClass}>
                                 <HardDrive />
-                                <strong class="text-ellipsis">{T("S65")}</strong>
+                                <strong class="tw:truncate">{T("S65")}</strong>
                             </span>
 
                             <span class={panelControlsClass}>
-                                <span class="full-height">
+                                <span class="tw:h-full">
                                     {state.fileSystem != "" && !state.isLoading && <PanelMenu items={menu || []} />}
                                     <FullScreenButton elementId={id} />
                                     <CloseButton elementId={id} hideOnFullScreen={true} />
                                 </span>
                             </span>
                         </div>
-                        <div class="tw:flex tw:items-center m-2">
+                        <div class="tw:flex tw:items-center tw:m-2">
                             <div>
                                 <select
                                     class="tw:select tw:w-auto"
@@ -156,12 +158,12 @@ const FilesPanel: FunctionalComponent = () => {
                                     })}
                                 </select>
                             </div>
-                            <div class="form-control m-1">{state.filePath ? state.filePath : ""}</div>
+                            <div class="tw:m-1">{state.filePath ? state.filePath : ""}</div>
                         </div>
 
                         <div
                             ref={dropRef}
-                            class="drop-zone files-list m-1"
+                            class="tw:m-1 tw:h-full tw:p-[5px] tw:border tw:border-base-300 tw:rounded-[4px] tw:overflow-x-hidden tw:overflow-y-scroll tw:[&.drop-zone--over]:rounded-[10px] tw:[&.drop-zone--over]:overflow-hidden! tw:[&.drop-zone--over]:[background-image:linear-gradient(90deg,blue_50%,transparent_50%),linear-gradient(90deg,blue_50%,transparent_50%),linear-gradient(0deg,blue_50%,transparent_50%),linear-gradient(0deg,blue_50%,transparent_50%)] tw:[&.drop-zone--over]:[background-position:0_0] tw:[&.drop-zone--over]:[background-size:15px_4px,15px_4px,4px_15px,4px_15px] tw:[&.drop-zone--over]:[background-repeat:repeat-x,repeat-x,repeat-y,repeat-y] tw:[&.drop-zone--over]:[animation:border-dance_4s_infinite_linear]"
                             onDragOver={(e) => {
                                 dropRef.current?.classList.add("drop-zone--over")
                                 e.preventDefault()
@@ -194,7 +196,7 @@ const FilesPanel: FunctionalComponent = () => {
                             {state.isLoading && state.fileSystem != "" && (
                                 <Fragment>
                                     <div style="text-align:center">
-                                        <Loading class="m-2" />
+                                        <Loading class="tw:m-2" />
 
                                         <ButtonImg
                                             donotdisable
@@ -212,7 +214,7 @@ const FilesPanel: FunctionalComponent = () => {
                                 <Fragment>
                                     {currentPath[state.fileSystem] != "/" && (
                                         <div
-                                            class="file-line file-line-name"
+                                            class="tw:flex tw:flex-wrap tw:justify-between tw:items-center tw:leading-[44px] tw:hover:rounded-[4px] tw:hover:bg-base-200 tw:hover:text-primary"
                                             onClick={(e: TargetedMouseEvent<HTMLDivElement>) => {
                                                 useUiContextFn.haptic()
                                                 const path = currentPath[state.fileSystem] ?? "/"
@@ -221,20 +223,22 @@ const FilesPanel: FunctionalComponent = () => {
                                                 currentPath[state.fileSystem] = newpath.length == 0 ? "/" : newpath
                                                 actions.onRefresh(e, false)
                                             }}>
-                                            <div class="form-control go-previous file-line-name file-line-action">
+                                            <div class="tw:flex tw:flex-nowrap tw:justify-start tw:items-center tw:h-10 tw:cursor-pointer tw:[&_label]:cursor-pointer tw:active:text-primary tw:active:font-bold">
                                                 <CornerRightUp />
-                                                <label class="go-previous-text">...</label>
+                                                <label class="tw:text-[28px]">...</label>
                                             </div>
                                         </div>
                                     )}
                                     {state.filesList.files.map((line: FileEntry) => {
                                         return (
-                                            <div class="file-line form-control" key={line.name}>
+                                            <div
+                                                class="tw:flex tw:flex-wrap tw:justify-between tw:items-center tw:leading-[44px] tw:hover:rounded-[4px] tw:hover:bg-base-200 tw:hover:text-primary"
+                                                key={line.name}>
                                                 <div
-                                                    class={`feather-icon-container file-line-name ${
+                                                    class={`tw:flex tw:flex-nowrap tw:justify-start tw:items-center tw:[&_label]:align-top tw:[&_label]:ml-[5px] ${
                                                         files.capability(state.fileSystem, "Download") ||
                                                         line.size == -1
-                                                            ? "file-line-action"
+                                                            ? "tw:cursor-pointer tw:[&_label]:cursor-pointer tw:active:text-primary tw:active:font-bold"
                                                             : ""
                                                     }`}
                                                     onClick={(e: TargetedMouseEvent<HTMLDivElement>) => {
@@ -244,7 +248,7 @@ const FilesPanel: FunctionalComponent = () => {
                                                     {line.size == -1 ? <Folder /> : <File />}
                                                     <label>{line.name}</label>
                                                 </div>
-                                                <div class="file-line-controls">
+                                                <div class="tw:flex tw:grow tw:flex-nowrap tw:justify-end tw:items-center">
                                                     {line.size != -1 && (
                                                         <Fragment>
                                                             <div>{fileSizeString(line.size)}</div>
@@ -330,20 +334,22 @@ const FilesPanel: FunctionalComponent = () => {
                                 </Fragment>
                             )}
                         </div>
-                        <div class="files-list-footer">
+                        <div class="tw:text-primary tw:py-1 tw:px-4">
                             {!state.isLoading && state.filesList && state.filesList.occupation && (
-                                <div class="filelist-occupation">
-                                    <div class="flex-pack">
+                                <div class="tw:flex tw:flex-wrap tw:justify-between tw:items-center">
+                                    <div class="tw:flex tw:flex-nowrap tw:justify-start tw:items-center">
                                         {T("S98")}:{state.filesList.total}
                                     </div>
-                                    <div class="m-1">-</div>
-                                    <div class="flex-pack m-2">
+                                    <div class="tw:m-1">-</div>
+                                    <div class="tw:flex tw:flex-nowrap tw:justify-start tw:items-center tw:m-2">
                                         {T("S99")}:{state.filesList.used}
                                     </div>
-                                    <div class="flex-pack hide-low m-1">
-                                        <div class="bar bar-sm" style="width:4rem">
+                                    <div class="tw:flex tw:flex-nowrap tw:justify-start tw:items-center tw:mobile:hidden tw:m-1">
+                                        <div
+                                            class="tw:flex tw:flex-nowrap tw:w-full tw:h-1 tw:rounded-[4px] tw:bg-base-200"
+                                            style="width:4rem">
                                             <div
-                                                class="bar-item"
+                                                class="tw:block tw:relative tw:shrink-0 tw:w-0 tw:h-full tw:bg-primary tw:text-primary-content tw:text-center tw:text-sm tw:leading-4 tw:first:rounded-l-[4px] tw:last:rounded-r-[4px] tw:last:shrink"
                                                 role="progressbar"
                                                 style={`width:${state.filesList.occupation}%`}
                                                 aria-valuenow={Number(state.filesList.occupation)}
@@ -351,12 +357,12 @@ const FilesPanel: FunctionalComponent = () => {
                                                 aria-valuemax={100}></div>
                                         </div>
 
-                                        <span class="m-1">{state.filesList.occupation}%</span>
+                                        <span class="tw:m-1">{state.filesList.occupation}%</span>
                                     </div>
                                 </div>
                             )}
                             {!state.isLoading && state.filesList && state.filesList.status && (
-                                <div class="file-status">{T(state.filesList.status)}</div>
+                                <div>{T(state.filesList.status)}</div>
                             )}
                         </div>
                     </Fragment>

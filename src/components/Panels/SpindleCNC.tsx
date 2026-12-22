@@ -20,7 +20,22 @@ import { Fragment } from "preact"
 import type { FunctionalComponent, JSX, TargetedMouseEvent } from "preact"
 import { useState } from "preact/hooks"
 import { T } from "../Translations"
-import { panelClass, panelHeaderClass, panelTitleClass, panelControlsClass, panelBodyClass } from "./classes"
+import {
+    panelClass,
+    panelHeaderClass,
+    panelTitleClass,
+    panelControlsClass,
+    panelBodyClass,
+    statusCtrlsClass,
+    extraControlClass,
+    extraControlHeaderClass,
+    extraControlValueClass,
+    fieldGroupClass,
+    fieldGroupSeparatorsClass,
+    fieldGroupLabelClass,
+    fieldGroupContentClass,
+    statesButtonsContainerClass,
+} from "./classes"
 import { Target, Zap, Wind, CloudDrizzle } from "preact-feather"
 import { useUiContextFn, useSettingsContext, useToastsContext } from "../../contexts"
 import { useTargetContext, eventsList } from "../../targets"
@@ -67,7 +82,7 @@ const SpindleControls: FunctionalComponent = () => {
     return (
         <Fragment>
             {states && (states.spindle_speed || states.feed_rate || states.spindle_mode) && (
-                <div class="status-ctrls">
+                <div class={statusCtrlsClass}>
                     {states_array.map((element) => {
                         if (states[element.id]) {
                             if (element.depend) {
@@ -85,11 +100,11 @@ const SpindleControls: FunctionalComponent = () => {
                             return (
                                 <div
                                     key={element.id}
-                                    class="extra-control mt-1 tw:tooltip tw:tooltip-bottom tw:flex tw:flex-col tw:items-center"
+                                    class={`${extraControlClass} tw:tooltip tw:tooltip-bottom`}
                                     data-tip={T(element.label)}>
-                                    <div class="extra-control-header">{T(element.label)}</div>
+                                    <div class={extraControlHeaderClass}>{T(element.label)}</div>
 
-                                    <div class="extra-control-value">{displayVal}</div>
+                                    <div class={extraControlValueClass}>{displayVal}</div>
                                 </div>
                             )
                         }
@@ -256,16 +271,16 @@ const SpindlePanel: FunctionalComponent = () => {
             <div class={panelHeaderClass}>
                 <span class={panelTitleClass}>
                     <Target />
-                    <strong class="text-ellipsis">{T("CN36")}</strong>
+                    <strong class="tw:truncate">{T("CN36")}</strong>
                 </span>
                 <span class={panelControlsClass}>
-                    <span class="full-height">
+                    <span class="tw:h-full">
                         <FullScreenButton elementId={id} />
                         <CloseButton elementId={id} hideOnFullScreen={true} />
                     </span>
                 </span>
             </div>
-            <div class={`${panelBodyClass} panel-body-dashboard`}>
+            <div class={panelBodyClass}>
                 <SpindleControls />
                 {buttons_list.map((item) => {
                     if (item.depend) {
@@ -338,12 +353,12 @@ const SpindlePanel: FunctionalComponent = () => {
                     if (!(content.filter((item) => item != null).length != 0)) return null
 
                     return (
-                        <fieldset key={item.label} class="fieldset-top-separator fieldset-bottom-separator field-group">
+                        <fieldset key={item.label} class={`${fieldGroupClass} ${fieldGroupSeparatorsClass}`}>
                             <legend>
-                                <label class="m-1 buttons-bar-label">{T(item.label)}</label>
+                                <label class={fieldGroupLabelClass}>{T(item.label)}</label>
                             </legend>
-                            <div class="field-group-content maxwidth">
-                                <div class="states-buttons-container">{content}</div>
+                            <div class={fieldGroupContentClass}>
+                                <div class={statesButtonsContainerClass}>{content}</div>
                                 {item.control && (
                                     <div>
                                         <Field

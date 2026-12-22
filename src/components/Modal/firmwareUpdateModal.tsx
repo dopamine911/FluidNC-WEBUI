@@ -168,39 +168,39 @@ const showFirmwareUpdateModal = ({
         modals.addModal({
             id: "firmware-update",
             title: (
-                <div class="text-primary feather-icon-container modal_title">
+                <div class="tw:text-primary tw:leading-[24px] tw:[&_label]:align-top tw:[&_label]:ml-1">
                     <Download />
                     <label>Download Firmware from GitHub</label>
                 </div>
             ),
             content: (
-                <div class="text-left">
+                <div class="tw:text-left">
                     {/* Version comparison box */}
-                    <div class="mb-3 p-3" style="background-color: #f8f9fa; border-radius: 4px;">
-                        <div class="d-flex justify-content-between align-items-center">
+                    <div style="background-color: #f8f9fa; border-radius: 4px;">
+                        <div class="tw:flex">
                             <div style="flex: 1;">
-                                <small class="text-muted d-block">Current Version</small>
+                                <small class="tw:block tw:opacity-80">Current Version</small>
                                 <strong>{currentVersion}</strong>
                             </div>
                             {latestRelease && (
                                 <>
                                     <div style="flex: 1; text-align: center; padding: 0 1rem;">
                                         {compareVersions(currentVersion, latestRelease.tag_name) === "upgrade" && (
-                                            <span class="text-success">Upgrade Available</span>
+                                            <span class="tw:text-success">Upgrade Available</span>
                                         )}
                                         {compareVersions(currentVersion, latestRelease.tag_name) === "same" && (
-                                            <span class="text-muted">Up to date</span>
+                                            <span class="tw:opacity-80">Up to date</span>
                                         )}
                                         {compareVersions(currentVersion, latestRelease.tag_name) === "downgrade" && (
-                                            <span class="text-warning">Downgrade</span>
+                                            <span class="tw:text-warning">Downgrade</span>
                                         )}
                                     </div>
                                     <div style="flex: 1; text-align: right;">
-                                        <small class="text-muted d-block">Latest Release</small>
-                                        <strong class="text-success">
+                                        <small class="tw:block tw:opacity-80">Latest Release</small>
+                                        <strong class="tw:text-success">
                                             {latestRelease.tag_name}
                                             {latestRelease.prerelease && (
-                                                <span class="text-warning ml-1">(Pre-release)</span>
+                                                <span class="tw:text-warning tw:ml-1">(Pre-release)</span>
                                             )}
                                         </strong>
                                     </div>
@@ -210,7 +210,7 @@ const showFirmwareUpdateModal = ({
                     </div>
 
                     {/* Prerelease toggle */}
-                    <div class="mb-3">
+                    <div>
                         <label class="tw:inline-flex tw:items-center tw:gap-2 tw:cursor-pointer">
                             <input
                                 type="checkbox"
@@ -225,7 +225,7 @@ const showFirmwareUpdateModal = ({
                     </div>
 
                     {/* Release selector */}
-                    <div class="mt-3">
+                    <div>
                         <label class="tw:block tw:py-1">
                             <strong>Select version to download:</strong>
                         </label>
@@ -252,7 +252,7 @@ const showFirmwareUpdateModal = ({
                                 </option>
                             ))}
                         </select>
-                        <small id="firmware-selected-release-info" class="text-muted d-block mt-1">
+                        <small id="firmware-selected-release-info" class="tw:block tw:mt-1 tw:opacity-80">
                             {filteredReleases[0]?.tag_name} - Released{" "}
                             {new Date(filteredReleases[0]?.published_at || "").toLocaleDateString()}
                         </small>
@@ -261,9 +261,9 @@ const showFirmwareUpdateModal = ({
                     <hr />
 
                     {/* Download instructions */}
-                    <div class="mb-3">
+                    <div>
                         <strong>Download Instructions:</strong>
-                        <ol class="mt-2 mb-2" style="padding-left: 1.5rem;">
+                        <ol class="tw:mt-2 tw:mb-2" style="padding-left: 1.5rem;">
                             <li>Choose your platform below and click download</li>
                             <li>Extract the downloaded zip file</li>
                             <li>Locate the .bin file inside the extracted folder</li>
@@ -272,7 +272,7 @@ const showFirmwareUpdateModal = ({
                     </div>
 
                     {/* Download buttons */}
-                    <div class="d-flex justify-content-around mb-3">
+                    <div class="tw:flex">
                         <button
                             id="firmware-download-win64"
                             class="tw:btn tw:btn-primary"
@@ -294,7 +294,7 @@ const showFirmwareUpdateModal = ({
                     {/* <hr /> */}
 
                     {/* Action button */}
-                    {/* <div class="d-flex justify-content-center">
+                    {/* <div class="tw:flex tw:justify-center">
                         <button class="tw:btn" onClick={handleViewReleaseNotes}>
                             View Release Notes
                         </button>
@@ -303,7 +303,7 @@ const showFirmwareUpdateModal = ({
             ),
             // footer: (
             //     <div>
-            //         <button class="tw:btn mx-2" onClick={closeModal}>
+            //         <button class="tw:btn tw:mx-2" onClick={closeModal}>
             //             Close
             //         </button>
             //     </div>

@@ -31,14 +31,14 @@ const showProgressModal = ({ modals, title, button1, content }: ShowProgressModa
         modals.addModal({
             id: id,
             title: (
-                <div class="text-primary feather-icon-container modal_title">
+                <div class="tw:text-primary tw:leading-[24px] tw:[&_label]:align-top tw:[&_label]:ml-1">
                     <Info />
                     <label>{title}</label>
                 </div>
             ),
             content: content,
             footer: (
-                <button class="tw:btn mx-2" onClick={defaultCb1}>
+                <button class="tw:btn tw:mx-2" onClick={defaultCb1}>
                     {button1.text}
                 </button>
             ),

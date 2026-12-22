@@ -21,13 +21,6 @@ import { createComponent } from "../Helpers"
  * Local const
  *
  */
-const modifiers = {
-    lg: "text-lg",
-    large: "text-lg",
-    sm: "text-sm",
-    small: "text-sm",
-}
-
 type ModalComponent = ReturnType<typeof createComponent> & {
     Overlay: ReturnType<typeof createComponent>
     Container: ReturnType<typeof createComponent>
@@ -40,7 +33,7 @@ type ModalComponent = ReturnType<typeof createComponent> & {
 // must come after the box in the markup (daisyUI's grid puts it behind the box).
 // Long content: the box stops at 95vh and only the body scrolls, so the title and the footer buttons
 // stay in view (daisyUI's own box is 100vh and scrolls as a whole).
-const Modal = createComponent("div", "tw:modal tw:modal-open", modifiers) as ModalComponent
+const Modal = createComponent("div", "tw:modal tw:modal-open") as ModalComponent
 Modal.Overlay = createComponent("div", "tw:modal-backdrop")
 Modal.Container = createComponent("div", "tw:modal-box tw:max-h-[95vh] tw:flex tw:flex-col")
 Modal.Header = createComponent("div", "tw:flex tw:items-center tw:justify-between tw:gap-2 tw:mb-3 tw:shrink-0")

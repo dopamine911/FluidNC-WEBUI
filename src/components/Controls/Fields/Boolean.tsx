@@ -93,7 +93,7 @@ const Boolean: FunctionalComponent<BooleanProps> = ({
                 {...inputCheckboxProps}
                 onChange={onChange}
             />
-            <span class={inline ? "text-dark" : "d-none"}>{label}</span>
+            <span class={inline ? "tw:text-base-content" : "tw:hidden"}>{label}</span>
         </label>
     )
 }

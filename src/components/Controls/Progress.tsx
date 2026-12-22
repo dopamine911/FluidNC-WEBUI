@@ -73,7 +73,7 @@ const Progress: FunctionalComponent<ProgressProps> = ({ progressBar, max = 100, 
     return (
         <div style="text-align: center">
             <progress ref={progressValue} value="0" max="100" />
-            <label class="progress-value-label" ref={progressValueDisplay}></label>
+            <label class="tw:ml-[15px]" ref={progressValueDisplay}></label>
         </div>
     )
 }

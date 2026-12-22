@@ -20,18 +20,12 @@ import type { ComponentType, JSX } from "preact"
 import { useUiContextFn } from "../../contexts"
 import type { DependItem } from "../../types/dependencies.types"
 
-interface ResponsiveProps {
-    col: number
-    [key: string]: any
-}
+// spectre's .column, a flex cell of a columns row (#31): the gutter, and full width on phones (max-xs)
+const columnClass = "tw:flex-1 tw:max-w-full tw:px-2 tw:max-xs:basis-full tw:max-xs:w-full"
 
-const getColClasses = ({ col, ...responsive }: ResponsiveProps): string => {
-    const responsiveClasses = Object.keys(responsive).reduce(
-        (acc, key, i) => (i == 0 ? acc : `${acc} col-${key}-${responsive[key]}`),
-        ""
-    )
-    return `col-${col} ${responsiveClasses}`
-}
+// spectre's .table (ScanAp, ScanPacksList) (#31): cells keep spectre's padding (12px 8px) and rules
+const tableClass =
+    "tw:w-full tw:border-collapse tw:text-left tw:[&_th]:border-b-2 tw:[&_th]:border-base-300 tw:[&_th]:py-3 tw:[&_th]:px-2 tw:[&_td]:border-b tw:[&_td]:border-base-300 tw:[&_td]:py-3 tw:[&_td]:px-2"
 
 const generateUID = (): string => Math.random().toString(36).substr(2, 9)
 
@@ -179,9 +173,10 @@ export {
     disableNode,
     disableUI,
     generateUID,
-    getColClasses,
+    columnClass,
+    tableClass,
     generateDependIds,
     connectionDepend,
     checkDependencies,
 }
-export type { ResponsiveProps, CreateComponentProps, ClassModifier, DependItem }
+export type { CreateComponentProps, ClassModifier, DependItem }

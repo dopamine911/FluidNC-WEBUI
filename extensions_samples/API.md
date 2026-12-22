@@ -54,6 +54,8 @@ Display your HTML here
 
 As you can see code is minimal - it will fit a Frame, webui css / theme will be added by webUI after loaded, so you do not need to add any, you can use any of existing class available in webUI.
 
+Note: the WebUI's CSS is Tailwind CSS 4 + daisyUI 5 (since #31; spectre.css was removed). While the migration is finishing, its classes carry a `tw:` prefix (`tw:btn`, `tw:m-1`); spectre classes such as `btn`, `m-1`, `columns`, `form-group` or `container` are not styled any more. The samples in this folder still use spectre classes and are ported once the prefix is dropped. Until then, use the `tw:` classes or bring your own CSS in the extension.
+
 Communication between frame and main window is done by messages using objects (string / array based), do not use any object that could ne be cloned or loading will fail.
 
 ---

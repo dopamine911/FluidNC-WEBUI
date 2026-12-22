@@ -24,7 +24,7 @@ import { ExtraContentItem } from "./extraContentItem"
 import { eventBus } from "../../hooks/eventBus"
 import { ButtonImg, FullScreenButton, CloseButton } from "../Controls"
 import { T } from "../Translations"
-import { panelClass, panelHeaderClass, panelTitleClass, panelControlsClass, panelBodyClass } from "../Panels/classes"
+import { panelClass, panelHeaderClass, panelTitleClass, panelControlsClass } from "../Panels/classes"
 import { RefreshCcw } from "preact-feather"
 import { iconsFeather } from "../Images"
 import { iconsTarget } from "../../targets"
@@ -146,7 +146,7 @@ const ExtraContent = ({
     }
 
     const PanelRenderControls = () => (
-        <span class="full-height">
+        <span class="tw:h-full">
             <ButtonImg
                 xs
                 m1
@@ -160,7 +160,7 @@ const ExtraContent = ({
     )
 
     const PageRenderControls = () => (
-        <div class="m-2 image-button-bar">
+        <div class="tw:m-2 tw:h-10 tw:text-center">
             <ButtonImg
                 m1
                 nomin="yes"
@@ -173,8 +173,8 @@ const ExtraContent = ({
 
     if (target === "page") {
         return (
-            <div class="page-container" id={id}>
-                <div id={target_id} class="page-target-container">
+            <div class="tw:flex tw:flex-col tw:h-full tw:overflow-hidden" id={id}>
+                <div id={target_id} class="tw:z-auto tw:flex-1">
                     {/* content should fit this container */}
                 </div>
                 <PageRenderControls />
@@ -186,16 +186,17 @@ const ExtraContent = ({
         const displayIcon = (icon && iconsList[icon]) || ""
         return (
             <Fragment>
-                <div class={`${panelClass} panel-dashboard panel-extra-content`} id={id}>
+                {/* panel-dashboard: observed by the ResizeObserver above */}
+                <div class={`${panelClass} panel-dashboard tw:h-auto tw:min-h-[550px]`} id={id}>
                     <div class={panelHeaderClass}>
                         <span class={panelTitleClass}>
                             {displayIcon}
-                            <strong class="text-ellipsis">{T(label)}</strong>
+                            <strong class="tw:truncate">{T(label)}</strong>
                         </span>
                         <span class={panelControlsClass}>{PanelRenderControls()}</span>
                     </div>
                     <div
-                        class={`${panelBodyClass} panel-body-dashboard no-margin-no-padding panel-target-container`}
+                        class="tw:flex tw:flex-col tw:flex-auto tw:m-0 tw:p-0 tw:z-auto tw:overflow-hidden"
                         id={target_id}>
                         {/* content should fit this container */}
                     </div>

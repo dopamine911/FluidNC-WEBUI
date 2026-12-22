@@ -455,14 +455,14 @@ const FeaturesTab = () => {
     return (
         <div>
             <div id="features" style="max-height: calc(100dvh - 170px); overflow-y: scroll;">
-                <input ref={inputFile} type="file" class="d-none" accept=".json" onChange={fileSelected} />
-                <h4 class="show-low title">{T("S36")}</h4>
-                <div class="m-2" />
+                <input ref={inputFile} type="file" class="tw:hidden" accept=".json" onChange={fileSelected} />
+                <h4 class="tw:hidden tw:mobile:block">{T("S36")}</h4>
+                <div class="tw:m-2" />
                 {isLoading && <Loading large />}
 
                 {!isLoading && (
                     <Fragment>
-                        <div class="panels-container">
+                        <div class="tw:grid tw:gap-[5px] tw:grid-cols-[repeat(auto-fill,minmax(340px,1fr))]">
                             {Object.keys(features).length != 0 && (
                                 <Fragment>
                                     {Object.entries(features).map(([sectionId, section]) => {
@@ -470,10 +470,10 @@ const FeaturesTab = () => {
                                             <Fragment key={sectionId}>
                                                 {Object.entries(section).map(([subsectionId, subSection]) => {
                                                     return (
-                                                        <div key={subsectionId} class={`${panelClass} panel-features`}>
+                                                        <div key={subsectionId} class={`${panelClass} tw:select-none`}>
                                                             <div class={panelHeaderClass}>
                                                                 <span class={panelTitleClass}>
-                                                                    <strong class="text-ellipsis">
+                                                                    <strong class="tw:truncate">
                                                                         {T(subsectionId)}
                                                                     </strong>
                                                                 </span>
@@ -486,7 +486,7 @@ const FeaturesTab = () => {
                                                                 </span>
                                                             </div>
 
-                                                            <div class={`${panelBodyClass} panel-body-features`}>
+                                                            <div class={panelBodyClass}>
                                                                 {subSection.map((fieldData) => {
                                                                     return (
                                                                         <FeatureField
@@ -497,7 +497,7 @@ const FeaturesTab = () => {
                                                                         />
                                                                     )
                                                                 })}
-                                                                <div class="m-1" />
+                                                                <div class="tw:m-1" />
                                                             </div>
                                                         </div>
                                                     )

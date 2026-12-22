@@ -183,13 +183,13 @@ const MachineSettings = () => {
     }, [])
 
     return (
-        <div class="container">
-            <h4 class="show-low title">{Target}</h4>
-            <div class="m-2" />
+        <div class="tw:w-full tw:mx-auto tw:px-2">
+            <h4 class="tw:hidden tw:mobile:block">{Target}</h4>
+            <div class="tw:m-2" />
             <div style={{ textAlign: "center" }}>
                 {isLoading && (
                     <Fragment>
-                        <Loading class="m-2" />
+                        <Loading class="tw:m-2" />
                         <div>{collected}</div>
                         <ButtonImg
                             donotdisable
@@ -202,19 +202,21 @@ const MachineSettings = () => {
                     </Fragment>
                 )}
                 {!isLoading && (
-                    <div class="m-2" style={{ textAlign: "center" }}>
+                    <div class="tw:m-2" style={{ textAlign: "center" }}>
                         {machineSettings.cache.length > 0 && (
                             <div>
                                 <CenterLeft bordered>
                                     {machineSettings.cache.map((element: MachineSettingElement, index: number) => {
                                         if ((element as any).type == "comment")
                                             return (
-                                                <div key={`comment-${index}`} class="comment m-1  ">
+                                                <div
+                                                    key={`comment-${index}`}
+                                                    class="tw:text-primary tw:bg-base-200 tw:pl-2 tw:m-1">
                                                     {T(element.value)}({element.value})
                                                 </div>
                                             )
                                         return (
-                                            <div key={`field-${index}`} class="m-1">
+                                            <div key={`field-${index}`} class="tw:m-1">
                                                 <MachineSettingField
                                                     element={element}
                                                     sendCommand={sendCommand}

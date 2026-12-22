@@ -208,9 +208,9 @@ const ItemControl: FunctionalComponent<ItemControlProps> = ({
     return (
         <Fragment>
             {!editionMode && (
-                <div class="fields-line">
+                <div class="tw:flex tw:flex-row tw:w-full tw:justify-between tw:items-center">
                     {((index > 0 && completeList.length > 1) || (index == 0 && completeList.length > 1)) && sorted && (
-                        <div class="item-list-move">
+                        <div class="tw:grow">
                             {index > 0 && completeList.length > 1 && (
                                 <ButtonImg m1 tooltip data-tip={T("S38")} icon={<ArrowUp />} onClick={upItem} />
                             )}
@@ -220,7 +220,7 @@ const ItemControl: FunctionalComponent<ItemControlProps> = ({
                         </div>
                     )}
 
-                    <div class="item-list-name">
+                    <div class="tw:flex tw:justify-center">
                         {(!fixed || editable) && (
                             <ButtonImg
                                 m2
@@ -237,7 +237,7 @@ const ItemControl: FunctionalComponent<ItemControlProps> = ({
                                 }}
                             />
                         )}
-                        {fixed && !editable && <label class="m-1">{T(name)}</label>}
+                        {fixed && !editable && <label class="tw:m-1">{T(name)}</label>}
                     </div>
 
                     {!(fixed || nodelete) && (
@@ -246,7 +246,7 @@ const ItemControl: FunctionalComponent<ItemControlProps> = ({
                 </div>
             )}
             {editionMode && (
-                <div class="itemEditor">
+                <div class="tw:flex tw:flex-col tw:w-full tw:mb-2 tw:border tw:border-base-300 tw:rounded">
                     <div>
                         <ButtonImg
                             sm
@@ -258,7 +258,7 @@ const ItemControl: FunctionalComponent<ItemControlProps> = ({
                                 e.currentTarget.blur()
                                 onEdit(false)
                             }}
-                            class="float-right"
+                            class="tw:float-right"
                         />
                         <div>
                             {index > 0 && completeList.length > 1 && sorted && (
@@ -273,7 +273,7 @@ const ItemControl: FunctionalComponent<ItemControlProps> = ({
                             )}
                         </div>
                     </div>
-                    <div class="m-1">
+                    <div class="tw:m-1">
                         {value &&
                             value.map((item) => {
                                 if (idList == "keymap" && item.name == "name") {
@@ -344,7 +344,9 @@ const ItemsList: FunctionalComponent<ItemsListProps> = ({
     }, [...dependIds])
 
     return (
-        <fieldset id={id} class="fieldset-top-separator fieldset-bottom-separator field-group">
+        <fieldset
+            id={id}
+            class="tw:border-t tw:border-b tw:border-base-300 tw:[&_legend]:-ml-2.5 tw:text-primary tw:text-base">
             <legend>
                 {!fixed && (
                     <ButtonImg
@@ -356,10 +358,10 @@ const ItemsList: FunctionalComponent<ItemsListProps> = ({
                         onClick={addItem}
                     />
                 )}
-                {fixed && <label class="m-2">{T(label)}</label>}
+                {fixed && <label class="tw:m-2">{T(label)}</label>}
             </legend>
-            <div class="m-1" />
-            <div class="items-group-content">
+            <div class="tw:m-1" />
+            <div class="tw:flex tw:flex-col tw:w-full tw:-mt-5 tw:pb-2.5">
                 {value &&
                     value.map((element, index, completeList) => {
                         return (

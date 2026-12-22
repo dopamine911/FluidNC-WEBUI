@@ -154,16 +154,6 @@ export default defineConfig(({ mode }) => ({
                 template: "treemap",
             }),
     ]),
-    css: {
-        preprocessorOptions: {
-            scss: {
-                // The styles import "node_modules/spectre.css/..." relative to the repo root
-                loadPaths: [import.meta.dirname],
-                // Spectre and the WebUI styles still use @import and the old color functions
-                silenceDeprecations: ["import", "global-builtin", "color-functions", "slash-div", "mixed-decls"],
-            },
-        },
-    },
     build: {
         outDir: "dist",
         emptyOutDir: true,
