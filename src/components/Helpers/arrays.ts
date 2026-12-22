@@ -26,18 +26,6 @@ const removeEntriesByIDs = <T extends HasId>(src: T[], uid: string[]): T[] => sr
 const limitArr = <T>(arr: T[], limit: number): T[] =>
     arr.slice(arr.length - (arr.length <= limit ? arr.length : limit), arr.length)
 
-const splitArrayByLines = (arrayBuffer: ArrayBuffer): number[][] => {
-    const bytes = new Uint8Array(arrayBuffer)
-    return bytes.reduce<number[][]>(
-        (acc, curr) => {
-            if (curr == 10 || curr == 13) return [...acc, []]
-            const i = Number(acc.length - 1)
-            return [...acc.slice(0, i), [...acc[i], curr]]
-        },
-        [[]]
-    )
-}
-
 //Merge 2 JSON in generic way
 //based on https://gist.github.com/sinemetu1/1732896#gistcomment-2571586
 function mergeJSON<T = any>(o1: T, o2: Partial<T>): T {
@@ -146,7 +134,8 @@ const BitsArray: BitsArrayType = {
         return this
     },
     getBit: function (index: number): number {
-        return parseInt(this.bits[index])
+        // Unset bits read as 0, as in toInt()
+        return parseInt(this.bits[index] ?? "0")
     },
     setBit: function (index: number, value: number): void {
         this.bits[index] = value == 0 ? "0" : "1"
@@ -154,15 +143,11 @@ const BitsArray: BitsArrayType = {
     toInt: function (): number {
         const bitstmp: string[] = []
         for (let index = 0; index < this.size; index++) {
-            if (typeof this.bits[index] == "undefined") {
-                bitstmp[index] = "0"
-            } else {
-                bitstmp[index] = this.bits[index]
-            }
+            bitstmp[index] = this.bits[index] ?? "0"
         }
         return parseInt(bitstmp.reverse().join(""), 2)
     },
 }
 
-export { limitArr, mergeJSON, removeEntriesByIDs, splitArrayByLines, addObjectItem, removeObjectItem, BitsArray }
+export { limitArr, mergeJSON, removeEntriesByIDs, addObjectItem, removeObjectItem, BitsArray }
 export type { BitsArrayType, HasId }

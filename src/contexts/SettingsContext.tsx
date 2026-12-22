@@ -114,8 +114,9 @@ const SettingsContextProvider: FunctionalComponent<SettingsContextProviderProps>
             pollingInterval.current = []
         } else {
             const index = pollingInterval.current.findIndex((item) => item.id == id)
-            if (index != -1) {
-                clearInterval(pollingInterval.current[index].interval)
+            const item = pollingInterval.current[index]
+            if (item) {
+                clearInterval(item.interval)
                 pollingInterval.current.splice(index, 1)
             }
         }

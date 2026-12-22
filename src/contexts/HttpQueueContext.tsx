@@ -124,8 +124,14 @@ const HttpQueueContextProvider: FunctionalComponent<HttpQueueContextProviderProp
 
     //Process query in queue
     const executeHttpCall = async () => {
-        if (!isBusy.current) isBusy.current = true
-        const { url, params, onSuccess, onFail, onProgress } = requestQueue.current[0]
+        const [request] = requestQueue.current
+        // processRequests() can be called with nothing queued
+        if (!request) {
+            isBusy.current = false
+            return
+        }
+        isBusy.current = true
+        const { url, params, onSuccess, onFail, onProgress } = request
         let is401Error = false
         try {
             currentRequest.current = httpAdapter(url, params, onProgress || ((_percent: number) => {}))
