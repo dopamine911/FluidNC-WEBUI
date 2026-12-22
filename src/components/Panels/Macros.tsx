@@ -19,6 +19,7 @@ Macros.js - ESP3D WebUI component file
 import type { TargetedMouseEvent } from "preact"
 import type { FunctionalComponent, ComponentChildren } from "preact"
 import { T } from "../Translations"
+import { panelClass, panelHeaderClass, panelTitleClass, panelControlsClass, panelBodyClass } from "./classes"
 import { Cast } from "preact-feather"
 import { useUiContext, useUiContextFn } from "../../contexts"
 import { ButtonImg, FullScreenButton, CloseButton, ContainerHelper } from "../Controls"
@@ -149,21 +150,21 @@ const MacrosPanel: FunctionalComponent = () => {
     }
 
     return (
-        <div class="panel panel-dashboard" id={id}>
+        <div class={`${panelClass} panel-dashboard`} id={id}>
             <ContainerHelper id={id} />
-            <div class="navbar">
-                <span class="navbar-section feather-icon-container">
+            <div class={panelHeaderClass}>
+                <span class={panelTitleClass}>
                     <Cast />
                     <strong class="text-ellipsis">{T("macros")}</strong>
                 </span>
-                <span class="navbar-section">
+                <span class={panelControlsClass}>
                     <span class="full-height">
                         <FullScreenButton elementId={id} />
                         <CloseButton elementId={id} hideOnFullScreen={true} />
                     </span>
                 </span>
             </div>
-            <div class="panel-body panel-body-dashboard">
+            <div class={`${panelBodyClass} panel-body-dashboard`}>
                 <div class="macro-buttons-panel">
                     {macroButtons.map((element: MacroButton) => {
                         const displayIcon = element.icon && iconsList[element.icon] ? iconsList[element.icon] : ""

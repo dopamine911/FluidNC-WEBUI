@@ -26,6 +26,7 @@ import { iconsFeather } from "../Images"
 import { iconsTarget, AppLogo } from "../../targets"
 import { Link } from "../Router"
 import { T } from "../Translations"
+import { menuListClass, menuItemClass } from "../Controls/menu"
 import { useSettingsContext, useUiContext, useModalsContext, useUiContextFn } from "../../contexts"
 import { useWebSocketService } from "../../hooks/useWebSocketService"
 import { useHttpQueue } from "../../hooks"
@@ -245,17 +246,14 @@ const Navbar = () => {
                                     {!hrefbutton && <label class="hide-low">{T("S155")}</label>}
                                     <ChevronDown />
                                 </a>
-                                <ul
-                                    tabIndex={0}
-                                    // no display utility here: daisyUI hides the closed menu with display:none
-                                    class="tw:dropdown-content tw:list-none tw:m-0 tw:mt-[0.2rem] tw:z-300 tw:min-w-[180px] tw:max-h-[50vh] tw:overflow-y-auto tw:p-[0.4rem] tw:bg-white tw:rounded-[0.2rem] tw:shadow-[0_0.05rem_0.2rem_#3037424d]">
+                                <ul tabIndex={0} class={menuListClass}>
                                     {menuLinks &&
                                         menuLinks.map(({ label, icon, href, id }) => {
                                             return (
-                                                <li key={href} class="tw:m-0 tw:not-first:mt-[0.2rem] tw:text-primary">
+                                                <li key={href}>
                                                     <a
                                                         id={id}
-                                                        class="feather-icon-container tw:block tw:px-[0.4rem] tw:py-[0.2rem] tw:rounded-[0.2rem] tw:hover:bg-[#56bdff] tw:hover:text-primary tw:focus:bg-[#56bdff] tw:focus:text-primary"
+                                                        class={`${menuItemClass} tw:no-underline tw:text-base-content`}
                                                         href={href}
                                                         onClick={(_e: TargetedMouseEvent<HTMLAnchorElement>) => {
                                                             useUiContextFn.haptic()
@@ -274,8 +272,10 @@ const Navbar = () => {
                                                             )
                                                             setHrefButton(href.replace("#/", ""))
                                                         }}>
-                                                        {icon}
-                                                        <label>{label}</label>
+                                                        <span class="tw:flex tw:items-center tw:gap-2 tw:min-w-0">
+                                                            {icon}
+                                                            <label class="tw:truncate">{label}</label>
+                                                        </span>
                                                     </a>
                                                 </li>
                                             )

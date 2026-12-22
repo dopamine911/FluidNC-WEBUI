@@ -22,6 +22,7 @@ import { Fragment } from "preact"
 import { useEffect, useState, useRef } from "preact/hooks"
 import { useUiContext, useUiContextFn, useModalsContext } from "../../contexts"
 import { T } from "../../components/Translations"
+import { menuListClass, menuItemClass, menuDividerClass } from "../../components/Controls/menu"
 import { List, CheckCircle, Circle, HelpCircle } from "preact-feather"
 import { iconsFeather } from "../../components/Images"
 import { defaultPanelsList, iconsTarget, QuickButtonsBar } from "../../targets"
@@ -133,9 +134,9 @@ const PanelMenuItem: FunctionalComponent<PanelMenuItemProps> = ({ id, icon, name
         setVisible(!!panels.visibles.find((element) => element.id == id))
     }, [panels.visibles])
     return (
-        <li class="menu-item">
+        <li>
             <div
-                class="menu-entry"
+                class={menuItemClass}
                 onClick={(_e: MouseEvent) => {
                     useUiContextFn.haptic()
                     if (isVisible) {
@@ -145,13 +146,11 @@ const PanelMenuItem: FunctionalComponent<PanelMenuItemProps> = ({ id, icon, name
                     }
                     setVisible(!isVisible)
                 }}>
-                <div class="menu-panel-item">
-                    <span class="menu-panel-item feather-icon-container">
-                        {icon}
-                        <span class="text-menu-item">{name}</span>
-                    </span>
-                    {isVisible && <span aria-hidden="true">✕</span>}
-                </div>
+                <span class="tw:flex tw:items-center tw:gap-2 tw:min-w-0">
+                    {icon}
+                    <span class="tw:truncate">{name}</span>
+                </span>
+                {isVisible && <span aria-hidden="true">✕</span>}
             </div>
         </li>
     )
@@ -324,7 +323,8 @@ const Dashboard: FunctionalComponent = (): JSX.Element => {
         <div id="dashboard">
             <div class="buttons-bar m-2">
                 {panels.list.length > 0 && (
-                    <div class="dropdown">
+                    <div class="tw:dropdown">
+                        {/* "dropdown-toggle" is a hook for disableNode (Helpers/components.tsx) */}
                         <span
                             class="dropdown-toggle tw:btn tooltip tooltip-right m-1"
                             tabIndex={0}
@@ -335,10 +335,11 @@ const Dashboard: FunctionalComponent = (): JSX.Element => {
                             }}>
                             <List />
                         </span>
-                        <ul class="menu" ref={menuPanelsList}>
-                            <li class="menu-item">
+                        {/* tabIndex: clicking an item keeps focus in the dropdown, so it stays open */}
+                        <ul tabIndex={0} class={menuListClass} ref={menuPanelsList}>
+                            <li>
                                 <div
-                                    class="menu-entry"
+                                    class={menuItemClass}
                                     onClick={(_e: MouseEvent) => {
                                         useUiContextFn.haptic()
                                         let state = !shortcuts.enabled
@@ -350,36 +351,26 @@ const Dashboard: FunctionalComponent = (): JSX.Element => {
                                             RemoveKeyboardListener()
                                         }
                                     }}>
-                                    <div class="menu-panel-item">
-                                        <span class="text-menu-item">{T("S215")}</span>
-                                        <span class="feather-icon-container">
-                                            {isKeyboardEnabled ? <CheckCircle size={13} /> : <Circle size={13} />}
-                                        </span>
-                                    </div>
+                                    <span class="tw:truncate">{T("S215")}</span>
+                                    {isKeyboardEnabled ? <CheckCircle size={13} /> : <Circle size={13} />}
                                 </div>
                             </li>
-                            <li class="menu-item">
-                                <div class="menu-entry" onClick={showKeyboarHelp}>
-                                    <div class="menu-panel-item">
-                                        <span class="text-menu-item">{T("S216")}</span>
-                                        <span class="feather-icon-container">
-                                            <HelpCircle size={13} />
-                                        </span>
-                                    </div>
+                            <li>
+                                <div class={menuItemClass} onClick={showKeyboarHelp}>
+                                    <span class="tw:truncate">{T("S216")}</span>
+                                    <HelpCircle size={13} />
                                 </div>
                             </li>
-                            <li class="divider"></li>
-                            <li class="menu-item">
+                            <li class={menuDividerClass}></li>
+                            <li>
                                 <div
-                                    class="menu-entry"
+                                    class={menuItemClass}
                                     onClick={(_e: MouseEvent) => {
                                         useUiContextFn.haptic()
                                         panels.setVisibles([])
                                     }}>
-                                    <div class="menu-panel-item">
-                                        <span class="text-menu-item">{T("S117")}</span>
-                                        <span aria-hidden="true">✕</span>
-                                    </div>
+                                    <span class="tw:truncate">{T("S117")}</span>
+                                    <span aria-hidden="true">✕</span>
                                 </div>
                             </li>
                             {panels.list.map((panel: any) => {

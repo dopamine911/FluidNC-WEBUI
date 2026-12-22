@@ -20,6 +20,7 @@ import type { TargetedEvent } from "preact"
 import type { FunctionalComponent } from "preact"
 import { useEffect, useRef, useState } from "preact/hooks"
 import { T } from "../Translations"
+import { panelClass, panelHeaderClass, panelTitleClass, panelControlsClass, panelBodyClass } from "./classes"
 import { MessageSquare, AlertCircle, CheckCircle, Circle, PauseCircle, Eye } from "preact-feather"
 import { FullScreenButton, CloseButton, ContainerHelper } from "../Controls"
 import { useUiContext, useUiContextFn, useToastsContext } from "../../contexts"
@@ -96,14 +97,14 @@ const NotificationsPanel: FunctionalComponent = () => {
     console.log("Notifications panel")
 
     return (
-        <div class="panel panel-dashboard" id={id}>
+        <div class={`${panelClass} panel-dashboard`} id={id}>
             <ContainerHelper id={id} />
-            <div class="navbar">
-                <span class="navbar-section feather-icon-container">
+            <div class={panelHeaderClass}>
+                <span class={panelTitleClass}>
                     <MessageSquare />
                     <strong class="text-ellipsis">{T("notification")}</strong>
                 </span>
-                <span class="navbar-section">
+                <span class={panelControlsClass}>
                     <span class="full-height">
                         <PanelMenu items={menu} />
                         <FullScreenButton elementId={id} />
@@ -114,7 +115,7 @@ const NotificationsPanel: FunctionalComponent = () => {
             <div class="m-1" />
             <div
                 ref={notificationsOutput}
-                class="panel-body panel-body-dashboard terminal m-1"
+                class={`${panelBodyClass} panel-body-dashboard terminal m-1 tw:h-[300px] tw:min-h-[300px]`}
                 onScroll={(e: TargetedEvent<HTMLDivElement, UIEvent>) => {
                     const el = e.currentTarget
                     if (lastPos > el.scrollTop && notifications.isAutoScroll.current) {
