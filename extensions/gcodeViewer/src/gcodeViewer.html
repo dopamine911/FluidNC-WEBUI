@@ -2675,7 +2675,7 @@
         document.getElementById("startLayerSlider").value = startLayer
         document.getElementById("endLayerSlider").value = endLayer
         if (gcodePoints.length > 0) {
-            document.getElementById("layers_control").classList.remove("d-none")
+            document.getElementById("layers_control").classList.remove("tw:hidden")
         }
     }
 
@@ -3609,14 +3609,16 @@
     function showLoader() {
         const loader = document.getElementById("loaderContainer")
         if (loader) {
-            loader.classList.remove("d-none");
+            // inline style: .loader-container (this file's own, unlayered CSS) sets display:flex, which beats
+            // a layered tw:hidden
+            loader.style.display = "";
         }
     }
 
     function hideLoader() {
         const loader = document.getElementById("loaderContainer")
         if (loader) {
-            loader.classList.add("d-none");
+            loader.style.display = "none";
         }
     }
 
@@ -3796,49 +3798,53 @@
 <div id="extensionUI-container" class="gcodeviewer_extension_container">
     <div class="gcodeviewer_rendering">
         <div id="loaderContainer" class="loader-container">
-            <div class="loading loading-lg"></div>
+            <div class="tw:loading tw:loading-spinner tw:loading-lg tw:text-primary"></div>
         </div>
-        <div class="flex-row-between" style="width: 100%; padding-right: 10px">
-            <div class="dropdown">
-                <span class="dropdown-toggle btn m-1" tabindex="0" id="drop-btn" style="z-index: 10000"></span>
-                <ul class="menu">
-                    <li class="menu-item">
-                        <div class="menu-entry" onclick="document.getElementById('fileInput').click()">
-                            <div class="menu-panel-item">
-                                <span class="text-menu-item"> Upload </span>
-                                <span id="uploadButtonIcon"></span>
-                            </div>
+        <!-- daisyUI (#31). The WebUI copies its page CSS into this frame, so tw: classes work here; the menu
+             classes are the WebUI's src/components/Controls/menu.ts (keep them in step) -->
+        <div class="tw:flex tw:justify-between" style="width: 100%; padding-right: 10px">
+            <div class="tw:dropdown">
+                <span class="tw:btn tw:m-1" tabindex="0" id="drop-btn" style="z-index: 10000"></span>
+                <ul
+                    tabindex="0"
+                    class="tw:dropdown-content tw:z-300 tw:w-52 tw:max-h-[70vh] tw:overflow-y-auto tw:list-none tw:mx-0 tw:mb-0 tw:mt-1 tw:p-2 tw:bg-base-100 tw:rounded-box tw:shadow-sm">
+                    <li>
+                        <div
+                            class="tw:flex tw:items-center tw:justify-between tw:gap-2 tw:px-3 tw:py-1.5 tw:rounded-field tw:cursor-pointer tw:hover:bg-base-200"
+                            onclick="document.getElementById('fileInput').click()">
+                            <span class="tw:truncate">Upload</span>
+                            <span id="uploadButtonIcon"></span>
                         </div>
                     </li>
-                    <li class="menu-item">
-                        <div class="menu-entry" onclick="toggleAutoRotation()">
-                            <div class="menu-panel-item">
-                                <span class="text-menu-item"> Animate </span>
-                                <span id="animateIcon"></span>
-                            </div>
+                    <li>
+                        <div
+                            class="tw:flex tw:items-center tw:justify-between tw:gap-2 tw:px-3 tw:py-1.5 tw:rounded-field tw:cursor-pointer tw:hover:bg-base-200"
+                            onclick="toggleAutoRotation()">
+                            <span class="tw:truncate">Animate</span>
+                            <span id="animateIcon"></span>
                         </div>
                     </li>
-                    <li class="divider"></li>
-                    <li class="menu-item">
-                        <div class="menu-entry" onclick="settingsFn()">
-                            <div class="menu-panel-item">
-                                <span class="text-menu-item"> Settings </span>
-                                <span id="settingsIcon"></span>
-                            </div>
+                    <li class="tw:my-1 tw:border-t tw:border-base-300"></li>
+                    <li>
+                        <div
+                            class="tw:flex tw:items-center tw:justify-between tw:gap-2 tw:px-3 tw:py-1.5 tw:rounded-field tw:cursor-pointer tw:hover:bg-base-200"
+                            onclick="settingsFn()">
+                            <span class="tw:truncate">Settings</span>
+                            <span id="settingsIcon"></span>
                         </div>
                     </li>
-                    <li class="divider"></li>
-                    <li class="menu-item">
-                        <div class="menu-entry" onclick="aboutFn()">
-                            <div class="menu-panel-item">
-                                <span class="text-menu-item"> About </span>
-                                <span id="aboutIcon"></span>
-                            </div>
+                    <li class="tw:my-1 tw:border-t tw:border-base-300"></li>
+                    <li>
+                        <div
+                            class="tw:flex tw:items-center tw:justify-between tw:gap-2 tw:px-3 tw:py-1.5 tw:rounded-field tw:cursor-pointer tw:hover:bg-base-200"
+                            onclick="aboutFn()">
+                            <span class="tw:truncate">About</span>
+                            <span id="aboutIcon"></span>
                         </div>
                     </li>
                 </ul>
             </div>
-            <div class="text-primary mt-2" id="fileName"></div>
+            <div class="tw:text-primary tw:mt-2" id="fileName"></div>
         </div>
         <div class="canvas-container">
             <canvas id="glCanvas"></canvas>
@@ -3848,24 +3854,36 @@
         <div style="align-self: stretch">
             <div id="progressBar">0%</div>
         </div>
-        <div class="btn-group btn-group-block m-1" width="100%">
-            <button class="btn btn-sm" id="frontView">Front</button>
-            <button class="btn btn-sm" id="backView">Back</button>
-            <button class="btn btn-sm" id="leftView">Left</button>
-            <button class="btn btn-sm" id="rightView">Right</button>
-            <button class="btn btn-sm" id="topView">Top</button>
-            <button class="btn btn-sm" id="bottomView">Bottom</button>
+        <div class="tw:join tw:w-full tw:m-1">
+            <button class="tw:btn tw:btn-sm tw:join-item tw:flex-1" id="frontView">Front</button>
+            <button class="tw:btn tw:btn-sm tw:join-item tw:flex-1" id="backView">Back</button>
+            <button class="tw:btn tw:btn-sm tw:join-item tw:flex-1" id="leftView">Left</button>
+            <button class="tw:btn tw:btn-sm tw:join-item tw:flex-1" id="rightView">Right</button>
+            <button class="tw:btn tw:btn-sm tw:join-item tw:flex-1" id="topView">Top</button>
+            <button class="tw:btn tw:btn-sm tw:join-item tw:flex-1" id="bottomView">Bottom</button>
         </div>
-        <div id="layers_control" class="d-none">
+        <div id="layers_control" class="tw:hidden">
             <div>
                 <label for="startLayerSlider">Start layer: </label>
-                <input type="range" id="startLayerSlider" min="0" max="100" value="0" />
+                <input
+                    type="range"
+                    class="tw:range tw:range-primary tw:range-sm"
+                    id="startLayerSlider"
+                    min="0"
+                    max="100"
+                    value="0" />
                 <span id="startLayerDisplay">0</span>
             </div>
 
             <div>
                 <label for="endLayerSlider">End layer: </label>
-                <input type="range" id="endLayerSlider" min="0" max="100" value="100" />
+                <input
+                    type="range"
+                    class="tw:range tw:range-primary tw:range-sm"
+                    id="endLayerSlider"
+                    min="0"
+                    max="100"
+                    value="100" />
                 <span id="endLayerDisplay">100</span>
             </div>
         </div>
