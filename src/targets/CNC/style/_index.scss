@@ -6,15 +6,10 @@
     width: 100%;
 }
 
-.status-ctrls,
-.extra-ctrls {
+.status-ctrls {
     display: flex;
     width: 100%;
     justify-content: space-evenly;
-}
-
-.extra-ctrls {
-    flex-wrap: wrap;
 }
 
 .status-control,
@@ -39,8 +34,7 @@
     width: 100%;
 }
 
-.status-buttons-container,
-.extra-ctrls-container {
+.status-buttons-container {
     width: 100%;
     display: flex;
     justify-content: space-between;
@@ -58,8 +52,7 @@
     padding: 0 0.2rem;
 }
 
-.status-buttons-container,
-.extra-ctrls-container {
+.status-buttons-container {
     justify-content: space-around;
 }
 
