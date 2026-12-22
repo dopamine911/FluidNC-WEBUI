@@ -146,9 +146,9 @@ const PanelMenuItem: FunctionalComponent<PanelMenuItemProps> = ({ id, icon, name
                     }
                     setVisible(!isVisible)
                 }}>
-                <span class="tw:flex tw:items-center tw:gap-2 tw:min-w-0">
+                <span class="flex items-center gap-2 min-w-0">
                     {icon}
-                    <span class="tw:truncate">{name}</span>
+                    <span class="truncate">{name}</span>
                 </span>
                 {isVisible && <span aria-hidden="true">✕</span>}
             </div>
@@ -206,7 +206,7 @@ const Dashboard: FunctionalComponent = (): JSX.Element => {
             icon: <HelpCircle />,
             // tbody: daisyUI's row lines select "tbody tr"
             content: (
-                <table class="tw:table">
+                <table class="table">
                     <tbody>{helpKeyboardJog}</tbody>
                 </table>
             ),
@@ -326,12 +326,12 @@ const Dashboard: FunctionalComponent = (): JSX.Element => {
 
     return (
         <div id="dashboard">
-            <div class="tw:flex tw:m-2">
+            <div class="flex m-2">
                 {panels.list.length > 0 && (
-                    <div class="tw:dropdown">
+                    <div class="dropdown">
                         {/* "dropdown-toggle" is a hook for disableNode (Helpers/components.tsx) */}
                         <span
-                            class="dropdown-toggle tw:btn tw:tooltip tw:tooltip-right tw:m-1"
+                            class="dropdown-toggle btn tooltip tooltip-right m-1"
                             tabIndex={0}
                             style="z-index: 1000"
                             data-tip={T("S187")}
@@ -356,13 +356,13 @@ const Dashboard: FunctionalComponent = (): JSX.Element => {
                                             RemoveKeyboardListener()
                                         }
                                     }}>
-                                    <span class="tw:truncate">{T("S215")}</span>
+                                    <span class="truncate">{T("S215")}</span>
                                     {isKeyboardEnabled ? <CheckCircle size={13} /> : <Circle size={13} />}
                                 </div>
                             </li>
                             <li>
                                 <div class={menuItemClass} onClick={showKeyboarHelp}>
-                                    <span class="tw:truncate">{T("S216")}</span>
+                                    <span class="truncate">{T("S216")}</span>
                                     <HelpCircle size={13} />
                                 </div>
                             </li>
@@ -374,7 +374,7 @@ const Dashboard: FunctionalComponent = (): JSX.Element => {
                                         useUiContextFn.haptic()
                                         panels.setVisibles([])
                                     }}>
-                                    <span class="tw:truncate">{T("S117")}</span>
+                                    <span class="truncate">{T("S117")}</span>
                                     <span aria-hidden="true">✕</span>
                                 </div>
                             </li>
@@ -396,7 +396,7 @@ const Dashboard: FunctionalComponent = (): JSX.Element => {
                 )}
                 <QuickButtonsBar />
             </div>
-            <div class="tw:grid tw:gap-[5px] tw:grid-cols-[repeat(auto-fill,minmax(340px,1fr))] tw:m-2 tw:max-[400px]:mx-[2px]">
+            <div class="grid gap-[5px] grid-cols-[repeat(auto-fill,minmax(340px,1fr))] m-2 max-[400px]:mx-[2px]">
                 {panels.visibles.map((panel: any) => {
                     return <Fragment key={panel.id}>{panel.content as any}</Fragment>
                 })}

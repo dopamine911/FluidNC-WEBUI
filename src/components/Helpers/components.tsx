@@ -21,11 +21,11 @@ import { useUiContextFn } from "../../contexts"
 import type { DependItem } from "../../types/dependencies.types"
 
 // spectre's .column, a flex cell of a columns row (#31): the gutter, and full width on phones (max-xs)
-const columnClass = "tw:flex-1 tw:max-w-full tw:px-2 tw:max-xs:basis-full tw:max-xs:w-full"
+const columnClass = "flex-1 max-w-full px-2 max-xs:basis-full max-xs:w-full"
 
 // spectre's .table (ScanAp, ScanPacksList) (#31): cells keep spectre's padding (12px 8px) and rules
 const tableClass =
-    "tw:w-full tw:border-collapse tw:text-left tw:[&_th]:border-b-2 tw:[&_th]:border-base-300 tw:[&_th]:py-3 tw:[&_th]:px-2 tw:[&_td]:border-b tw:[&_td]:border-base-300 tw:[&_td]:py-3 tw:[&_td]:px-2"
+    "w-full border-collapse text-left [&_th]:border-b-2 [&_th]:border-base-300 [&_th]:py-3 [&_th]:px-2 [&_td]:border-b [&_td]:border-base-300 [&_td]:py-3 [&_td]:px-2"
 
 const generateUID = (): string => Math.random().toString(36).substr(2, 9)
 

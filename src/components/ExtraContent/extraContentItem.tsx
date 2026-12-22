@@ -392,7 +392,7 @@ const ExtraContentItem = ({
                     return (
                         <div
                             id={`fallback_${element_id}`}
-                            class="tw:hidden tw:text-center tw:text-error-content tw:bg-error tw:mt-2 tw:text-3xl">
+                            class="hidden text-center text-error-content bg-error mt-2 text-3xl">
                             <p>Error loading {type}</p>
                             <p>Please check the URL</p>
                         </div>
@@ -401,11 +401,11 @@ const ExtraContentItem = ({
 
                 if (type === "camera" || type === "image") {
                     return (
-                        <div class="tw:flex tw:flex-col tw:justify-center tw:items-center tw:w-full tw:max-h-[calc(100%_-_3rem)]">
+                        <div class="flex flex-col justify-center items-center w-full max-h-[calc(100%_-_3rem)]">
                             <img
                                 src={contentUrl}
                                 alt={name ? name : "image jpeg"}
-                                class={`${contentBoxClass} tw:object-contain tw:w-full tw:max-w-full tw:h-full tw:max-h-full tw:mx-auto tw:block`}
+                                class={`${contentBoxClass} object-contain w-full max-w-full h-full max-h-full mx-auto block`}
                                 id={element_id}
                                 onError={handleError}
                                 onLoad={handleLoad}
@@ -417,7 +417,7 @@ const ExtraContentItem = ({
                         <iframe
                             src={contentUrl}
                             // extensionContainer: looked up by the extension iframe code in ExtraContent
-                            class={`${type === "extension" ? "extensionContainer " : ""}${contentBoxClass} tw:w-full tw:h-full`}
+                            class={`${type === "extension" ? "extensionContainer " : ""}${contentBoxClass} w-full h-full`}
                             id={element_id}
                             onError={handleError}
                             onLoad={handleLoad}
@@ -430,7 +430,7 @@ const ExtraContentItem = ({
 
     const RenderControls = useMemo(
         () => (
-            <div class="tw:m-2 tw:h-10 tw:text-center">
+            <div class="m-2 h-10 text-center">
                 {(type === "camera" || type === "image") && (
                     <ButtonImg m1 tooltip data-tip={T("S186")} icon={<Aperture />} onclick={captureImage} />
                 )}
@@ -450,7 +450,7 @@ const ExtraContentItem = ({
     return (
         <div
             id={id}
-            class="tw:absolute tw:block tw:w-full tw:h-full tw:overflow-hidden tw:z-[9999] tw:opacity-100 tw:bg-base-100 tw:pointer-events-auto! tw:select-auto!">
+            class="absolute block w-full h-full overflow-hidden z-[9999] opacity-100 bg-base-100 pointer-events-auto! select-auto!">
             <ContainerHelper id={id} />
             {renderContent}
             {RenderControls}
@@ -459,6 +459,6 @@ const ExtraContentItem = ({
 }
 
 // border, flex and padding of the image, iframe and extension boxes
-const contentBoxClass = "tw:border-0 tw:flex-1 tw:p-[5px] tw:overflow-hidden"
+const contentBoxClass = "border-0 flex-1 p-[5px] overflow-hidden"
 
 export { ExtraContentItem }

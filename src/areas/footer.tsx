@@ -21,7 +21,7 @@ import type { FunctionalComponent } from "preact"
 
 //Nothing for the moment
 const FooterContainer: FunctionalComponent = () => {
-    return <div class="tw:h-[0.5rem]" />
+    return <div class="h-[0.5rem]" />
 }
 
 export { FooterContainer }

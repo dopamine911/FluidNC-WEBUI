@@ -61,7 +61,7 @@ const ToastsContainer = () => {
     return (
         toasts.toastList && (
             // daisyUI toast: fixed top right; above modals and extra-content pages (z-index 9999)
-            <div class="tw:toast tw:toast-top tw:toast-end tw:z-[100000]">
+            <div class="toast toast-top toast-end z-[100000]">
                 {toasts.toastList.map((toast: any) => {
                     const { id, type, content } = toast
                     return (

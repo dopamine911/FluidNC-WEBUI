@@ -70,15 +70,15 @@ const StatusControls: FunctionalComponent = () => {
         <Fragment>
             {status.state && (
                 <div class={statusCtrlsClass}>
-                    <div class={`${extraControlClass} tw:tooltip tw:tooltip-bottom`} data-tip={T("CN34")}>
+                    <div class={`${extraControlClass} tooltip tooltip-bottom`} data-tip={T("CN34")}>
                         <div
-                            class={`${extraControlHeaderClass} tw:text-[18px]! ${
+                            class={`${extraControlHeaderClass} text-[18px]! ${
                                 status.state == "Alarm" || status.state == "Error"
-                                    ? "tw:text-error-content! tw:bg-error!"
+                                    ? "text-error-content! bg-error!"
                                     : status.state == "Door" || status.state == "Hold"
-                                      ? "tw:text-warning-content! tw:bg-warning!"
+                                      ? "text-warning-content! bg-warning!"
                                       : status.state == "Sleep"
-                                        ? "tw:text-base-100! tw:bg-base-content!"
+                                        ? "text-base-100! bg-base-content!"
                                         : ""
                             }`}>
                             {T(status.state)}
@@ -99,7 +99,7 @@ const StatusControls: FunctionalComponent = () => {
                             </div>
                         )}
                         {streamStatus.code && (
-                            <div class={`${extraControlValueClass} tw:text-error!`}>
+                            <div class={`${extraControlValueClass} text-error!`}>
                                 {T("S22")}
                                 {`: ${streamStatus.code}`}
                             </div>
@@ -107,7 +107,7 @@ const StatusControls: FunctionalComponent = () => {
                         {status.code && <div class={extraControlValueClass}>{T(`${status.state}:${status.code}`)}</div>}
                         {message && <div class={extraControlValueClass}>{T(message)}</div>}
                         {(alarmCode != 0 || errorCode != 0) && (
-                            <div class={`${extraControlValueClass} tw:text-error!`}>
+                            <div class={`${extraControlValueClass} text-error!`}>
                                 {T(alarmCode != 0 ? `ALARM:${alarmCode}` : `error:${errorCode}`)}
                             </div>
                         )}
@@ -186,10 +186,10 @@ const StatusPanel: FunctionalComponent = () => {
             <div class={panelHeaderClass}>
                 <span class={panelTitleClass}>
                     <Layers />
-                    <strong class="tw:truncate">{T("CN34")}</strong>
+                    <strong class="truncate">{T("CN34")}</strong>
                 </span>
                 <span class={panelControlsClass}>
-                    <span class="tw:h-full">
+                    <span class="h-full">
                         <FullScreenButton elementId={id} />
                         <CloseButton elementId={id} hideOnFullScreen={true} />
                     </span>
@@ -285,7 +285,7 @@ const StatusPanel: FunctionalComponent = () => {
                                 <label class={fieldGroupLabelClass}>{T(list.name)}</label>
                             </legend>
                             <div class={fieldGroupContentClass}>
-                                <div class="tw:flex tw:w-full tw:items-center tw:justify-around tw:p-2.5">
+                                <div class="flex w-full items-center justify-around p-2.5">
                                     {list.buttons.map((button) => {
                                         if (button.depend) {
                                             if (typeof button.depend === "function") {

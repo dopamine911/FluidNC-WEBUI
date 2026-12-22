@@ -34,10 +34,9 @@ interface LoadingProps {
 const Loading: FunctionalComponent<LoadingProps> = ({ large, lg, class: className = "" }) => {
     const big = large || lg
     return (
-        <div
-            class={`tw:flex tw:items-center tw:justify-center ${big ? "tw:min-h-8" : "tw:min-h-[0.8rem]"} ${className}`.trim()}>
+        <div class={`flex items-center justify-center ${big ? "min-h-8" : "min-h-[0.8rem]"} ${className}`.trim()}>
             <span
-                class={`tw:loading tw:loading-spinner tw:text-primary ${big ? "tw:w-[1.6rem]" : "tw:w-[0.8rem]"}`}
+                class={`loading loading-spinner text-primary ${big ? "w-[1.6rem]" : "w-[0.8rem]"}`}
                 role="status"
                 aria-label="Loading"
             />

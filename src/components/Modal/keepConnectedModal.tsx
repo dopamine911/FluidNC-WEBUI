@@ -56,7 +56,7 @@ const showKeepConnected = (
         modals.addModal({
             id: id,
             title: (
-                <div class="tw:text-primary tw:leading-[24px] tw:[&_label]:align-top tw:[&_label]:ml-1">
+                <div class="text-primary leading-[24px] [&_label]:align-top [&_label]:ml-1">
                     <HelpCircle />
                     <label>{T("S145")}</label>
                 </div>
@@ -64,10 +64,10 @@ const showKeepConnected = (
             content: T("S153"),
             footer: (
                 <div>
-                    <button class="tw:btn tw:mx-2" onClick={clickKeepConnected}>
+                    <button class="btn mx-2" onClick={clickKeepConnected}>
                         {T("S27")}
                     </button>
-                    <button class="tw:btn tw:mx-2" onClick={clickCancel}>
+                    <button class="btn mx-2" onClick={clickCancel}>
                         {T("S28")}
                     </button>
                 </div>

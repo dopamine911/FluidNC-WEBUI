@@ -35,7 +35,7 @@ import { ConnectionManager } from "../ConnectionManager"
 
 const App = () => {
     return (
-        <div id="app" class="tw:flex tw:flex-col tw:h-full">
+        <div id="app" class="flex flex-col h-full">
             <DatasContextProvider>
                 <TargetContextProvider>
                     <RouterContextProvider>

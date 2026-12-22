@@ -53,7 +53,7 @@ const VersionBadge: FunctionalComponent<VersionBadgeProps> = ({ current, latest 
     const isUpdateAvailable = comparison < 0
 
     if (isUpdateAvailable) {
-        return <span class="tw:text-warning tw:mx-2">(Update available: {latest})</span>
+        return <span class="text-warning mx-2">(Update available: {latest})</span>
     }
 
     // Up to date - don't show anything to reduce clutter

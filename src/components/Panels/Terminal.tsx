@@ -30,15 +30,15 @@ import { Menu as PanelMenu } from "./"
 
 // output box: fixed 300px high, scrolls vertically, small wrapped text the user can select
 export const outputClass =
-    "tw:flex tw:flex-col tw:flex-auto tw:h-[300px] tw:min-h-[300px] tw:m-1 tw:mt-0 tw:p-[5px] tw:overflow-x-hidden tw:overflow-y-scroll tw:border tw:border-base-300 tw:rounded-sm tw:text-sm tw:whitespace-pre-wrap tw:break-all tw:select-text"
+    "flex flex-col flex-auto h-[300px] min-h-[300px] m-1 mt-0 p-[5px] overflow-x-hidden overflow-y-scroll border border-base-300 rounded-sm text-sm whitespace-pre-wrap break-all select-text"
 // one output line
-const lineClass = "tw:my-0 tw:mx-[5px] tw:whitespace-pre-wrap tw:break-all"
+const lineClass = "my-0 mx-[5px] whitespace-pre-wrap break-all"
 // colour of a line (or of its tag) by message type
 const typeClass = {
-    echo: "tw:text-info",
-    error: "tw:text-error tw:font-bold",
-    warning: "tw:text-warning tw:font-bold",
-    info: "tw:text-success tw:font-bold",
+    echo: "text-info",
+    error: "text-error font-bold",
+    warning: "text-warning font-bold",
+    info: "text-success font-bold",
 }
 
 /*
@@ -253,7 +253,7 @@ const TerminalPanel: FunctionalComponent = () => {
         {
             label: T("S76"),
             displayToggle: () => (
-                <span class="tw:align-middle tw:mt-1">
+                <span class="align-middle mt-1">
                     {isVerbose ? (
                         <CheckCircle style={{ width: "0.8rem", height: "0.8rem" }} />
                     ) : (
@@ -266,7 +266,7 @@ const TerminalPanel: FunctionalComponent = () => {
         {
             label: T("S77"),
             displayToggle: () => (
-                <span class="tw:align-middle tw:mt-1">
+                <span class="align-middle mt-1">
                     {isAutoScroll ? (
                         isAutoScrollPaused ? (
                             <PauseCircle style={{ width: "0.8rem", height: "0.8rem" }} />
@@ -297,20 +297,20 @@ const TerminalPanel: FunctionalComponent = () => {
             <div class={panelHeaderClass}>
                 <span class={panelTitleClass}>
                     <Terminal />
-                    <strong class="tw:truncate">{T("Terminal")}</strong>
+                    <strong class="truncate">{T("Terminal")}</strong>
                 </span>
                 <span class={panelControlsClass}>
-                    <span class="tw:h-full">
+                    <span class="h-full">
                         <PanelMenu items={menu} />
                         <FullScreenButton elementId={id} />
                         <CloseButton elementId={id} hideOnFullScreen={true} />
                     </span>
                 </span>
             </div>
-            <div class="tw:flex tw:join tw:m-2">
+            <div class="flex join m-2">
                 <input
                     type="text"
-                    class="tw:input tw:join-item tw:flex-1"
+                    class="input join-item flex-1"
                     onInput={onInput}
                     onKeyUp={onKeyUp}
                     ref={inputRef}
@@ -319,9 +319,9 @@ const TerminalPanel: FunctionalComponent = () => {
                 />
                 <ButtonImg group ltooltip data-tip={T("S82")} label={T("S81")} icon={<Send />} onClick={onSend} />
             </div>
-            <div class="tw:hidden tw:mobile:block">
-                <ButtonImg class="tw:m-2" icon={<ChevronLeft />} onClick={historyPrev} />
-                <ButtonImg class="tw:m-2" icon={<ChevronRight />} onClick={historyNext} />
+            <div class="hidden mobile:block">
+                <ButtonImg class="m-2" icon={<ChevronLeft />} onClick={historyPrev} />
+                <ButtonImg class="m-2" icon={<ChevronRight />} onClick={historyNext} />
             </div>
             <div
                 ref={terminalOutput}

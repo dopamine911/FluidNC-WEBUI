@@ -67,7 +67,7 @@ const CustomEntry: FunctionalComponent = (): JSX.Element => {
             InfoEntry = <ButtonImg mx2 icon={<Info />} label={T("S123")} onClick={onClickInfo} />
         }
         return (
-            <li class="tw:[&_label]:align-top tw:[&_label]:ml-1">
+            <li class="[&_label]:align-top [&_label]:ml-1">
                 {HelpEntry} {InfoEntry}
             </li>
         )
@@ -82,8 +82,8 @@ const CustomEntry: FunctionalComponent = (): JSX.Element => {
         <ButtonImg mx2 tooltip data-tip={T("S225")} icon={<BookOpen />} label="FluidNC Wiki" onClick={onClickHelp} />
     )
     return (
-        <li class="tw:[&_label]:align-top tw:[&_label]:ml-1">
-            <span class="tw:text-primary tw:mr-2">{T("S225")}:</span>
+        <li class="[&_label]:align-top [&_label]:ml-1">
+            <span class="text-primary mr-2">{T("S225")}:</span>
             {HelpEntry}
         </li>
     )
@@ -209,37 +209,35 @@ const About: FunctionalComponent = (): JSX.Element => {
             content: (
                 <CenterLeft>
                     <div>
-                        <p class="tw:text-center">Choose an update method:</p>
+                        <p class="text-center">Choose an update method:</p>
 
                         <div>
                             <button
-                                class="tw:btn tw:btn-primary tw:btn-lg tw:btn-block"
+                                class="btn btn-primary btn-lg btn-block"
                                 onClick={downloadFromGithub}
                                 disabled={availableFirmwareReleases.length === 0}>
-                                <Download size={18} class="tw:mr-2" style="vertical-align: middle;" />
+                                <Download size={18} class="mr-2" style="vertical-align: middle;" />
                                 Download from GitHub
                             </button>
-                            <small class="tw:block tw:mt-1 tw:text-center tw:opacity-80">
+                            <small class="block mt-1 text-center opacity-80">
                                 Download firmware release, extract, then upload .bin file
                             </small>
                         </div>
 
-                        <div class="tw:divider">OR</div>
+                        <div class="divider">OR</div>
 
                         <div>
-                            <button class="tw:btn tw:btn-primary tw:btn-lg tw:btn-block" onClick={uploadFromDisk}>
-                                <UploadCloud size={18} class="tw:mr-2" style="vertical-align: middle;" />
+                            <button class="btn btn-primary btn-lg btn-block" onClick={uploadFromDisk}>
+                                <UploadCloud size={18} class="mr-2" style="vertical-align: middle;" />
                                 Upload File from Computer
                             </button>
-                            <small class="tw:block tw:mt-1 tw:text-center tw:opacity-80">
-                                Select a .bin file you already have
-                            </small>
+                            <small class="block mt-1 text-center opacity-80">Select a .bin file you already have</small>
                         </div>
 
-                        <div class="tw:text-center">
+                        <div class="text-center">
                             <a
                                 href="#"
-                                class="tw:text-primary"
+                                class="text-primary"
                                 onClick={(e) => {
                                     e.preventDefault()
                                     useUiContextFn.haptic()
@@ -400,24 +398,24 @@ const About: FunctionalComponent = (): JSX.Element => {
             content: (
                 <CenterLeft>
                     <div style="background-color: #f8f9fa; border-radius: 4px;">
-                        <div class="tw:flex">
+                        <div class="flex">
                             <div style="flex: 1;">
-                                <small class="tw:block tw:opacity-80">Current Version</small>
+                                <small class="block opacity-80">Current Version</small>
                                 <strong>{webUIversion}</strong>
                             </div>
                             {latestRelease && (
                                 <>
                                     <div style="flex: 1; text-align: center; padding: 0 1rem;">
                                         {compareVersions(webUIversion, latestRelease.tag_name) === "upgrade" && (
-                                            <span class="tw:text-success">Upgrade Available</span>
+                                            <span class="text-success">Upgrade Available</span>
                                         )}
                                         {compareVersions(webUIversion, latestRelease.tag_name) === "same" && (
-                                            <span class="tw:opacity-80">Up to date</span>
+                                            <span class="opacity-80">Up to date</span>
                                         )}
                                     </div>
                                     <div style="flex: 1; text-align: right;">
-                                        <small class="tw:block tw:opacity-80">Latest Release</small>
-                                        <strong class="tw:text-success">{latestRelease.tag_name}</strong>
+                                        <small class="block opacity-80">Latest Release</small>
+                                        <strong class="text-success">{latestRelease.tag_name}</strong>
                                     </div>
                                 </>
                             )}
@@ -425,12 +423,12 @@ const About: FunctionalComponent = (): JSX.Element => {
                     </div>
 
                     <div>
-                        <label class="tw:block tw:py-1">
+                        <label class="block py-1">
                             <strong>Select version to download:</strong>
                         </label>
                         <select
                             id="release-selector"
-                            class="tw:select tw:w-full"
+                            class="select w-full"
                             onChange={(e) => {
                                 selectedReleaseIndex = parseInt((e.target as HTMLSelectElement).value)
                                 const infoBox = document.getElementById("selected-release-info")
@@ -448,7 +446,7 @@ const About: FunctionalComponent = (): JSX.Element => {
                                 </option>
                             ))}
                         </select>
-                        <small id="selected-release-info" class="tw:block tw:mt-1 tw:opacity-80">
+                        <small id="selected-release-info" class="block mt-1 opacity-80">
                             {availableReleases[0]?.tag_name} - Released{" "}
                             {new Date(availableReleases[0]?.published_at || "").toLocaleDateString()}
                         </small>
@@ -497,28 +495,28 @@ const About: FunctionalComponent = (): JSX.Element => {
             content: (
                 <CenterLeft>
                     <div>
-                        <p class="tw:text-center">Choose an update method:</p>
+                        <p class="text-center">Choose an update method:</p>
 
                         <div>
                             <button
-                                class="tw:btn tw:btn-primary tw:btn-lg tw:btn-block"
+                                class="btn btn-primary btn-lg btn-block"
                                 onClick={() => {
                                     showDownloadModal()
                                 }}
                                 disabled={availableReleases.length === 0}>
-                                <Download size={18} class="tw:mr-2" style="vertical-align: middle;" />
+                                <Download size={18} class="mr-2" style="vertical-align: middle;" />
                                 Download from GitHub
                             </button>
-                            <small class="tw:block tw:mt-1 tw:text-center tw:opacity-80">
+                            <small class="block mt-1 text-center opacity-80">
                                 Download a release, then upload it to your device
                             </small>
                         </div>
 
-                        <div class="tw:divider">OR</div>
+                        <div class="divider">OR</div>
 
                         <div>
                             <button
-                                class="tw:btn tw:btn-primary tw:btn-lg tw:btn-block"
+                                class="btn btn-primary btn-lg btn-block"
                                 onClick={() => {
                                     setIsFwUpdate(false)
                                     if (inputFilesRef.current) {
@@ -528,18 +526,18 @@ const About: FunctionalComponent = (): JSX.Element => {
                                         inputFilesRef.current.click()
                                     }
                                 }}>
-                                <UploadCloud size={18} class="tw:mr-2" style="vertical-align: middle;" />
+                                <UploadCloud size={18} class="mr-2" style="vertical-align: middle;" />
                                 Upload File from Computer
                             </button>
-                            <small class="tw:block tw:mt-1 tw:text-center tw:opacity-80">
+                            <small class="block mt-1 text-center opacity-80">
                                 Select an index.html.gz file you already have
                             </small>
                         </div>
 
-                        <div class="tw:text-center">
+                        <div class="text-center">
                             <a
                                 href="#"
-                                class="tw:text-primary"
+                                class="text-primary"
                                 onClick={(e) => {
                                     e.preventDefault()
                                     useUiContextFn.haptic()
@@ -693,7 +691,7 @@ const About: FunctionalComponent = (): JSX.Element => {
                     title: titleConfirmation,
                     content: (
                         <CenterLeft>
-                            <p class="tw:text-success tw:mb-2">
+                            <p class="text-success mb-2">
                                 File will be renamed to <code>index.html.gz</code> during upload.
                             </p>
                             <ul>
@@ -733,35 +731,35 @@ const About: FunctionalComponent = (): JSX.Element => {
             modals.addModal({
                 id: "filename-warning",
                 title: (
-                    <div class="tw:text-primary tw:leading-[24px] tw:[&_label]:align-top tw:[&_label]:ml-1">
+                    <div class="text-primary leading-[24px] [&_label]:align-top [&_label]:ml-1">
                         <label>Warning: Incorrect Filename</label>
                     </div>
                 ),
                 content: (
                     <CenterLeft>
-                        <p class="tw:text-warning tw:mb-2">
+                        <p class="text-warning mb-2">
                             <strong>The following file(s) have incorrect names:</strong>
                         </p>
-                        <ul class="tw:mb-2">
+                        <ul class="mb-2">
                             {incorrectFiles.map((file) => (
                                 <li key={file.name}>{file.name}</li>
                             ))}
                         </ul>
-                        <p class="tw:mb-2">
+                        <p class="mb-2">
                             The built-in WebUI will only work with the exact filename <code>index.html.gz</code>.
                         </p>
-                        <p class="tw:mb-0">What would you like to do?</p>
+                        <p class="mb-0">What would you like to do?</p>
                     </CenterLeft>
                 ),
                 footer: (
                     <div>
-                        <button class="tw:btn tw:btn-primary tw:mx-2" onClick={renameAndUpload}>
+                        <button class="btn btn-primary mx-2" onClick={renameAndUpload}>
                             Rename and Upload
                         </button>
-                        <button class="tw:btn tw:mx-2" onClick={continueAnyway}>
+                        <button class="btn mx-2" onClick={continueAnyway}>
                             Upload Anyway
                         </button>
-                        <button class="tw:btn tw:mx-2" onClick={cancelUpload}>
+                        <button class="btn mx-2" onClick={cancelUpload}>
                             Cancel
                         </button>
                     </div>
@@ -812,8 +810,8 @@ const About: FunctionalComponent = (): JSX.Element => {
     }, [])
 
     return (
-        <div id="about" class="tw:w-full tw:mx-auto tw:px-2">
-            <input ref={inputFilesRef} type="file" class="tw:hidden" onChange={filesSelected} />
+        <div id="about" class="w-full mx-auto px-2">
+            <input ref={inputFilesRef} type="file" class="hidden" onChange={filesSelected} />
             <h4>
                 {T("S12").replace(
                     "%s",
@@ -832,8 +830,8 @@ const About: FunctionalComponent = (): JSX.Element => {
                     <CenterLeft>
                         <ul>
                             <li>
-                                <span class="tw:text-primary tw:mr-2">{T("S150")}: </span>
-                                <span class="tw:text-base-content">
+                                <span class="text-primary mr-2">{T("S150")}: </span>
+                                <span class="text-base-content">
                                     <Esp3dVersion />
                                 </span>
                                 {latestRelease && (
@@ -856,8 +854,8 @@ const About: FunctionalComponent = (): JSX.Element => {
                                 )}
                             </li>
                             <li>
-                                <span class="tw:text-primary tw:mr-2">{T("FW ver")}:</span>
-                                <span class="tw:text-base-content">
+                                <span class="text-primary mr-2">{T("FW ver")}:</span>
+                                <span class="text-base-content">
                                     {props.find((element) => element.id == "FW version") &&
                                         props.find((element) => element.id == "FW version")?.value}
                                 </span>
@@ -888,15 +886,15 @@ const About: FunctionalComponent = (): JSX.Element => {
                             </li>
                             <CustomEntry />
                             <li>
-                                <span class="tw:text-primary tw:mr-2">{T("S18")}:</span>
-                                <span class="tw:text-base-content">{getBrowserInformation()}</span>
+                                <span class="text-primary mr-2">{T("S18")}:</span>
+                                <span class="text-base-content">{getBrowserInformation()}</span>
                             </li>
                             {props.map(({ id, value }: AboutData) => {
                                 if (id != "FW ver")
                                     return (
                                         <li key={id}>
-                                            <span class="tw:text-primary tw:mr-2">{T(id)}:</span>
-                                            <span class="tw:text-base-content">{valueTranslated(value)}</span>
+                                            <span class="text-primary mr-2">{T(id)}:</span>
+                                            <span class="text-base-content">{valueTranslated(value)}</span>
                                         </li>
                                     )
                                 return null

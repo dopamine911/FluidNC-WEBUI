@@ -123,20 +123,20 @@ const FilesTab: FunctionalComponent = () => {
     const currentPath = getCurrentPath()
     const isError = state.filesList?.status === T("S22") || state.filesList?.status === T("S110")
     return (
-        <div class="tablet-files-container tw:flex tw:flex-col tw:gap-2.5 tw:h-full tw:w-full tw:bg-base-100 tw:text-base-content">
-            <input ref={fileref} type="file" class="tw:hidden" onChange={(e) => actions.filesSelected(e)} />
+        <div class="tablet-files-container flex flex-col gap-2.5 h-full w-full bg-base-100 text-base-content">
+            <input ref={fileref} type="file" class="hidden" onChange={(e) => actions.filesSelected(e)} />
 
             {/* Toolbar */}
-            <div class="tw:flex tw:flex-wrap tw:items-center tw:gap-2.5 tw:p-2.5 tw:shrink-0 tw:bg-base-200 tw:border-b tw:border-base-300">
+            <div class="flex flex-wrap items-center gap-2.5 p-2.5 shrink-0 bg-base-200 border-b border-base-300">
                 {/* File System Selection */}
-                <div class="tw:flex tw:items-center tw:gap-2.5 tw:first:flex-1">
-                    <div class="tw:join">
+                <div class="flex items-center gap-2.5 first:flex-1">
+                    <div class="join">
                         {files.supported.map((fs: any) => {
                             if (fs.depend && !fs.depend()) return null
                             return (
                                 <button
                                     key={fs.value}
-                                    class={`tw:btn tw:btn-sm tw:join-item ${state.fileSystem === fs.value ? "tw:btn-primary" : ""}`}
+                                    class={`btn btn-sm join-item ${state.fileSystem === fs.value ? "btn-primary" : ""}`}
                                     onClick={() => {
                                         const mockEvent = {
                                             currentTarget: { value: fs.value },
@@ -153,11 +153,11 @@ const FilesTab: FunctionalComponent = () => {
 
                 {/* Sort Buttons */}
                 {state.fileSystem != "" && !state.isLoading && (
-                    <div class="tw:flex tw:flex-wrap tw:items-center tw:gap-2.5">
-                        <span class="tw:text-[17px] tw:font-medium tw:text-base-content/50">Sort:</span>
-                        <div class="tw:join">
+                    <div class="flex flex-wrap items-center gap-2.5">
+                        <span class="text-[17px] font-medium text-base-content/50">Sort:</span>
+                        <div class="join">
                             <button
-                                class={`tw:btn tw:btn-sm tw:join-item ${sortBy === "name" ? "tw:btn-primary" : ""}`}
+                                class={`btn btn-sm join-item ${sortBy === "name" ? "btn-primary" : ""}`}
                                 onClick={() => toggleSort("name")}
                                 title="Sort by name">
                                 Name{" "}
@@ -165,7 +165,7 @@ const FilesTab: FunctionalComponent = () => {
                                     (sortOrder === "asc" ? <ArrowUp size={12} /> : <ArrowDown size={12} />)}
                             </button>
                             <button
-                                class={`tw:btn tw:btn-sm tw:join-item ${sortBy === "size" ? "tw:btn-primary" : ""}`}
+                                class={`btn btn-sm join-item ${sortBy === "size" ? "btn-primary" : ""}`}
                                 onClick={() => toggleSort("size")}
                                 title="Sort by size">
                                 Size{" "}
@@ -173,7 +173,7 @@ const FilesTab: FunctionalComponent = () => {
                                     (sortOrder === "asc" ? <ArrowUp size={12} /> : <ArrowDown size={12} />)}
                             </button>
                             <button
-                                class={`tw:btn tw:btn-sm tw:join-item ${sortBy === "date" ? "tw:btn-primary" : ""}`}
+                                class={`btn btn-sm join-item ${sortBy === "date" ? "btn-primary" : ""}`}
                                 onClick={() => toggleSort("date")}
                                 title="Sort by date">
                                 Date{" "}
@@ -186,16 +186,16 @@ const FilesTab: FunctionalComponent = () => {
 
                 {/* Action Buttons */}
                 {state.fileSystem != "" && !state.isLoading && (
-                    <div class="tw:flex tw:items-center tw:gap-2.5 tw:grow-0 tw:shrink-0 tw:basis-0">
+                    <div class="flex items-center gap-2.5 grow-0 shrink-0 basis-0">
                         <button
-                            class="tw:btn tw:btn-sm tw:btn-square"
+                            class="btn btn-sm btn-square"
                             onClick={(e) => actions.onRefresh(e as unknown as Event)}
                             title={T("S50")}>
                             <RefreshCcw size={16} />
                         </button>
                         {files.capability(state.fileSystem, "Upload") && (
                             <button
-                                class="tw:btn tw:btn-sm tw:btn-square"
+                                class="btn btn-sm btn-square"
                                 onClick={actions.openFileUploadBrowser}
                                 title={T("S89")}
                                 disabled={isError}>
@@ -204,7 +204,7 @@ const FilesTab: FunctionalComponent = () => {
                         )}
                         {files.capability(state.fileSystem, "CreateDir") && (
                             <button
-                                class="tw:btn tw:btn-sm tw:btn-square"
+                                class="btn btn-sm btn-square"
                                 onClick={actions.showCreateDirModal}
                                 title={T("S90")}
                                 disabled={isError}>
@@ -217,7 +217,7 @@ const FilesTab: FunctionalComponent = () => {
                 {/* Minimize/Exit Button - only show when in fullscreen context */}
                 {isFullScreen && (
                     <button
-                        class="tw:btn tw:btn-sm"
+                        class="btn btn-sm"
                         onClick={() => {
                             if (document.fullscreenElement) {
                                 document.exitFullscreen()
@@ -238,13 +238,13 @@ const FilesTab: FunctionalComponent = () => {
             </div>
 
             {/* Current Path */}
-            <div class="tw:shrink-0 tw:py-[2px] tw:px-5 tw:mx-2.5 tw:bg-base-100 tw:border tw:border-base-300 tw:rounded-[4px] tw:font-[Consolas,Monaco,'Courier_New',monospace] tw:text-[18px]">
+            <div class="shrink-0 py-[2px] px-5 mx-2.5 bg-base-100 border border-base-300 rounded-[4px] font-[Consolas,Monaco,'Courier_New',monospace] text-[18px]">
                 {state.filePath ? state.filePath : "/"}
             </div>
 
             {/* Files List */}
             <div
-                class="tw:flex tw:flex-col tw:flex-1 tw:min-h-0 tw:gap-[5px] tw:p-2.5 tw:overflow-x-hidden tw:overflow-y-auto tw:bg-base-100 tw:text-base-content"
+                class="flex flex-col flex-1 min-h-0 gap-[5px] p-2.5 overflow-x-hidden overflow-y-auto bg-base-100 text-base-content"
                 onDragOver={(e) => {
                     e.preventDefault()
                 }}
@@ -258,11 +258,11 @@ const FilesTab: FunctionalComponent = () => {
                     e.preventDefault()
                 }}>
                 {state.isLoading && state.fileSystem != "" && (
-                    <div class="tw:flex tw:flex-col tw:items-center tw:justify-center tw:gap-5 tw:p-10">
-                        <Loading class="tw:m-2" />
-                        <button class="tw:btn" onClick={actions.onCancel}>
+                    <div class="flex flex-col items-center justify-center gap-5 p-10">
+                        <Loading class="m-2" />
+                        <button class="btn" onClick={actions.onCancel}>
                             <XCircle size={16} />
-                            <span class="tw:ml-1">{T("S28")}</span>
+                            <span class="ml-1">{T("S28")}</span>
                         </button>
                     </div>
                 )}
@@ -271,7 +271,7 @@ const FilesTab: FunctionalComponent = () => {
                     <Fragment>
                         {currentPath[state.fileSystem] != "/" && (
                             <div
-                                class="tw:flex tw:items-center tw:justify-between tw:p-[13px] tw:min-h-[50px] tw:bg-base-100 tw:border tw:border-base-300 tw:rounded-[4px] tw:[transition:all_0.2s_ease] tw:active:scale-[0.98] tw:hover:bg-base-200 tw:hover:border-primary"
+                                class="flex items-center justify-between p-[13px] min-h-[50px] bg-base-100 border border-base-300 rounded-[4px] [transition:all_0.2s_ease] active:scale-[0.98] hover:bg-base-200 hover:border-primary"
                                 onClick={(e) => {
                                     useUiContextFn.haptic()
                                     const path = currentPath[state.fileSystem] ?? "/"
@@ -280,7 +280,7 @@ const FilesTab: FunctionalComponent = () => {
                                     currentPath[state.fileSystem] = newpath.length == 0 ? "/" : newpath
                                     actions.onRefresh(e, false)
                                 }}>
-                                <div class="tw:flex tw:flex-1 tw:items-center tw:gap-2.5 tw:min-w-0 tw:cursor-pointer tw:[&_span]:truncate tw:[&_svg]:shrink-0">
+                                <div class="flex flex-1 items-center gap-2.5 min-w-0 cursor-pointer [&_span]:truncate [&_svg]:shrink-0">
                                     <CornerRightUp size={20} />
                                     <span>...</span>
                                 </div>
@@ -289,10 +289,10 @@ const FilesTab: FunctionalComponent = () => {
                         {sortFiles(state.filesList).files.map((line: FileEntry) => {
                             return (
                                 <div
-                                    class="tw:flex tw:items-center tw:justify-between tw:p-[13px] tw:min-h-[50px] tw:bg-base-100 tw:border tw:border-base-300 tw:rounded-[4px] tw:[transition:all_0.2s_ease] tw:active:scale-[0.98] tw:hover:bg-base-200 tw:hover:border-primary"
+                                    class="flex items-center justify-between p-[13px] min-h-[50px] bg-base-100 border border-base-300 rounded-[4px] [transition:all_0.2s_ease] active:scale-[0.98] hover:bg-base-200 hover:border-primary"
                                     key={line.name}>
                                     <div
-                                        class="tw:flex tw:flex-1 tw:items-center tw:gap-2.5 tw:min-w-0 tw:cursor-pointer tw:[&_span]:truncate tw:[&_svg]:shrink-0"
+                                        class="flex flex-1 items-center gap-2.5 min-w-0 cursor-pointer [&_span]:truncate [&_svg]:shrink-0"
                                         onClick={(e) => {
                                             useUiContextFn.haptic()
                                             actions.ElementClicked(e as unknown as Event, line)
@@ -300,15 +300,15 @@ const FilesTab: FunctionalComponent = () => {
                                         {line.size == -1 ? <Folder size={20} /> : <File size={20} />}
                                         <span>{line.name}</span>
                                     </div>
-                                    <div class="tw:flex tw:shrink-0 tw:items-center tw:gap-2.5">
+                                    <div class="flex shrink-0 items-center gap-2.5">
                                         {line.datetime && (
-                                            <span class="tw:text-[15px] tw:text-base-content/50 tw:whitespace-nowrap tw:font-[Consolas,Monaco,'Courier_New',monospace]">
+                                            <span class="text-[15px] text-base-content/50 whitespace-nowrap font-[Consolas,Monaco,'Courier_New',monospace]">
                                                 {line.datetime}
                                             </span>
                                         )}
                                         {line.size != -1 && (
                                             <Fragment>
-                                                <span class="tw:text-[17px] tw:text-base-content/50 tw:min-w-20 tw:text-right">
+                                                <span class="text-[17px] text-base-content/50 min-w-20 text-right">
                                                     {fileSizeString(line.size)}
                                                 </span>
                                                 {files.capability(
@@ -318,7 +318,7 @@ const FilesTab: FunctionalComponent = () => {
                                                     line.name
                                                 ) && (
                                                     <button
-                                                        class="tw:btn tw:btn-sm tw:btn-square"
+                                                        class="btn btn-sm btn-square"
                                                         title={T("S74")}
                                                         onClick={(e) => {
                                                             const el = e.target as HTMLElement
@@ -344,7 +344,7 @@ const FilesTab: FunctionalComponent = () => {
                                             line.name
                                         ) && (
                                             <button
-                                                class="tw:btn tw:btn-sm tw:btn-square"
+                                                class="btn btn-sm btn-square"
                                                 title={line.size == -1 ? T("S101") : T("S100")}
                                                 onClick={(e) => {
                                                     useUiContextFn.haptic()
@@ -387,7 +387,7 @@ const FilesTab: FunctionalComponent = () => {
             {/* Footer */}
             {!state.isLoading && state.filesList && (state.filesList.occupation || state.filesList.status) && (
                 <div
-                    class="tw:shrink-0 tw:flex tw:items-center tw:gap-2.5 tw:py-[5px] tw:px-5 tw:bg-base-100 tw:border-t tw:border-base-300 tw:text-[15px] tw:text-base-content/50"
+                    class="shrink-0 flex items-center gap-2.5 py-[5px] px-5 bg-base-100 border-t border-base-300 text-[15px] text-base-content/50"
                     style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
                     <div>
                         {state.filesList.occupation && (

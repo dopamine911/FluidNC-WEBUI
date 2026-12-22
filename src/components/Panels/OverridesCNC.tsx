@@ -67,7 +67,7 @@ const OverridesControls: FunctionalComponent = () => {
                             return (
                                 <div
                                     key={element.id}
-                                    class={`${extraControlClass} tw:tooltip tw:tooltip-bottom`}
+                                    class={`${extraControlClass} tooltip tooltip-bottom`}
                                     data-tip={T(element.tooltip)}>
                                     <div class={extraControlHeaderClass}>{T(element.label)}</div>
 
@@ -183,10 +183,10 @@ const OverridesPanel: FunctionalComponent = () => {
             <div class={panelHeaderClass}>
                 <span class={panelTitleClass}>
                     <Repeat />
-                    <strong class="tw:truncate">{T("CN65")}</strong>
+                    <strong class="truncate">{T("CN65")}</strong>
                 </span>
                 <span class={panelControlsClass}>
-                    <span class="tw:h-full">
+                    <span class="h-full">
                         <FullScreenButton elementId={id} />
                         <CloseButton elementId={id} hideOnFullScreen={true} />
                     </span>
@@ -209,8 +209,8 @@ const OverridesPanel: FunctionalComponent = () => {
                                                 mt1
                                                 className={
                                                     item.buttons.length / 2 > index
-                                                        ? "tw:tooltip tw:tooltip-right"
-                                                        : "tw:tooltip tw:tooltip-left"
+                                                        ? "tooltip tooltip-right"
+                                                        : "tooltip tooltip-left"
                                                 }
                                                 label={T(button.label)}
                                                 data-tip={T(button.tooltip)}

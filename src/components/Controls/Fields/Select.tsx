@@ -114,10 +114,10 @@ const Select: FunctionalComponent<SelectProps> = ({
     }, [value])
 
     return (
-        <div class={`${inline ? columnClass : ""} ${help ? "tw:tooltip tw:tooltip-top" : ""}`} data-tip={T(help)}>
+        <div class={`${inline ? columnClass : ""} ${help ? "tooltip tooltip-top" : ""}`} data-tip={T(help)}>
             <select
                 // inline (panel rows such as Probe axis + Probe type): content width, smaller start padding
-                class={`tw:select ${controlState} ${inline ? "tw:w-auto tw:ps-2" : "tw:w-full"}`}
+                class={`select ${controlState} ${inline ? "w-auto ps-2" : "w-full"}`}
                 {...props}
                 {...rest}
                 value={value}

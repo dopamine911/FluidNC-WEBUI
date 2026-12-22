@@ -55,8 +55,8 @@ const TabBar = () => {
     const { uisettings } = useUiContext()
 
     return (
-        // daisyUI tabs (#31): the tabs must be direct children of tw:tabs
-        <div role="tablist" class="tw:tabs tw:tabs-border tw:mb-2">
+        // daisyUI tabs (#31): the tabs must be direct children of tabs
+        <div role="tablist" class="tabs tabs-border mb-2">
             {defaultLinks &&
                 defaultLinks.map(({ label, icon, href }) => {
                     if (href == "/settings/machine" && !uisettings.getValue("showmachinesettings")) return
@@ -67,16 +67,16 @@ const TabBar = () => {
                             role="tab"
                             className={
                                 connectionSettings.current.FWTarget == 0 && href == "/settings/machine"
-                                    ? "tw:hidden"
-                                    : "tw:tab tw:flex-1 tw:gap-2 tw:no-underline"
+                                    ? "hidden"
+                                    : "tab flex-1 gap-2 no-underline"
                             }
-                            activeClassName="tw:tab-active"
+                            activeClassName="tab-active"
                             href={href}
                             onClick={(_e: TargetedMouseEvent<HTMLAnchorElement>) => {
                                 useUiContextFn.haptic()
                             }}>
                             {icon}
-                            <label class="tw:mobile:hidden">{T(label)}</label>
+                            <label class="mobile:hidden">{T(label)}</label>
                         </Link>
                     )
                 })}

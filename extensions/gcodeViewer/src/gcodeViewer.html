@@ -2675,7 +2675,7 @@
         document.getElementById("startLayerSlider").value = startLayer
         document.getElementById("endLayerSlider").value = endLayer
         if (gcodePoints.length > 0) {
-            document.getElementById("layers_control").classList.remove("tw:hidden")
+            document.getElementById("layers_control").classList.remove("hidden")
         }
     }
 
@@ -3610,7 +3610,7 @@
         const loader = document.getElementById("loaderContainer")
         if (loader) {
             // inline style: .loader-container (this file's own, unlayered CSS) sets display:flex, which beats
-            // a layered tw:hidden
+            // a layered hidden
             loader.style.display = "";
         }
     }
@@ -3798,53 +3798,53 @@
 <div id="extensionUI-container" class="gcodeviewer_extension_container">
     <div class="gcodeviewer_rendering">
         <div id="loaderContainer" class="loader-container">
-            <div class="tw:loading tw:loading-spinner tw:loading-lg tw:text-primary"></div>
+            <div class="loading loading-spinner loading-lg text-primary"></div>
         </div>
-        <!-- daisyUI (#31). The WebUI copies its page CSS into this frame, so tw: classes work here; the menu
+        <!-- daisyUI (#31). The WebUI copies its page CSS into this frame, so  classes work here; the menu
              classes are the WebUI's src/components/Controls/menu.ts (keep them in step) -->
-        <div class="tw:flex tw:justify-between" style="width: 100%; padding-right: 10px">
-            <div class="tw:dropdown">
-                <span class="tw:btn tw:m-1" tabindex="0" id="drop-btn" style="z-index: 10000"></span>
+        <div class="flex justify-between" style="width: 100%; padding-right: 10px">
+            <div class="dropdown">
+                <span class="btn m-1" tabindex="0" id="drop-btn" style="z-index: 10000"></span>
                 <ul
                     tabindex="0"
-                    class="tw:dropdown-content tw:z-300 tw:w-52 tw:max-h-[70vh] tw:overflow-y-auto tw:list-none tw:mx-0 tw:mb-0 tw:mt-1 tw:p-2 tw:bg-base-100 tw:rounded-box tw:shadow-sm">
+                    class="dropdown-content z-300 w-52 max-h-[70vh] overflow-y-auto list-none mx-0 mb-0 mt-1 p-2 bg-base-100 rounded-box shadow-sm">
                     <li>
                         <div
-                            class="tw:flex tw:items-center tw:justify-between tw:gap-2 tw:px-3 tw:py-1.5 tw:rounded-field tw:cursor-pointer tw:hover:bg-base-200"
+                            class="flex items-center justify-between gap-2 px-3 py-1.5 rounded-field cursor-pointer hover:bg-base-200"
                             onclick="document.getElementById('fileInput').click()">
-                            <span class="tw:truncate">Upload</span>
+                            <span class="truncate">Upload</span>
                             <span id="uploadButtonIcon"></span>
                         </div>
                     </li>
                     <li>
                         <div
-                            class="tw:flex tw:items-center tw:justify-between tw:gap-2 tw:px-3 tw:py-1.5 tw:rounded-field tw:cursor-pointer tw:hover:bg-base-200"
+                            class="flex items-center justify-between gap-2 px-3 py-1.5 rounded-field cursor-pointer hover:bg-base-200"
                             onclick="toggleAutoRotation()">
-                            <span class="tw:truncate">Animate</span>
+                            <span class="truncate">Animate</span>
                             <span id="animateIcon"></span>
                         </div>
                     </li>
-                    <li class="tw:my-1 tw:border-t tw:border-base-300"></li>
+                    <li class="my-1 border-t border-base-300"></li>
                     <li>
                         <div
-                            class="tw:flex tw:items-center tw:justify-between tw:gap-2 tw:px-3 tw:py-1.5 tw:rounded-field tw:cursor-pointer tw:hover:bg-base-200"
+                            class="flex items-center justify-between gap-2 px-3 py-1.5 rounded-field cursor-pointer hover:bg-base-200"
                             onclick="settingsFn()">
-                            <span class="tw:truncate">Settings</span>
+                            <span class="truncate">Settings</span>
                             <span id="settingsIcon"></span>
                         </div>
                     </li>
-                    <li class="tw:my-1 tw:border-t tw:border-base-300"></li>
+                    <li class="my-1 border-t border-base-300"></li>
                     <li>
                         <div
-                            class="tw:flex tw:items-center tw:justify-between tw:gap-2 tw:px-3 tw:py-1.5 tw:rounded-field tw:cursor-pointer tw:hover:bg-base-200"
+                            class="flex items-center justify-between gap-2 px-3 py-1.5 rounded-field cursor-pointer hover:bg-base-200"
                             onclick="aboutFn()">
-                            <span class="tw:truncate">About</span>
+                            <span class="truncate">About</span>
                             <span id="aboutIcon"></span>
                         </div>
                     </li>
                 </ul>
             </div>
-            <div class="tw:text-primary tw:mt-2" id="fileName"></div>
+            <div class="text-primary mt-2" id="fileName"></div>
         </div>
         <div class="canvas-container">
             <canvas id="glCanvas"></canvas>
@@ -3854,20 +3854,20 @@
         <div style="align-self: stretch">
             <div id="progressBar">0%</div>
         </div>
-        <div class="tw:join tw:w-full tw:m-1">
-            <button class="tw:btn tw:btn-sm tw:join-item tw:flex-1" id="frontView">Front</button>
-            <button class="tw:btn tw:btn-sm tw:join-item tw:flex-1" id="backView">Back</button>
-            <button class="tw:btn tw:btn-sm tw:join-item tw:flex-1" id="leftView">Left</button>
-            <button class="tw:btn tw:btn-sm tw:join-item tw:flex-1" id="rightView">Right</button>
-            <button class="tw:btn tw:btn-sm tw:join-item tw:flex-1" id="topView">Top</button>
-            <button class="tw:btn tw:btn-sm tw:join-item tw:flex-1" id="bottomView">Bottom</button>
+        <div class="join w-full m-1">
+            <button class="btn btn-sm join-item flex-1" id="frontView">Front</button>
+            <button class="btn btn-sm join-item flex-1" id="backView">Back</button>
+            <button class="btn btn-sm join-item flex-1" id="leftView">Left</button>
+            <button class="btn btn-sm join-item flex-1" id="rightView">Right</button>
+            <button class="btn btn-sm join-item flex-1" id="topView">Top</button>
+            <button class="btn btn-sm join-item flex-1" id="bottomView">Bottom</button>
         </div>
-        <div id="layers_control" class="tw:hidden">
+        <div id="layers_control" class="hidden">
             <div>
                 <label for="startLayerSlider">Start layer: </label>
                 <input
                     type="range"
-                    class="tw:range tw:range-primary tw:range-sm"
+                    class="range range-primary range-sm"
                     id="startLayerSlider"
                     min="0"
                     max="100"
@@ -3879,7 +3879,7 @@
                 <label for="endLayerSlider">End layer: </label>
                 <input
                     type="range"
-                    class="tw:range tw:range-primary tw:range-sm"
+                    class="range range-primary range-sm"
                     id="endLayerSlider"
                     min="0"
                     max="100"

@@ -52,15 +52,15 @@ const ButtonImg: FunctionalComponent<ButtonImgProps> = ({
     if (!icon) shouldShowLow = true
     return (
         <Button
-            class={`${icon ? "tw:[&_label]:align-top tw:[&_label]:ml-[5px]" : ""} ${className ? className : ""} ${disabled ? "tw:pointer-events-none" : ""}`}
+            class={`${icon ? "[&_label]:align-top [&_label]:ml-[5px]" : ""} ${className ? className : ""} ${disabled ? "pointer-events-none" : ""}`}
             {...rest}
             disabled={disabled}
             style={style}>
-            <div class="tw:pointer-events-none">
+            <div class="pointer-events-none">
                 {iconRight ? "" : icon}
                 {label && (
                     <label
-                        class={shouldShowLow ? "" : "tw:mobile:hidden"}
+                        class={shouldShowLow ? "" : "mobile:hidden"}
                         style={`display:inline${width ? `max-width:${width}` : "max-width:3rem"}`}>
                         {label}
                     </label>

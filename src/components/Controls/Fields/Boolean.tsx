@@ -85,15 +85,15 @@ const Boolean: FunctionalComponent<BooleanProps> = ({
     }, [value])
     return (
         <label
-            class={`tw:inline-flex tw:items-center tw:gap-2 tw:py-1 tw:cursor-pointer tw:select-none ${help ? "tw:tooltip tw:tooltip-right" : ""}`}
+            class={`inline-flex items-center gap-2 py-1 cursor-pointer select-none ${help ? "tooltip tooltip-right" : ""}`}
             data-tip={T(help)}>
             <input
                 type="checkbox"
-                class={`tw:toggle tw:toggle-primary ${controlState}`}
+                class={`toggle toggle-primary ${controlState}`}
                 {...inputCheckboxProps}
                 onChange={onChange}
             />
-            <span class={inline ? "tw:text-base-content" : "tw:hidden"}>{label}</span>
+            <span class={inline ? "text-base-content" : "hidden"}>{label}</span>
         </label>
     )
 }

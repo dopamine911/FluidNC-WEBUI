@@ -84,7 +84,7 @@ const Navbar = () => {
     const [textbutton, setTextButton] = useState<ComponentChildren>(
         <Fragment>
             <Trello />
-            <label class="tw:mobile:hidden">{T("S155")}</label>
+            <label class="mobile:hidden">{T("S155")}</label>
         </Fragment>
     )
     const [hrefbutton, setHrefButton] = useState<string | undefined>(undefined)
@@ -187,8 +187,8 @@ const Navbar = () => {
             // daisyUI navbar (#31), sized like the spectre one it replaced: no min-height, 15px left padding.
             // "navbar" stays only as a hook for theme packs (.navbar, .menu-container .navbar) until
             // daisyUI themes replace them (step 8).
-            <header class="navbar tw:navbar tw:min-h-0 tw:p-0 tw:pl-[15px] tw:items-stretch tw:justify-between tw:flex-wrap tw:bg-[#eef0f3]">
-                <section class="tw:navbar-start tw:grow tw:basis-0">
+            <header class="navbar navbar min-h-0 p-0 pl-[15px] items-stretch justify-between flex-wrap bg-[#eef0f3]">
+                <section class="navbar-start grow basis-0">
                     {defaultLinks &&
                         defaultLinks.map(({ label, icon, href, id }) => {
                             if (href == "/informations" && !uisettings.getValue("showinformationpage")) return
@@ -198,22 +198,22 @@ const Navbar = () => {
                                     onClick={(_e: TargetedMouseEvent<HTMLAnchorElement>) => {
                                         useUiContextFn.haptic()
                                         if (buttonExtraPage.current)
-                                            buttonExtraPage.current.classList.remove("active", "tw:btn-active")
+                                            buttonExtraPage.current.classList.remove("active", "btn-active")
                                     }}
                                     id={id}
                                     className={
                                         href == "/about"
-                                            ? "tw:text-[0.9rem] tw:no-underline tw:rounded-[5px] tw:pt-[7px] tw:px-1 tw:shadow-none"
+                                            ? "text-[0.9rem] no-underline rounded-[5px] pt-[7px] px-1 shadow-none"
                                             : connectionSettings.current.FWTarget == 0 && href == "/dashboard"
-                                              ? "tw:hidden"
+                                              ? "hidden"
                                               : // no-underline: spectre underlined a.active and a:hover
-                                                "tw:btn tw:btn-ghost tw:no-underline tw:[&_label]:align-top tw:[&_label]:ml-[5px]"
+                                                "btn btn-ghost no-underline [&_label]:align-top [&_label]:ml-[5px]"
                                     }
                                     // "active" is a hook: section .active (src/style/tailwind.css) and theme packs (a.active svg)
-                                    activeClassName="active tw:btn-active"
+                                    activeClassName="active btn-active"
                                     href={href}>
                                     {icon}
-                                    <label class={href == "/about" ? "" : "tw:mobile:hidden"}>
+                                    <label class={href == "/about" ? "" : "mobile:hidden"}>
                                         {typeof label === "string" ? T(label) : label}
                                     </label>
                                 </Link>
@@ -224,26 +224,26 @@ const Navbar = () => {
                             {hrefbutton && (
                                 <Link
                                     id="extrapagebutton"
-                                    className="tw:btn tw:btn-ghost tw:no-underline tw:[&_label]:align-top tw:[&_label]:ml-[5px]"
-                                    activeClassName="active tw:btn-active"
+                                    className="btn btn-ghost no-underline [&_label]:align-top [&_label]:ml-[5px]"
+                                    activeClassName="active btn-active"
                                     href={hrefbutton}>
                                     {textbutton}
                                 </Link>
                             )}
 
                             {/* daisyUI dropdown: opens while the toggle has focus, closes on blur */}
-                            <div class="tw:dropdown tw:dropdown-end">
+                            <div class="dropdown dropdown-end">
                                 {/* "dropdown-toggle" is a hook for disableNode (Helpers/components.tsx), which
                                     sets tabIndex -1 on it while the UI is disabled; no spectre style matches it here */}
                                 <a
-                                    class="tw:btn tw:btn-ghost tw:no-underline dropdown-toggle tw:[&_label]:align-top tw:[&_label]:ml-[5px]"
+                                    class="btn btn-ghost no-underline dropdown-toggle [&_label]:align-top [&_label]:ml-[5px]"
                                     ref={buttonExtraPage}
                                     role="button"
                                     onClick={(_e: TargetedMouseEvent<HTMLAnchorElement>) => {
                                         useUiContextFn.haptic()
                                     }}
                                     tabIndex={0}>
-                                    {!hrefbutton && <label class="tw:mobile:hidden">{T("S155")}</label>}
+                                    {!hrefbutton && <label class="mobile:hidden">{T("S155")}</label>}
                                     <ChevronDown />
                                 </a>
                                 <ul tabIndex={0} class={menuListClass}>
@@ -253,7 +253,7 @@ const Navbar = () => {
                                                 <li key={href}>
                                                     <a
                                                         id={id}
-                                                        class={`${menuItemClass} tw:no-underline tw:text-base-content`}
+                                                        class={`${menuItemClass} no-underline text-base-content`}
                                                         href={href}
                                                         onClick={(_e: TargetedMouseEvent<HTMLAnchorElement>) => {
                                                             useUiContextFn.haptic()
@@ -262,19 +262,19 @@ const Navbar = () => {
                                                             if (buttonExtraPage.current)
                                                                 buttonExtraPage.current.classList.add(
                                                                     "active",
-                                                                    "tw:btn-active"
+                                                                    "btn-active"
                                                                 )
                                                             setTextButton(
                                                                 <Fragment>
                                                                     {icon}
-                                                                    <label class="tw:mobile:hidden">{label}</label>
+                                                                    <label class="mobile:hidden">{label}</label>
                                                                 </Fragment>
                                                             )
                                                             setHrefButton(href.replace("#/", ""))
                                                         }}>
-                                                        <span class="tw:flex tw:items-center tw:gap-2 tw:min-w-0">
+                                                        <span class="flex items-center gap-2 min-w-0">
                                                             {icon}
-                                                            <label class="tw:truncate">{label}</label>
+                                                            <label class="truncate">{label}</label>
                                                         </span>
                                                     </a>
                                                 </li>
@@ -285,14 +285,14 @@ const Navbar = () => {
                         </Fragment>
                     )}
                 </section>
-                <section class="tw:navbar-end tw:grow tw:basis-0">
+                <section class="navbar-end grow basis-0">
                     {!isIOS() && (
                         <span
-                            className="tw:btn tw:btn-ghost tw:[&_label]:align-top tw:[&_label]:ml-[5px]"
+                            className="btn btn-ghost [&_label]:align-top [&_label]:ml-[5px]"
                             onClick={toggleFullscreen}
                             title={isFullscreen ? "Exit Fullscreen (F11)" : "Enter Fullscreen (F11)"}>
                             {isFullscreen ? <Minimize /> : <Maximize />}
-                            <label style="cursor:pointer;" class="tw:mobile:hidden">
+                            <label style="cursor:pointer;" class="mobile:hidden">
                                 {/* {isFullscreen ? "Exit" : "Fullscreen"} */}
                             </label>
                         </span>
@@ -300,12 +300,12 @@ const Navbar = () => {
                     <span
                         className={
                             connectionSettings.current.Authentication == "Disabled"
-                                ? "tw:hidden"
-                                : "tw:btn tw:btn-ghost tw:mx-2 tw:[&_label]:align-top tw:[&_label]:ml-[5px]"
+                                ? "hidden"
+                                : "btn btn-ghost mx-2 [&_label]:align-top [&_label]:ml-[5px]"
                         }
                         onClick={onDisconnect}>
                         <LogOut />
-                        <label style="cursor:pointer;" class="tw:mobile:hidden">
+                        <label style="cursor:pointer;" class="mobile:hidden">
                             {T("S151")}
                         </label>
                     </span>
