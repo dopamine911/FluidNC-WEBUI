@@ -20,7 +20,7 @@
 
   function updateUI() {
     const extensionNameInput = document.getElementById('extensionNameInput');
-    extensionNameInput.classList.toggle('d-none', document.getElementById('request_id').value !== 'extensions');
+    extensionNameInput.classList.toggle('hidden', document.getElementById('request_id').value !== 'extensions');
   }
 
   window.onload = (event) => {
@@ -28,8 +28,8 @@
   };
 </script>
 
-<div class="container">
-  <select id="request_id" class="form-select column" onchange="updateUI()">
+<div class="w-full px-2">
+  <select id="request_id" class="select w-full" onchange="updateUI()">
     <option value="connection">connection</option>
     <option value="features">features</option>
     <option value="interface">interface</option>
@@ -37,12 +37,12 @@
     <option value="extensions">extensions</option>
   </select>
   
-  <div class="form-group d-none" id="extensionNameInput">
-    <label class="form-label" for="extension_name">Extension Name:</label>
-    <input class="form-input" id="extension_name" type="text" value="click2go">
+  <div class="mb-2 hidden" id="extensionNameInput">
+    <label class="block py-1.5" for="extension_name">Extension Name:</label>
+    <input class="input w-full" id="extension_name" type="text" value="click2go">
   </div>
   
   <button class="btn m-1" onclick="getCapabilities()">Get Capabilities</button>
   
-  <pre class="container m-2" id="output"></pre>
+  <pre class="m-2 px-2" id="output"></pre>
 </div>

@@ -97,7 +97,7 @@ const MainContainer: FunctionalComponent = () => {
     }, [])
 
     return (
-        <div id="main" class="tw:flex-auto tw:overflow-y-auto tw:h-full">
+        <div id="main" class="flex-auto overflow-y-auto h-full">
             <BackgroundContainer />
             <Router routesList={routes} />
             <FooterContainer />

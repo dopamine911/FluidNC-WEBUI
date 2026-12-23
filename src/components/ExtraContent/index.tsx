@@ -146,7 +146,7 @@ const ExtraContent = ({
     }
 
     const PanelRenderControls = () => (
-        <span class="tw:h-full">
+        <span class="h-full">
             <ButtonImg
                 xs
                 m1
@@ -160,7 +160,7 @@ const ExtraContent = ({
     )
 
     const PageRenderControls = () => (
-        <div class="tw:m-2 tw:h-10 tw:text-center">
+        <div class="m-2 h-10 text-center">
             <ButtonImg
                 m1
                 nomin="yes"
@@ -173,8 +173,8 @@ const ExtraContent = ({
 
     if (target === "page") {
         return (
-            <div class="tw:flex tw:flex-col tw:h-full tw:overflow-hidden" id={id}>
-                <div id={target_id} class="tw:z-auto tw:flex-1">
+            <div class="flex flex-col h-full overflow-hidden" id={id}>
+                <div id={target_id} class="z-auto flex-1">
                     {/* content should fit this container */}
                 </div>
                 <PageRenderControls />
@@ -187,17 +187,15 @@ const ExtraContent = ({
         return (
             <Fragment>
                 {/* panel-dashboard: observed by the ResizeObserver above */}
-                <div class={`${panelClass} panel-dashboard tw:h-auto tw:min-h-[550px]`} id={id}>
+                <div class={`${panelClass} panel-dashboard h-auto min-h-[550px]`} id={id}>
                     <div class={panelHeaderClass}>
                         <span class={panelTitleClass}>
                             {displayIcon}
-                            <strong class="tw:truncate">{T(label)}</strong>
+                            <strong class="truncate">{T(label)}</strong>
                         </span>
                         <span class={panelControlsClass}>{PanelRenderControls()}</span>
                     </div>
-                    <div
-                        class="tw:flex tw:flex-col tw:flex-auto tw:m-0 tw:p-0 tw:z-auto tw:overflow-hidden"
-                        id={target_id}>
+                    <div class="flex flex-col flex-auto m-0 p-0 z-auto overflow-hidden" id={target_id}>
                         {/* content should fit this container */}
                     </div>
                 </div>

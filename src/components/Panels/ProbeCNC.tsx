@@ -65,7 +65,7 @@ const ProbeControls: FunctionalComponent = () => {
     return (
         <Fragment>
             <div class={statusCtrlsClass}>
-                <div class={`${extraControlClass} tw:tooltip tw:tooltip-bottom`} data-tip={T("CN103")}>
+                <div class={`${extraControlClass} tooltip tooltip-bottom`} data-tip={T("CN103")}>
                     <div class={extraControlHeaderClass}>{T("CN104")}</div>
                     <div class={extraControlValueClass}>
                         {gcodeParameters.PRB ? T(gcodeParameters.PRB.success ? "CN101" : "CN102") : "?"}
@@ -455,10 +455,10 @@ const ProbePanel: FunctionalComponent = () => {
             <div class={panelHeaderClass}>
                 <span class={panelTitleClass}>
                     <Underline />
-                    <strong class="tw:truncate">{T("CN37")}</strong>
+                    <strong class="truncate">{T("CN37")}</strong>
                 </span>
                 <span class={panelControlsClass}>
-                    <span class="tw:h-full">
+                    <span class="h-full">
                         <FullScreenButton elementId={id} />
                         <CloseButton elementId={id} hideOnFullScreen={true} />
                     </span>
@@ -479,13 +479,13 @@ const ProbePanel: FunctionalComponent = () => {
                                 {block.label.length > 0 && <label class={fieldGroupLabelClass}>{T(block.label)}</label>}
                             </legend>
 
-                            <div class={`${fieldGroupContentClass} tw:text-base-content`}>
+                            <div class={`${fieldGroupContentClass} text-base-content`}>
                                 {block.controls.map((control) => {
                                     return (
                                         <div key={control.id} class={statesButtonsContainerClass}>
                                             {control.elements.map((element: any) => {
                                                 if (element.type === "m2") {
-                                                    return <div key={element.id} class="tw:m-2" />
+                                                    return <div key={element.id} class="m-2" />
                                                 } else if (element.type === "button") {
                                                     return (
                                                         <ButtonImg

@@ -73,7 +73,7 @@ const ConnectionContainer: FunctionalComponent = () => {
                         : "ESP3D"
                 }(${T("S22")})`
                 contentAction = (
-                    <button class="tw:btn" onClick={onclick}>
+                    <button class="btn" onClick={onclick}>
                         {T("S8")}
                     </button>
                 )
@@ -92,7 +92,7 @@ const ConnectionContainer: FunctionalComponent = () => {
                         : "ESP3D"
                 }(${T("S9")})`
                 contentAction = (
-                    <button class="tw:btn" onClick={onclick}>
+                    <button class="btn" onClick={onclick}>
                         {T("S11")}
                     </button>
                 )
@@ -109,7 +109,7 @@ const ConnectionContainer: FunctionalComponent = () => {
                         : "ESP3D"
                 }(${T("S9")})`
                 contentAction = (
-                    <button class="tw:btn" onClick={onclick}>
+                    <button class="btn" onClick={onclick}>
                         {T("S11")}
                     </button>
                 )
@@ -125,7 +125,7 @@ const ConnectionContainer: FunctionalComponent = () => {
                 }(${T("S35")})`
                 contentTitle = T("S35") //"restarting";
                 contentIcon = (
-                    <div class="tw:inline-block tw:px-5">
+                    <div class="inline-block px-5">
                         <Loading large />
                     </div>
                 )
@@ -155,7 +155,7 @@ const ConnectionContainer: FunctionalComponent = () => {
                     contentTitle = T("S2") //"Connecting";
                 }
                 contentIcon = (
-                    <div class="tw:inline-block tw:px-5">
+                    <div class="inline-block px-5">
                         <Loading large />
                     </div>
                 )
@@ -163,20 +163,20 @@ const ConnectionContainer: FunctionalComponent = () => {
                 contentAction = ""
         }
         return (
-            <div class="tw:h-screen tw:text-center tw:text-base-content/50 tw:bg-base-200 tw:rounded tw:py-16 tw:px-8">
-                <div class="tw:fixed tw:top-1/2 tw:left-1/2 tw:-translate-x-1/2 tw:-translate-y-1/2 tw:text-primary">
-                    <div class="tw:mb-4">
-                        <div class="tw:block tw:mx-auto">
+            <div class="h-screen text-center text-base-content/50 bg-base-200 rounded py-16 px-8">
+                <div class="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-primary">
+                    <div class="mb-4">
+                        <div class="block mx-auto">
                             <AppLogo />
-                            <Minus style={{ width: "50px", height: "50px" }} class="tw:mobile:hidden" />
+                            <Minus style={{ width: "50px", height: "50px" }} class="mobile:hidden" />
                             {contentIcon}
-                            <Minus style={{ width: "50px", height: "50px" }} class="tw:mobile:hidden" />
+                            <Minus style={{ width: "50px", height: "50px" }} class="mobile:hidden" />
                             <HardDrive style={{ width: "50px", height: "50px" }} />
                         </div>
                     </div>
-                    <div class="tw:my-2 tw:mx-auto tw:text-xl tw:font-medium">{contentTitle}</div>
-                    <div class="tw:my-2 tw:mx-auto">{contentSubtitle}</div>
-                    <div class="tw:mt-4">{contentAction}</div>
+                    <div class="my-2 mx-auto text-xl font-medium">{contentTitle}</div>
+                    <div class="my-2 mx-auto">{contentSubtitle}</div>
+                    <div class="mt-4">{contentAction}</div>
                 </div>
             </div>
         )

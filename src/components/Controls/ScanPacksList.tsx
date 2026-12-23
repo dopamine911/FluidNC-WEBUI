@@ -78,7 +78,7 @@ const ScanPacksList = ({ id, setValue, refreshfn }: ScanPacksListProps) => {
 
             {!isLoading && (
                 <table class={tableClass}>
-                    <thead class="tw:mobile:hidden">
+                    <thead class="mobile:hidden">
                         <tr>
                             <th>{id == "languagePickup" ? T("S67") : T("S183")}</th>
                             <th>{T("S178")}</th>
@@ -110,7 +110,7 @@ const ScanPacksList = ({ id, setValue, refreshfn }: ScanPacksListProps) => {
                                 return (
                                     <tr key={e.name}>
                                         <td>
-                                            <span class="tw:tooltip tw:tooltip-right" data-tip={e.name}>
+                                            <span class="tooltip tooltip-right" data-tip={e.name}>
                                                 {id == "languagePickup"
                                                     ? getLanguageName(e.name.replace(".gz", ""))
                                                     : e.name.replace(".gz", "").replace("theme-", "")}

@@ -36,14 +36,14 @@
     
 </script>
 
-<div class="container">
+<div class="w-full px-2">
     <button class="btn m-1" onclick="sendMessage({type:'cmd', target:'webui', id:'terminal',content:'[ESP111]'});">[ESP111]</button>
-    <div class="input-group">
-        <input type="text" class="form-input" id="command"  />
-        <button class="btn btn-black input-group-btn" onclick="sendCommand()">Send</button>
+    <div class="join w-full">
+        <input type="text" class="input join-item flex-1" id="command"  />
+        <button class="btn btn-neutral join-item" onclick="sendCommand()">Send</button>
     </div>
-    <div class="container m-2">
-    <pre id="terminal" class="bg-primary p-2" style="min-height: 200px;"></pre>
+    <div class="m-2 px-2">
+    <pre id="terminal" class="bg-primary text-primary-content p-2" style="min-height: 200px;"></pre>
     </div>
 </div>
 

@@ -42,7 +42,7 @@ const ModalContainer: FunctionalComponent<ModalContainerProps> = ({ id }) => {
     }
     return (
         // z-index above #menu (z-index 10000, a flex item of #app) so the top navbar stays under the backdrop
-        <div class="tw:z-[100000]" id={id}>
+        <div class="z-[100000]" id={id}>
             {modals.modalList &&
                 modals.modalList.length > 0 &&
                 modals.modalList.map((modal, index) => {
@@ -50,13 +50,9 @@ const ModalContainer: FunctionalComponent<ModalContainerProps> = ({ id }) => {
                         <SpectreModal id={`modal-${modal.id}`} key={index} tabIndex="-1">
                             <SpectreModal.Container>
                                 <SpectreModal.Header>
-                                    <div className="tw:text-lg tw:font-bold">{modal.title && modal.title}</div>
+                                    <div className="text-lg font-bold">{modal.title && modal.title}</div>
                                     <button
-                                        className={
-                                            modal.hideclose
-                                                ? "tw:hidden"
-                                                : "tw:btn tw:btn-sm tw:btn-circle tw:btn-ghost"
-                                        }
+                                        className={modal.hideclose ? "hidden" : "btn btn-sm btn-circle btn-ghost"}
                                         aria-label="Close"
                                         onClick={() => {
                                             useUiContextFn.haptic()

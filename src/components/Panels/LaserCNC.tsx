@@ -80,7 +80,7 @@ const LaserControls: FunctionalComponent = () => {
                             return (
                                 <div
                                     key={element.id}
-                                    class={`${extraControlClass} tw:tooltip tw:tooltip-bottom`}
+                                    class={`${extraControlClass} tooltip tooltip-bottom`}
                                     data-tip={T(element.label)}>
                                     <div class={extraControlHeaderClass}>{T(element.label)}</div>
 
@@ -285,10 +285,10 @@ const LaserPanel: FunctionalComponent = () => {
             <div class={panelHeaderClass}>
                 <span class={panelTitleClass}>
                     <Loader />
-                    <strong class="tw:truncate">{T("CN35")}</strong>
+                    <strong class="truncate">{T("CN35")}</strong>
                 </span>
                 <span class={panelControlsClass}>
-                    <span class="tw:h-full">
+                    <span class="h-full">
                         <FullScreenButton elementId={id} />
                         <CloseButton elementId={id} hideOnFullScreen={true} />
                     </span>
@@ -315,7 +315,7 @@ const LaserPanel: FunctionalComponent = () => {
                                                             !Array.isArray(modeVal) &&
                                                             (modeVal as { value: string }).value == element.desc
                                                         ) {
-                                                            classname += " tw:btn-primary"
+                                                            classname += " btn-primary"
                                                         }
                                                     }
                                                     return (

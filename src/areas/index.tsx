@@ -408,7 +408,7 @@ const ContentContainer: FunctionalComponent = () => {
                                 element.classList.add("has-modification")
                                 const newDiv = document.createElement("div")
                                 render(validation.message, newDiv)
-                                newDiv.className = `${hintClass} tw:text-center`
+                                newDiv.className = `${hintClass} text-center`
                                 element.appendChild(newDiv)
                             } else {
                                 const groupElement = document.getElementById(id_group)
@@ -423,7 +423,7 @@ const ContentContainer: FunctionalComponent = () => {
                                 }
                                 const newDiv = document.createElement("div")
                                 newDiv.innerHTML = T(validation.message)
-                                newDiv.className = `${hintClass} tw:text-center`
+                                newDiv.className = `${hintClass} text-center`
 
                                 element.appendChild(newDiv)
                             } else {
@@ -537,7 +537,7 @@ const ContentContainer: FunctionalComponent = () => {
                                 {modal_content}
                                 {content.style == "input" && (
                                     <input
-                                        class="tw:input tw:w-full"
+                                        class="input w-full"
                                         onInput={(e: TargetedEvent<HTMLInputElement, Event>) => {
                                             inputData = e.currentTarget.value.trim()
                                         }}

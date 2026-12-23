@@ -52,26 +52,26 @@ const FormGroup: FunctionalComponent<FormGroupProps> = ({
         // has-modification, has-success, has-error are hooks: the controls and hints (state.ts) colour
         // by them, and areas/index.tsx sets them by hand on extension fields
         if (validation !== null && validation.valid == true) {
-            if (validation.modified) return `tw:mb-2 has-modification`
-            if (validation.success) return `tw:mb-2 has-success`
+            if (validation.modified) return `mb-2 has-modification`
+            if (validation.success) return `mb-2 has-success`
         }
-        if (validation != null && validation.valid == false) return `tw:mb-2 has-error`
-        return "tw:mb-2"
+        if (validation != null && validation.valid == false) return `mb-2 has-error`
+        return "mb-2"
     }
     return (
         <div
             class={`${className ? `${className} ` : ""}${getValidationClass(validation)}`}
             id={id ? `group-${id}` : ""}>
             {/* columns: spectre's .columns row (-8px gutters); a labelled inline field is its column (see Controls/Fields) */}
-            <div class={inline ? "tw:flex tw:flex-wrap tw:-mx-2 tw:mt-2" : "tw:flex tw:flex-col"}>
+            <div class={inline ? "flex flex-wrap -mx-2 mt-2" : "flex flex-col"}>
                 {!(type == "list" || type == "mask" || type == "xmask") && label && (
                     <label
                         class={
                             inline && type == "boolean"
-                                ? "tw:hidden"
-                                : `tw:block tw:py-1 tw:cursor-pointer tw:select-none ${
-                                      forctrl ? "tw:text-primary" : "tw:text-base-content"
-                                  } ${inline ? "tw:flex-none tw:w-auto tw:max-w-none tw:px-2 tw:self-center" : ""}`
+                                ? "hidden"
+                                : `block py-1 cursor-pointer select-none ${
+                                      forctrl ? "text-primary" : "text-base-content"
+                                  } ${inline ? "flex-none w-auto max-w-none px-2 self-center" : ""}`
                         }
                         htmlFor={forctrl ? forctrl : id}>
                         {label}
@@ -80,9 +80,7 @@ const FormGroup: FunctionalComponent<FormGroupProps> = ({
 
                 {children}
                 {validation && validation.message && (
-                    <div className={`${hintClass} ${inline ? "tw:text-left" : "tw:text-center"}`}>
-                        {validation.message}
-                    </div>
+                    <div className={`${hintClass} ${inline ? "text-left" : "text-center"}`}>{validation.message}</div>
                 )}
             </div>
         </div>

@@ -33,11 +33,11 @@ type ModalComponent = ReturnType<typeof createComponent> & {
 // must come after the box in the markup (daisyUI's grid puts it behind the box).
 // Long content: the box stops at 95vh and only the body scrolls, so the title and the footer buttons
 // stay in view (daisyUI's own box is 100vh and scrolls as a whole).
-const Modal = createComponent("div", "tw:modal tw:modal-open") as ModalComponent
-Modal.Overlay = createComponent("div", "tw:modal-backdrop")
-Modal.Container = createComponent("div", "tw:modal-box tw:max-h-[95vh] tw:flex tw:flex-col")
-Modal.Header = createComponent("div", "tw:flex tw:items-center tw:justify-between tw:gap-2 tw:mb-3 tw:shrink-0")
-Modal.Body = createComponent("div", "tw:min-h-0 tw:overflow-y-auto")
-Modal.Footer = createComponent("div", "tw:modal-action tw:shrink-0")
+const Modal = createComponent("div", "modal modal-open") as ModalComponent
+Modal.Overlay = createComponent("div", "modal-backdrop")
+Modal.Container = createComponent("div", "modal-box max-h-[95vh] flex flex-col")
+Modal.Header = createComponent("div", "flex items-center justify-between gap-2 mb-3 shrink-0")
+Modal.Body = createComponent("div", "min-h-0 overflow-y-auto")
+Modal.Footer = createComponent("div", "modal-action shrink-0")
 
 export default Modal

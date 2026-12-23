@@ -69,7 +69,7 @@ const NotificationsPanel: FunctionalComponent = () => {
         {
             label: T("S77"),
             displayToggle: () => (
-                <span class="tw:align-middle tw:mt-1">
+                <span class="align-middle mt-1">
                     {isAutoScroll ? (
                         isAutoScrollPaused ? (
                             <PauseCircle style={{ width: "0.8rem", height: "0.8rem" }} />
@@ -103,17 +103,17 @@ const NotificationsPanel: FunctionalComponent = () => {
             <div class={panelHeaderClass}>
                 <span class={panelTitleClass}>
                     <MessageSquare />
-                    <strong class="tw:truncate">{T("notification")}</strong>
+                    <strong class="truncate">{T("notification")}</strong>
                 </span>
                 <span class={panelControlsClass}>
-                    <span class="tw:h-full">
+                    <span class="h-full">
                         <PanelMenu items={menu} />
                         <FullScreenButton elementId={id} />
                         <CloseButton elementId={id} hideOnFullScreen={true} />
                     </span>
                 </span>
             </div>
-            <div class="tw:m-1" />
+            <div class="m-1" />
             <div
                 ref={notificationsOutput}
                 class={outputClass}
@@ -135,22 +135,22 @@ const NotificationsPanel: FunctionalComponent = () => {
                 {notifications.list &&
                     notifications.list.map((line: Notification) => {
                         let icon: any = ""
-                        let classText = "tw:text-primary"
+                        let classText = "text-primary"
                         switch (line.type) {
                             case "error":
                                 icon = <AlertCircle style={{ width: "1rem", height: "1rem" }} />
-                                classText = "tw:text-error"
+                                classText = "text-error"
                                 break
                             case "notification":
                                 icon = <MessageSquare style={{ width: "1rem", height: "1rem" }} />
                                 break
                             case "success":
                                 icon = <CheckCircle style={{ width: "1rem", height: "1rem" }} />
-                                classText = "tw:text-success"
+                                classText = "text-success"
                                 break
                             case "warning":
                                 icon = <Eye style={{ width: "1rem", height: "1rem" }} />
-                                classText = "tw:text-warning"
+                                classText = "text-warning"
                                 break
                             default:
                                 break
@@ -159,9 +159,9 @@ const NotificationsPanel: FunctionalComponent = () => {
                         return (
                             <div
                                 key={line.id}
-                                class={`${classText} tw:cursor-pointer tw:px-1 tw:pt-1 tw:hover:bg-base-200 tw:[&_label]:align-top tw:[&_label]:ml-[5px]`}>
+                                class={`${classText} cursor-pointer px-1 pt-1 hover:bg-base-200 [&_label]:align-top [&_label]:ml-[5px]`}>
                                 {icon}
-                                <label class="tw:m-1">{line.time}</label>
+                                <label class="m-1">{line.time}</label>
                                 <label>{line.content}</label>
                             </div>
                         )

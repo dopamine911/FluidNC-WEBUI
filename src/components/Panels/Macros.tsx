@@ -155,17 +155,17 @@ const MacrosPanel: FunctionalComponent = () => {
             <div class={panelHeaderClass}>
                 <span class={panelTitleClass}>
                     <Cast />
-                    <strong class="tw:truncate">{T("macros")}</strong>
+                    <strong class="truncate">{T("macros")}</strong>
                 </span>
                 <span class={panelControlsClass}>
-                    <span class="tw:h-full">
+                    <span class="h-full">
                         <FullScreenButton elementId={id} />
                         <CloseButton elementId={id} hideOnFullScreen={true} />
                     </span>
                 </span>
             </div>
             <div class={panelBodyClass}>
-                <div class="tw:flex tw:flex-wrap tw:content-stretch tw:justify-between tw:my-5 tw:[&_button]:flex-[20%] tw:[&_button]:m-[10px]">
+                <div class="flex flex-wrap content-stretch justify-between my-5 [&_button]:flex-[20%] [&_button]:m-[10px]">
                     {macroButtons.map((element: MacroButton) => {
                         const displayIcon = element.icon && iconsList[element.icon] ? iconsList[element.icon] : ""
                         return (

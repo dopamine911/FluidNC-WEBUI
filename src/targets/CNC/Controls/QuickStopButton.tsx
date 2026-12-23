@@ -31,7 +31,7 @@ const QuickStopButton = () => {
             m1
             rtooltip
             label={T("P15")}
-            className="tw:btn-error"
+            className="btn-error"
             icon={<AlertCircle />}
             data-tip={T("P15")}
             id="btnEStop"

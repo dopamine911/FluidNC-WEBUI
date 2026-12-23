@@ -100,7 +100,7 @@ const SpindleControls: FunctionalComponent = () => {
                             return (
                                 <div
                                     key={element.id}
-                                    class={`${extraControlClass} tw:tooltip tw:tooltip-bottom`}
+                                    class={`${extraControlClass} tooltip tooltip-bottom`}
                                     data-tip={T(element.label)}>
                                     <div class={extraControlHeaderClass}>{T(element.label)}</div>
 
@@ -271,10 +271,10 @@ const SpindlePanel: FunctionalComponent = () => {
             <div class={panelHeaderClass}>
                 <span class={panelTitleClass}>
                     <Target />
-                    <strong class="tw:truncate">{T("CN36")}</strong>
+                    <strong class="truncate">{T("CN36")}</strong>
                 </span>
                 <span class={panelControlsClass}>
-                    <span class="tw:h-full">
+                    <span class="h-full">
                         <FullScreenButton elementId={id} />
                         <CloseButton elementId={id} hideOnFullScreen={true} />
                     </span>
@@ -310,23 +310,23 @@ const SpindlePanel: FunctionalComponent = () => {
                                 if (!button.depend[index].states.includes(status.state || "")) return null
                             }
                         }
-                        let classname = "tw:tooltip"
+                        let classname = "tooltip"
                         if (!item.tooltipclassic) {
                             if (item.buttons.length / 2 > index) {
-                                classname += " tw:tooltip-right"
+                                classname += " tooltip-right"
                             } else {
-                                classname += " tw:tooltip-left"
+                                classname += " tooltip-left"
                             }
                         }
                         if (states && button.mode && states[button.mode]) {
                             const modeVal = states[button.mode]
                             if (Array.isArray(modeVal)) {
                                 if (modeVal.some((item) => item.value == button.label)) {
-                                    classname += " tw:btn-primary"
+                                    classname += " btn-primary"
                                 }
                             } else {
                                 if ((modeVal as { value: string }).value == button.label) {
-                                    classname += " tw:btn-primary"
+                                    classname += " btn-primary"
                                 }
                             }
                         }

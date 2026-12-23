@@ -1,6 +1,6 @@
 /*
  menu.ts - daisyUI dropdown menu classes (#31): the top navbar's extra pages, the panel menus and the
- dashboard's panel list. The wrapper is `tw:dropdown` (+ `tw:dropdown-end` to align right); the menu
+ dashboard's panel list. The wrapper is `dropdown` (+ `dropdown-end` to align right); the menu
  opens while focus is inside it.
 
  Never add a display utility to the list: daisyUI hides the closed menu with display:none, and a
@@ -9,9 +9,9 @@
 */
 
 const menuListClass =
-    "tw:dropdown-content tw:z-300 tw:w-52 tw:max-h-[70vh] tw:overflow-y-auto tw:list-none tw:mx-0 tw:mb-0 tw:mt-1 tw:p-2 tw:bg-base-100 tw:rounded-box tw:shadow-sm"
+    "dropdown-content z-300 w-52 max-h-[70vh] overflow-y-auto list-none mx-0 mb-0 mt-1 p-2 bg-base-100 rounded-box shadow-sm"
 const menuItemClass =
-    "tw:flex tw:items-center tw:justify-between tw:gap-2 tw:px-3 tw:py-1.5 tw:rounded-field tw:cursor-pointer tw:hover:bg-base-200"
-const menuDividerClass = "tw:my-1 tw:border-t tw:border-base-300"
+    "flex items-center justify-between gap-2 px-3 py-1.5 rounded-field cursor-pointer hover:bg-base-200"
+const menuDividerClass = "my-1 border-t border-base-300"
 
 export { menuListClass, menuItemClass, menuDividerClass }

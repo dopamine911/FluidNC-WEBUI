@@ -19,17 +19,17 @@ import { createComponent } from "../Helpers"
 
 // daisyUI alert inside the daisyUI toast container (Toast/index.tsx) (#31); daisyUI has no primary alert
 const modifiers = {
-    primary: "tw:alert-info",
-    success: "tw:alert-success",
-    warning: "tw:alert-warning",
-    error: "tw:alert-error",
+    primary: "alert-info",
+    success: "alert-success",
+    warning: "alert-warning",
+    error: "alert-error",
 }
 
 type ToastComponent = ReturnType<typeof createComponent> & {
     Close: ReturnType<typeof createComponent>
 }
 
-const Toast = createComponent("div", "tw:alert", modifiers) as ToastComponent
-Toast.Close = createComponent("button", "tw:btn tw:btn-xs tw:btn-circle tw:btn-ghost")
+const Toast = createComponent("div", "alert", modifiers) as ToastComponent
+Toast.Close = createComponent("button", "btn btn-xs btn-circle btn-ghost")
 
 export default Toast

@@ -57,7 +57,7 @@ const PositionsControls = ({ onWPosClick }: PositionsControlsProps) => {
             {posLines.map((line) => {
                 if (typeof positions[line[0]] != "undefined" || typeof positions[`w${line[0]}`] != "undefined")
                     return (
-                        <div key={line.join("")} class="tw:m-1 tw:flex tw:w-full tw:justify-evenly">
+                        <div key={line.join("")} class="m-1 flex w-full justify-evenly">
                             {line.map((letter) => {
                                 if (
                                     (typeof positions[letter] != "undefined" ||
@@ -65,26 +65,24 @@ const PositionsControls = ({ onWPosClick }: PositionsControlsProps) => {
                                     useUiContextFn.getValue(`show${letter}`)
                                 ) {
                                     return (
-                                        <div
-                                            key={letter}
-                                            class="tw:min-w-[60px] tw:border tw:border-base-300 tw:rounded-[5px]">
+                                        <div key={letter} class="min-w-[60px] border border-base-300 rounded-[5px]">
                                             {typeof positions[letter] != "undefined" && (
                                                 <Fragment>
-                                                    <div class="tw:flex tw:justify-center tw:items-center tw:bg-base-200 tw:border-b tw:border-base-300 tw:text-[70%] tw:font-bold tw:text-primary">
+                                                    <div class="flex justify-center items-center bg-base-200 border-b border-base-300 text-[70%] font-bold text-primary">
                                                         MPos {letter.toUpperCase()}
                                                     </div>
-                                                    <div class="tw:m-1 tw:flex tw:justify-center tw:items-center tw:text-[80%] tw:text-primary">
+                                                    <div class="m-1 flex justify-center items-center text-[80%] text-primary">
                                                         {positions[letter]}
                                                     </div>
                                                 </Fragment>
                                             )}
                                             {typeof positions[`w${letter}`] != "undefined" && (
                                                 <Fragment>
-                                                    <div class="tw:flex tw:justify-center tw:items-center tw:bg-base-200 tw:border-b tw:border-base-300 tw:text-[70%] tw:font-bold tw:text-primary">
+                                                    <div class="flex justify-center items-center bg-base-200 border-b border-base-300 text-[70%] font-bold text-primary">
                                                         WPos {letter.toUpperCase()}
                                                     </div>
                                                     <div
-                                                        class="tw:m-1 tw:flex tw:justify-center tw:items-center tw:text-[80%] tw:text-primary tw:cursor-pointer tw:transition-colors tw:duration-200 tw:hover:bg-primary/10 tw:active:bg-primary/20"
+                                                        class="m-1 flex justify-center items-center text-[80%] text-primary cursor-pointer transition-colors duration-200 hover:bg-primary/10 active:bg-primary/20"
                                                         onClick={() => {
                                                             useUiContextFn.haptic()
                                                             onWPosClick(letter, positions[`w${letter}`])
@@ -116,15 +114,15 @@ interface DistanceSelectorProps {
 
 // Jog step: daisyUI radio buttons in a vertical join (#31; was spectre-style .flatbtn labels)
 const DistanceSelector = ({ name, idPrefix, values, current, onCheck }: DistanceSelectorProps) => (
-    // tw:flex/flex-col: daisyUI's tooltip sets display:inline-block, which would beat the container's flex
-    <div class="tw:tooltip tw:tooltip-left tw:flex tw:flex-col tw:justify-center tw:text-center" data-tip={T("CN18")}>
-        <div class="tw:text-xs">mm</div>
-        <div class="tw:join tw:join-vertical">
+    // flex/flex-col: daisyUI's tooltip sets display:inline-block, which would beat the container's flex
+    <div class="tooltip tooltip-left flex flex-col justify-center text-center" data-tip={T("CN18")}>
+        <div class="text-xs">mm</div>
+        <div class="join join-vertical">
             {values.map((value) => (
                 <input
                     key={value}
                     type="radio"
-                    class="tw:join-item tw:btn tw:btn-sm tw:px-1"
+                    class="join-item btn btn-sm px-1"
                     id={`${idPrefix}${String(value).replace(".", "_")}`}
                     name={name}
                     value={String(value)}
@@ -216,7 +214,7 @@ const JogPanel = () => {
                 <Fragment>
                     <div>{T("CN15")?.replace("$", axisUpper) || `Enter target ${axisUpper} position:`}</div>
                     <input
-                        class="tw:input tw:w-full"
+                        class="input w-full"
                         type="number"
                         step="0.01"
                         value={targetValue}
@@ -296,7 +294,7 @@ const JogPanel = () => {
                 <Fragment>
                     <div>{t}</div>
                     <input
-                        class="tw:input tw:w-full"
+                        class="input w-full"
                         type="number"
                         step="0.1"
                         value={value}
@@ -389,13 +387,13 @@ const JogPanel = () => {
             <div class={panelHeaderClass}>
                 <span class={panelTitleClass}>
                     <Move />
-                    <strong class="tw:truncate">{T("S66")}</strong>
+                    <strong class="truncate">{T("S66")}</strong>
                 </span>
                 <span class={panelControlsClass}>
-                    <span class="tw:h-full">
-                        <div class="tw:dropdown tw:dropdown-end">
+                    <span class="h-full">
+                        <div class="dropdown dropdown-end">
                             {/* "dropdown-toggle" is a hook for disableNode (Helpers/components.tsx) */}
-                            <span class="dropdown-toggle tw:btn tw:btn-xs tw:btn-ghost tw:m-1" tabIndex={0}>
+                            <span class="dropdown-toggle btn btn-xs btn-ghost m-1" tabIndex={0}>
                                 <ChevronDown size={"0.8rem" as any} />
                             </span>
 
@@ -424,7 +422,7 @@ const JogPanel = () => {
                                                         useUiContextFn.haptic()
                                                         setFeedrate(letter)
                                                     }}>
-                                                    <span class="tw:truncate">{help}</span>
+                                                    <span class="truncate">{help}</span>
                                                 </div>
                                             </li>
                                         )
@@ -437,12 +435,12 @@ const JogPanel = () => {
                     </span>
                 </span>
             </div>
-            <div class="tw:m-1 tw:flex tw:flex-col tw:justify-evenly tw:items-center tw:w-full tw:h-full">
+            <div class="m-1 flex flex-col justify-evenly items-center w-full h-full">
                 <PositionsControls onWPosClick={showMoveToDialog} />
-                <div class="tw:m-1">
-                    <div class="tw:flex tw:justify-between tw:gap-2">
+                <div class="m-1">
+                    <div class="flex justify-between gap-2">
                         {/* XY Group */}
-                        <div class="tw:flex tw:border tw:border-base-300 tw:rounded-[5px]">
+                        <div class="flex border border-base-300 rounded-[5px]">
                             {/* X and Y axes with shared distance selector */}
                             {["X", "Y"].map((letter) => {
                                 if (
@@ -452,11 +450,11 @@ const JogPanel = () => {
                                     return (
                                         <div
                                             key={letter}
-                                            class="tw:m-1 tw:flex tw:flex-col tw:justify-between tw:max-[400px]:[&_.m-2]:m-[8px_4px]!">
+                                            class="m-1 flex flex-col justify-between max-[400px]:[&_.m-2]:m-[8px_4px]!">
                                             <Button
                                                 m2
                                                 sm
-                                                class="tw:px-2"
+                                                class="px-2"
                                                 tooltip
                                                 data-tip={T("CN12")}
                                                 id={`btn+${letter}`}
@@ -471,7 +469,7 @@ const JogPanel = () => {
                                                 <Button
                                                     m2
                                                     sm
-                                                    class="tw:px-2"
+                                                    class="px-2"
                                                     tooltip
                                                     data-tip={T("CN10")}
                                                     id={`btnH${letter}`}
@@ -481,14 +479,14 @@ const JogPanel = () => {
                                                         sendHomeCommand(letter)
                                                     }}>
                                                     <Home size={"1rem" as any} />
-                                                    <span class="tw:text-[0.8em]">{letter.toLowerCase()}</span>
+                                                    <span class="text-[0.8em]">{letter.toLowerCase()}</span>
                                                 </Button>
                                             )}
 
                                             <Button
                                                 m2
                                                 sm
-                                                class="tw:px-2"
+                                                class="px-2"
                                                 tooltip
                                                 data-tip={T("CN19")}
                                                 id={`btnZ${letter}`}
@@ -498,12 +496,12 @@ const JogPanel = () => {
                                                     sendZeroCommand(letter)
                                                 }}>
                                                 &Oslash;
-                                                <span class="tw:text-[0.8em]">{letter.toLowerCase()}</span>
+                                                <span class="text-[0.8em]">{letter.toLowerCase()}</span>
                                             </Button>
                                             <Button
                                                 m2
                                                 sm
-                                                class="tw:px-2"
+                                                class="px-2"
                                                 tooltip
                                                 data-tip={T("CN13")}
                                                 id={`btn-${letter}`}
@@ -520,7 +518,7 @@ const JogPanel = () => {
                                 return null
                             })}
                             {/* XY Distance Selector */}
-                            <div class="tw:m-1 tw:p-2 tw:flex tw:flex-col tw:justify-between">
+                            <div class="m-1 p-2 flex flex-col justify-between">
                                 <DistanceSelector
                                     name="select_distance_xy"
                                     idPrefix="move_xy_"
@@ -533,12 +531,12 @@ const JogPanel = () => {
 
                         {/* Z axis with its own distance selector */}
                         {(positions.z || positions.wz) && useUiContextFn.getValue("showz") && (
-                            <div class="tw:flex tw:border tw:border-base-300 tw:rounded-[5px]">
-                                <div class="tw:m-1 tw:flex tw:flex-col tw:justify-between tw:max-[400px]:[&_.m-2]:m-[8px_4px]!">
+                            <div class="flex border border-base-300 rounded-[5px]">
+                                <div class="m-1 flex flex-col justify-between max-[400px]:[&_.m-2]:m-[8px_4px]!">
                                     <Button
                                         m2
                                         sm
-                                        class="tw:px-2"
+                                        class="px-2"
                                         tooltip
                                         data-tip={T("CN12")}
                                         id="btn+Z"
@@ -553,7 +551,7 @@ const JogPanel = () => {
                                         <Button
                                             m2
                                             sm
-                                            class="tw:px-2"
+                                            class="px-2"
                                             tooltip
                                             data-tip={T("CN10")}
                                             id="btnHZ"
@@ -563,13 +561,13 @@ const JogPanel = () => {
                                                 sendHomeCommand("Z")
                                             }}>
                                             <Home size={"1rem" as any} />
-                                            <span class="tw:text-[0.8em]">z</span>
+                                            <span class="text-[0.8em]">z</span>
                                         </Button>
                                     )}
                                     <Button
                                         m2
                                         sm
-                                        class="tw:px-2"
+                                        class="px-2"
                                         tooltip
                                         data-tip={T("CN19")}
                                         id="btnZZ"
@@ -579,12 +577,12 @@ const JogPanel = () => {
                                             sendZeroCommand("Z")
                                         }}>
                                         &Oslash;
-                                        <span class="tw:text-[0.8em]">z</span>
+                                        <span class="text-[0.8em]">z</span>
                                     </Button>
                                     <Button
                                         m2
                                         sm
-                                        class="tw:px-2"
+                                        class="px-2"
                                         tooltip
                                         data-tip={T("CN13")}
                                         id="btn-Z"
@@ -597,7 +595,7 @@ const JogPanel = () => {
                                     </Button>
                                 </div>
                                 {/* Z Distance Selector */}
-                                <div class="tw:m-1 tw:p-2 tw:flex tw:flex-col tw:justify-between">
+                                <div class="m-1 p-2 flex flex-col justify-between">
                                     <DistanceSelector
                                         name="select_distance_z"
                                         idPrefix="move_z_"
@@ -619,25 +617,25 @@ const JogPanel = () => {
                         acc = true
                     return acc
                 }, false as boolean) && (
-                    <div class="tw:m-1 tw:flex tw:justify-between">
+                    <div class="m-1 flex justify-between">
                         <div
-                            class="tw:hidden"
+                            class="hidden"
                             id="btnaxisSel+"
                             onClick={() => {
                                 selectorBtn("next")
                             }}
                         />
                         <div
-                            class="tw:hidden"
+                            class="hidden"
                             id="btnaxisSel-"
                             onClick={() => {
                                 selectorBtn("prev")
                             }}
                         />
-                        <div class="tw:m-2">
+                        <div class="m-2">
                             <select
                                 id="selectAxisList"
-                                class="tw:select tw:select-sm tw:w-auto"
+                                class="select select-sm w-auto"
                                 onChange={(e: any) => {
                                     onChangeAxis(e)
                                 }}
@@ -659,7 +657,7 @@ const JogPanel = () => {
                         <Button
                             m2
                             sm
-                            class="tw:px-2"
+                            class="px-2"
                             tooltip
                             data-tip={T("CN12")}
                             id="btn+axis"
@@ -674,7 +672,7 @@ const JogPanel = () => {
                             <Button
                                 m2
                                 sm
-                                class="tw:px-2"
+                                class="px-2"
                                 tooltip
                                 data-tip={T("CN10")}
                                 id="btnHaxis"
@@ -684,14 +682,14 @@ const JogPanel = () => {
                                     sendHomeCommand("Axis")
                                 }}>
                                 <Home size={"1rem" as any} />
-                                <span class="tw:text-[0.8em]">{currentSelectedAxis}</span>
+                                <span class="text-[0.8em]">{currentSelectedAxis}</span>
                             </Button>
                         )}
 
                         <Button
                             m2
                             sm
-                            class="tw:px-2"
+                            class="px-2"
                             tooltip
                             data-tip={T("CN19")}
                             id="btnZaxis"
@@ -701,12 +699,12 @@ const JogPanel = () => {
                                 sendZeroCommand("Axis")
                             }}>
                             &Oslash;
-                            <span class="tw:text-[0.8em]">{currentSelectedAxis}</span>
+                            <span class="text-[0.8em]">{currentSelectedAxis}</span>
                         </Button>
                         <Button
                             m2
                             sm
-                            class="tw:px-2"
+                            class="px-2"
                             tooltip
                             data-tip={T("CN13")}
                             id="btn-axis"
@@ -735,7 +733,7 @@ const JogPanel = () => {
                         <Button
                             m1
                             sm
-                            class="tw:px-2"
+                            class="px-2"
                             tooltip
                             data-tip={T("CN21")}
                             id="btnHAll"
@@ -750,7 +748,7 @@ const JogPanel = () => {
                         <Button
                             m1
                             sm
-                            class="tw:px-2"
+                            class="px-2"
                             tooltip
                             data-tip={T("CN20")}
                             id="btnZAll"
@@ -759,18 +757,18 @@ const JogPanel = () => {
                                 ;(e.target as HTMLElement).blur()
                                 sendZeroCommand("")
                             }}>
-                            <label class="tw:align-top tw:text-[28px]">&Oslash;</label>
+                            <label class="align-top text-[28px]">&Oslash;</label>
                             <MoreHorizontal />
                         </Button>
                         <ButtonImg
                             m1
                             sm
-                            className="tw:px-2"
+                            className="px-2"
                             tooltip
                             label={T("CN23")}
                             id="btnStop"
                             icon={
-                                <span class="tw:text-error">
+                                <span class="text-error">
                                     <StopCircle />
                                 </span>
                             }

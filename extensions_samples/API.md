@@ -46,7 +46,7 @@ window.onload = (event) => {
 
 </script>
 
-<div class="container">
+<div class="w-full px-2">
 Display your HTML here
 </div>
 
@@ -54,7 +54,7 @@ Display your HTML here
 
 As you can see code is minimal - it will fit a Frame, webui css / theme will be added by webUI after loaded, so you do not need to add any, you can use any of existing class available in webUI.
 
-Note: the WebUI's CSS is Tailwind CSS 4 + daisyUI 5 (since #31; spectre.css was removed). While the migration is finishing, its classes carry a `tw:` prefix (`tw:btn`, `tw:m-1`); spectre classes such as `btn`, `m-1`, `columns`, `form-group` or `container` are not styled any more. The samples in this folder still use spectre classes and are ported once the prefix is dropped. Until then, use the `tw:` classes or bring your own CSS in the extension.
+Note: the WebUI's CSS is Tailwind CSS 4 + daisyUI 5 (since #31; spectre.css was removed). Use daisyUI components (`btn`, `input`, `select`, `join`) and Tailwind utilities (`m-1`, `px-2`, `hidden`). Only classes that appear in the WebUI's source files (src, extensions, extensions_samples) are in its CSS, so a class used nowhere there (for example `btn-accent` or `grid-cols-7`) is not styled in the frame: check the WebUI's built page, or bring your own CSS in the extension. spectre classes such as `columns`, `form-group`, `form-input` or `container` (spectre's centred box) are not styled any more.
 
 Communication between frame and main window is done by messages using objects (string / array based), do not use any object that could ne be cloned or loading will fail.
 

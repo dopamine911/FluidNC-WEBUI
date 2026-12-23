@@ -84,10 +84,10 @@ const Slider: FunctionalComponent<SliderProps> = ({
     return (
         <Fragment>
             {/* slider-ctrl: the label is black, not the page's text colour */}
-            <div class="tw:text-center tw:mobile:hidden tw:[&_label]:text-base-content">
+            <div class="text-center mobile:hidden [&_label]:text-base-content">
                 <label>{value}%</label>
                 <input
-                    class="tw:range tw:range-primary tw:range-sm"
+                    class="range range-primary range-sm"
                     id={id}
                     value={value}
                     onInput={onInput}
@@ -106,8 +106,8 @@ const Slider: FunctionalComponent<SliderProps> = ({
                     }}
                 />
             </div>
-            {/* phones only (tw:mobile, tailwind.css); kept off the daisyUI input so its display does not override tw:hidden */}
-            <div class="tw:hidden tw:mobile:block tw:text-center">
+            {/* phones only (mobile, tailwind.css); kept off the daisyUI input so its display does not override hidden */}
+            <div class="hidden mobile:block text-center">
                 <Input
                     id={id}
                     label={label}

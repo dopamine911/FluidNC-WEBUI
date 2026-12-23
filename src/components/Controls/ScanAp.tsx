@@ -74,7 +74,7 @@ const ScanApList: FunctionalComponent<ScanApListProps> = ({ id, setValue, refres
             {isLoading && <Loading />}
             {!isLoading && (
                 <table class={tableClass}>
-                    <thead class="tw:mobile:hidden">
+                    <thead class="mobile:hidden">
                         <tr>
                             <th>{T("SSID")}</th>
                             <th>{T("signal")}</th>

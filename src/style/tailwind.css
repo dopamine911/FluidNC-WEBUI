@@ -2,8 +2,8 @@
  * The WebUI's only stylesheet: Tailwind CSS 4 + daisyUI 5 (spectre.css and the SCSS were removed in
  * step 9 of #31).
  *
- * - Every Tailwind utility and daisyUI class still carries the "tw:" prefix (tw:btn, tw:m-1); the next
- *   step drops it.
+ * - Tailwind utilities and daisyUI classes have no prefix (btn, m-1); the tw: prefix used while
+ *   spectre was loaded side by side was dropped after step 9.
  * - Theme packs (useSettings.ts loadTheme) are inserted twice: unlayered, so their normal rules beat
  *   every layer, and inside "themepack", the first layer, so their !important rules win too (for
  *   !important the layer order is reversed). Goes with the theme packs in step 8.
@@ -11,12 +11,21 @@
  */
 @layer themepack, theme, base, components, utilities;
 
-@import "tailwindcss/theme.css" layer(theme) prefix(tw);
+/* The extension guide names classes as examples; it must not add them to the CSS */
+@source not "../../extensions_samples/API.md";
+
+@import "tailwindcss/theme.css" layer(theme);
 @import "tailwindcss/preflight.css" layer(base);
-@import "tailwindcss/utilities.css" layer(utilities) prefix(tw);
+@import "tailwindcss/utilities.css" layer(utilities);
+
+/* Words in the source (comments and data values such as "status", "menu", "progress", "visible") that
+   Tailwind would take for classes and that no element uses as one: about 22 KB of unused CSS. Remove a
+   name here before using it as a class: several are daisyUI components (link, menu, progress, radio,
+   textarea, status, stack, steps), and an excluded name leaves the element unstyled with no warning. */
+@source not inline("blur capitalize container contents disabled fieldset filter footer inline invert invisible link list mask menu progress radio resize ring stack static stats status step steps textarea transform visible m-812 m-3968");
 
 /* spectre's breakpoints, in px. The grid ported from spectre is desktop-first ("col-md-8" = width <=
-   840px), so it uses the max-* variants: "tw:max-md:w-8/12" = width < 841px. Tailwind's own
+   840px), so it uses the max-* variants: "max-md:w-8/12" = width < 841px. Tailwind's own
    breakpoints are dropped. */
 @theme {
     --breakpoint-*: initial;
@@ -28,8 +37,8 @@
 }
 
 /* Phone layout: a narrow screen (spectre's 480px) or the "Force mobile view" setting, which puts
-   "mobile-view" on #app (useSettings.ts): hide on phones = "tw:mobile:hidden", phones only =
-   "tw:hidden tw:mobile:block". */
+   "mobile-view" on #app (useSettings.ts): hide on phones = "mobile:hidden", phones only =
+   "hidden mobile:block". */
 @custom-variant mobile {
     @media (width < 481px) {
         @slot;
@@ -60,7 +69,7 @@
 
 @layer base {
     /* The app fills the window and scrolls inside #main; no text selection outside fields and the
-       terminal (Panels/Terminal.tsx sets tw:select-text) */
+       terminal (Panels/Terminal.tsx sets select-text) */
     html,
     body {
         height: 100dvh;
@@ -117,21 +126,21 @@
     }
 
     /* Text blocks as spectre spaced them (About page, modals, release notes). Menu lists carry
-       tw:list-none and keep preflight's bare list */
+       list-none and keep preflight's bare list */
     p {
         margin-bottom: 1.5rem;
     }
-    :where(ul, ol):not(.tw\:list-none) {
+    :where(ul, ol):not(.list-none) {
         margin: 1rem 0 1rem 1rem;
         list-style-position: inside;
     }
-    ul:not(.tw\:list-none) {
+    ul:not(.list-none) {
         list-style-type: disc;
     }
-    ol:not(.tw\:list-none) {
+    ol:not(.list-none) {
         list-style-type: decimal;
     }
-    :where(ul, ol):not(.tw\:list-none) > li {
+    :where(ul, ol):not(.list-none) > li {
         margin-top: 0.5rem;
     }
     code {
@@ -194,16 +203,16 @@
     }
 
     /* A tooltip's icon does not take the pointer, so the tooltip shows over it */
-    .tw\:tooltip > svg,
-    .tw\:tooltip > span {
+    .tooltip > svg,
+    .tooltip > span {
         pointer-events: none;
     }
 
     /* Field state (areas/index.tsx and Fields/FormGroup.tsx set these classes on the field group):
-       icons and labels take the state colour; the daisyUI input wrapper (<label class="tw:input">)
+       icons and labels take the state colour; the daisyUI input wrapper (<label class="input">)
        keeps its normal text */
     .has-modification svg,
-    .has-modification label:not(.tw\:input) {
+    .has-modification label:not(.input) {
         color: var(--color-warning);
     }
     .has-error svg {

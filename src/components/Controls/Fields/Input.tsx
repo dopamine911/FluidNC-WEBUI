@@ -67,10 +67,10 @@ interface InputProps {
 
 // daisyUI input as a wrapper (#31): the <label class="input"> draws the box, the inner <input> and any
 // icon or unit sit inside it
-const inputClass = `tw:input tw:w-full ${controlState}`
+const inputClass = `input w-full ${controlState}`
 // a labelled input in a columns row: its own daisyUI padding stays (the gutter is not added, as before)
-const inputColumn = "tw:flex-1 tw:max-w-full tw:max-xs:basis-full tw:max-xs:w-full"
-const iconClass = "tw:cursor-pointer tw:text-base-content/40 tw:hover:text-primary"
+const inputColumn = "flex-1 max-w-full max-xs:basis-full max-xs:w-full"
+const iconClass = "cursor-pointer text-base-content/40 hover:text-primary"
 
 const Reveal: FunctionalComponent<RevealProps> = ({ applyTo }) => {
     const [reveal, setReveal] = useState(false)
@@ -135,7 +135,7 @@ const Input: FunctionalComponent<InputProps> = ({
     const dependIds = generateDependIds(depend, interfaceSettings.current.settings)
     const { step } = rest
     const inputref = useRef<HTMLInputElement>(null)
-    const appendtooltip = prec ? "tw:tooltip tw:tooltip-left" : ""
+    const appendtooltip = prec ? "tooltip tooltip-left" : ""
     const appendtooltipdata = prec ? T("S208").replace("$", prec.toString()) : ""
 
     const onKeyPress = (e: TargetedKeyboardEvent<HTMLInputElement>) => {
@@ -220,8 +220,8 @@ const Input: FunctionalComponent<InputProps> = ({
         )
     if (extra == "dropList") {
         return (
-            <div class={`tw:join tw:w-full ${inline ? columnClass : ""} `}>
-                <label class={`${inputClass} tw:join-item`} style={width ? `width:${width}` : ""}>
+            <div class={`join w-full ${inline ? columnClass : ""} `}>
+                <label class={`${inputClass} join-item`} style={width ? `width:${width}` : ""}>
                     <input
                         spellcheck={false}
                         autocorrect="off"
@@ -235,7 +235,7 @@ const Input: FunctionalComponent<InputProps> = ({
                         onInput={onInput}
                     />
                     {append && (
-                        <span class={`tw:label ${appendtooltip}`} data-tip={appendtooltipdata}>
+                        <span class={`label ${appendtooltip}`} data-tip={appendtooltipdata}>
                             {T(append)}
                         </span>
                     )}
@@ -256,12 +256,12 @@ const Input: FunctionalComponent<InputProps> = ({
                                 icon: <HelpCircle />,
                                 id: modalId,
                                 content: (
-                                    <ul class="tw:list-none">
+                                    <ul class="list-none">
                                         {options.map((option) => {
                                             return (
                                                 <li
                                                     key={option.display}
-                                                    class="tw:cursor-pointer tw:text-center tw:rounded-[10px] tw:hover:bg-base-200"
+                                                    class="cursor-pointer text-center rounded-[10px] hover:bg-base-200"
                                                     onClick={(_e: TargetedMouseEvent<HTMLLIElement>) => {
                                                         useUiContextFn.haptic()
                                                         setValue && setValue(option.value)
@@ -282,13 +282,13 @@ const Input: FunctionalComponent<InputProps> = ({
     }
     if (extra == "scan") {
         return (
-            <div class={`tw:join tw:w-full ${inline ? columnClass : ""} `}>
+            <div class={`join w-full ${inline ? columnClass : ""} `}>
                 <input
                     spellcheck={false}
                     autocorrect="off"
                     autocomplete="off"
                     ref={inputref}
-                    class={`${inputClass} tw:join-item`}
+                    class={`${inputClass} join-item`}
                     {...props}
                     placeholder=""
                     {...rest}
@@ -329,8 +329,8 @@ const Input: FunctionalComponent<InputProps> = ({
         )
     }
     return (
-        <div class={`tw:join tw:w-full ${inline ? columnClass : ""} ${help ? "tw:tooltip" : ""}`} data-tip={T(help)}>
-            <label class={`${inputClass} tw:join-item`}>
+        <div class={`join w-full ${inline ? columnClass : ""} ${help ? "tooltip" : ""}`} data-tip={T(help)}>
+            <label class={`${inputClass} join-item`}>
                 <input
                     disabled={disabled}
                     spellcheck={false}
@@ -341,7 +341,7 @@ const Input: FunctionalComponent<InputProps> = ({
                     onInput={onInput}
                 />
                 {append && (
-                    <span class={`tw:label ${appendtooltip}`} data-tip={appendtooltipdata}>
+                    <span class={`label ${appendtooltip}`} data-tip={appendtooltipdata}>
                         {T(append)}
                     </span>
                 )}

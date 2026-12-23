@@ -15,12 +15,12 @@ interface MenuItem {
 const Menu = ({ items }: { items: MenuItem[] }) => {
     return (
         <div
-            class="tw:dropdown tw:dropdown-end"
+            class="dropdown dropdown-end"
             onClick={(_e) => {
                 useUiContextFn.haptic()
             }}>
             {/* "dropdown-toggle" is a hook for disableNode (Helpers/components.tsx) */}
-            <span class="dropdown-toggle tw:btn tw:btn-xs tw:btn-ghost tw:m-1" tabIndex={0}>
+            <span class="dropdown-toggle btn btn-xs btn-ghost m-1" tabIndex={0}>
                 <ChevronDown style={{ width: "0.8rem", height: "0.8rem" }} />
             </span>
             {/* tabIndex: clicking an item keeps focus in the dropdown, so it stays open (as spectre's did on hover) */}
@@ -36,7 +36,7 @@ const Menu = ({ items }: { items: MenuItem[] }) => {
                                     class={menuItemClass}
                                     onClick={item.disabled ? undefined : item.onClick}
                                     style={item.disabled ? { opacity: 0.5, cursor: "not-allowed" } : undefined}>
-                                    <span class="tw:truncate">{item.label}</span>
+                                    <span class="truncate">{item.label}</span>
                                     {item.displayToggle ? item.displayToggle() : item.icon}
                                 </div>
                             </li>

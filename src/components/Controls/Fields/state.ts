@@ -8,10 +8,10 @@
 
 // daisyUI input, select, toggle, checkbox and radio all draw their state colour from --input-color
 const controlState =
-    "tw:in-[.has-modification]:[--input-color:var(--color-warning)] tw:in-[.has-error]:[--input-color:var(--color-error)] tw:in-[.has-success]:[--input-color:var(--color-success)]"
+    "in-[.has-modification]:[--input-color:var(--color-warning)] in-[.has-error]:[--input-color:var(--color-error)] in-[.has-success]:[--input-color:var(--color-success)]"
 
 // "form-input-hint" is a hook: areas/index.tsx finds and removes hints by it
 const hintClass =
-    "form-input-hint tw:block tw:mt-1 tw:text-sm tw:in-[.has-modification]:text-warning tw:in-[.has-error]:text-error tw:in-[.has-success]:text-success"
+    "form-input-hint block mt-1 text-sm in-[.has-modification]:text-warning in-[.has-error]:text-error in-[.has-success]:text-success"
 
 export { controlState, hintClass }
