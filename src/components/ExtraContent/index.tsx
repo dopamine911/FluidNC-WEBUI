@@ -99,7 +99,10 @@ const ExtraContent = ({
             panelElements.forEach((panelElement) => {
                 resizeObserver.observe(panelElement)
             })
+            // this runs again each time a panel opens or closes: drop the previous observer
+            return () => resizeObserver.disconnect()
         }
+        return undefined
     }, [panels.updateTrigger])
 
     useEffect(() => {
