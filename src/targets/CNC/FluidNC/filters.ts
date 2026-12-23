@@ -70,6 +70,10 @@ interface StatusResponse {
     sd: Record<string, any>
 }
 
+// A whole report, not the rest of one or two run together: with a state and a position. getStatus() cannot tell, it fills
+// in the position of the report before
+const isFullReport = (str: string): boolean => /^<[a-z]+(:\d+)?\|[MW]Pos:[^<>]+>$/i.test(str)
+
 const getStatus = (str: string): StatusResponse => {
     const res: StatusResponse = {
         positions: {},
@@ -468,6 +472,7 @@ export {
     isOk,
     isStatus,
     getStatus,
+    isFullReport,
     isStates,
     getStates,
     isMessage,

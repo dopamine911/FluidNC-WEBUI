@@ -24,7 +24,9 @@ import type { Accessories } from "./CNC/FluidNC/liveState"
 // Type definitions for Target Context
 export interface TargetContextFn {
     isStaId: (subsectionId: string, label: string, fieldData: any) => boolean
-    processData: (type: string, data: any) => void
+    // true if the data completed a status report
+    processData: (type: string, data: any) => boolean
+    dropPartialLine: () => void
     isIdle: () => boolean
     isBusy: () => boolean
     [key: string]: any
