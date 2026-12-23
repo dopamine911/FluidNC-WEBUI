@@ -30,13 +30,12 @@ import {
     fieldGroupLabelClass,
     fieldGroupContentClass,
     statesButtonsContainerClass,
-    pinBadgeClass,
-    pinBadgeLabelClass,
 } from "./classes"
 import { useUiContextFn } from "../../contexts"
 import { useTargetContext, variablesList } from "../../targets"
 import { ButtonImg, Button } from "../Controls"
 import { PanelCard } from "./Card"
+import { AxisRows, LiveValues, PinLights } from "./Dro"
 import { useTargetCommands } from "../../hooks"
 import { stateFillClass } from "../Helpers"
 import { Layers, Unlock, RefreshCcw, Moon, Play, Pause } from "preact-feather"
@@ -108,19 +107,16 @@ const StatusControls: FunctionalComponent = () => {
 }
 
 type ModeDescriptor = { id: string; label: string; pre?: string }
-type PinsStates = Record<string, boolean>
 type StatesMap = Record<string, { value: string; pre?: string } | Array<{ value: string; pre?: string }> | unknown>
 
 const StatusPanel: FunctionalComponent = () => {
     const {
         status,
         states,
-        pinsStates,
         streamStatus: _streamStatus,
     } = useTargetContext() as unknown as {
         status: { state?: string }
         states: StatesMap
-        pinsStates: PinsStates
         streamStatus: StreamStatus
     }
     const { targetCommands } = useTargetCommands()
@@ -173,24 +169,9 @@ const StatusPanel: FunctionalComponent = () => {
         <PanelCard id={id} icon={<Layers />} title={T("CN34")}>
             <div class={panelBodyClass}>
                 <StatusControls />
-                {pinsStates && Object.keys(pinsStates).length > 0 && (
-                    <fieldset class={`${fieldGroupClass} ${fieldGroupSeparatorsClass}`}>
-                        <legend>
-                            <label class={fieldGroupLabelClass}>{T("CN92")}</label>
-                        </legend>
-                        <div class={fieldGroupContentClass}>
-                            <div class={statesButtonsContainerClass}>
-                                {Object.keys(pinsStates).map((pin) => {
-                                    return (
-                                        <div key={pin} class={pinBadgeClass(pinsStates[pin])}>
-                                            <div class={pinBadgeLabelClass(pinsStates[pin])}>{pin}</div>
-                                        </div>
-                                    )
-                                })}
-                            </div>
-                        </div>
-                    </fieldset>
-                )}
+                <AxisRows />
+                <LiveValues />
+                <PinLights />
 
                 {states && Object.keys(states).length > 0 && states["motion_mode"] && variablesList.modes && (
                     <fieldset class={`${fieldGroupClass} ${fieldGroupSeparatorsClass}`}>

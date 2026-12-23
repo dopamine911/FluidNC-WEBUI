@@ -60,6 +60,12 @@
     "P15": "Quick Stop",
     "S235": "Ask before Quick Stop",
     "S236": "Send Quick Stop to the machine?",
+    "S237": "Move to position:",
+    "S238": "Limit",
+    "S239": "Door",
+    "S240": "E-stop",
+    "S241": "active",
+    "S242": "not active",
     "P65": "Move X to",
     "P66": "Move Y to",
     "P75": "Move Z to"
