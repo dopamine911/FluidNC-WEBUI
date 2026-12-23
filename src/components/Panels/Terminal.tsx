@@ -156,11 +156,12 @@ const useTerminalOptions = () => {
         terminal.clear()
     }
 
-    const showAll = (): void => {
+    // the card does not use the hide text, so it is kept there
+    const showAll = (page: boolean): void => {
         useUiContextFn.haptic()
         terminal.isVerbose.current = true
         setIsVerbose(true)
-        change({ hideOk: false, hideStatus: false, hideText: "" })
+        change({ hideOk: false, hideStatus: false, ...(page ? { hideText: "" } : {}) })
     }
 
     return { ...stored, isVerbose, isAutoScroll, isPaused, pause, change, toggles, clear, showAll }
@@ -320,19 +321,19 @@ const TerminalView: FunctionalComponent<TerminalViewProps> = ({ options, page = 
     const hidePattern = useMemo(() => searchPattern(page ? hideText : ""), [page, hideText])
     const pattern = useMemo(() => searchPattern(search), [search])
 
-    const lines = useMemo(
-        () =>
-            terminal.content
-                .filter(
-                    (line) =>
-                        (isVerbose || !line.isverboseOnly) &&
-                        !(hideOk && line.kind == "ok") &&
-                        !(hideStatus && line.kind == "status") &&
-                        !(hidePattern && matches(line.content, hidePattern))
-                )
-                .slice(-(terminal.maxTerminalMessages.current ?? 400)),
-        [terminal.content, terminal.maxTerminalMessages, isVerbose, hideOk, hideStatus, hidePattern]
-    )
+    const { lines, hiddenCount } = useMemo(() => {
+        const shown = terminal.content.filter(
+            (line) =>
+                (isVerbose || !line.isverboseOnly) &&
+                !(hideOk && line.kind == "ok") &&
+                !(hideStatus && line.kind == "status") &&
+                !(hidePattern && matches(line.content, hidePattern))
+        )
+        return {
+            lines: shown.slice(-(terminal.maxTerminalMessages.current ?? 400)),
+            hiddenCount: terminal.content.length - shown.length,
+        }
+    }, [terminal.content, terminal.maxTerminalMessages, isVerbose, hideOk, hideStatus, hidePattern])
     const found = useMemo(
         () => (pattern ? lines.filter((line) => matches(line.content, pattern)).map(({ id }) => id) : []),
         [lines, pattern]
@@ -445,12 +446,12 @@ const TerminalView: FunctionalComponent<TerminalViewProps> = ({ options, page = 
                     lastScrollTop.current = el.scrollTop
                 }}>
                 {/* otherwise an empty box looks broken: with status reports hidden there is often nothing else */}
-                {lines.length == 0 && terminal.content.length > 0 && (
+                {lines.length == 0 && hiddenCount > 0 && (
                     <div class="m-auto text-center break-normal">
                         <div class="mb-2 opacity-70">
-                            {T("S282")} ({terminal.content.length})
+                            {T("S282")} ({hiddenCount})
                         </div>
-                        <button type="button" class="btn btn-sm" onClick={options.showAll}>
+                        <button type="button" class="btn btn-sm" onClick={() => options.showAll(page)}>
                             {T("S283")}
                         </button>
                     </div>
@@ -461,6 +462,16 @@ const TerminalView: FunctionalComponent<TerminalViewProps> = ({ options, page = 
                     return element
                 })}
             </div>
+            {lines.length > 0 && hiddenCount > 0 && (
+                <div class="flex shrink-0 items-center justify-between mx-2 text-sm">
+                    <span class="opacity-70 tabular-nums">
+                        {T("S285")} {hiddenCount}
+                    </span>
+                    <button type="button" class="btn btn-ghost btn-xs" onClick={() => options.showAll(page)}>
+                        {T("S283")}
+                    </button>
+                </div>
+            )}
         </Fragment>
     )
 }
