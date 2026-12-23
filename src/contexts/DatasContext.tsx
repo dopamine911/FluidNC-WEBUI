@@ -68,7 +68,7 @@ const DatasContextProvider: FunctionalComponent<DatasContextProviderProps> = ({ 
     const nextLineId = useRef<number>(0)
     const [terminalContent, setTerminalContent] = useState<ConsoleLine[]>([])
     const [terminalInputHistory, setTerminalInputHistory] = useStoredState<string[]>("terminalInputHistory", [])
-    const terminalInput = useRef<any>()
+    const terminalInput = useRef<any>(undefined)
 
     const clearTerminal = useCallback(() => {
         terminalBuffer.current = []

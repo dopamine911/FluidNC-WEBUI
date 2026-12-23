@@ -19,7 +19,7 @@ export function useWebSocketService(): WebSocketService {
     const { removeAllRequests } = useHttpQueueContext()
     const { connectionSettings, activity } = useSettingsContext()
 
-    const serviceRef = useRef<WebSocketService | undefined>()
+    const serviceRef = useRef<WebSocketService | undefined>(undefined)
     useEffect(() => {
         // Create service instance once on mount
         // Only create if we have the WebSocketPort configured

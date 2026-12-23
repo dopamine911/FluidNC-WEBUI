@@ -75,7 +75,7 @@ const HttpQueueContextProvider: FunctionalComponent<HttpQueueContextProviderProp
     const { processData } = useTargetContext()
     const requestQueue = useRef<HttpRequest[]>([]) // Http queue for every components
     const isBusy = useRef<boolean>(false)
-    const currentRequest = useRef<any>()
+    const currentRequest = useRef<any>(undefined)
     const { connection } = useUiContext()
 
     //Add new Request to queue

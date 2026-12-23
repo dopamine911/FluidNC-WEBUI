@@ -148,7 +148,8 @@ const Router: FunctionalComponent<RouterProps> = ({ children, routesList, parent
     )
 }
 
-interface LinkProps extends Omit<HTMLAttributes<HTMLAnchorElement>, "href" | "className"> {
+interface LinkProps extends Omit<HTMLAttributes<HTMLAnchorElement>, "href" | "className" | "role"> {
+    role?: "tab"
     activeClassName?: string
     className?: string
     href: string

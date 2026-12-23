@@ -306,7 +306,7 @@ const FilesView: FunctionalComponent = () => {
                     ref={menuRef}
                     popover="auto"
                     class="inset-auto m-0 p-2 list-none bg-base-100 text-base-content border border-base-300 rounded-box shadow-sm"
-                    style={{ left: menu.left, top: menu.top, width: menuWidth }}
+                    style={{ left: `${menu.left}px`, top: `${menu.top}px`, width: `${menuWidth}px` }}
                     onToggle={(e) => {
                         if (e.newState == "closed") setMenu(undefined)
                     }}>
