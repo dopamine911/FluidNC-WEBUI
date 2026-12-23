@@ -17,7 +17,7 @@
  Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 */
 import { h } from "preact"
-import { espHttpURL, uiBase, uiURL, isLimitedEnvironment, applyTheme } from "../components/Helpers"
+import { espHttpURL, uiBase, uiURL, isLimitedEnvironment, applyTheme, knownTheme } from "../components/Helpers"
 import { useHttpQueue, useTargetCommands } from "../hooks/"
 import {
     useUiContext,
@@ -228,6 +228,9 @@ const useSettings = (): UseSettingsReturn => {
 
                 //console.log("preferences.json")
                 //console.log(jsonResult)
+                // An old theme pack value becomes "default" (System): see Helpers/theme.ts
+                if (jsonResult.settings && "theme" in jsonResult.settings)
+                    jsonResult.settings.theme = knownTheme(jsonResult.settings.theme)
                 const importResult = importPreferencesSection(defaultPreferences.settings, jsonResult.settings)
                 //console.log("Format preferences.settings")
                 formatPreferences(importResult.preferences)

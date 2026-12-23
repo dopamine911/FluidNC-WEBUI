@@ -272,6 +272,10 @@ const ExtraContentItem = ({
             }
             // body-extension: read by the injected-CSS filter below and styled in src/style/tailwind.css
             body.classList.add("body-extension")
+            // The page's daisyUI theme (#44). The copied <style> tags hold every theme; without data-theme
+            // the frame would follow the OS instead of the Theme setting. A theme change reloads the page.
+            const theme = document.documentElement.dataset.theme
+            if (theme) doc.documentElement.dataset.theme = theme
 
             // Optimized CSS injection - only inject critical CSS immediately
             // Defer non-critical CSS to avoid blocking

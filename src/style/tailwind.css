@@ -48,10 +48,12 @@
 }
 
 /* The themes the Theme setting offers (keep in step with Helpers/theme.ts and the preferences.json
-   options). corporate, nord, business and dim together add 984 B to the gzipped page. */
+   options). corporate, nord, business and dim together add 984 B to the gzipped page.
+   light is not in this list: the custom "light" block below is the default theme. Listing it here as well
+   emits daisyUI's own light under :is(…,[data-theme=light]), whose higher specificity beats the custom
+   colours whenever Theme = Light is chosen. */
 @plugin "daisyui" {
     themes:
-        light --default,
         dark --prefersdark,
         corporate,
         nord,
@@ -89,6 +91,29 @@
     name: "business";
     --color-primary: #6c9bd2;
     --color-primary-content: #0b1520;
+    /* daisyUI's #ac3e31 is 2.7:1 as text (field hints); #d86757 is 4.6:1 on base-100 and 4.9:1 on base-200,
+       black text on it is 6.0:1 */
+    --color-error: #d86757;
+    --color-error-content: #000;
+}
+
+/* corporate and nord: daisyUI's primary and error are below 4.5:1 as text on their light backgrounds
+   (corporate 4.1 and 2.9, nord 3.5 and 3.6). Darkened to at least 4.6:1 on base-100 and base-200; white
+   text on each is 5.7:1 or more. */
+@plugin "daisyui/theme" {
+    name: "corporate";
+    --color-primary: #0069b4;
+    --color-primary-content: #fff;
+    --color-error: #c42736;
+    --color-error-content: #fff;
+}
+
+@plugin "daisyui/theme" {
+    name: "nord";
+    --color-primary: #476993;
+    --color-primary-content: #fff;
+    --color-error: #a44953;
+    --color-error-content: #fff;
 }
 
 @layer base {
