@@ -56,8 +56,8 @@ const applyTheme = (theme?: string): void => {
     setPageTheme(themeOverride() ?? (isTheme(theme) ? theme : null))
 }
 
-// A theme chosen in Settings: the newest choice counts, so the top bar's override goes. Without this, choosing the
-// theme that is already saved did nothing: no change, so no Save button either
+// A theme chosen in Settings: the newest choice counts, so the top bar's override goes. Choosing the value the field
+// already shows is no change event; for that case the field has a button while there is an override
 const chooseTheme = (theme: string): void => {
     clearThemeOverride()
     applyTheme(theme)
@@ -77,4 +77,4 @@ const toggleThemeOverride = (): void => {
     setPageTheme(next)
 }
 
-export { applyTheme, chooseTheme, knownTheme, clearThemeOverride, isDarkPage, toggleThemeOverride }
+export { applyTheme, chooseTheme, themeOverride, knownTheme, clearThemeOverride, isDarkPage, toggleThemeOverride }

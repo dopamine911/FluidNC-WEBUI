@@ -431,5 +431,8 @@
     "S318": "not saved",
     "S319": "FluidNC cannot read this file. Correct the lines listed under the editor.",
     "S320": "Open a file from this computer in the editor",
-    "S321": "Not restarted: the machine moves or a job runs"
+    "S321": "Not restarted: the machine moves or a job runs",
+    "S322": "This browser shows the light theme, chosen with the button in the top bar.",
+    "S323": "This browser shows the dark theme, chosen with the button in the top bar.",
+    "S324": "Use the theme set here"
 }

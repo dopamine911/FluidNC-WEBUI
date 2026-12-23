@@ -19,11 +19,11 @@
 */
 import type { FunctionalComponent, TargetedMouseEvent, JSX } from "preact"
 import { Fragment } from "preact"
-import { useState, useRef } from "preact/hooks"
+import { useEffect, useState, useRef } from "preact/hooks"
 import { useSettingsContext, useSettingsContextFn, useUiContextFn, useToastsContext } from "../../contexts"
 import { ButtonImg, Loading } from "../../components/Controls"
 import { useSavePreferences, useSettings } from "../../hooks"
-import { checkDependencies, chooseTheme, knownTheme, clearThemeOverride } from "../../components/Helpers"
+import { checkDependencies, chooseTheme, themeOverride, knownTheme, clearThemeOverride } from "../../components/Helpers"
 import { T } from "../../components/Translations"
 import {
     panelClass,
@@ -309,25 +309,53 @@ interface InterfaceFieldProps {
     generateValidation: (fieldData: FieldData) => ValidationResult
 }
 
+// Under the Theme field while the top bar's light/dark choice wins over it in this browser
+const ThemeOverrideNote: FunctionalComponent<{ theme: string }> = ({ theme }) => {
+    const [override, setOverride] = useState(themeOverride)
+    useEffect(() => {
+        const onChange = () => setOverride(themeOverride())
+        window.addEventListener("themechange", onChange)
+        return () => window.removeEventListener("themechange", onChange)
+    }, [])
+    if (!override) return null
+    return (
+        <div id="themeOverrideNote" class="flex flex-wrap items-center gap-2 pb-2 text-sm">
+            <span class="flex-1">{T(override == "dark" ? "S323" : "S322")}</span>
+            <button
+                type="button"
+                class="btn btn-sm"
+                onClick={() => {
+                    useUiContextFn.haptic()
+                    chooseTheme(theme)
+                }}>
+                {T("S324")}
+            </button>
+        </div>
+    )
+}
+
 const InterfaceField: FunctionalComponent<InterfaceFieldProps> = ({ fieldData, validationfn, generateValidation }) => {
     const [validation, setvalidation] = useState<ValidationResult | undefined>()
     const { label, initial: _initial, type, ...rest } = fieldData
     return (
-        <Field
-            label={T(label || "")}
-            type={type}
-            validationfn={validationfn}
-            inline={type == "boolean" || type == "icon" ? true : false}
-            {...rest}
-            setValue={(val: any, update: boolean = false) => {
-                if (!update) {
-                    fieldData.value = val
-                    if (fieldData.id == "theme") chooseTheme(val)
-                }
-                setvalidation(generateValidation(fieldData))
-            }}
-            validation={validation}
-        />
+        <Fragment>
+            <Field
+                label={T(label || "")}
+                type={type}
+                validationfn={validationfn}
+                inline={type == "boolean" || type == "icon" ? true : false}
+                {...rest}
+                setValue={(val: any, update: boolean = false) => {
+                    if (!update) {
+                        fieldData.value = val
+                        if (fieldData.id == "theme") chooseTheme(val)
+                    }
+                    setvalidation(generateValidation(fieldData))
+                }}
+                validation={validation}
+            />
+            {fieldData.id == "theme" && <ThemeOverrideNote theme={fieldData.value} />}
+        </Fragment>
     )
 }
 
