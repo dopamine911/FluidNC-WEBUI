@@ -142,6 +142,8 @@ describe("isKnownStill", () => {
 })
 
 test("isQuestion: polling is not taken for a command that starts something", () => {
-    expect(["?", "$G", "$I", "$#", "[ESP800]json=yes"].map(isQuestion)).toEqual([true, true, true, true, true])
-    expect(["$J=G91 X10", "$H", "M3 S1000", "~", "$SD/Run=/a.nc"].map(isQuestion)).toEqual(Array(5).fill(false))
+    expect(["?", "$G", "$I", "$#"].map(isQuestion)).toEqual([true, true, true, true])
+    expect(
+        ["$J=G91 X10", "$H", "M3 S1000", "~", "$SD/Run=/a.nc", "[ESP700]/a.nc", "[ESP220]/a.nc"].map(isQuestion)
+    ).toEqual(Array(7).fill(false))
 })

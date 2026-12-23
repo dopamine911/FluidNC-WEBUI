@@ -90,8 +90,8 @@ const liveCodes = ({ spindle, flood, mist }: Accessories): { spindle_mode: strin
     return { spindle_mode: [spindle ?? "M5"], coolant_mode: coolant.length > 0 ? coolant : ["M9"] }
 }
 
-// "?" and the like only ask; anything else may start something
-const isQuestion = (command: string): boolean => /^(\?|\$[GI#]|\[ESP\d+\].*)$/i.test(command.trim())
+// "?" and the like only ask; anything else may start something, also an [ESP...] command: 220 and 700 run a file
+const isQuestion = (command: string): boolean => /^(\?|\$[GI#])$/i.test(command.trim())
 
 interface LastKnown {
     isBusy: boolean
