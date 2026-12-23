@@ -71,7 +71,11 @@ describe("getStatus", () => {
         const s = getStatus("<Run|MPos:0.000,0.000,1.000|SD:0.2,pcb_zebra.gcode|FS:800,12000|Pn:XZP|A:SF>")
         expect(s.sd).toEqual({ status: "processing", processed: "0.2", type: "SD", name: "pcb_zebra.gcode" })
         expect(getStatus("<Run|MPos:0.000|FS:0,0|SD:45.10,/sd/a, b.nc>").sd.name).toBe("/sd/a, b.nc")
-        expect(getStatus("<Run|MPos:0.000|FS:0,0|SD: a, b.nc: Sent>").sd).toEqual({ type: "SD", sent: true })
+        expect(getStatus("<Run|MPos:0.000|FS:0,0|SD: a, b.nc: Sent>").sd).toEqual({
+            type: "SD",
+            sent: true,
+            name: "a, b.nc",
+        })
         expect(s.pn).toEqual({ X: true, Z: true, P: true })
         expect(s.a).toEqual({ S: true, F: true })
         expect(s.rpm.value).toBe("12000")

@@ -31,28 +31,43 @@ describe("updateJob", () => {
         const sent: Report[] = [
             [0, at(0)],
             [10, at(99)],
-            [11, { sent: true }],
+            [11, { sent: true, name: "plate.nc" }],
             [12, {}, "Run"],
         ]
         expect(run(...sent)).toMatchObject({ percent: 100, finishing: true })
         expect(run(...sent, [13, {}, "Idle"])).toBeNull()
     })
 
-    test("a macro in the middle of the file does not end or restart the job", () => {
-        expect(run([0, at(0)], [10, at(20)], [11, {}, "Run"], [12, at(21)])).toMatchObject({
-            percent: 21,
-            startedAt: 0,
-            activeMs: 12000,
-        })
+    test("a macro called from the file keeps the job's name, percent and start", () => {
+        const macro: Report[] = [
+            [0, at(0)],
+            [10, at(20)],
+            [11, { processed: "50", name: "macro0" }],
+            [14, { sent: true, name: "macro0" }],
+        ]
+        expect(run(...macro)).toMatchObject({ name: "plate.nc", percent: 20, startedAt: 0, finishing: false })
+        expect(run(...macro, [15, at(21)])).toMatchObject({ name: "plate.nc", percent: 21, startedAt: 0 })
+    })
+
+    test("a loop that jumps back in the file does not restart the job or the bar", () => {
+        const job = run([0, at(0)], [10, at(40)], [20, at(100)], [21, at(30)])
+        expect(job).toMatchObject({ percent: 100, startedAt: 0, finishing: false, loops: true })
+        expect(left(run([0, at(0)], [6, at(10)], [30, at(40)], [31, at(20)], [60, at(45)]))).toBeUndefined()
+    })
+
+    test("a page opened during a macro switches to the file when it continues", () => {
+        expect(joined([0, { processed: "50", name: "macro0" }], [5, at(30)])).toMatchObject({ name: "plate.nc" })
     })
 
     test("an alarm ends the job", () => {
         expect(run([0, at(0)], [10, at(20)], [11, {}, "Alarm"])).toBeNull()
     })
 
-    test("the same file run again, or another file, is a new job", () => {
-        expect(run([0, at(0)], [10, at(80)], [20, at(0)])).toMatchObject({ percent: 0, startedAt: 20000 })
-        expect(run([0, at(50)], [10, { processed: "60", name: "/sd/b.nc" }])).toMatchObject({ name: "b.nc" })
+    test("after the job has ended, the same or another file is a new job", () => {
+        const again = run([0, at(0)], [10, at(80)], [19, {}, "Idle"], [20, at(0)])
+        expect(again).toMatchObject({ percent: 0, startedAt: 20000 })
+        const other = run([0, at(50)], [9, at(100)], [10, { processed: "6", name: "/sd/b.nc" }])
+        expect(other).toMatchObject({ name: "b.nc", percent: 6, startedAt: 10000 })
     })
 })
 
@@ -69,6 +84,12 @@ describe("remainingMs", () => {
 
     test("uses only the measured speed when joined in the middle", () => {
         expect(left(joined([0, at(50)], [5, at(55)], [15, at(65)]))).toBe(35000)
+    })
+
+    test("leaves the time of a called macro out of the speed", () => {
+        const macro = { processed: "50", name: "macro0" }
+        const job = run([0, at(0)], [5, at(5)], [15, at(15)], [16, macro], [99, macro], [99, at(15)], [109, at(25)])
+        expect(left(job)).toBe(75000)
     })
 
     test("counts down while the last moves run without SD reports", () => {

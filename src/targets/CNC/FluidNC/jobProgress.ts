@@ -3,8 +3,11 @@
 
  FluidNC reports "SD:<percent>,<path>" while it reads a file (percent = position in the file) and,
  briefly, "SD: <name>: Sent" after the last line. It reports no start time, elapsed or remaining time, so
- those come from the browser's clock. Two gaps in the reports are bridged by keeping the job while the
- machine is still busy: the moves left after the last line, and a macro called from the file.
+ those come from the browser's clock. What the reports do during one job:
+ - after the last line the SD field disappears while the last moves run: the job stays until then
+ - a macro or file called from the file reports its own name and percent: the job keeps its own
+ - an O-code loop (repeat, while, do) jumps back in the file: the percent stays at the highest one, and
+   there is no estimate, because the position no longer says how much is left
 
  FluidNC reads ahead of the motion: a short file can be at 20% before the machine has moved much. The
  estimate measures the reading speed only after the first seconds, and adds the read-ahead back.
@@ -23,6 +26,8 @@ interface Job {
     readMs: number
     // where the reading speed is measured from
     baseline?: { percent: number; ms: number }
+    // the file jumped back: it has a loop
+    loops: boolean
     lastSeen: number
 }
 
@@ -41,6 +46,8 @@ const minMeasuredMs = 5000
 const minMeasuredPercent = 0.5
 const busyStates = ["Run", "Hold", "Door", "Tool", "Home"]
 
+const baseName = (path: string): string => path.split("/").pop() || path
+
 // job: the last result; null = no job in the last report, undefined = no report yet (page just opened)
 const updateJob = (job: Job | null | undefined, sd: SdReport, state: string, now: number): Job | null => {
     // time in Hold, Door or Tool does not count as moving
@@ -49,28 +56,44 @@ const updateJob = (job: Job | null | undefined, sd: SdReport, state: string, now
 
     if (sd.sent || !sd.name || isNaN(percent)) {
         if (!job || !busyStates.includes(state)) return null
-        return { ...job, activeMs, lastSeen: now, ...(sd.sent ? { percent: 100, finishing: true } : {}) }
+        // the end of a macro or file called from the job is not the job's end
+        const ended = sd.sent && baseName(sd.name ?? "") == job.name
+        return { ...job, activeMs, lastSeen: now, ...(ended ? { percent: 100, finishing: true } : {}) }
     }
-    if (job && job.path == sd.name && percent >= job.percent) {
+    if (job && job.path == sd.name) {
         const baseline = job.baseline ?? (activeMs >= baselineMs ? { percent, ms: activeMs } : undefined)
-        return { ...job, percent, finishing: percent >= 100, activeMs, readMs: activeMs, baseline, lastSeen: now }
+        return {
+            ...job,
+            percent: Math.max(percent, job.percent),
+            finishing: percent >= 100,
+            loops: job.loops || percent < job.percent,
+            activeMs,
+            readMs: activeMs,
+            baseline,
+            lastSeen: now,
+        }
     }
-    // a new job: another file, or the same one from the start again
+    // Another name while the job is not done: a macro or file called from it. Its time is left out of the
+    // reading speed. A job joined in the middle may itself be the called one, so there the name follows.
+    if (job && !job.finishing && job.startedAt != undefined) return { ...job, lastSeen: now }
+    const seenStart = job === undefined ? percent <= startPercent : !job || job.finishing
     return {
         path: sd.name,
-        name: sd.name.split("/").pop() || sd.name,
+        name: baseName(sd.name),
         percent,
         finishing: percent >= 100,
-        startedAt: job !== undefined || percent <= startPercent ? now : undefined,
+        startedAt: seenStart ? now : undefined,
         activeMs: 0,
         readMs: 0,
+        loops: false,
         lastSeen: now,
     }
 }
 
 // Estimated moving time left, assuming the rest of the file runs at the speed measured so far
-const remainingMs = ({ baseline, finishing, percent, readMs, activeMs, startedAt }: Job): number | undefined => {
-    if (!baseline || finishing) return undefined
+const remainingMs = (job: Job): number | undefined => {
+    const { baseline, finishing, loops, percent, readMs, activeMs, startedAt } = job
+    if (!baseline || finishing || loops) return undefined
     const measuredMs = readMs - baseline.ms
     const measured = percent - baseline.percent
     if (measuredMs < minMeasuredMs || measured < minMeasuredPercent) return undefined

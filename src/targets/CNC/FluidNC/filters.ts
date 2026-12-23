@@ -104,6 +104,7 @@ const getStatus = (str: string): StatusResponse => {
         res.sd.type = "SD"
         if (sd.endsWith(": Sent")) {
             res.sd.sent = true
+            res.sd.name = sd.slice(0, -": Sent".length).trim()
         } else {
             res.sd.status = "processing"
             res.sd.processed = comma < 0 ? sd : sd.slice(0, comma)
