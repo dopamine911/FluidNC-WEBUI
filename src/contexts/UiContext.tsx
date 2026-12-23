@@ -73,11 +73,10 @@ interface UiContextValue {
         visibles: Panel[]
         setVisibles: (panels: Panel[]) => void
         hide: (id: string) => void
-        show: (id: string, fixed: boolean) => void
+        show: (id: string) => void
         isVisible: (id: string) => boolean
         initDone: boolean
         setInitDone: (done: boolean) => void
-        setPanelsOrder: (order: any[]) => void
         updateTrigger: number
     }
     shortcuts: {
@@ -135,7 +134,6 @@ interface UiContextProviderProps {
 
 const UiContextProvider: FunctionalComponent<UiContextProviderProps> = ({ children }) => {
     const [panelsList, setPanelsList] = useState<Panel[]>([])
-    const [panelsOrder, setPanelsOrder] = useState<any[]>([])
     const visiblePanelsListRef = useRef<Panel[]>([])
     const [updateTrigger, setUpdateTrigger] = useState<number>(0)
     const uiRefreshPaused = useRef<any>({})
@@ -156,26 +154,15 @@ const UiContextProvider: FunctionalComponent<UiContextProviderProps> = ({ childr
     }, [])
 
     const addToVisibles = useCallback(
-        (id: string, fixed: boolean) => {
-            if (fixed && panelsOrder.length > 0) {
-                const unSortedVisiblePanelsList = [
-                    ...visiblePanelsListRef.current.filter((element) => element.id != id),
-                    ...panelsList.filter((element) => element.id == id),
-                ]
-                visiblePanelsListRef.current = panelsOrder.reduce((acc: Panel[], panel) => {
-                    const paneldesc = unSortedVisiblePanelsList.filter((p) => p.settingid == panel.id)
-                    if (paneldesc.length > 0) acc.push(...paneldesc)
-                    return acc
-                }, [])
-            } else {
-                visiblePanelsListRef.current = [
-                    ...panelsList.filter((element) => element.id == id),
-                    ...visiblePanelsListRef.current.filter((element) => element.id != id),
-                ]
-            }
+        (id: string) => {
+            // where it goes on the page is up to the dashboard's layout
+            visiblePanelsListRef.current = [
+                ...visiblePanelsListRef.current.filter((element) => element.id != id),
+                ...panelsList.filter((element) => element.id == id),
+            ]
             setUpdateTrigger((prev) => prev + 1)
         },
-        [panelsList, panelsOrder]
+        [panelsList]
     )
 
     const isPanelVisible = useCallback((id: string): boolean => {
@@ -366,7 +353,6 @@ const UiContextProvider: FunctionalComponent<UiContextProviderProps> = ({ childr
                 isVisible: isPanelVisible,
                 initDone: initPanelsVisibles,
                 setInitDone: setInitPanelsVisibles,
-                setPanelsOrder: setPanelsOrder,
                 updateTrigger: updateTrigger,
             },
             shortcuts: {

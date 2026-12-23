@@ -19,4 +19,5 @@
 */
 export { useHttpQueue, useHttpFn } from "./useHttpQueue"
 export { useSettings } from "./useSettings"
+export { useSavePreferences } from "./useSavePreferences"
 export { useTargetCommands } from "./useTargetCommands"

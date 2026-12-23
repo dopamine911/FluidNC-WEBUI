@@ -22,8 +22,8 @@ import { Fragment } from "preact"
 import { useState, useRef } from "preact/hooks"
 import { useSettingsContext, useSettingsContextFn, useUiContextFn, useToastsContext } from "../../contexts"
 import { ButtonImg, Loading } from "../../components/Controls"
-import { useHttpQueue, useSettings } from "../../hooks"
-import { espHttpURL, uiBase, uiURL, checkDependencies, knownTheme, clearThemeOverride } from "../../components/Helpers"
+import { useSavePreferences, useSettings } from "../../hooks"
+import { checkDependencies, knownTheme, clearThemeOverride } from "../../components/Helpers"
 import { T } from "../../components/Translations"
 import {
     panelClass,
@@ -332,7 +332,7 @@ const InterfaceField: FunctionalComponent<InterfaceFieldProps> = ({ fieldData, v
 
 const InterfaceTab = () => {
     const { toasts } = useToastsContext()
-    const { createNewRequest, abortRequest: _abortRequest } = useHttpQueue()
+    const savePreferences = useSavePreferences()
     const { getInterfaceSettings } = useSettings()
     const { interfaceSettings, connectionSettings } = useSettingsContext()
     const [isLoading, setIsLoading] = useState<boolean>(false)
@@ -362,8 +362,7 @@ const InterfaceTab = () => {
     }
 
     // what Save would write
-    const settingsToSave = (): string =>
-        JSON.stringify(exportPreferences(interfaceSettings.current as InterfaceSettingsData, false), null, " ")
+    const settingsToSave = () => exportPreferences(interfaceSettings.current as InterfaceSettingsData, false)
 
     const getInterface = () => {
         useUiContextFn.haptic()
@@ -383,7 +382,7 @@ const InterfaceTab = () => {
                         throw new Error("File result is not a string")
                     }
                     const importData = JSON.parse(result)
-                    const before = settingsToSave()
+                    const before = JSON.stringify(settingsToSave())
                     const hadChanges = JSON.stringify(interfaceSettings.current.settings).includes('"hasmodified":true')
                     // An old theme pack value becomes "default" (System): see Helpers/theme.ts
                     if (importData.settings && "theme" in importData.settings)
@@ -402,7 +401,8 @@ const InterfaceTab = () => {
                     }
                     formatPreferences(interfaceSettings.current.settings)
                     // formatting also marks earlier edits as unchanged
-                    if (hadChanges || settingsToSave() != before) interfaceSettings.current.isImported = true
+                    if (hadChanges || JSON.stringify(settingsToSave()) != before)
+                        interfaceSettings.current.isImported = true
                     //console.log("Imported")
                     //console.log(interfaceSettings.current)
                     if (importResult.hasErrors) {
@@ -422,54 +422,20 @@ const InterfaceTab = () => {
     }
 
     const SaveSettings = () => {
-        const preferencestosave = settingsToSave()
         // a newly chosen Theme replaces this browser's top-bar light/dark choice (#48). Compared with the theme
         // the page was loaded with: an import also sets the field's initial value (#90)
         const themeChanged =
             useUiContextFn.getValue("theme", interfaceSettings.current.settings) != useUiContextFn.getValue("theme")
-        const saveCallbacks = {
-            onSuccess: (_result: string) => {
+        setIsLoading(true)
+        savePreferences(settingsToSave(), {
+            onSuccess: () => {
                 if (themeChanged) clearThemeOverride()
                 setTimeout(() => {
                     window.location.reload()
                 }, 1000)
             },
-            onFail: (_error: string) => {
-                setIsLoading(false)
-            },
-        }
-        if (uiBase) {
-            // Into this WebUI's own /ui/<name>/ directory
-            setIsLoading(true)
-            createNewRequest(
-                uiURL("preferences.json"),
-                {
-                    method: "PUT",
-                    id: "preferences",
-                    body: preferencestosave,
-                    headers: { "Content-Type": "application/json" },
-                },
-                saveCallbacks
-            )
-            return
-        }
-        const blob = new Blob([preferencestosave], {
-            type: "application/json",
+            onFail: () => setIsLoading(false),
         })
-
-        const preferencesFileName = `${useSettingsContextFn.getValue("HostUploadPath")}preferences.json`
-        const formData = new FormData()
-        const file = new File([blob], preferencesFileName)
-        formData.append("path", useSettingsContextFn.getValue("HostUploadPath"))
-        formData.append("creatPath", "true")
-        formData.append("myfiles", file, preferencesFileName)
-        formData.append(`${preferencesFileName}S`, String(preferencestosave.length))
-        setIsLoading(true)
-        createNewRequest(
-            espHttpURL(useSettingsContextFn.getValue("HostTarget")),
-            { method: "POST", id: "preferences", body: formData },
-            saveCallbacks
-        )
     }
     //console.log(JSON.stringify(interfaceSettings.current, null, 2))
     return (
@@ -486,6 +452,7 @@ const InterfaceTab = () => {
                             <div class="grid gap-[5px] grid-cols-[repeat(auto-fill,minmax(340px,1fr))]">
                                 {Object.keys(interfaceSettings.current.settings).map((sectionId) => {
                                     const section = interfaceSettings.current.settings[sectionId]
+                                    if (Object.values(section).every((field: any) => field.hide)) return null
                                     return (
                                         <Fragment key={sectionId}>
                                             <div class={`${panelClass} select-none`}>

@@ -17,17 +17,27 @@
  License along with This code; if not, write to the Free Software
  Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 */
+/*
+ Dashboard page: the cards in columns (layout.ts), the menu to open and close them, the layout editor (#50) and
+ the keyboard shortcuts.
+*/
 import type { FunctionalComponent, JSX } from "preact"
 import { Fragment } from "preact"
 import { useEffect, useState, useRef } from "preact/hooks"
-import { useUiContext, useUiContextFn, useModalsContext } from "../../contexts"
+import { useUiContext, useUiContextFn, useModalsContext, useSettingsContext, useToastsContext } from "../../contexts"
+import { useSavePreferences } from "../../hooks"
 import { T } from "../../components/Translations"
 import { menuListClass, menuItemClass, menuDividerClass } from "../../components/Controls/menu"
-import { List, CheckCircle, Circle, HelpCircle } from "preact-feather"
+import { List, CheckCircle, Circle, HelpCircle, Layout as LayoutIcon } from "preact-feather"
 import { iconsFeather } from "../../components/Images"
 import { defaultPanelsList, iconsTarget } from "../../targets"
 import { ExtraPanelElement } from "../../components/Panels/ExtraPanel"
 import { showModal } from "../../components/Modal"
+import { exportPreferencesSection } from "../../tabs/interface/exportHelper"
+import { LayoutEditor } from "./LayoutEditor"
+import type { CardName } from "./LayoutEditor"
+import { columnCount, defaultLayout, openColumns, resolveLayout } from "./layout"
+import type { Layout, SavedLayouts } from "./layout"
 
 interface KeyTracker {
     keybListenerCounter: number
@@ -36,12 +46,6 @@ interface KeyTracker {
     lastkey: string
 }
 
-interface FixedPanel {
-    index: number
-    id: string
-}
-
-const fixedPanels: FixedPanel[] = []
 const keyTracker: KeyTracker = {
     keybListenerCounter: 0,
     keyState: 0,
@@ -123,10 +127,9 @@ interface PanelMenuItemProps {
     id: string
     icon: JSX.Element | string
     name: string
-    isfixed: boolean
 }
 
-const PanelMenuItem: FunctionalComponent<PanelMenuItemProps> = ({ id, icon, name, isfixed }) => {
+const PanelMenuItem: FunctionalComponent<PanelMenuItemProps> = ({ id, icon, name }) => {
     const { panels } = useUiContext()
     const isvisible = panels.visibles.find((element) => element.id == id)
     const [isVisible, setVisible] = useState<boolean>(!!isvisible)
@@ -142,7 +145,7 @@ const PanelMenuItem: FunctionalComponent<PanelMenuItemProps> = ({ id, icon, name
                     if (isVisible) {
                         panels.hide(id)
                     } else {
-                        panels.show(id, isfixed)
+                        panels.show(id)
                     }
                     setVisible(!isVisible)
                 }}>
@@ -156,14 +159,85 @@ const PanelMenuItem: FunctionalComponent<PanelMenuItemProps> = ({ id, icon, name
     )
 }
 
+// Number of columns that fit the dashboard, which is narrower than the window next to the sidebar
+const useColumnCount = (isMobileView: boolean) => {
+    const element = useRef<HTMLDivElement | null>(null)
+    const [count, setCount] = useState(() =>
+        columnCount(document.getElementById("main")?.clientWidth ?? window.innerWidth)
+    )
+    useEffect(() => {
+        if (!element.current) return
+        const observer = new ResizeObserver(([entry]) => entry && setCount(columnCount(entry.contentRect.width)))
+        observer.observe(element.current)
+        return () => observer.disconnect()
+    }, [])
+    return { element, count: isMobileView ? 1 : count }
+}
+
 const Dashboard: FunctionalComponent = (): JSX.Element => {
     console.log("Dashboard")
     const iconsList: Record<string, any> = { ...iconsTarget, ...iconsFeather }
     const { panels, uisettings, shortcuts } = useUiContext()
     const { modals } = useModalsContext()
+    const { toasts } = useToastsContext()
+    const { interfaceSettings } = useSettingsContext()
+    const savePreferences = useSavePreferences()
     const menuPanelsList = useRef<HTMLUListElement>(null)
-    const isfixed = uisettings.getValue("fixedpanels")
     const [isKeyboardEnabled, setIsKeyboardEnabled] = useState<boolean>(shortcuts.enabled)
+    const { element, count } = useColumnCount(uisettings.getValue("mobileview"))
+    // while editing; "default": the saved layout is dropped on Save
+    const [draft, setDraft] = useState<Layout | "default" | undefined>()
+    const [isSaving, setIsSaving] = useState(false)
+
+    // the cards that are switched on in the settings, in the order of the old "panelsorder" setting
+    const order: string[] = uisettings.getValue("panelsorder").map(({ value }: any) => value[0].value)
+    const position = ({ settingid }: any): number => (order.includes(settingid) ? order.indexOf(settingid) : Infinity)
+    const cards = panels.list
+        .filter((panel: any) => uisettings.getValue(panel.show))
+        .sort((a, b) => (position(a) == position(b) ? 0 : position(a) - position(b)))
+    const ids = cards.map(({ id }) => id)
+    const closedOnStart = cards.filter((panel: any) => !uisettings.getValue(panel.onstart)).map(({ id }) => id)
+    const savedLayouts: SavedLayouts = interfaceSettings.current.custom?.dashboard ?? {}
+    const layout = resolveLayout(savedLayouts[count], ids, closedOnStart, count)
+    const edited = draft == "default" ? defaultLayout(ids, closedOnStart, count) : draft
+
+    const openCardsOf = ({ hidden }: Layout): void => panels.setVisibles(cards.filter(({ id }) => !hidden.includes(id)))
+
+    const saveLayout = (): void => {
+        if (!draft || !edited) return
+        const dashboard = { ...savedLayouts }
+        if (draft == "default") delete dashboard[count]
+        else dashboard[count] = draft
+        const custom = { ...interfaceSettings.current.custom, dashboard }
+        const { extensions } = interfaceSettings.current
+        setIsSaving(true)
+        savePreferences(
+            // the settings as they were loaded: unsaved changes on the Settings page stay unsaved
+            { settings: exportPreferencesSection(uisettings.current, false), custom, extensions },
+            {
+                onSuccess: () => {
+                    interfaceSettings.current.custom = custom
+                    openCardsOf(edited)
+                    setIsSaving(false)
+                    setDraft(undefined)
+                },
+                onFail: () => {
+                    setIsSaving(false)
+                    toasts.addToast({ content: T("S299"), type: "error" })
+                },
+            }
+        )
+    }
+
+    // Another number of columns has another layout. Without a saved one the open cards stay as they are
+    const lastCount = useRef(count)
+    useEffect(() => {
+        if (lastCount.current == count) return
+        const isSaved = savedLayouts[count] || savedLayouts[lastCount.current]
+        lastCount.current = count
+        setDraft(undefined)
+        if (isSaved) openCardsOf(layout)
+    }, [count])
 
     //Show keyboard mapped keys
     const showKeyboarHelp = (): void => {
@@ -259,36 +333,7 @@ const Dashboard: FunctionalComponent = (): JSX.Element => {
 
     useEffect(() => {
         if (!panels.initDone && panels.list.length != 0) {
-            if (isfixed && fixedPanels.length == 0) {
-                const panelOrder = uisettings.getValue("panelsorder")
-                panelOrder.forEach((panel: any) => {
-                    fixedPanels.push({
-                        index: panel.index,
-                        id: panel.value[0].value,
-                    })
-                })
-                panels.setPanelsOrder(fixedPanels)
-                const newList = fixedPanels.reduce((acc: any[], panel) => {
-                    const paneldesc = panels.list.filter((p: any) => p.settingid == panel.id)
-                    if (paneldesc.length > 0) acc.push(...paneldesc)
-                    return acc
-                }, [])
-                panels.set([...newList])
-                panels.setVisibles(
-                    newList.reduce((acc: any[], curr: any) => {
-                        if (uisettings.getValue(curr.onstart) && uisettings.getValue(curr.show)) acc.push(curr)
-                        return acc
-                    }, [])
-                )
-            } else {
-                panels.setVisibles(
-                    panels.list.reduce((acc: any[], curr: any) => {
-                        if (uisettings.getValue(curr.onstart) && uisettings.getValue(curr.show)) acc.push(curr)
-                        return acc
-                    }, [])
-                )
-            }
-
+            openCardsOf(layout)
             panels.setInitDone(true)
         } else {
             //now remove if any visible that is not in list
@@ -324,8 +369,30 @@ const Dashboard: FunctionalComponent = (): JSX.Element => {
         })
     }, [])
 
+    const iconOf = (icon: unknown) => iconsList[String(icon)] ?? ""
+
+    if (edited)
+        return (
+            <div id="dashboard" ref={element}>
+                <LayoutEditor
+                    layout={edited}
+                    cards={Object.fromEntries(
+                        cards.map(({ id, name, icon }): [string, CardName] => [
+                            id,
+                            { name: T(String(name)) ?? id, icon: iconOf(icon) },
+                        ])
+                    )}
+                    isSaving={isSaving}
+                    onChange={setDraft}
+                    onReset={() => setDraft("default")}
+                    onSave={saveLayout}
+                    onCancel={() => setDraft(undefined)}
+                />
+            </div>
+        )
+
     return (
-        <div id="dashboard">
+        <div id="dashboard" ref={element}>
             <div class="flex m-2">
                 {panels.list.length > 0 && (
                     <div class="dropdown">
@@ -366,6 +433,17 @@ const Dashboard: FunctionalComponent = (): JSX.Element => {
                                     <HelpCircle size={13} />
                                 </div>
                             </li>
+                            <li>
+                                <div
+                                    class={menuItemClass}
+                                    onClick={() => {
+                                        useUiContextFn.haptic()
+                                        setDraft(layout)
+                                    }}>
+                                    <span class="truncate">{T("S289")}</span>
+                                    <LayoutIcon size={13} />
+                                </div>
+                            </li>
                             <li class={menuDividerClass}></li>
                             <li>
                                 <div
@@ -378,27 +456,31 @@ const Dashboard: FunctionalComponent = (): JSX.Element => {
                                     <span aria-hidden="true">✕</span>
                                 </div>
                             </li>
-                            {panels.list.map((panel: any) => {
-                                if (!uisettings.getValue(panel.show)) return
-                                const displayIcon = iconsList[panel.icon] ? iconsList[panel.icon] : ""
-                                return (
-                                    <PanelMenuItem
-                                        key={panel.id}
-                                        id={panel.id}
-                                        icon={displayIcon}
-                                        name={T(panel.name)}
-                                        isfixed={isfixed}
-                                    />
-                                )
-                            })}
+                            {cards.map((panel: any) => (
+                                <PanelMenuItem
+                                    key={panel.id}
+                                    id={panel.id}
+                                    icon={iconOf(panel.icon)}
+                                    name={T(panel.name)}
+                                />
+                            ))}
                         </ul>
                     </div>
                 )}
             </div>
-            <div class="grid gap-[5px] grid-cols-[repeat(auto-fill,minmax(340px,1fr))] m-2 max-[400px]:mx-[2px]">
-                {panels.visibles.map((panel: any) => {
-                    return <Fragment key={panel.id}>{panel.content as any}</Fragment>
-                })}
+            <div class="flex gap-[5px] m-2 max-[400px]:mx-[2px]">
+                {openColumns(
+                    layout,
+                    panels.visibles.map(({ id }) => id)
+                ).map((column, i) => (
+                    <div key={i} class="flex flex-col flex-1 min-w-0 gap-[5px]">
+                        {column.map((id) => (
+                            <Fragment key={id}>
+                                {panels.visibles.find((panel) => panel.id == id)?.content as any}
+                            </Fragment>
+                        ))}
+                    </div>
+                ))}
             </div>
         </div>
     )

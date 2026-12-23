@@ -33,13 +33,13 @@ import {
     exportPreferencesSection,
     importPreferencesSection,
 } from "../tabs/interface"
-import { useSettingsContext, useSettingsContextFn } from "../contexts/SettingsContext"
-import { useSettings, useHttpQueue, useTargetCommands } from "../hooks"
+import { useSettingsContext } from "../contexts/SettingsContext"
+import { useSettings, useHttpQueue, useSavePreferences, useTargetCommands } from "../hooks"
 import { useEffect } from "preact/hooks"
 import { Field, FieldGroup } from "../components/Controls"
 import { hintClass } from "../components/Controls/Fields/state"
 import { showKeepConnected, showModal } from "../components/Modal"
-import { espHttpURL, deviceURL, uiBase, uiURL, dispatchToExtensions } from "../components/Helpers"
+import { espHttpURL, deviceURL, dispatchToExtensions } from "../components/Helpers"
 import { T, baseLangRessource } from "../components/Translations"
 import { HelpCircle, Layout } from "preact-feather"
 
@@ -71,6 +71,7 @@ const ContentContainer: FunctionalComponent = () => {
     const { getConnectionSettings, getInterfaceSettings } = useSettings()
     const { connectionSettings, interfaceSettings, featuresSettings } = useSettingsContext()
     const { createNewRequest } = useHttpQueue()
+    const savePreferences = useSavePreferences()
     const { targetCommands } = useTargetCommands()
     const { toasts } = useToastsContext()
     const { modals } = useModalsContext()
@@ -591,9 +592,9 @@ const ContentContainer: FunctionalComponent = () => {
                         true
                     )
 
-                    //now stringify and save
-                    const preferencestosave = JSON.stringify(interfaceSettingsData, null, " ")
-                    const saveCallbacks = {
+                    // a flag for the open page, not a setting
+                    delete interfaceSettingsData.isImported
+                    savePreferences(interfaceSettingsData, {
                         onSuccess: (_result: string) => {
                             dispatchToExtensions(
                                 "extensionsData",
@@ -614,44 +615,7 @@ const ContentContainer: FunctionalComponent = () => {
                                 eventMsg.data.id
                             )
                         },
-                    }
-                    if (uiBase) {
-                        // Into this WebUI's own /ui/<name>/ directory
-                        createNewRequest(
-                            uiURL("preferences.json"),
-                            {
-                                method: "PUT",
-                                id: "preferences",
-                                body: preferencestosave,
-                                headers: { "Content-Type": "application/json" },
-                            },
-                            saveCallbacks
-                        )
-                        break
-                    }
-                    //Create a blob
-                    const blob = new Blob([preferencestosave], {
-                        type: "application/json",
                     })
-                    //Create a file
-                    const preferencesFileName = `${useSettingsContextFn.getValue("HostUploadPath")}preferences.json`
-                    const formDataExtensions = new FormData()
-                    const file_to_save = new File([blob], preferencesFileName)
-                    formDataExtensions.append("path", useSettingsContextFn.getValue("HostUploadPath"))
-                    formDataExtensions.append("creatPath", "true")
-                    formDataExtensions.append(`${preferencesFileName}S`, preferencestosave.length.toString())
-                    formDataExtensions.append("myfiles", file_to_save, preferencesFileName)
-                    //Send the file
-                    createNewRequest(
-                        espHttpURL(useSettingsContextFn.getValue("HostTarget")),
-                        {
-                            method: "POST",
-                            id: "preferences",
-                            body: formDataExtensions,
-                        },
-                        saveCallbacks
-                    )
-
                     break
                 }
                 case "capabilities": {

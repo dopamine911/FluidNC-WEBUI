@@ -278,8 +278,9 @@ function formatPreferences(section: PreferencesSection): PreferencesSection {
     return section
 }
 
-// Settings of the Notifications panel, now the bell in the top bar (#57). Files saved before still have them
-const removedSettings = ["shownotificationspanel", "opennotificationsonstart", "notifautoscroll"]
+// Files saved before still have them: the Notifications panel is now the bell in the top bar (#57), and
+// the dashboard has a layout (#50)
+const removedSettings = ["shownotificationspanel", "opennotificationsonstart", "notifautoscroll", "fixedpanels"]
 const removedPanels = ["Notifications"]
 
 /**

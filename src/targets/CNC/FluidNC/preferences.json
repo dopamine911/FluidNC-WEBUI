@@ -32,21 +32,10 @@
         ],
         "panels": [
             {
-                "id": "fixedpanels",
-                "type": "boolean",
-                "label": "S203",
-                "value": true
-            },
-            {
                 "id": "panelsorder",
+                "hide": true,
                 "fixed": true,
                 "sorted": true,
-                "depend": [
-                    {
-                        "id": "fixedpanels",
-                        "value": true
-                    }
-                ],
                 "type": "list",
                 "label": "S202",
                 "value": [
