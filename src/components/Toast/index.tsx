@@ -60,8 +60,10 @@ const ToastsContainer = () => {
     const { toasts } = useToastsContext()
     return (
         toasts.toastList && (
-            // daisyUI toast: fixed top right; above modals and extra-content pages (z-index 9999)
-            <div class="toast toast-top toast-end z-[100000]">
+            // daisyUI toast: fixed bottom right, above modals and extra-content pages (z-index 9999). Never over
+            // the safety buttons in the top bar and the alarm banner: many at once are cut off at half the
+            // height, the oldest first
+            <div class="toast toast-bottom toast-end justify-end max-h-[50vh] overflow-hidden z-[100000]">
                 {toasts.toastList.map((toast: any) => {
                     const { id, type, content } = toast
                     return (

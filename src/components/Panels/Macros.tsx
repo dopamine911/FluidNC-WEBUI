@@ -32,7 +32,7 @@ import { useHttpQueue, useTargetCommands } from "../../hooks"
 import { iconsFeather } from "../Images"
 import { iconsTarget, useTargetContextFn, files, variablesList } from "../../targets"
 import type { TargetContextFn } from "../../targets/types"
-import { isRealtime, parseConfigMacros, replaceVariables, splitCommands, uiURL } from "../Helpers"
+import { parseConfigMacros, runsAtOnce, splitCommands, uiURL } from "../Helpers"
 import type { ConfigMacro } from "../Helpers"
 import { press, useMachineLocks } from "./axisCommands"
 
@@ -124,10 +124,7 @@ const MacrosPanel: FunctionalComponent = () => {
         if (type == "URI") return true
         if (type == "FS" || type == "SD" || when == "idle") return !locked
         // in Alarm too: $X and $H are what gets the machine out of it
-        return (
-            !busy ||
-            isRealtime(splitCommands(action).map((command) => replaceVariables(variablesList.commands, command)))
-        )
+        return !busy || runsAtOnce(action, variablesList.commands)
     }
 
     const macros = (uisettings.getValue("macros") as MacroSetting[]).map(({ id, value }): MacroButton => ({

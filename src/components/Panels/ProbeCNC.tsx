@@ -39,6 +39,7 @@ import { useUiContextFn, useSettingsContext } from "../../contexts"
 import { useTargetContext, variablesList } from "../../targets"
 import { ButtonImg, Field } from "../Controls"
 import { PanelCard } from "./Card"
+import { useMachineLocks } from "./axisCommands"
 import { checkDependencies } from "../Helpers"
 import { useTargetCommands } from "../../hooks"
 
@@ -181,8 +182,8 @@ const ProbeInputField: FunctionalComponent<{ element: ProbeInputElement }> = ({ 
 }
 
 const ProbePanel: FunctionalComponent = () => {
-    //const { status } = useTargetContext()
     const { targetCommands } = useTargetCommands()
+    const { locked } = useMachineLocks()
     const id = "ProbePanel"
 
     if (typeof maxprobe.current === "undefined") {
@@ -475,7 +476,8 @@ const ProbePanel: FunctionalComponent = () => {
                                                         <ButtonImg
                                                             key={element.id}
                                                             label={T(element.label)}
-                                                            disabled={hasError()}
+                                                            // sent now it would wait for the job's end (#97)
+                                                            disabled={locked || hasError()}
                                                             icon={element.icon}
                                                             tooltip
                                                             iconRight={element.iconRight}
