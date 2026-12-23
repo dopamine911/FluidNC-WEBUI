@@ -66,6 +66,10 @@
     "S240": "E-stop",
     "S241": "active",
     "S242": "not active",
+    "S243": "Elapsed",
+    "S244": "left",
+    "S245": "Left (estimate)",
+    "S246": "Finishing…",
     "P65": "Move X to",
     "P66": "Move Y to",
     "P75": "Move Z to"

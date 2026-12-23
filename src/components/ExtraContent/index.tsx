@@ -123,6 +123,8 @@ const ExtraContent = ({
         const targetElement = document.getElementById(target_id)
         const targetObserver = new ResizeObserver(handleScrollAndResize)
         if (targetElement) targetObserver.observe(targetElement)
+        // #main gets shorter, and everything in it moves down, when the job strip or alarm banner appears
+        if (main) targetObserver.observe(main)
 
         return () => {
             targetObserver.disconnect()

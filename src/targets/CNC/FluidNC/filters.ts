@@ -97,13 +97,19 @@ const getStatus = (str: string): StatusResponse => {
     const sd_stream = /SD:(?<sd>[^|>]+)/i
     let result: RegExpExecArray | null = null
 
-    //line number
+    //running file: "SD:12.34,/sd/a.nc" while it is read, "SD: a.nc: Sent" after its last line
     if ((result = sd_stream.exec(str)) !== null) {
-        const status = group(result, "sd").split(",")
-        res.sd.status = "processing"
-        res.sd.processed = status[0]
+        const sd = group(result, "sd")
+        const comma = sd.indexOf(",")
         res.sd.type = "SD"
-        res.sd.name = status[1]
+        if (sd.endsWith(": Sent")) {
+            res.sd.sent = true
+        } else {
+            res.sd.status = "processing"
+            res.sd.processed = comma < 0 ? sd : sd.slice(0, comma)
+            // everything after the first comma: a file name may contain commas
+            res.sd.name = comma < 0 ? undefined : sd.slice(comma + 1)
+        }
     }
     //buffer state
     if ((result = bf_patern.exec(str)) !== null) {

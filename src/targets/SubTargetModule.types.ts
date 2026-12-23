@@ -129,6 +129,10 @@ export interface SubTargetModuleExports {
     /** Banner under the top bar while the machine is in a fault state (e.g. Alarm) */
     AlarmBanner: FunctionalComponent<any>
 
+    /** Progress of the running job: a row under the top bar, and the Status card's larger view */
+    JobStrip: FunctionalComponent<any>
+    JobCard: FunctionalComponent<any>
+
     /** Background container component */
     BackgroundContainer: FunctionalComponent<any>
 }

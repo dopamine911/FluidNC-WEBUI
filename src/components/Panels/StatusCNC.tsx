@@ -32,7 +32,7 @@ import {
     statesButtonsContainerClass,
 } from "./classes"
 import { useUiContextFn } from "../../contexts"
-import { useTargetContext, variablesList } from "../../targets"
+import { useTargetContext, variablesList, JobCard } from "../../targets"
 import { ButtonImg, Button } from "../Controls"
 import { PanelCard } from "./Card"
 import { AxisRows, LiveValues, PinLights } from "./Dro"
@@ -71,7 +71,8 @@ const StatusControls: FunctionalComponent = () => {
                         <div class={`${extraControlHeaderClass} text-[18px]! ${stateFillClass(status.state)}`}>
                             {T(status.state)}
                         </div>
-                        {streamStatus.status && (
+                        {/* a running file (type SD) has its own view: JobCard */}
+                        {streamStatus.status && streamStatus.type != "SD" && (
                             <div class={extraControlValueClass}>
                                 {T(streamStatus.status)}
                                 {streamStatus.name
@@ -110,7 +111,7 @@ type ModeDescriptor = { id: string; label: string; pre?: string }
 type StatesMap = Record<string, { value: string; pre?: string } | Array<{ value: string; pre?: string }> | unknown>
 
 const StatusPanel: FunctionalComponent = () => {
-    const { states } = useTargetContext() as unknown as { states: StatesMap }
+    const { states, job } = useTargetContext()
     const { targetCommands } = useTargetCommands()
     const id = "statusPanel"
 
@@ -118,6 +119,7 @@ const StatusPanel: FunctionalComponent = () => {
         <PanelCard id={id} icon={<Layers />} title={T("CN34")}>
             <div class={panelBodyClass}>
                 <StatusControls />
+                <JobCard />
                 <AxisRows />
                 <LiveValues />
                 <PinLights />
@@ -175,18 +177,21 @@ const StatusPanel: FunctionalComponent = () => {
                         </div>
                     </fieldset>
                 )}
-                {/* Quick Stop, Hold, Resume, Soft Reset and Unlock are in the top bar on every page (#47) */}
-                <div class="my-2 flex justify-center">
-                    <ButtonImg
-                        icon={<Moon />}
-                        label={T("CN43")}
-                        onClick={(e: TargetedMouseEvent<HTMLButtonElement>) => {
-                            useUiContextFn.haptic()
-                            e.currentTarget.blur()
-                            targetCommands("$SLP")
-                        }}
-                    />
-                </div>
+                {/* Quick Stop, Hold, Resume, Soft Reset and Unlock are in the top bar on every page (#47).
+                    No Sleep during a job: its place goes to the job's progress */}
+                {!job && (
+                    <div class="my-2 flex justify-center">
+                        <ButtonImg
+                            icon={<Moon />}
+                            label={T("CN43")}
+                            onClick={(e: TargetedMouseEvent<HTMLButtonElement>) => {
+                                useUiContextFn.haptic()
+                                e.currentTarget.blur()
+                                targetCommands("$SLP")
+                            }}
+                        />
+                    </div>
+                )}
             </div>
         </PanelCard>
     )
