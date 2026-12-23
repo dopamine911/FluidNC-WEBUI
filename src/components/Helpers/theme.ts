@@ -9,7 +9,7 @@
 
  The top bar's light/dark switch (#48) stores "light" or "dark" in this browser's localStorage
  ("themeOverride"); it wins over the Theme setting on this browser only, so no click writes to the
- controller's flash. Saving a changed Theme in Settings clears it. When the browser blocks site storage,
+ controller's flash. Choosing a Theme in Settings clears it and shows that theme at once; Save keeps it. When the browser blocks site storage,
  touching localStorage throws: that means "no override", and the switch then only changes the open page.
 */
 
@@ -47,11 +47,20 @@ const setPageTheme = (theme: string | null): void => {
         if (theme) doc.documentElement.dataset.theme = theme
         else delete doc.documentElement.dataset.theme
     }
+    // for the top bar's sun/moon icons
+    window.dispatchEvent(new Event("themechange"))
 }
 
 // theme: the Theme setting; the browser's override wins
 const applyTheme = (theme?: string): void => {
     setPageTheme(themeOverride() ?? (isTheme(theme) ? theme : null))
+}
+
+// A theme chosen in Settings: the newest choice counts, so the top bar's override goes. Without this, choosing the
+// theme that is already saved did nothing: no change, so no Save button either
+const chooseTheme = (theme: string): void => {
+    clearThemeOverride()
+    applyTheme(theme)
 }
 
 // Is the page dark now? daisyUI themes set color-scheme, so this also covers System and the dark themes
@@ -68,4 +77,4 @@ const toggleThemeOverride = (): void => {
     setPageTheme(next)
 }
 
-export { applyTheme, knownTheme, clearThemeOverride, isDarkPage, toggleThemeOverride }
+export { applyTheme, chooseTheme, knownTheme, clearThemeOverride, isDarkPage, toggleThemeOverride }

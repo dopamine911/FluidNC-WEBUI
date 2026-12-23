@@ -23,7 +23,7 @@ import { useState, useRef } from "preact/hooks"
 import { useSettingsContext, useSettingsContextFn, useUiContextFn, useToastsContext } from "../../contexts"
 import { ButtonImg, Loading } from "../../components/Controls"
 import { useSavePreferences, useSettings } from "../../hooks"
-import { checkDependencies, knownTheme, clearThemeOverride } from "../../components/Helpers"
+import { checkDependencies, chooseTheme, knownTheme, clearThemeOverride } from "../../components/Helpers"
 import { T } from "../../components/Translations"
 import {
     panelClass,
@@ -322,6 +322,7 @@ const InterfaceField: FunctionalComponent<InterfaceFieldProps> = ({ fieldData, v
             setValue={(val: any, update: boolean = false) => {
                 if (!update) {
                     fieldData.value = val
+                    if (fieldData.id == "theme") chooseTheme(val)
                 }
                 setvalidation(generateValidation(fieldData))
             }}
