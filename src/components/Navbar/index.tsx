@@ -18,14 +18,15 @@
  License along with This code; if not, write to the Free Software
  Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 
- TopBar: menu button, logo (→ About), machine state, fullscreen, log out; shown on every page.
+ TopBar: menu button, logo (→ About), the target's safety buttons (QuickButtonsBar, #47), machine state,
+ fullscreen, log out; shown on every page.
  Sidebar: Dashboard, Settings and the extra pages, with icons and labels; on large screens it can be
  narrowed to icons only (labels then show as tooltips). The drawer itself is in src/areas/menu.tsx.
 */
 import type { ComponentChildren } from "preact"
 import { useState, useEffect } from "preact/hooks"
 import { iconsFeather } from "../Images"
-import { iconsTarget, AppLogo, useTargetContext } from "../../targets"
+import { iconsTarget, AppLogo, useTargetContext, QuickButtonsBar } from "../../targets"
 import { Link } from "../Router"
 import { T } from "../Translations"
 import { useSettingsContext, useUiContext, useModalsContext, useUiContextFn } from "../../contexts"
@@ -154,7 +155,7 @@ const TopBar = ({ onMenu }: TopBarProps) => {
 
     return (
         <header class="navbar min-h-12 gap-1 px-2 py-0 bg-base-200 border-b border-base-300">
-            <div class="navbar-start gap-1">
+            <div class="navbar-start w-auto gap-1">
                 <button type="button" class="btn btn-ghost btn-square" aria-label="Menu" onClick={onMenu}>
                     <MenuIcon />
                 </button>
@@ -165,7 +166,8 @@ const TopBar = ({ onMenu }: TopBarProps) => {
                     <AppLogo bgcolor="var(--color-base-200)" />
                 </Link>
             </div>
-            <div class="navbar-end gap-1">
+            <div class="navbar-end gap-1 w-auto grow">
+                <QuickButtonsBar />
                 {status?.state && (
                     <span class={`badge badge-sm sm:badge-md font-semibold ${stateBadgeClass(status.state)}`}>
                         {T(status.state)}

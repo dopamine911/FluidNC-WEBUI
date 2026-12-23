@@ -25,7 +25,7 @@ import { T } from "../../components/Translations"
 import { menuListClass, menuItemClass, menuDividerClass } from "../../components/Controls/menu"
 import { List, CheckCircle, Circle, HelpCircle } from "preact-feather"
 import { iconsFeather } from "../../components/Images"
-import { defaultPanelsList, iconsTarget, QuickButtonsBar } from "../../targets"
+import { defaultPanelsList, iconsTarget } from "../../targets"
 import { ExtraPanelElement } from "../../components/Panels/ExtraPanel"
 import { showModal } from "../../components/Modal"
 
@@ -394,7 +394,6 @@ const Dashboard: FunctionalComponent = (): JSX.Element => {
                         </ul>
                     </div>
                 )}
-                <QuickButtonsBar />
             </div>
             <div class="grid gap-[5px] grid-cols-[repeat(auto-fill,minmax(340px,1fr))] m-2 max-[400px]:mx-[2px]">
                 {panels.visibles.map((panel: any) => {

@@ -17,6 +17,6 @@
  License along with This code; if not, write to the Free Software
  Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 */
-import { QuickButtonsBar } from "./QuickButtonsBar"
+import { QuickButtonsBar, AlarmBanner } from "./QuickButtonsBar"
 import { BackgroundContainer } from "./BackgroundContainer"
-export { QuickButtonsBar, BackgroundContainer }
+export { QuickButtonsBar, AlarmBanner, BackgroundContainer }

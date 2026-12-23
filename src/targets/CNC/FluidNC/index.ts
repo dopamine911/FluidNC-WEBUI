@@ -23,7 +23,7 @@ import { processor } from "./processor"
 import { gcode_parser_modes } from "./gcode_parser_modes"
 import { defaultPanelsList } from "./panels"
 import { MachineSettings, machineSettings } from "./MachineSettings"
-import { QuickButtonsBar, BackgroundContainer } from "./Controls"
+import { QuickButtonsBar, AlarmBanner, BackgroundContainer } from "./Controls"
 import { TargetContextProvider, useTargetContext, useTargetContextFn } from "./TargetContext"
 import realCommandsTable from "./realCommandsTable"
 import variablesTable from "./variablesTable"
@@ -103,5 +103,6 @@ export {
     AppLogo,
     WebUILogo,
     QuickButtonsBar,
+    AlarmBanner,
     BackgroundContainer,
 }

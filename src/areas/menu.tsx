@@ -12,6 +12,7 @@
 import type { ComponentChildren, FunctionalComponent } from "preact"
 import { useEffect, useState } from "preact/hooks"
 import { TopBar, Sidebar } from "../components/Navbar"
+import { AlarmBanner } from "../targets"
 import { useUiContext } from "../contexts"
 import { useStoredState } from "../components/Helpers"
 
@@ -57,6 +58,7 @@ const Menu: FunctionalComponent<{ children: ComponentChildren }> = ({ children }
             <div class="drawer-content flex flex-col min-h-0 h-full">
                 <div id="menu" class="sticky top-0 z-[10000] shrink-0">
                     <TopBar onMenu={() => setOpen(!open)} />
+                    <AlarmBanner />
                 </div>
                 {children}
             </div>

@@ -37,6 +37,7 @@ import {
     AppLogo,
     WebUILogo,
     QuickButtonsBar,
+    AlarmBanner,
     BackgroundContainer,
 } from "./CNC/FluidNC"
 
@@ -78,5 +79,6 @@ export {
     AppLogo,
     WebUILogo,
     QuickButtonsBar,
+    AlarmBanner,
     BackgroundContainer,
 }
