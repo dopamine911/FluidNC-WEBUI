@@ -20,11 +20,11 @@ import { Fragment } from "preact"
 import type { FunctionalComponent, TargetedMouseEvent } from "preact"
 import { useEffect, useRef, useState } from "preact/hooks"
 import { T } from "../Translations"
-import { panelClass, panelHeaderClass, panelTitleClass, panelControlsClass } from "./classes"
+import { PanelCard } from "./Card"
 import { useFilesManager, fileSizeString, getCurrentPath, setFileRef } from "../../hooks/useFilesManager"
 import type { FileEntry, PanelMenuItem } from "../../types/files.types"
 import { FilesTab } from "../../pages/tablet/FilesTab"
-import { Loading, ButtonImg, FullScreenButton, CloseButton, ContainerHelper } from "../Controls"
+import { Loading, ButtonImg } from "../Controls"
 import { useUiContextFn, useModalsContext } from "../../contexts"
 import { showConfirmationModal } from "../Modal"
 import { HardDrive, Upload, RefreshCcw, FolderPlus, CornerRightUp, XCircle } from "preact-feather"
@@ -119,27 +119,16 @@ const FilesPanel: FunctionalComponent = () => {
         const currentPath = getCurrentPath()
 
         return (
-            <div
-                class={`${panelClass} panel-dashboard has-[.tablet-files-container]:border-0! has-[.tablet-files-container]:m-0! has-[.tablet-files-container]:p-0! has-[.tablet-files-container]:bg-base-100! has-[.tablet-files-container]:shadow-none!`}
-                id={id}>
-                <ContainerHelper id={id} />
+            <PanelCard
+                id={id}
+                class="has-[.tablet-files-container]:border-0! has-[.tablet-files-container]:m-0! has-[.tablet-files-container]:p-0! has-[.tablet-files-container]:bg-base-100! has-[.tablet-files-container]:shadow-none!"
+                hideHeader={isFullScreen}
+                icon={<HardDrive />}
+                title={T("S65")}
+                controls={state.fileSystem != "" && !state.isLoading && <PanelMenu items={menu || []} />}>
                 {!isFullScreen && (
                     <Fragment>
                         <input type="file" ref={fileref} class="hidden" onChange={(e) => actions.filesSelected(e)} />
-                        <div class={panelHeaderClass}>
-                            <span class={panelTitleClass}>
-                                <HardDrive />
-                                <strong class="truncate">{T("S65")}</strong>
-                            </span>
-
-                            <span class={panelControlsClass}>
-                                <span class="h-full">
-                                    {state.fileSystem != "" && !state.isLoading && <PanelMenu items={menu || []} />}
-                                    <FullScreenButton elementId={id} />
-                                    <CloseButton elementId={id} hideOnFullScreen={true} />
-                                </span>
-                            </span>
-                        </div>
                         <div class="flex items-center m-2">
                             <div>
                                 <select
@@ -369,7 +358,7 @@ const FilesPanel: FunctionalComponent = () => {
                 )}
 
                 {isFullScreen && <FilesTab></FilesTab>}
-            </div>
+            </PanelCard>
         )
     }
 

@@ -19,9 +19,10 @@
 
 /* Words in the source (comments and data values such as "status", "menu", "progress", "visible") that
    Tailwind would take for classes and that no element uses as one: about 22 KB of unused CSS. Remove a
-   name here before using it as a class: several are daisyUI components (link, menu, progress, radio,
-   textarea, status, stack, steps), and an excluded name leaves the element unstyled with no warning. */
-@source not inline("blur capitalize container contents disabled fieldset filter footer inline invert invisible link list mask menu progress radio resize ring stack static stats status step steps textarea transform visible m-812 m-3968");
+   name here before using it as a class: several are daisyUI components (collapse, link, menu, progress,
+   radio, textarea, status, stack, steps), and an excluded name leaves the element unstyled with no
+   warning. "collapse" (Panels/Card.tsx comments) alone is about 5 KB. */
+@source not inline("blur capitalize collapse container contents disabled fieldset filter footer inline invert invisible link list mask menu progress radio resize ring stack static stats status step steps textarea transform visible m-812 m-3968");
 
 /* spectre's breakpoints, in px. The grid ported from spectre is desktop-first ("col-md-8" = width <=
    840px), so it uses the max-* variants: "max-md:w-8/12" = width < 841px. Tailwind's own

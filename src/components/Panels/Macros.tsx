@@ -19,10 +19,11 @@ Macros.js - ESP3D WebUI component file
 import type { TargetedMouseEvent } from "preact"
 import type { FunctionalComponent, ComponentChildren } from "preact"
 import { T } from "../Translations"
-import { panelClass, panelHeaderClass, panelTitleClass, panelControlsClass, panelBodyClass } from "./classes"
+import { panelBodyClass } from "./classes"
+import { PanelCard } from "./Card"
 import { Cast } from "preact-feather"
 import { useUiContext, useUiContextFn } from "../../contexts"
-import { ButtonImg, FullScreenButton, CloseButton, ContainerHelper } from "../Controls"
+import { ButtonImg } from "../Controls"
 import { useTargetCommands } from "../../hooks"
 import { iconsFeather } from "../Images"
 import { iconsTarget, useTargetContextFn, files } from "../../targets"
@@ -150,20 +151,7 @@ const MacrosPanel: FunctionalComponent = () => {
     }
 
     return (
-        <div class={`${panelClass} panel-dashboard`} id={id}>
-            <ContainerHelper id={id} />
-            <div class={panelHeaderClass}>
-                <span class={panelTitleClass}>
-                    <Cast />
-                    <strong class="truncate">{T("macros")}</strong>
-                </span>
-                <span class={panelControlsClass}>
-                    <span class="h-full">
-                        <FullScreenButton elementId={id} />
-                        <CloseButton elementId={id} hideOnFullScreen={true} />
-                    </span>
-                </span>
-            </div>
+        <PanelCard id={id} icon={<Cast />} title={T("macros")}>
             <div class={panelBodyClass}>
                 <div class="flex flex-wrap content-stretch justify-between my-5 [&_button]:flex-[20%] [&_button]:m-[10px]">
                     {macroButtons.map((element: MacroButton) => {
@@ -185,7 +173,7 @@ const MacrosPanel: FunctionalComponent = () => {
                     })}
                 </div>
             </div>
-        </div>
+        </PanelCard>
     )
 }
 

@@ -19,13 +19,13 @@
 import type { TargetedKeyboardEvent, TargetedEvent, FunctionalComponent, VNode } from "preact"
 import { useEffect, useRef, useState, useMemo } from "preact/hooks"
 import { T } from "../Translations"
-import { panelClass, panelHeaderClass, panelTitleClass, panelControlsClass } from "./classes"
+import { PanelCard } from "./Card"
 import { Terminal, Send, CheckCircle, Circle, PauseCircle, ChevronLeft, ChevronRight } from "preact-feather"
 import { useUiContext, useDatasContext, useUiContextFn, type TerminalElement } from "../../contexts"
 import { useTargetContext, variablesList } from "../../targets"
 import { useTargetCommands } from "../../hooks"
 import { replaceVariables } from "../Helpers"
-import { ButtonImg, FullScreenButton, CloseButton, ContainerHelper } from "../Controls"
+import { ButtonImg } from "../Controls"
 import { Menu as PanelMenu } from "./"
 
 // output box: fixed 300px high, scrolls vertically, small wrapped text the user can select
@@ -292,21 +292,7 @@ const TerminalPanel: FunctionalComponent = () => {
     ]
 
     return (
-        <div class={`${panelClass} panel-dashboard`} id={id}>
-            <ContainerHelper id={id} />
-            <div class={panelHeaderClass}>
-                <span class={panelTitleClass}>
-                    <Terminal />
-                    <strong class="truncate">{T("Terminal")}</strong>
-                </span>
-                <span class={panelControlsClass}>
-                    <span class="h-full">
-                        <PanelMenu items={menu} />
-                        <FullScreenButton elementId={id} />
-                        <CloseButton elementId={id} hideOnFullScreen={true} />
-                    </span>
-                </span>
-            </div>
+        <PanelCard id={id} icon={<Terminal />} title={T("Terminal")} controls={<PanelMenu items={menu} />}>
             <div class="flex join m-2">
                 <input
                     type="text"
@@ -374,7 +360,7 @@ const TerminalPanel: FunctionalComponent = () => {
                 }, [terminal.content, isVerbose])}
                 <div ref={messagesEndRef} />
             </div>
-        </div>
+        </PanelCard>
     )
 }
 
