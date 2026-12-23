@@ -390,5 +390,14 @@
     "stop_script": "Stop script",
     "polling_on": "Polling enabled",
     "wifi mode": "Wifi mode",
-    "language": "Language"
+    "language": "Language",
+    "S226": "Menu",
+    "S227": "Light theme",
+    "S228": "Dark theme",
+    "S229": "Fullscreen (F11)",
+    "S230": "Exit fullscreen (F11)",
+    "S231": "Narrow or widen the menu",
+    "S232": "Close the menu",
+    "S233": "Collapse",
+    "S234": "Expand"
 }

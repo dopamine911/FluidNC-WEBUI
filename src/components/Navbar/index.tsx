@@ -100,7 +100,7 @@ const ThemeSwitch = ({ class: extraClass = "" }: { class?: string }) => {
             window.removeEventListener("themechange", onChange)
         }
     }, [])
-    const label = dark ? "Light theme" : "Dark theme"
+    const label = T(dark ? "S227" : "S228")
     return (
         <button
             type="button"
@@ -186,7 +186,7 @@ const TopBar = ({ onMenu }: TopBarProps) => {
         // the alarm banner still show the state), so the bar fits a 320 px screen
         <header class="navbar min-h-12 gap-0.5 xs:gap-1 px-1 xs:px-2 py-0 bg-base-200 border-b border-base-300">
             <div class="navbar-start w-auto gap-0.5 xs:gap-1">
-                <button type="button" class={iconButtonClass} aria-label="Menu" onClick={onMenu}>
+                <button type="button" class={iconButtonClass} aria-label={T("S226")} onClick={onMenu}>
                     <MenuIcon />
                 </button>
                 <Link
@@ -211,8 +211,8 @@ const TopBar = ({ onMenu }: TopBarProps) => {
                         type="button"
                         class={iconButtonClass}
                         onClick={toggleFullscreen}
-                        aria-label={isFullscreen ? "Exit fullscreen" : "Fullscreen"}
-                        title={isFullscreen ? "Exit Fullscreen (F11)" : "Enter Fullscreen (F11)"}>
+                        aria-label={T(isFullscreen ? "S230" : "S229")}
+                        title={T(isFullscreen ? "S230" : "S229")}>
                         {isFullscreen ? <Minimize /> : <Maximize />}
                     </button>
                 )}
@@ -288,8 +288,8 @@ const Sidebar = ({ docked, onNavigate, onToggleWidth }: SidebarProps) => {
                     <button
                         type="button"
                         class={navLinkClass}
-                        title="Narrow or widen the menu"
-                        aria-label="Narrow or widen the menu"
+                        title={T("S231")}
+                        aria-label={T("S231")}
                         onClick={onToggleWidth}>
                         <ChevronsRight class="hidden is-drawer-close:block" />
                         <ChevronsLeft class="is-drawer-close:hidden" />
