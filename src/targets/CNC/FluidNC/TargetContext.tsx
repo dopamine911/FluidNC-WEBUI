@@ -19,7 +19,7 @@
 import type { VNode } from "preact"
 import { createContext } from "preact"
 import { useRef, useContext, useState, useMemo } from "preact/hooks"
-import { dispatchToExtensions, beautifyJSONString } from "../../../components/Helpers"
+import { dispatchToExtensions, beautifyJSONString, isBusyState } from "../../../components/Helpers"
 import { useDatasContext, useSettingsContextFn } from "../../../contexts"
 import { processor } from "./processor"
 import { updateJob, type Job } from "./jobProgress"
@@ -327,6 +327,7 @@ const TargetContextProvider = ({ children }: TargetContextProviderProps) => {
     useTargetContextFn.processData = processData
     // a job reports Idle while it dwells
     useTargetContextFn.isIdle = () => status.state == "Idle" && !job
+    useTargetContextFn.isBusy = () => isBusyState(status.state) || Boolean(job)
 
     const store = useMemo(
         () => ({

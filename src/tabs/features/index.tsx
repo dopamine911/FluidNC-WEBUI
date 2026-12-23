@@ -21,7 +21,7 @@ import type { FunctionalComponent, TargetedMouseEvent, JSX } from "preact"
 import { Fragment } from "preact"
 import { useEffect, useState, useRef } from "preact/hooks"
 import { ButtonImg, Loading, Progress } from "../../components/Controls"
-import { useHttpQueue, useTargetCommands } from "../../hooks"
+import { useHttpQueue, useRestartBoard, useTargetCommands } from "../../hooks"
 import { T } from "../../components/Translations"
 import {
     panelClass,
@@ -32,15 +32,14 @@ import {
     settingsTabClass,
     settingsListClass,
 } from "../../components/Panels/classes"
-import { useWebSocketService } from "../../hooks/useWebSocketService"
 import { useUiContext, useModalsContext, useToastsContext, useSettingsContext, useUiContextFn } from "../../contexts"
-import { RefreshCcw, RotateCcw, Save, ExternalLink, Flag, Download } from "preact-feather"
+import { RefreshCcw, Power, Save, ExternalLink, Flag, Download } from "preact-feather"
 import { showConfirmationModal, showProgressModal } from "../../components/Modal"
 import { Field } from "../../components/Controls"
 import { formatStructure } from "./formatHelper"
 import { exportFeatures } from "./exportHelper"
 import { importFeatures } from "./importHelper"
-import { restartdelay, useTargetContextFn } from "../../targets"
+import { useTargetContextFn } from "../../targets"
 import type { ImportResult } from "./importHelper"
 import type {
     RawSettingItem,
@@ -123,11 +122,11 @@ const FeaturesTab = () => {
     const { targetCommands } = useTargetCommands()
     const { featuresSettings } = useSettingsContext()
     const [isLoading, setIsLoading] = useState<boolean>(true)
-    const [showSave, setShowSave] = useState<boolean>(true)
+    const [showSave, setShowSave] = useState<boolean>(false)
     const progressBar: ProgressBarRef = {}
     const [features, setFeatures] = useState<FeaturesStructure>(featuresSettings.current)
     const inputFile = useRef<HTMLInputElement>(null)
-    const webSocketService = useWebSocketService()
+    const reStartBoard = useRestartBoard()
 
     const getFeatures = () => {
         setIsLoading(true)
@@ -252,13 +251,14 @@ const FeaturesTab = () => {
      * Save the settings to the board
      */
     function SaveSettings() {
-        setIsLoading(true)
-
         // Changed entries in display order (section, then subsection, then field)
         const changed = Object.values(features)
             .flatMap((section) => Object.values(section).flat())
             .filter((entry) => entry.initial != entry.value)
         const total = changed.length
+        // the last answer ends the progress dialog: without a request it would stay open (#22)
+        if (total == 0) return
+        setIsLoading(true)
         const needrestart = changed.some((entry) => entry.needRestart == "1")
         showProgressModal({
             modals,
@@ -279,30 +279,6 @@ const FeaturesTab = () => {
         let haserrors = stringified.indexOf('"haserror":true') == -1 ? false : true
         if (haserrors || !hasmodified) return false
         return true
-    }
-
-    /**
-     * * Create a new request to the ESP HTTP server.
-     * * Set the method to GET.
-     * * Set the onSuccess callback to reload page
-     * * Set the onFail callback to the error toaster
-     * * Send the request
-     */
-    function reStartBoard() {
-        const callbacks = {
-            onSuccess: (_result: string) => {
-                webSocketService.disconnect("restart")
-                setTimeout(() => {
-                    window.location.reload()
-                }, restartdelay * 1000)
-            },
-            onFail: (error: string) => {
-                console.log(error)
-                toasts.addToast({ content: error, type: "error" })
-            },
-        }
-        targetCommands("[ESP444]RESTART", undefined, undefined, callbacks)
-        console.log("restart")
     }
 
     const fileSelected = () => {
@@ -575,7 +551,7 @@ const FeaturesTab = () => {
                                 tooltip
                                 data-tip={T("S59")}
                                 label={T("S58")}
-                                icon={<RotateCcw />}
+                                icon={<Power />}
                                 onClick={(e: TargetedMouseEvent<HTMLButtonElement>) => {
                                     useUiContextFn.haptic()
                                     e.currentTarget.blur()

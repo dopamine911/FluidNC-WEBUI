@@ -62,36 +62,18 @@ const createComponent =
         return <Tag class={classNames} id={id} {...splittedArgs.props} />
     }
 
-/*
- * Ugly hack to avoid unwished tab stop to reach button not supposed to be accessed
- *
- */
-function disableNode(node: HTMLElement | null, state: boolean, ignore?: string): void {
-    if (!node) return
-    if (ignore && node.id == ignore) return
-    for (const child of node.children) {
-        if (!child.classList.contains("do-not-disable")) disableNode(child as HTMLElement, state, ignore)
-    }
-    if (state) {
-        node.setAttribute("disabled", "true")
-        //this is a hack to avoid tab stop on dropdown-toggle when disabled
-        if (node.classList.contains("dropdown-toggle")) {
-            ;(node as any).tabIndex = "-1"
-        }
-    } else {
-        node.removeAttribute("disabled")
-        //remove the hack to avoid tab stop on dropdown-toggle when disabled
-        if (node.classList.contains("dropdown-toggle")) {
-            ;(node as any).tabIndex = "0"
-        }
-    }
+// While a dialog is open, everything behind it is inert (no clicks, no focus), except what carries
+// "do-not-disable". Not the "disabled" attribute: that belongs to the components, and clearing it when the dialog
+// closed also enabled the buttons they had switched off, such as Home during a job.
+const makeInert = (node: Element | null): void => {
+    if (!node || node.classList.contains("do-not-disable")) return
+    if (node.querySelector(".do-not-disable")) for (const child of node.children) makeInert(child)
+    else node.setAttribute("inert", "")
 }
 
-function disableUI(state: boolean = true, ignore?: string): void {
-    disableNode(document.getElementById("main"), state, ignore)
-    disableNode(document.getElementById("info"), state, ignore)
-    disableNode(document.getElementById("menu"), state, ignore)
-    disableNode(document.getElementById("sidebar"), state, ignore)
+function disableUI(state: boolean): void {
+    if (state) for (const id of ["main", "menu", "sidebar"]) makeInert(document.getElementById(id))
+    else for (const node of document.querySelectorAll("[inert]")) node.removeAttribute("inert")
 }
 
 const generateDependIds = (depend: DependItem[] | undefined, settings: any): any[] => {
@@ -171,7 +153,6 @@ const checkDependencies = (depend: DependItem[] | undefined, settings: any, conn
 
 export {
     createComponent,
-    disableNode,
     disableUI,
     generateUID,
     columnClass,

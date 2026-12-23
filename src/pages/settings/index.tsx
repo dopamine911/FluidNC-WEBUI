@@ -24,6 +24,7 @@ import { WifiTab } from "../../tabs/wifi"
 import { FeaturesTab } from "../../tabs/features"
 import { InterfaceTab } from "../../tabs/interface"
 import { MachineTab } from "../../tabs/machine"
+import { ConfigTab } from "../../tabs/config"
 import { TabBar } from "../../components/TabBar"
 import { mainRoutes } from "../../areas/main"
 import type { RoutesMap } from "../../types/routes.types"
@@ -45,14 +46,23 @@ const routes: RoutesMap = {
         component: <MachineTab />,
         path: "/settings/machine",
     },
+    CONFIG: {
+        component: <ConfigTab />,
+        path: "/settings/config",
+    },
 }
 
 const Settings: FunctionalComponent = (): JSX.Element => {
     return (
         // as high as #main without its footer, whatever the job strip and alarm banner leave of it (#91)
-        <div id="settings" class="flex flex-col h-[calc(100%-0.5rem)] w-full mx-auto px-2">
-            <TabBar />
-            <Router routesList={routes} parentRoutes={mainRoutes} localDefault={"/settings/features"} />
+        <div id="settings" class="@container h-[calc(100%-0.5rem)] w-full mx-auto px-2">
+            {/* the sections on the left when the page is wide enough, above it otherwise (#58) */}
+            <div class="flex flex-col @min-[940px]:flex-row @min-[940px]:gap-2 h-full">
+                <TabBar />
+                <div class="flex flex-col flex-1 min-h-0 min-w-0">
+                    <Router routesList={routes} parentRoutes={mainRoutes} localDefault={"/settings/features"} />
+                </div>
+            </div>
         </div>
     )
 }

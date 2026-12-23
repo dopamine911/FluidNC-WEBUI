@@ -26,6 +26,11 @@ describe("formatStructure", () => {
         expect(s["system"]!["system"]!.map((f) => f.id)).toEqual(["Hostname"])
     })
 
+    it("names the subsection after the section when F has no slash", () => {
+        const s = formatStructure([setting("network", "A"), setting("network/sta", "B")])
+        expect(Object.keys(s["network"]!)).toEqual(["network", "sta"])
+    })
+
     it("turns one-entry option objects into select options", () => {
         const s = formatStructure([setting("a/b", "Mode", { T: "B", O: [{ Off: "0" }, { On: "1" }, {}] })])
         const field = s["a"]!["b"]![0]!

@@ -28,6 +28,7 @@ import { Target } from "./index"
 import { formatFileSizeToString } from "../../../components/Helpers"
 import { Field, Loading, ButtonImg, CenterLeft } from "../../../components/Controls"
 import { RefreshCcw, XCircle, Send, Flag } from "preact-feather"
+import { settingsTabClass, settingsListClass } from "../../../components/Panels/classes"
 import { CMD } from "./CMD-source"
 
 type MachineSettingElement = {
@@ -183,58 +184,57 @@ const MachineSettings = () => {
     }, [])
 
     return (
-        <div class="w-full mx-auto px-2">
-            <h4 class="hidden mobile:block">{Target}</h4>
-            <div class="m-2" />
-            <div style={{ textAlign: "center" }}>
+        <div class={settingsTabClass}>
+            <div class={`${settingsListClass} px-2 text-center`}>
+                <h4 class="hidden mobile:block">{Target}</h4>
                 {isLoading && (
                     <Fragment>
                         <Loading class="m-2" />
                         <div>{collected}</div>
-                        <ButtonImg
-                            donotdisable
-                            icon={<XCircle />}
-                            label={T("S28")}
-                            tooltip
-                            data-tip={T("S28")}
-                            onClick={onCancel}
-                        />
                     </Fragment>
                 )}
-                {!isLoading && (
-                    <div class="m-2" style={{ textAlign: "center" }}>
-                        {machineSettings.cache.length > 0 && (
-                            <div>
-                                <CenterLeft bordered>
-                                    {machineSettings.cache.map((element: MachineSettingElement, index: number) => {
-                                        if ((element as any).type == "comment")
-                                            return (
-                                                <div key={`comment-${index}`} class="text-primary bg-base-200 pl-2 m-1">
-                                                    {T(element.value)}({element.value})
-                                                </div>
-                                            )
-                                        return (
-                                            <div key={`field-${index}`} class="m-1">
-                                                <MachineSettingField
-                                                    element={element}
-                                                    sendCommand={sendCommand}
-                                                    generateValidation={generateValidation}
-                                                />
-                                            </div>
-                                        )
-                                    })}
-                                </CenterLeft>
-                            </div>
-                        )}
-
-                        <ButtonImg
-                            icon={<RefreshCcw />}
-                            label={T("S50")}
-                            tooltip
-                            data-tip={T("S23")}
-                            onClick={onRefresh}
-                        />
-                    </div>
+                {!isLoading && machineSettings.cache.length > 0 && (
+                    <CenterLeft bordered>
+                        {machineSettings.cache.map((element: MachineSettingElement, index: number) => {
+                            if ((element as any).type == "comment")
+                                return (
+                                    <div key={`comment-${index}`} class="text-primary bg-base-200 pl-2 m-1">
+                                        {T(element.value)}({element.value})
+                                    </div>
+                                )
+                            return (
+                                <div key={`field-${index}`} class="m-1">
+                                    <MachineSettingField
+                                        element={element}
+                                        sendCommand={sendCommand}
+                                        generateValidation={generateValidation}
+                                    />
+                                </div>
+                            )
+                        })}
+                    </CenterLeft>
+                )}
+            </div>
+            <div class="shrink-0 pt-2 text-center">
+                {isLoading ? (
+                    <ButtonImg
+                        m2
+                        donotdisable
+                        icon={<XCircle />}
+                        label={T("S28")}
+                        tooltip
+                        data-tip={T("S28")}
+                        onClick={onCancel}
+                    />
+                ) : (
+                    <ButtonImg
+                        m2
+                        icon={<RefreshCcw />}
+                        label={T("S50")}
+                        tooltip
+                        data-tip={T("S23")}
+                        onClick={onRefresh}
+                    />
                 )}
             </div>
         </div>

@@ -20,8 +20,7 @@ const Menu = ({ items }: { items: MenuItem[] }) => {
             onClick={(_e) => {
                 useUiContextFn.haptic()
             }}>
-            {/* "dropdown-toggle" is a hook for disableNode (Helpers/components.tsx) */}
-            <span class="dropdown-toggle btn btn-xs btn-ghost btn-square m-1" tabIndex={0} aria-label={T("S226")}>
+            <span class="btn btn-xs btn-ghost btn-square m-1" tabIndex={0} aria-label={T("S226")}>
                 <MoreVertical style={{ width: "0.8rem", height: "0.8rem" }} />
             </span>
             {/* tabIndex: clicking an item keeps focus in the dropdown, so it stays open (as spectre's did on hover) */}

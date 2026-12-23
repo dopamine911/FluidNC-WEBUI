@@ -3,7 +3,17 @@
 // WebSocket: port 8090, because the WebUI opens its WebSocket on the page port + 2.
 // Files uploaded to the fake flash and SD card land in server/CNC/FluidNC/Flash and SD.
 // `npm run dev:sim` (vite.config.mts, mode "sim") leaves this out and proxies to a real machine instead.
-import { mkdirSync, readdirSync, renameSync, rmSync, statSync, unlinkSync, writeFileSync } from "node:fs"
+import {
+    copyFileSync,
+    existsSync,
+    mkdirSync,
+    readdirSync,
+    renameSync,
+    rmSync,
+    statSync,
+    unlinkSync,
+    writeFileSync,
+} from "node:fs"
 import { join, normalize, resolve, sep } from "node:path"
 import { styleText } from "node:util"
 import { Hono, type Context } from "hono"
@@ -106,6 +116,9 @@ export const fakeMachine = (): Plugin => ({
     apply: "serve",
     configureServer(server) {
         for (const drive of ["Flash", "SD"]) mkdirSync(join(storage, drive), { recursive: true })
+        // A file for the config.yaml editor; an edited one is kept
+        const config = join(storage, "Flash/config.yaml")
+        if (!existsSync(config)) copyFileSync(join(import.meta.dirname, "../server/public/config.yaml"), config)
 
         let wss: WebSocketServer | undefined
         const sendWS: SendWS = (text, isbinary = true, isNotification = true) => {

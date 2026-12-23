@@ -1,0 +1,290 @@
+/*
+ index.tsx - the config.yaml editor in the settings (#58): a plain text field with line numbers, FluidNC's own
+ syntax rules, a backup of the last file, and "restart to apply"
+*/
+import type { TargetedKeyboardEvent, TargetedMouseEvent } from "preact"
+import { Fragment } from "preact"
+import { useEffect, useMemo, useRef, useState } from "preact/hooks"
+import { Download, Power, RefreshCcw, RotateCcw, Save } from "preact-feather"
+import { ButtonImg, Loading } from "../../components/Controls"
+import { showConfirmationModal } from "../../components/Modal"
+import { useMachineLocks } from "../../components/Panels/axisCommands"
+import { settingsListClass, settingsTabClass } from "../../components/Panels/classes"
+import { T } from "../../components/Translations"
+import { useModalsContext, useToastsContext, useUiContextFn } from "../../contexts"
+import { useRestartBoard } from "../../hooks"
+import { checkConfig } from "./checkConfig"
+import { backupName, decodeText, useConfigFile } from "./useConfigFile"
+import type { ConfigFile } from "./useConfigFile"
+
+// px; leading-5, so that the line numbers and the text keep step
+const lineHeight = 20
+
+// Kept while other pages are shown, until the browser page reloads
+const editor: { file: ConfigFile | null; text: string; task: Promise<void> | null } = {
+    file: null,
+    text: "",
+    task: null,
+}
+
+// A text field gives back every line end as "\n"
+const withLineFeeds = (content: string): string => content.replace(/\r\n?/g, "\n")
+
+// Through the browser's own insert command, so that Ctrl+Z works
+const insert = (field: HTMLTextAreaElement, text: string): void => {
+    if (!document.execCommand("insertText", false, text)) {
+        field.setRangeText(text, field.selectionStart, field.selectionEnd, "end")
+        field.dispatchEvent(new Event("input", { bubbles: true }))
+    }
+}
+
+const onKeyDown = (e: TargetedKeyboardEvent<HTMLTextAreaElement>): void => {
+    const field = e.currentTarget
+    if (field.readOnly || e.isComposing || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return
+    if (e.key == "Tab") {
+        // Shift+Tab still leaves the field
+        e.preventDefault()
+        insert(field, "  ")
+    } else if (e.key == "Enter") {
+        const before = field.value.slice(0, field.selectionStart)
+        const indent = /^ */.exec(before.slice(before.lastIndexOf("\n") + 1))?.[0]
+        if (indent) {
+            e.preventDefault()
+            insert(field, `\n${indent}`)
+        }
+    }
+}
+
+const ConfigTab = () => {
+    const { modals } = useModalsContext()
+    const { toasts } = useToastsContext()
+    const { busy } = useMachineLocks()
+    const { load, loadBackup, save } = useConfigFile()
+    const restartBoard = useRestartBoard()
+    const [, setChanges] = useState(0)
+    const redraw = () => setChanges((changes) => changes + 1)
+    const field = useRef<HTMLTextAreaElement>(null)
+    const numbers = useRef<HTMLDivElement>(null)
+    const inputFile = useRef<HTMLInputElement>(null)
+
+    const { file, text } = editor
+    const working = editor.task !== null
+    const isChanged = file !== null && text != withLineFeeds(file.content ?? "")
+    const problems = useMemo(() => checkConfig(text), [text])
+    const isRefused = problems.some(({ fatal }) => fatal)
+    const markedLines = new Set(problems.map(({ line }) => line))
+
+    const setText = (content: string) => {
+        editor.text = withLineFeeds(content)
+        redraw()
+    }
+
+    // One at a time; it goes on when another page is opened meanwhile
+    const start = (task: () => Promise<void>, failed?: string): void => {
+        if (editor.task) return
+        editor.task = task()
+            .catch((error: Error) => {
+                const reason = T(error.message)
+                toasts.addToast({ content: failed ? `${T(failed)}: ${reason}` : reason, type: "error" })
+            })
+            .finally(() => {
+                editor.task = null
+                redraw()
+            })
+        redraw()
+    }
+
+    const refresh = () =>
+        start(async () => {
+            editor.file = await load()
+            editor.text = withLineFeeds(editor.file.content ?? "")
+        })
+
+    const saveFile = () =>
+        start(async () => {
+            if (!file) return
+            editor.file = await save(file, text)
+            toasts.addToast({ content: T("S309"), type: "success" })
+        }, "S310")
+
+    useEffect(() => {
+        if (editor.task) void editor.task.finally(redraw)
+        // FluidNC does not answer while the machine moves
+        else if (!editor.file && !busy && useUiContextFn.getValue("autoload")) refresh()
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [busy])
+
+    const press = (action: () => void) => (e: TargetedMouseEvent<HTMLButtonElement>) => {
+        useUiContextFn.haptic()
+        e.currentTarget.blur()
+        action()
+    }
+
+    // For the actions that replace the text in the editor
+    const askFirst = (title: string, action: () => void) => () => {
+        if (!isChanged) action()
+        else
+            showConfirmationModal({
+                modals,
+                title: T(title),
+                content: T("S316"),
+                button1: { cb: action, text: T("S27") },
+                button2: { text: T("S28") },
+            })
+    }
+
+    const askRestart = () =>
+        showConfirmationModal({
+            modals,
+            title: T("S58"),
+            content: (
+                <div class="max-w-prose text-start">
+                    {isChanged && <p class="font-bold">{T("S316")}</p>}
+                    {T("S317")}
+                </div>
+            ),
+            button1: { cb: restartBoard, text: T("S27") },
+            button2: { text: T("S28") },
+        })
+
+    const importFile = () => {
+        const chosen = inputFile.current?.files?.[0]
+        if (chosen) start(async () => setText(await decodeText(chosen)))
+    }
+
+    const goToLine = (line: number) => {
+        const area = field.current
+        if (!area) return
+        const before = text.split("\n").slice(0, line - 1)
+        const position = before.reduce((total, { length }) => total + length + 1, 0)
+        area.focus()
+        area.setSelectionRange(position, position)
+        area.scrollTop = (line - 1) * lineHeight - area.clientHeight / 2
+    }
+
+    return (
+        <div class={settingsTabClass}>
+            <input ref={inputFile} type="file" class="hidden" accept=".yaml,.yml,.bak" onChange={importFile} />
+            {!file && <div class={settingsListClass}>{working && <Loading large />}</div>}
+            {file && (
+                <div class="flex flex-col flex-1 min-h-60">
+                    <div class="flex flex-wrap items-center gap-2 py-2">
+                        <strong class="break-all">{file.name}</strong>
+                        {isChanged && <span class="badge badge-warning badge-sm">{T("S318")}</span>}
+                        {file.content === null && <span class="text-sm text-error">{T("S315")}</span>}
+                    </div>
+                    <div class="flex flex-1 min-h-0 border border-base-300 rounded-field bg-base-100 font-mono text-sm/5">
+                        <div
+                            ref={numbers}
+                            aria-hidden="true"
+                            class="shrink-0 overflow-hidden p-2 border-r border-base-300 bg-base-200 text-end">
+                            {text.split("\n").map((_, index) => (
+                                <div
+                                    key={index}
+                                    class={markedLines.has(index + 1) ? "text-error font-bold" : "opacity-60"}>
+                                    {index + 1}
+                                </div>
+                            ))}
+                            {/* room for the text field's horizontal scroll bar */}
+                            <div class="h-5" />
+                        </div>
+                        <textarea
+                            ref={field}
+                            id="configEditor"
+                            class="flex-1 min-w-0 resize-none overflow-auto p-2 outline-none focus:ring-2 focus:ring-primary"
+                            aria-label={file.name}
+                            wrap="off"
+                            spellcheck={false}
+                            autocapitalize="off"
+                            autocomplete="off"
+                            readOnly={working}
+                            value={text}
+                            onKeyDown={onKeyDown}
+                            onInput={(e) => setText(e.currentTarget.value)}
+                            onScroll={(e) => {
+                                if (numbers.current) numbers.current.scrollTop = e.currentTarget.scrollTop
+                            }}
+                        />
+                    </div>
+                    {problems.length > 0 && (
+                        <div id="configProblems" class="shrink-0 max-h-24 overflow-y-auto pt-1 text-sm">
+                            {problems.map(({ line, message, fatal }) => (
+                                <button
+                                    key={line}
+                                    type="button"
+                                    class={`block w-full px-2 text-start cursor-pointer hover:bg-base-200 ${fatal ? "text-error" : ""}`}
+                                    onClick={() => goToLine(line)}>
+                                    {T("S306")} {line}: {T(message)}
+                                </button>
+                            ))}
+                        </div>
+                    )}
+                </div>
+            )}
+            <div class="shrink-0 pt-2 text-center">
+                {busy && <div class="text-sm text-error">{T("S297")}</div>}
+                <ButtonImg
+                    m2
+                    label={T("S50")}
+                    tooltip
+                    data-tip={T("S23")}
+                    icon={<RefreshCcw />}
+                    disabled={busy || working}
+                    onClick={press(askFirst("S50", refresh))}
+                />
+                {file && (
+                    <Fragment>
+                        <ButtonImg
+                            m2
+                            label={T("S54")}
+                            tooltip
+                            data-tip={T("S320")}
+                            icon={<Download />}
+                            disabled={working}
+                            onClick={press(
+                                askFirst("S54", () => {
+                                    if (!inputFile.current) return
+                                    inputFile.current.value = ""
+                                    inputFile.current.click()
+                                })
+                            )}
+                        />
+                        {file.hasBackup && (
+                            <ButtonImg
+                                m2
+                                label={T("S307")}
+                                tooltip
+                                data-tip={`${T("S308")} (${backupName(file.name)})`}
+                                icon={<RotateCcw />}
+                                disabled={busy || working}
+                                onClick={press(
+                                    askFirst("S307", () => start(async () => setText(await loadBackup(file.name))))
+                                )}
+                            />
+                        )}
+                        <ButtonImg
+                            m2
+                            label={T("S61")}
+                            tooltip
+                            data-tip={T(isRefused ? "S319" : "S61")}
+                            icon={<Save />}
+                            disabled={busy || working || !isChanged || isRefused}
+                            onClick={press(saveFile)}
+                        />
+                        <ButtonImg
+                            m2
+                            label={T("S58")}
+                            tooltip
+                            data-tip={T("S59")}
+                            icon={<Power />}
+                            disabled={busy || working}
+                            onClick={press(askRestart)}
+                        />
+                    </Fragment>
+                )}
+            </div>
+        </div>
+    )
+}
+
+export { ConfigTab }
