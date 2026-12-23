@@ -1,13 +1,25 @@
 import { describe, expect, test } from "vite-plus/test"
-import { isRealtime, parseConfigMacros } from "./macros"
+import { isRealtime, parseConfigMacros, splitCommands } from "./macros"
+import { replaceVariables } from "./strings"
+import realCommandsTable from "../../targets/CNC/FluidNC/realCommandsTable"
 import { formatPreferences } from "../../tabs/interface/importHelper"
 
-test("only commands FluidNC handles at once may run during a job", () => {
-    expect(isRealtime(["!"])).toBe(true)
-    expect(isRealtime(["\x91", "\x9a"])).toBe(true)
-    expect(isRealtime(["!", "G0 X0"])).toBe(false)
-    expect(isRealtime(["$SD/Run=/a.nc"])).toBe(false)
-    expect(isRealtime([])).toBe(false)
+describe("only commands FluidNC handles at once may run during a job", () => {
+    const atOnce = (action: string) =>
+        isRealtime(splitCommands(action).map((command) => replaceVariables(realCommandsTable, command)))
+
+    // #T-FLOODCOOLANT# is \xA0, which trim() takes for a space
+    test.each(realCommandsTable.map(({ name }) => name))("%s", (name) => {
+        expect(atOnce(name)).toBe(true)
+        expect(atOnce(` ${name} ; ! `)).toBe(true)
+        expect(atOnce(`${name};G0 X0`)).toBe(false)
+    })
+
+    test("other commands, or none", () => {
+        expect(atOnce("$SD/Run=/a.nc")).toBe(false)
+        expect(atOnce("M5")).toBe(false)
+        expect(atOnce(" ; ")).toBe(false)
+    })
 })
 
 test("shows the config macros that are set, not the event macros", () => {

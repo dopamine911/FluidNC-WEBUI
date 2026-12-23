@@ -2,6 +2,14 @@
  macros.ts - what a macro needs from the machine, and FluidNC's own macros (#56)
 */
 
+// "G0 X0; M5" as separate commands. Split before the names are replaced: the code for flood coolant (\xA0)
+// counts as a space and would be trimmed away
+const splitCommands = (action: string): string[] =>
+    action
+        .split(";")
+        .map((command) => command.trim())
+        .filter(Boolean)
+
 // Commands FluidNC handles at once, also during a job: single characters such as ! (hold), ~ (resume), ? or an
 // override. Any other command sent during a job waits and runs right after it, or is refused.
 // commands: with the names (#FEEDHOLD#…) already replaced
@@ -21,5 +29,5 @@ const parseConfigMacros = (answer: string): ConfigMacro[] =>
         return macro?.[2] ? [{ index: Number(macro[1]), gcode: macro[2].trim() }] : []
     })
 
-export { isRealtime, parseConfigMacros }
+export { isRealtime, parseConfigMacros, splitCommands }
 export type { ConfigMacro }
