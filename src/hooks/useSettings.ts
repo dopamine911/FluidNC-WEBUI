@@ -313,20 +313,19 @@ const useSettings = (): UseSettingsReturn => {
                 loadTheme()
             },
         }
+        // Not from the browser's cache: after a save the page reloads and would show the old settings again, and the
+        // next save would write them back
+        const currentFile = { method: "GET", headers: { "Cache-Control": "no-cache" } }
         const sharedPreferencesURL = espHttpURL(`${useSettingsContextFn.getValue("HostDownloadPath")}preferences.json`)
         if (uiBase) {
             // Under /ui/<name>/, use this WebUI's own preferences once they
             // have been saved there, and the shared ones until then
-            createNewRequest(
-                uiURL("preferences.json"),
-                { method: "GET" },
-                {
-                    onSuccess: preferencesCallbacks.onSuccess,
-                    onFail: () => createNewRequest(sharedPreferencesURL, { method: "GET" }, preferencesCallbacks),
-                }
-            )
+            createNewRequest(uiURL("preferences.json"), currentFile, {
+                onSuccess: preferencesCallbacks.onSuccess,
+                onFail: () => createNewRequest(sharedPreferencesURL, currentFile, preferencesCallbacks),
+            })
         } else {
-            createNewRequest(sharedPreferencesURL, { method: "GET" }, preferencesCallbacks)
+            createNewRequest(sharedPreferencesURL, currentFile, preferencesCallbacks)
         }
     }
     return {

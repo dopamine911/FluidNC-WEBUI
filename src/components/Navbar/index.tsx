@@ -116,7 +116,6 @@ const ThemeSwitch = ({ class: extraClass = "" }: { class?: string }) => {
             onClick={() => {
                 useUiContextFn.haptic()
                 toggleThemeOverride()
-                window.dispatchEvent(new Event("themechange"))
             }}>
             {dark ? <Sun /> : <Moon />}
         </button>
