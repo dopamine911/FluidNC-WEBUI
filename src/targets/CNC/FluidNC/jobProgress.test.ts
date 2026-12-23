@@ -59,6 +59,16 @@ describe("updateJob", () => {
         expect(joined([0, { processed: "50", name: "macro0" }], [5, at(30)])).toMatchObject({ name: "plate.nc" })
     })
 
+    test("a page opened during a macro does not take the macro's end for the start of the file", () => {
+        const macro: Report[] = [
+            [0, { processed: "50", name: "macro0" }],
+            [3, { processed: "100", name: "macro0" }],
+        ]
+        const job = joined(...macro, [4, at(73)], [10, at(74)], [20, at(84)])
+        expect(job).toMatchObject({ name: "plate.nc", startedAt: undefined })
+        expect(left(job)).toBe(16000)
+    })
+
     test("an alarm ends the job", () => {
         expect(run([0, at(0)], [10, at(20)], [11, {}, "Alarm"])).toBeNull()
     })

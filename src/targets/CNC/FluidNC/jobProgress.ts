@@ -76,7 +76,9 @@ const updateJob = (job: Job | null | undefined, sd: SdReport, state: string, now
     // Another name while the job is not done: a macro or file called from it. Its time is left out of the
     // reading speed. A job joined in the middle may itself be the called one, so there the name follows.
     if (job && !job.finishing && job.startedAt != undefined) return { ...job, lastSeen: now }
-    const seenStart = job === undefined ? percent <= startPercent : !job || job.finishing
+    // After a job whose start was seen, or after none, this is a start. After one joined in the middle it may
+    // be the file that called it, continuing: only a start if it is at the beginning.
+    const seenStart = job === null || job?.startedAt != undefined || percent <= startPercent
     return {
         path: sd.name,
         name: baseName(sd.name),
