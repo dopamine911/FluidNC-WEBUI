@@ -27,7 +27,8 @@ jobs:
                   path: dist/index.html.gz
                   compression-level: 0
 
-    # Advice only: never fails a pull request. Shows what the pull request adds, in the job's summary
+    # Advice only: findings never fail this job, and a failure of the tool itself does not fail the workflow. Shows
+    # what the pull request adds, in the job's summary
     doctor:
         if: github.event_name == 'pull_request'
         runs-on: ubuntu-latest
@@ -44,6 +45,10 @@ jobs:
             - name: React Doctor
               env:
                   BASE: ${{ github.event.pull_request.base.sha }}
+              # bash: with pipefail, so that a crash of the tool shows as a failed job
+              shell: bash
               run: |
-                  npm run --silent doctor -- --scope changed --base "$BASE" --verbose --no-color | tee doctor.txt
+                  status=0
+                  npm run doctor -- --scope changed --base "$BASE" --verbose --no-color 2>&1 | tee doctor.txt || status=$?
                   { echo '```'; cat doctor.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+                  exit $status
