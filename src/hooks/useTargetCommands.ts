@@ -95,10 +95,7 @@ const useTargetCommands = () => {
                 // The default success action is to do nothing
                 onSuccess: (_result) => {},
                 // The default failure action is to create a toast with the error message
-                onFail: (error) => {
-                    toasts.addToast({ content: error, type: "error" })
-                    console.log(error)
-                },
+                onFail: failToast,
             }
         }
 
@@ -125,12 +122,15 @@ const useTargetCommands = () => {
                 Object.assign(args, { PAGEID: sessionId })
             }
 
-            if (methodID?.echo == undefined || methodID.echo === true) {
-                Object.assign(method, { echo: replaceVariables(variablesList.commands, cmd, true) })
-            }
+            const hasEcho = methodID?.echo == undefined || methodID.echo === true
+            // its own object: the queue reads the echo when the command is sent, so with a shared one the terminal
+            // showed the last command of a list for each of them
+            const request = hasEcho
+                ? { ...method, echo: replaceVariables(variablesList.commands, cmd, true) }
+                : { ...method }
 
             console.log(`cmd ${replaced}`)
-            createNewRequest(uiURL("command", args), method, callbacks)
+            createNewRequest(uiURL("command", args), request, callbacks)
         })
     }
 

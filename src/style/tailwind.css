@@ -71,6 +71,8 @@
     --color-primary-content: #fff;
     --color-base-content: #3b4351;
     --color-success: #32b643;
+    /* daisyUI's dark green text on it is 3.3:1 to 3.8:1; black is 6.9:1 */
+    --color-success-content: #000;
     --color-warning: #ffb700;
     /* #e60000 (spectre's error hover border), not #ff0000: white text on it reaches 4.8:1 contrast */
     --color-error: #e60000;
@@ -105,6 +107,9 @@
     name: "corporate";
     --color-primary: #0069b4;
     --color-primary-content: #fff;
+    /* daisyUI's text on its green and cyan is 3.7:1; black is 5.6:1 or more */
+    --color-success-content: #000;
+    --color-info-content: #000;
     --color-error: #c42736;
     --color-error-content: #fff;
 }
@@ -250,6 +255,25 @@
     /* Dashboard panels: no text selection (panel-dashboard is the hook on each panel shell) */
     .panel-dashboard {
         user-select: none;
+    }
+
+    /* daisyUI's plain button is as dark as the card's header, so on a card it looks like a hole: a thin outline makes
+       it a button. Not for one that has a colour, which is its state (Helpers/buttonState.ts). !important: daisyUI's
+       button sits in a later layer. The first line is for browsers without color-mix (#83) */
+    .panel-dashboard
+        .btn:not(
+            .btn-ghost,
+            .btn-primary,
+            .btn-success,
+            .btn-warning,
+            .btn-info,
+            .btn-error,
+            :checked,
+            :disabled,
+            [class*="border-"]
+        ) {
+        border-color: var(--color-base-300) !important;
+        border-color: color-mix(in oklab, var(--color-base-content) 15%, transparent) !important;
     }
 
     /* A tooltip's icon does not take the pointer, so the tooltip shows over it */

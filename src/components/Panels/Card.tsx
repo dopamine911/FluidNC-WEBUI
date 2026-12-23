@@ -17,6 +17,8 @@ import { T } from "../Translations"
 import { FullScreenButton, CloseButton, ContainerHelper } from "../Controls"
 import { panelClass, panelHeaderClass, panelTitleClass, panelControlsClass } from "./classes"
 
+const headerIconSize = "1rem" as any
+
 const collapsedKey = (id: string) => `panelCollapsed_${id}`
 
 // For code outside the card that must know the state (ExtraContent positions extension frames over the body)
@@ -87,14 +89,14 @@ const PanelCard: FunctionalComponent<PanelCardProps> = ({
                             {!collapsed && controls}
                             <button
                                 type="button"
-                                class="btn btn-xs btn-ghost btn-square m-1"
+                                class="btn btn-sm btn-ghost btn-square"
                                 aria-label={T(collapsed ? "S234" : "S233")}
                                 aria-expanded={!collapsed}
                                 onClick={toggle}>
                                 {collapsed ? (
-                                    <ChevronDown style={{ width: "0.8rem", height: "0.8rem" }} />
+                                    <ChevronDown size={headerIconSize} />
                                 ) : (
-                                    <ChevronUp style={{ width: "0.8rem", height: "0.8rem" }} />
+                                    <ChevronUp size={headerIconSize} />
                                 )}
                             </button>
                             <FullScreenButton

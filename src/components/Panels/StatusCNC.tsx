@@ -16,34 +16,16 @@
  Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 */
 
-import { Fragment } from "preact"
-import type { FunctionalComponent, TargetedMouseEvent } from "preact"
+import type { FunctionalComponent } from "preact"
+import { Layers, Moon } from "preact-feather"
 import { T } from "../Translations"
-import {
-    panelBodyClass,
-    statusCtrlsClass,
-    extraControlClass,
-    extraControlHeaderClass,
-    extraControlValueClass,
-    fieldGroupClass,
-    fieldGroupSeparatorsClass,
-    fieldGroupLabelClass,
-    fieldGroupContentClass,
-    statesButtonsContainerClass,
-} from "./classes"
-import { useUiContextFn } from "../../contexts"
 import { useTargetContext, variablesList, JobCard } from "../../targets"
-import { ButtonImg } from "../Controls"
-import { PanelCard } from "./Card"
-import { AxisRows, LiveValues, PinLights } from "./Dro"
+import { liveCodes, type Accessories } from "../../targets/CNC/FluidNC/liveState"
 import { useTargetCommands } from "../../hooks"
 import { stateFillClass } from "../Helpers"
-import { Layers, Moon } from "preact-feather"
-
-/*
- * Local const
- *
- */
+import { PanelCard } from "./Card"
+import { AxisRows, LiveValues, PinLights } from "./Dro"
+import { press } from "./axisCommands"
 
 type StreamStatus = {
     status?: string
@@ -54,133 +36,104 @@ type StreamStatus = {
     code?: number
 }
 
-const StatusControls: FunctionalComponent = () => {
+// What a stream other than an SD file does; a running file (type SD) has its own view: JobCard
+const streamText = ({ status, name, type, processed, total }: StreamStatus): string => {
+    if (!name) return T(status ?? "")
+    const percent = total ? ((Number(processed) / Number(total)) * 100).toFixed(0) : processed
+    return `${T(status ?? "")} (${type}) ${name} ${percent}%`
+}
+
+const MachineState: FunctionalComponent = () => {
     const { status, message, alarmCode, errorCode, streamStatus } = useTargetContext() as unknown as {
-        status: { state?: string; code?: number }
+        status: { state?: string; code?: string }
         message?: string
         alarmCode: number
         errorCode: number
         streamStatus: StreamStatus
     }
-    if (!useUiContextFn.getValue("showstatuspanel")) return null
+    if (!status.state) return null
+    const details = [
+        status.code && T(`${status.state}:${status.code}`),
+        streamStatus.status && streamStatus.type != "SD" && streamText(streamStatus),
+        message && T(message),
+    ].filter(Boolean)
+    const faults = [
+        streamStatus.code && `${T("S22")}: ${streamStatus.code}`,
+        alarmCode != 0 && T(`ALARM:${alarmCode}`),
+        alarmCode == 0 && errorCode != 0 && T(`error:${errorCode}`),
+    ].filter(Boolean)
     return (
-        <Fragment>
-            {status.state && (
-                <div class={statusCtrlsClass}>
-                    <div class={`${extraControlClass} tooltip tooltip-bottom`} data-tip={T("CN34")}>
-                        <div class={`${extraControlHeaderClass} text-[18px]! ${stateFillClass(status.state)}`}>
-                            {T(status.state)}
-                        </div>
-                        {/* a running file (type SD) has its own view: JobCard */}
-                        {streamStatus.status && streamStatus.type != "SD" && (
-                            <div class={extraControlValueClass}>
-                                {T(streamStatus.status)}
-                                {streamStatus.name
-                                    ? ` (${streamStatus.type}) ${streamStatus.name} ${
-                                          streamStatus.total
-                                              ? (
-                                                    (Number(streamStatus.processed) / Number(streamStatus.total)) *
-                                                    100
-                                                ).toFixed(0)
-                                              : streamStatus.processed
-                                      }%`
-                                    : ""}
-                            </div>
-                        )}
-                        {streamStatus.code && (
-                            <div class={`${extraControlValueClass} text-error!`}>
-                                {T("S22")}
-                                {`: ${streamStatus.code}`}
-                            </div>
-                        )}
-                        {status.code && <div class={extraControlValueClass}>{T(`${status.state}:${status.code}`)}</div>}
-                        {message && <div class={extraControlValueClass}>{T(message)}</div>}
-                        {(alarmCode != 0 || errorCode != 0) && (
-                            <div class={`${extraControlValueClass} text-error!`}>
-                                {T(alarmCode != 0 ? `ALARM:${alarmCode}` : `error:${errorCode}`)}
-                            </div>
-                        )}
-                    </div>
+        <div class="flex flex-col gap-1">
+            <div
+                class={`flex flex-wrap items-baseline gap-x-3 px-3 py-1.5 rounded-box ${stateFillClass(status.state)}`}>
+                <strong class="text-xl">{T(status.state)}</strong>
+                {details.map((detail) => (
+                    <span key={detail} class="min-w-0 text-sm wrap-anywhere">
+                        {detail}
+                    </span>
+                ))}
+            </div>
+            {faults.map((fault) => (
+                <div key={fault} class="px-1 text-sm text-error wrap-anywhere">
+                    {fault}
                 </div>
-            )}
-        </Fragment>
+            ))}
+        </div>
     )
 }
 
 type ModeDescriptor = { id: string; label: string; pre?: string }
-type StatesMap = Record<string, { value: string; pre?: string } | Array<{ value: string; pre?: string }> | unknown>
+type ModeValue = { value: string; pre?: string }
+
+// Labels, not buttons: an M5 here looked like a way to stop the spindle (#97)
+const ParserModes: FunctionalComponent = () => {
+    const { states, accessories } = useTargetContext() as unknown as {
+        states?: Record<string, ModeValue | ModeValue[]>
+        accessories?: Accessories
+    }
+    if (!states?.motion_mode || !variablesList.modes) return null
+    const modes = (variablesList.modes as ModeDescriptor[]).flatMap(({ id, label, pre }) => {
+        const live = accessories && (liveCodes(accessories) as Record<string, string[] | undefined>)[id]
+        if (live) return live.map((value) => ({ value, pre: undefined, tip: label }))
+        const entry = states[id]
+        if (!entry) return []
+        if (Array.isArray(entry)) return entry.map((item) => ({ ...item, tip: item.value }))
+        return [{ value: entry.value, pre, tip: label }]
+    })
+    return (
+        <div role="group" aria-label={T("CN44")} class="flex flex-wrap gap-1">
+            {modes.map(({ value, pre, tip }) => (
+                <span key={`${tip}${value}`} class="badge badge-sm px-1.5 font-mono" title={T(tip)}>
+                    {pre}
+                    {value}
+                </span>
+            ))}
+        </div>
+    )
+}
 
 const StatusPanel: FunctionalComponent = () => {
-    const { states, job } = useTargetContext()
+    const { job } = useTargetContext()
     const { targetCommands } = useTargetCommands()
-    const id = "statusPanel"
-
+    // Quick Stop, Hold, Resume, Soft Reset and Unlock are in the top bar on every page (#47). No Sleep during a job
+    const sleepButton = !job && (
+        <button
+            type="button"
+            class="btn btn-sm btn-ghost gap-2"
+            onClick={(e) => press(e, () => targetCommands("$SLP"))}>
+            <Moon size={"1rem" as any} />
+            {T("CN43")}
+        </button>
+    )
     return (
-        <PanelCard id={id} icon={<Layers />} title={T("CN34")}>
-            <div class={panelBodyClass}>
-                <StatusControls />
+        <PanelCard id="statusPanel" icon={<Layers />} title={T("CN34")} controls={sleepButton}>
+            <div class="flex flex-col gap-3 p-3">
+                <MachineState />
                 <JobCard />
                 <AxisRows />
                 <LiveValues />
                 <PinLights />
-
-                {states && Object.keys(states).length > 0 && states["motion_mode"] && variablesList.modes && (
-                    <fieldset class={`${fieldGroupClass} ${fieldGroupSeparatorsClass}`}>
-                        <legend>
-                            <label class={fieldGroupLabelClass}>{T("CN44")}</label>
-                        </legend>
-                        <div class={fieldGroupContentClass}>
-                            <div class={statesButtonsContainerClass}>
-                                {/* labels, not buttons: an M5 here looked like a way to stop the spindle (#97) */}
-                                {(variablesList.modes as ModeDescriptor[]).map((element) => {
-                                    if ((states as StatesMap)[element.id]) {
-                                        const stateEntry = (states as StatesMap)[element.id]
-                                        if (Array.isArray(stateEntry)) {
-                                            return (stateEntry as Array<{ value: string; pre?: string }>).map(
-                                                (item) => {
-                                                    return (
-                                                        <span
-                                                            key={item.value}
-                                                            class="tooltip badge m-1"
-                                                            data-tip={T(item.value)}>
-                                                            {item.pre ? item.pre : null}
-                                                            {item.value}
-                                                        </span>
-                                                    )
-                                                }
-                                            )
-                                        } else
-                                            return (
-                                                <span
-                                                    key={element.id}
-                                                    class="tooltip badge m-1"
-                                                    data-tip={T(element.label)}>
-                                                    {element.pre ? element.pre : null}
-                                                    {(stateEntry as { value: string }).value}
-                                                </span>
-                                            )
-                                    }
-                                    return null
-                                })}
-                            </div>
-                        </div>
-                    </fieldset>
-                )}
-                {/* Quick Stop, Hold, Resume, Soft Reset and Unlock are in the top bar on every page (#47).
-                    No Sleep during a job: its place goes to the job's progress */}
-                {!job && (
-                    <div class="my-2 flex justify-center">
-                        <ButtonImg
-                            icon={<Moon />}
-                            label={T("CN43")}
-                            onClick={(e: TargetedMouseEvent<HTMLButtonElement>) => {
-                                useUiContextFn.haptic()
-                                e.currentTarget.blur()
-                                targetCommands("$SLP")
-                            }}
-                        />
-                    </div>
-                )}
+                <ParserModes />
             </div>
         </PanelCard>
     )
@@ -196,4 +149,4 @@ const StatusPanelElement = {
     settingid: "status",
 }
 
-export { StatusPanel, StatusPanelElement, StatusControls }
+export { StatusPanel, StatusPanelElement }

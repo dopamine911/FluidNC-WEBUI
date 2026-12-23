@@ -41,10 +41,13 @@ import {
 import { fileSizeString, fileTypes, isFolder, joinPath, useFilesManager } from "../../hooks/useFilesManager"
 import type { FileEntry, FileSort } from "../../types/files.types"
 import { T } from "../Translations"
-import { sortFiles } from "../Helpers"
+import { buttonStateClass, sortFiles } from "../Helpers"
+import { useTargetContext } from "../../targets"
+import { isJobFile } from "../../targets/CNC/FluidNC/jobProgress"
 import { menuItemClass } from "../Controls/menu"
 import { Loading } from "../Controls"
 import { PanelCard } from "./Card"
+import { panelListClass } from "./classes"
 import { press } from "./axisCommands"
 
 const iconSize = "1rem" as any
@@ -59,6 +62,7 @@ interface OpenMenu {
 const FilesView: FunctionalComponent = () => {
     const manager = useFilesManager()
     const { drives, fs, path, list, isLoading, runLocked, inJob } = manager
+    const { job } = useTargetContext()
     const [sort, setSort] = useState<FileSort>({ descending: false })
     const [isDropTarget, setIsDropTarget] = useState(false)
     const [menu, setMenu] = useState<OpenMenu | undefined>()
@@ -268,7 +272,7 @@ const FilesView: FunctionalComponent = () => {
                                                 {manager.canRun(entry) && (
                                                     <button
                                                         type="button"
-                                                        class="btn btn-sm btn-square"
+                                                        class={`btn btn-sm btn-square ${isJobFile(job, joinPath(path, entry.name)) ? buttonStateClass.running : ""}`}
                                                         title={T("S74")}
                                                         aria-label={`${T("S74")} ${entry.name}`}
                                                         disabled={runLocked}
@@ -334,7 +338,7 @@ const FilesView: FunctionalComponent = () => {
 }
 
 const FilesPanel: FunctionalComponent = () => (
-    <PanelCard id="filesPanel" icon={<HardDrive />} title={T("S65")}>
+    <PanelCard id="filesPanel" class={panelListClass} icon={<HardDrive />} title={T("S65")}>
         <FilesView />
     </PanelCard>
 )

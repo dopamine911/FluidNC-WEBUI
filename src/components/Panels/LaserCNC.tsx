@@ -16,323 +16,107 @@ LaserCNC.js - ESP3D WebUI component file
  Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 */
 
-import { Fragment } from "preact"
-import type { FunctionalComponent, TargetedMouseEvent } from "preact"
+import type { FunctionalComponent } from "preact"
 import { useState } from "preact/hooks"
+import { Loader, Power, Sun } from "preact-feather"
 import { T } from "../Translations"
-import {
-    panelBodyClass,
-    statusCtrlsClass,
-    extraControlClass,
-    extraControlHeaderClass,
-    extraControlValueClass,
-    fieldGroupClass,
-    fieldGroupSeparatorsClass,
-    fieldGroupLabelClass,
-    fieldGroupContentClass,
-    statesButtonsContainerClass,
-} from "./classes"
-import { Loader, Sun, Power } from "preact-feather"
 import { useUiContextFn } from "../../contexts"
-import { useTargetContext, variablesList, eventsList } from "../../targets"
-import { ButtonImg, Field } from "../Controls"
-import { PanelCard } from "./Card"
-import { useMachineLocks } from "./axisCommands"
-import { isFieldValid } from "./probing"
+import { useTargetContext } from "../../targets"
+import { commandState, type Accessories } from "../../targets/CNC/FluidNC/liveState"
 import { useTargetCommands } from "../../hooks"
+import { buttonStateClass } from "../Helpers"
+import { PanelCard } from "./Card"
+import { NumberField, type FieldValue } from "./PanelField"
+import { press, useMachineLocks } from "./axisCommands"
+import { isFieldValid } from "./probing"
 
-/*
- * Local const
- *
- */
-type NumberValue = { current: number }
-const laserPercentage = {} as Partial<NumberValue>
-const lasertestduration = {} as Partial<NumberValue>
-const laserMaxPower = {} as Partial<NumberValue>
-
-/*
- * Callback function when reset is detected
- *
- */ const onReset = (data: any) => {
-    console.log("reset Happend:", data)
-    //Todo: TBD
-}
-
-type StateValue = { value: string } | Array<{ value: string }>
-type StatesMap = Record<string, StateValue>
-
-const LaserControls: FunctionalComponent = () => {
-    const { states } = useTargetContext() as { states: StatesMap }
-    //Add callback to reset event
-    eventsList.on("reset", onReset)
-    if (!useUiContextFn.getValue("showlaserpanel")) return null
-
-    const states_array = [{ id: "spindle_mode", label: "CN91" }]
-    return (
-        <Fragment>
-            {states && (states as any).spindle_mode && (
-                <div class={statusCtrlsClass}>
-                    {states_array.map((element) => {
-                        if (states[element.id]) {
-                            const sv = states[element.id] as StateValue
-                            const displayVal = Array.isArray(sv) ? sv.map((i) => i.value).join(" ") : sv.value
-                            return (
-                                <div
-                                    key={element.id}
-                                    class={`${extraControlClass} tooltip tooltip-bottom`}
-                                    data-tip={T(element.label)}>
-                                    <div class={extraControlHeaderClass}>{T(element.label)}</div>
-
-                                    <div class={extraControlValueClass}>{displayVal}</div>
-                                </div>
-                            )
-                        }
-                        return null
-                    })}
-                </div>
-            )}
-        </Fragment>
-    )
-}
-
-type LaserInputElement = {
-    id: string
-    type: string
-    label: string
-    append?: string
-    min?: number
-    max?: number
-    variableName?: string
-    value: { current: string | number }
-}
-
-// onChange: the panel has to know, it owns the Test button
-const LaserInputField: FunctionalComponent<{ element: LaserInputElement; onChange: () => void }> = ({
-    element,
-    onChange,
-}) => {
-    //we won't handle modified state just handle error
-    //too many user cases where changing value to show button is not suitable
-    const [validation, setvalidation] = useState({
-        message: null,
-        valid: true,
-        modified: false,
-    })
-
-    //No error message to keep all control aligned
-    const generateValidation = () => ({ message: null, valid: isFieldValid(element), modified: false })
-
-    return (
-        <Field
-            inline
-            id={element.id}
-            type={element.type}
-            label={T(element.label)}
-            append={element.append}
-            min={element.min}
-            max={element.max}
-            value={element.value.current}
-            setValue={(val: any, update = false) => {
-                if (!update) {
-                    element.value.current = val
-                }
-                const validationObj = generateValidation()
-                setvalidation(validationObj)
-                onChange()
-                if (validationObj.valid && element.variableName) {
-                    variablesList.addCommand({
-                        name: element.variableName,
-                        value: element.value.current,
-                    })
-                }
-            }}
-            validation={validation}
-        />
-    )
-}
+// kept while the card is closed, until the page reloads; before that the preferences apply
+const laserPercentage: FieldValue = {}
+const testDuration: FieldValue = {}
+const maximumPower: FieldValue = {}
 
 const LaserPanel: FunctionalComponent = () => {
-    const { states } = useTargetContext() as { states: StatesMap }
+    const { accessories } = useTargetContext() as unknown as { accessories?: Accessories }
     const { targetCommands } = useTargetCommands()
-    const { busy } = useMachineLocks()
+    const { busy, inJob } = useMachineLocks()
     const [, setUpdates] = useState(0)
     const update = (): void => setUpdates((count) => count + 1)
-    const id = "laserPanel"
 
-    if (typeof laserPercentage.current === "undefined") {
-        laserPercentage.current = useUiContextFn.getValue("lasertestprecent")
+    laserPercentage.current ??= useUiContextFn.getValue("lasertestprecent")
+    testDuration.current ??= useUiContextFn.getValue("lasertest")
+    maximumPower.current ??= useUiContextFn.getValue("lasermax")
+
+    const hasError = ![maximumPower, testDuration].every((value) => isFieldValid({ type: "number", min: 0, value }))
+
+    const test = (): void => {
+        const power = (Number(maximumPower.current) * Number(laserPercentage.current)) / 100
+        targetCommands(["G1 F1", `M3 S${power}`, `G4 P${Number(testDuration.current) / 1000}`, "M5 S0"])
     }
-    if (typeof lasertestduration.current === "undefined") {
-        lasertestduration.current = useUiContextFn.getValue("lasertest")
-    }
-    if (typeof laserMaxPower.current === "undefined") {
-        laserMaxPower.current = useUiContextFn.getValue("lasermax")
-    }
+    // M3 of a job may as well be a milling spindle
+    const isLaserOn = !inJob && commandState("M3", accessories, []) == "on"
 
-    const hasError = (): boolean =>
-        !laser_controls.every(({ controls }) =>
-            controls.every(({ elements }) => (elements as LaserInputElement[]).every(isFieldValid))
-        )
-
-    const laser_controls = [
-        {
-            label: "CN90",
-            id: "laser_group",
-            controls: [
-                {
-                    id: "maximum_power",
-                    elements: [
-                        {
-                            id: "maximum_power",
-                            type: "number",
-                            label: "CN84",
-                            tooltip: "CN84",
-                            min: 0,
-                            value: laserMaxPower,
-                            variableName: "#laser_max#",
-                        },
-                    ],
-                },
-
-                {
-                    id: "test_laser",
-                    elements: [
-                        {
-                            id: "test_laser_duration",
-                            type: "number",
-                            label: "CN85",
-                            tooltip: "CN85",
-                            append: "S114",
-                            min: 0,
-                            value: lasertestduration,
-                        },
-                    ],
-                },
-                {
-                    id: "laser_power",
-                    elements: [
-                        {
-                            id: "laser_power_slider",
-                            type: "slider",
-                            label: "CN89",
-                            tooltip: "CN89",
-                            min: 0,
-                            max: 100,
-                            value: laserPercentage,
-                            append: "%",
-                        },
-                    ],
-                },
-
-                {
-                    id: "laser_buttons",
-                    elements: [
-                        {
-                            id: "laser_test",
-                            icon: <Sun />,
-                            type: "button",
-                            label: "CN86",
-                            tooltip: "CN88",
-                            useinput: "true",
-                            command: "M3 S#",
-                            desc: "M3",
-                            mode: "spindle_mode",
-                            onclick: (e: TargetedMouseEvent<HTMLButtonElement>) => {
-                                const commands = [
-                                    "G1 F1",
-                                    () => {
-                                        const power =
-                                            (Number(laserMaxPower.current) * Number(laserPercentage.current)) / 100
-                                        return `M3 S${power.toString()}`
-                                    },
-                                    () => {
-                                        const sec = Number(lasertestduration.current) / 1000
-                                        return `G4 P${sec.toString()}`
-                                    },
-                                    "M5 S0",
-                                ]
-                                e.currentTarget.blur()
-                                useUiContextFn.haptic()
-                                targetCommands(commands)
-                            },
-                        },
-                        {
-                            id: "laser_off",
-                            icon: <Power />,
-                            type: "button",
-                            label: "CN23",
-                            tooltip: "CN87",
-                            desc: "M5",
-                            command: "M5 S0",
-                            mode: "spindle_mode",
-                            onclick: () => {
-                                targetCommands("M5 S0")
-                            },
-                        },
-                    ],
-                },
-            ],
-        },
-    ]
     return (
-        <PanelCard id={id} icon={<Loader />} title={T("CN35")}>
-            <div class={panelBodyClass}>
-                <LaserControls />
-                {laser_controls.map((block) => {
-                    return (
-                        <fieldset key={block.id} class={`${fieldGroupClass} ${fieldGroupSeparatorsClass}`}>
-                            <legend>
-                                <label class={fieldGroupLabelClass}>{T(block.label)}</label>
-                            </legend>
-                            <div class={fieldGroupContentClass}>
-                                {block.controls.map((control: any) => {
-                                    return (
-                                        <div key={control.id} class={statesButtonsContainerClass}>
-                                            {control.elements.map((element: any) => {
-                                                if (element.type === "button") {
-                                                    let classname = ""
-                                                    if (states && element.mode && states[element.mode]) {
-                                                        const modeVal = states[element.mode] as StateValue
-                                                        if (
-                                                            !Array.isArray(modeVal) &&
-                                                            (modeVal as { value: string }).value == element.desc
-                                                        ) {
-                                                            classname += " btn-primary"
-                                                        }
-                                                    }
-                                                    return (
-                                                        <ButtonImg
-                                                            key={element.id}
-                                                            label={T(element.label)}
-                                                            // sent now it would wait for the job's end (#97)
-                                                            disabled={busy || (element.useinput && hasError())}
-                                                            icon={element.icon}
-                                                            className={classname}
-                                                            tooltip
-                                                            iconRight={element.iconRight}
-                                                            data-tip={T(element.tooltip)}
-                                                            mode={element.mode}
-                                                            useinput={element.useinput}
-                                                            onclick={element.onclick}
-                                                        />
-                                                    )
-                                                } else {
-                                                    return (
-                                                        <LaserInputField
-                                                            key={element.id}
-                                                            element={element}
-                                                            onChange={update}
-                                                        />
-                                                    )
-                                                }
-                                            })}
-                                        </div>
-                                    )
-                                })}
-                            </div>
-                        </fieldset>
-                    )
-                })}
+        <PanelCard id="laserPanel" icon={<Loader />} title={T("CN35")}>
+            <div class="flex flex-col gap-3 p-3">
+                <div class="grid grid-cols-2 gap-x-3 gap-y-2">
+                    <NumberField
+                        id="maximum_power"
+                        label="CN84"
+                        value={maximumPower}
+                        min={0}
+                        variableName="#laser_max#"
+                        onChange={update}
+                    />
+                    <NumberField
+                        id="test_laser_duration"
+                        label="CN85"
+                        unit="S114"
+                        value={testDuration}
+                        min={0}
+                        onChange={update}
+                    />
+                </div>
+                <div>
+                    <div class="flex justify-between gap-2 text-sm">
+                        <label for="laser_power_slider">{T("CN89")}</label>
+                        <strong class="tabular-nums">{laserPercentage.current}%</strong>
+                    </div>
+                    <input
+                        id="laser_power_slider"
+                        type="range"
+                        class="range range-primary range-sm w-full"
+                        min="0"
+                        max="100"
+                        value={laserPercentage.current}
+                        onInput={(e) => {
+                            laserPercentage.current = Number(e.currentTarget.value)
+                            update()
+                        }}
+                    />
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                    <button
+                        type="button"
+                        id="laser_test"
+                        class={`btn gap-2 ${isLaserOn ? buttonStateClass.on : ""}`}
+                        title={T("CN88")}
+                        // sent now it would wait for the job's end (#97)
+                        disabled={busy || hasError}
+                        onClick={(e) => press(e, test)}>
+                        <Sun size={"1rem" as any} />
+                        {T("CN86")}
+                    </button>
+                    <button
+                        type="button"
+                        id="laser_off"
+                        class="btn gap-2"
+                        title={T("CN87")}
+                        disabled={busy}
+                        onClick={(e) => press(e, () => targetCommands("M5 S0"))}>
+                        <Power size={"1rem" as any} />
+                        {T("CN23")}
+                    </button>
+                </div>
             </div>
         </PanelCard>
     )
@@ -348,4 +132,4 @@ const LaserPanelElement = {
     settingid: "laser",
 }
 
-export { LaserPanel, LaserPanelElement, LaserControls }
+export { LaserPanel, LaserPanelElement }

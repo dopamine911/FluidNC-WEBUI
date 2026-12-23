@@ -163,6 +163,8 @@ const PanelMenuItem: FunctionalComponent<PanelMenuItemProps> = ({ id, icon, name
     )
 }
 
+const headerIconSize = "1rem" as any
+
 // Number of columns that fit the dashboard, which is narrower than the window next to the sidebar
 const useColumnCount = (isMobileView: boolean) => {
     const element = useRef<HTMLDivElement | null>(null)
@@ -398,18 +400,29 @@ const Dashboard: FunctionalComponent = (): JSX.Element => {
 
     return (
         <div id="dashboard" ref={element}>
-            <div class="flex m-2">
+            <div class="flex items-center gap-1 px-2 sm:px-3 pt-2">
+                <h1 class="flex-1 min-w-0 m-0 ps-1 truncate text-xl font-semibold">{T("S13")}</h1>
+                <button
+                    type="button"
+                    class="btn btn-sm btn-ghost gap-2"
+                    onClick={() => {
+                        useUiContextFn.haptic()
+                        setDraft(layout)
+                    }}>
+                    <LayoutIcon size={headerIconSize} />
+                    {T("S289")}
+                </button>
                 {panels.list.length > 0 && (
-                    <div class="dropdown">
+                    <div class="dropdown dropdown-end">
                         <span
-                            class="btn tooltip tooltip-right m-1"
+                            class="btn btn-sm btn-ghost gap-2"
+                            role="button"
                             tabIndex={0}
-                            style="z-index: 1000"
-                            data-tip={T("S187")}
                             onClick={() => {
                                 useUiContextFn.haptic()
                             }}>
-                            <List />
+                            <List size={headerIconSize} />
+                            {T("S187")}
                         </span>
                         {/* tabIndex: clicking an item keeps focus in the dropdown, so it stays open */}
                         <ul tabIndex={0} class={menuListClass} ref={menuPanelsList}>
@@ -437,17 +450,6 @@ const Dashboard: FunctionalComponent = (): JSX.Element => {
                                     <HelpCircle size={13} />
                                 </div>
                             </li>
-                            <li>
-                                <div
-                                    class={menuItemClass}
-                                    onClick={() => {
-                                        useUiContextFn.haptic()
-                                        setDraft(layout)
-                                    }}>
-                                    <span class="truncate">{T("S289")}</span>
-                                    <LayoutIcon size={13} />
-                                </div>
-                            </li>
                             <li class={menuDividerClass}></li>
                             <li>
                                 <div
@@ -472,12 +474,12 @@ const Dashboard: FunctionalComponent = (): JSX.Element => {
                     </div>
                 )}
             </div>
-            <div class="flex gap-[5px] m-2 max-[400px]:mx-[2px]">
+            <div class="flex gap-3 p-2 sm:p-3">
                 {openColumns(
                     layout,
                     panels.visibles.map(({ id }) => id)
                 ).map((column, i) => (
-                    <div key={i} class="flex flex-col flex-1 min-w-0 gap-[5px]">
+                    <div key={i} class="flex flex-col flex-1 min-w-0 gap-2 sm:gap-3">
                         {column.map((id) => (
                             <Fragment key={id}>
                                 {panels.visibles.find((panel) => panel.id == id)?.content as any}

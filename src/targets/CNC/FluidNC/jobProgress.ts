@@ -115,5 +115,10 @@ const formatDuration = (ms: number): string => {
     return h ? `${h}:${String(m).padStart(2, "0")}:${s}` : `${m}:${s}`
 }
 
-export { updateJob, remainingMs, formatDuration }
+// path: a file's path on its drive as the file list has it ("/parts/plate.nc"); FluidNC reports the job's path with
+// the drive in front ("/sd/parts/plate.nc")
+const isJobFile = (job: Job | null | undefined, path: string): boolean =>
+    job != undefined && `/${job.path.replace(/^\/(sd|littlefs|localfs|spiffs)(?=\/)/i, "").replace(/^\//, "")}` == path
+
+export { isJobFile, updateJob, remainingMs, formatDuration }
 export type { Job }

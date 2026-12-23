@@ -95,14 +95,15 @@ const FullScreenButton: FunctionalComponent<FullScreenButtonProps> = ({
 
     const commonProps = {
         icon: isFullScreenMode ? (
-            <Minimize style={{ width: "0.8rem", height: "0.8rem" }} />
+            <Minimize style={{ width: "1rem", height: "1rem" }} />
         ) : (
-            <Maximize style={{ width: "0.8rem", height: "0.8rem" }} />
+            <Maximize style={{ width: "1rem", height: "1rem" }} />
         ),
-        m1: true,
     }
 
-    const conditionalProps = asButton ? { id: "btn-screen" } : { xs: true, class: "btn-ghost btn-square", nomin: "yes" }
+    const conditionalProps = asButton
+        ? { id: "btn-screen", m1: true }
+        : { sm: true, class: "btn-ghost btn-square", nomin: "yes" }
 
     //display the button according to the props
     return (

@@ -448,7 +448,9 @@ const FeaturesTab = () => {
                                             <Fragment key={sectionId}>
                                                 {Object.entries(section).map(([subsectionId, subSection]) => {
                                                     return (
-                                                        <div key={subsectionId} class={`${panelClass} select-none`}>
+                                                        <div
+                                                            key={subsectionId}
+                                                            class={`${panelClass} m-[5px] max-h-[600px] select-none`}>
                                                             <div class={panelHeaderClass}>
                                                                 <span class={panelTitleClass}>
                                                                     <strong class="truncate">{T(subsectionId)}</strong>

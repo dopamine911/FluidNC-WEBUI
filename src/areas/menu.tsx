@@ -12,7 +12,7 @@
 import type { ComponentChildren, FunctionalComponent } from "preact"
 import { useEffect, useState } from "preact/hooks"
 import { TopBar, Sidebar } from "../components/Navbar"
-import { AlarmBanner, JobStrip } from "../targets"
+import { AlarmBanner, JobStrip, WaitBanner } from "../targets"
 import { useUiContext } from "../contexts"
 import { useStoredState } from "../components/Helpers"
 import { T } from "../components/Translations"
@@ -61,6 +61,7 @@ const Menu: FunctionalComponent<{ children: ComponentChildren }> = ({ children }
                     <TopBar onMenu={() => setOpen(!open)} />
                     <JobStrip />
                     <AlarmBanner />
+                    <WaitBanner />
                 </div>
                 {children}
             </div>

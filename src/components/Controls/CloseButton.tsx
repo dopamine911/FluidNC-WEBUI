@@ -54,7 +54,7 @@ const CloseButton: FunctionalComponent<CloseButtonProps> = ({ elementId, hideOnF
     //display the button according to the props
     return (
         <span
-            class="btn btn-xs btn-circle btn-ghost m-1"
+            class="btn btn-sm btn-square btn-ghost"
             aria-label="Close"
             onClick={(_e: TargetedMouseEvent<HTMLSpanElement>) => {
                 useUiContextFn.haptic()

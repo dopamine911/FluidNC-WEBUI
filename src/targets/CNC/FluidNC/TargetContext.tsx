@@ -48,6 +48,7 @@ import {
     isStreamingStatus,
     getStreamingStatus,
 } from "./filters"
+import { getAccessories, getOperatorMessage, keepOperatorMessage, type Accessories } from "./liveState"
 
 const lastStatus: Record<string, any> = {}
 const lastStates: Record<string, any> = {}
@@ -69,6 +70,8 @@ const liveSpeeds = signal<{ feed?: string; spindle?: string }>({})
 const streamStatus = signal<Record<string, any>>({})
 const job = signal<Job | null | undefined>(undefined)
 const message = signal<string | undefined>(undefined)
+const accessories = signal<Accessories | undefined>(undefined)
+const operatorMessage = signal<string | undefined>(undefined)
 const alarmCode = signal(0)
 const errorCode = signal(0)
 const gcodeParameters = signal<Record<string, any>>({})
@@ -111,6 +114,12 @@ const machine = {
     get message() {
         return message.value
     },
+    get accessories() {
+        return accessories.value
+    },
+    get operatorMessage() {
+        return operatorMessage.value
+    },
     get alarmCode() {
         return alarmCode.value
     },
@@ -142,6 +151,7 @@ interface TargetContextProviderProps {
 }
 
 const TargetContextProvider = ({ children }: TargetContextProviderProps) => {
+    const lastState = useRef<string | undefined>(undefined)
     const gcodeParametersRef = useRef({})
     const { terminal } = useDatasContext()
     const dataBuffer = useRef({
@@ -223,6 +233,16 @@ const TargetContextProvider = ({ children }: TargetContextProviderProps) => {
                 if (response.ov) {
                     update(overrides, response.ov)
                 }
+                const running = getAccessories(response)
+                if (running) update(accessories, running)
+                const { state } = response.status
+                operatorMessage.value = keepOperatorMessage(
+                    operatorMessage.peek(),
+                    lastState.current,
+                    state,
+                    Boolean(response.sd.name)
+                )
+                lastState.current = state
                 if (response.f) {
                     //Update state accordingly
                     if (!(lastStates as any).current) (lastStates as any).current = {}
@@ -274,6 +294,8 @@ const TargetContextProvider = ({ children }: TargetContextProviderProps) => {
                 if (isMessage(data)) {
                     const response = getMessage(data)
                     message.value = response as string
+                    const text = getOperatorMessage(response as string)
+                    if (text) operatorMessage.value = text
                 }
                 if (isGcodeParameter(data)) {
                     const response = getGcodeParameter(data)
@@ -319,6 +341,7 @@ const TargetContextProvider = ({ children }: TargetContextProviderProps) => {
                 eventsList.emit("reset", data)
                 // a reset aborts the job; without this the next one could be taken for a file it called (#89)
                 job.value = job.peek() && null
+                operatorMessage.value = undefined
             }
         }
         if (type === "response") {

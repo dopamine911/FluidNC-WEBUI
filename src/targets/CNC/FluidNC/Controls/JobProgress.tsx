@@ -71,27 +71,30 @@ const JobCard = () => {
         { label: T("S245"), value: remaining(job) },
     ]
     return (
-        <div class="my-2 flex items-center gap-4">
+        <div class="flex items-center gap-4">
             <div
-                class="radial-progress shrink-0 text-primary font-semibold"
-                style={{ "--value": percent, "--size": "4rem" } as any}
+                class="radial-progress shrink-0 bg-base-200 text-primary text-lg font-bold"
+                style={{ "--value": percent, "--size": "5rem", "--thickness": "0.5rem" } as any}
                 role="progressbar"
                 aria-label={job.name}
                 aria-valuenow={percent}>
                 {percent}%
             </div>
-            <div class="min-w-0 text-sm tabular-nums">
+            <div class="min-w-0 grow text-sm tabular-nums">
                 <div class="truncate font-semibold" title={job.path}>
                     {job.name}
                 </div>
                 {job.finishing ? (
                     <div>{T("S246")}</div>
                 ) : (
-                    times.map(({ label, value }) => (
-                        <div key={label}>
-                            {label}: {value ?? "–"}
-                        </div>
-                    ))
+                    <div class="grid grid-cols-2 gap-x-3 mt-1">
+                        {times.map(({ label, value }) => (
+                            <div key={label}>
+                                <div class="opacity-80">{label}</div>
+                                <div class="text-lg font-semibold">{value ?? "–"}</div>
+                            </div>
+                        ))}
+                    </div>
                 )}
             </div>
         </div>

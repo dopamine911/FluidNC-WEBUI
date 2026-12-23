@@ -16,201 +16,91 @@ SpindleCNC.js - ESP3D WebUI component file
  Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 */
 
-import { Fragment } from "preact"
-import type { FunctionalComponent, TargetedMouseEvent } from "preact"
-import { T } from "../Translations"
-import {
-    panelBodyClass,
-    statusCtrlsClass,
-    extraControlClass,
-    extraControlHeaderClass,
-    extraControlValueClass,
-    fieldGroupClass,
-    fieldGroupSeparatorsClass,
-    fieldGroupLabelClass,
-    fieldGroupContentClass,
-    statesButtonsContainerClass,
-} from "./classes"
+import type { FunctionalComponent } from "preact"
 import { Repeat } from "preact-feather"
-import { useUiContextFn } from "../../contexts"
 import { useTargetContext } from "../../targets"
-import { ButtonImg } from "../Controls"
-import { PanelCard } from "./Card"
 import { useTargetCommands } from "../../hooks"
+import { T } from "../Translations"
+import { buttonStateClass } from "../Helpers"
+import { PanelCard } from "./Card"
+import { press } from "./axisCommands"
 
-/*
- * Local const
- *
- */
+type OverrideId = "feed" | "spindle" | "rapid"
 
-type OverrideId = "spindle" | "feed" | "rapid"
-type Overrides = Partial<Record<OverrideId, number>> & Record<string, number | undefined>
+const normalPercent = 100
+const joinedButtonClass = "join-item btn flex-1 px-0 tabular-nums"
 
-const OverridesControls: FunctionalComponent = () => {
-    const { overrides } = useTargetContext() as unknown as { overrides: Overrides }
-    if (!useUiContextFn.getValue("showoverridespanel")) return null
+// FluidNC changes feed and spindle speed in steps, up to 200%
+const steppedOverrides: { id: OverrideId; label: string; tip: string; command: string }[] = [
+    { id: "feed", label: "CN9", tip: "CN68", command: "FO" },
+    { id: "spindle", label: "CN64", tip: "CN67", command: "SSO" },
+]
+const stepsDown = ["-10", "-1"]
+const stepsUp = ["+1", "+10"]
+// rapids have three fixed values
+const rapidPercents = [25, 50, normalPercent]
 
-    const overrides_array: Array<{ id: OverrideId; label: string; tooltip: string }> = [
-        { id: "spindle", label: "CN64", tooltip: "CN67" },
-        { id: "feed", label: "CN9", tooltip: "CN68" },
-        { id: "rapid", label: "CN63", tooltip: "CN69" },
-    ]
-    return (
-        <Fragment>
-            {overrides && (
-                <div class={statusCtrlsClass}>
-                    {overrides_array.map((element) => {
-                        if (overrides[element.id] != null) {
-                            return (
-                                <div
-                                    key={element.id}
-                                    class={`${extraControlClass} tooltip tooltip-bottom`}
-                                    data-tip={T(element.tooltip)}>
-                                    <div class={extraControlHeaderClass}>{T(element.label)}</div>
-
-                                    <div class={extraControlValueClass}>{overrides[element.id]}%</div>
-                                </div>
-                            )
-                        }
-                        return null
-                    })}
-                </div>
-            )}
-        </Fragment>
-    )
+const lookOf = (percent: number | undefined): string => {
+    if (percent == undefined) return ""
+    return buttonStateClass[percent == normalPercent ? "rest" : "changed"]
 }
 
-type ButtonConfig = { label: string; tooltip: string; command: string; iconRight?: boolean }
-type ButtonsGroup = { label: string; buttons: ButtonConfig[] }
-
 const OverridesPanel: FunctionalComponent = () => {
+    const { overrides } = useTargetContext() as unknown as { overrides: Partial<Record<OverrideId, string>> }
     const { targetCommands } = useTargetCommands()
-    const id = "OverridesPanel"
-
-    const buttons_list: ButtonsGroup[] = [
-        {
-            label: "CN67",
-            buttons: [
-                {
-                    label: "-10%",
-                    tooltip: "CN67",
-                    command: "#SSO-10#",
-                },
-                {
-                    label: "-1%",
-                    tooltip: "CN67",
-                    command: "#SSO-1#",
-                },
-                {
-                    label: "100%",
-                    tooltip: "CN66",
-                    command: "#SSO100#",
-                },
-                {
-                    iconRight: true,
-                    label: "+1%",
-                    tooltip: "CN67",
-                    command: "#SSO+1#",
-                },
-                {
-                    iconRight: true,
-                    label: "+10%",
-                    tooltip: "CN67",
-                    command: "#SSO+10#",
-                },
-            ],
-        },
-        {
-            label: "CN68",
-            buttons: [
-                {
-                    label: "-10%",
-                    tooltip: "CN68",
-                    command: "#FO-10#",
-                },
-                {
-                    label: "-1%",
-                    tooltip: "CN68",
-                    command: "#FO-1#",
-                },
-                {
-                    label: "100%",
-                    tooltip: "CN66",
-                    command: "#FO100#",
-                },
-                {
-                    iconRight: true,
-                    label: "+1%",
-                    tooltip: "CN68",
-                    command: "#FO+1#",
-                },
-                {
-                    iconRight: true,
-                    label: "+10%",
-                    tooltip: "CN68",
-                    command: "#FO+10#",
-                },
-            ],
-        },
-        {
-            label: "CN69",
-            buttons: [
-                {
-                    label: "25%",
-                    tooltip: "CN69",
-                    command: "#RO25#",
-                },
-                {
-                    label: "50%",
-                    tooltip: "CN69",
-                    command: "#RO50#",
-                },
-                {
-                    label: "100%",
-                    tooltip: "CN66",
-                    command: "#RO100#",
-                },
-            ],
-        },
-    ]
+    // undefined until the first report with overrides: FluidNC sends them only every few reports
+    const percentOf = (id: OverrideId) => (overrides[id] == undefined ? undefined : Number(overrides[id]))
+    const rapid = percentOf("rapid")
 
     return (
-        <PanelCard id={id} icon={<Repeat />} title={T("CN65")}>
-            <div class={panelBodyClass}>
-                <OverridesControls />
-                {buttons_list.map((item) => {
-                    return (
-                        <fieldset key={item.label} class={`${fieldGroupClass} ${fieldGroupSeparatorsClass}`}>
-                            <legend>
-                                <label class={fieldGroupLabelClass}>{T(item.label)}</label>
-                            </legend>
-                            <div class={fieldGroupContentClass}>
-                                <div class={statesButtonsContainerClass}>
-                                    {item.buttons.map((button, index) => {
-                                        return (
-                                            <ButtonImg
-                                                key={button.label}
-                                                mt1
-                                                className={
-                                                    item.buttons.length / 2 > index
-                                                        ? "tooltip tooltip-right"
-                                                        : "tooltip tooltip-left"
-                                                }
-                                                label={T(button.label)}
-                                                data-tip={T(button.tooltip)}
-                                                onClick={(e: TargetedMouseEvent<HTMLButtonElement>) => {
-                                                    useUiContextFn.haptic()
-                                                    e.currentTarget.blur()
-                                                    targetCommands(button.command)
-                                                }}
-                                            />
-                                        )
-                                    })}
-                                </div>
-                            </div>
-                        </fieldset>
+        <PanelCard id="OverridesPanel" icon={<Repeat />} title={T("CN65")}>
+            <div class="grid grid-cols-[auto_1fr] items-center gap-2 p-3">
+                {steppedOverrides.map(({ id, label, tip, command }) => {
+                    const percent = percentOf(id)
+                    const stepButton = (step: string) => (
+                        <button
+                            key={step}
+                            type="button"
+                            class={joinedButtonClass}
+                            title={T(tip)}
+                            aria-label={`${T(tip)} ${step}%`}
+                            onClick={(e) => press(e, () => targetCommands(`#${command}${step}#`))}>
+                            {step}
+                        </button>
                     )
+                    return [
+                        <span key={`${id}-label`} class="text-sm">
+                            {T(label)}
+                        </span>,
+                        <div key={id} class="join">
+                            {stepsDown.map(stepButton)}
+                            <button
+                                type="button"
+                                class={`${joinedButtonClass} min-w-16 ${lookOf(percent)}`}
+                                title={`${T("CN66")}: ${normalPercent}%`}
+                                aria-label={`${T(tip)}: ${percent ?? "–"}%. ${T("CN66")}`}
+                                onClick={(e) => press(e, () => targetCommands(`#${command}${normalPercent}#`))}>
+                                {percent ?? "–"}%
+                            </button>
+                            {stepsUp.map(stepButton)}
+                        </div>,
+                    ]
                 })}
+                <span class="text-sm">{T("CN63")}</span>
+                <div class="join">
+                    {rapidPercents.map((percent) => (
+                        <button
+                            key={percent}
+                            type="button"
+                            class={`${joinedButtonClass} ${percent == rapid ? lookOf(percent) : ""}`}
+                            title={T("CN69")}
+                            aria-label={`${T("CN69")} ${percent}%`}
+                            aria-current={percent == rapid}
+                            onClick={(e) => press(e, () => targetCommands(`#RO${percent}#`))}>
+                            {percent}%
+                        </button>
+                    ))}
+                </div>
             </div>
         </PanelCard>
     )
@@ -226,4 +116,4 @@ const OverridesPanelElement = {
     settingid: "overrides",
 }
 
-export { OverridesPanel, OverridesPanelElement, OverridesControls }
+export { OverridesPanel, OverridesPanelElement }

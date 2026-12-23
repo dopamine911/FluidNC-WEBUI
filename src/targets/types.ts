@@ -19,6 +19,7 @@
 */
 
 import type { Job } from "./CNC/FluidNC/jobProgress"
+import type { Accessories } from "./CNC/FluidNC/liveState"
 
 // Type definitions for Target Context
 export interface TargetContextFn {
@@ -52,6 +53,10 @@ export interface TargetContextValue {
     positions: Positions
     status: Status
     message?: string | null
+    // what really runs; undefined until the first report that says so
+    accessories?: Accessories
+    // the program's (MSG, ...) text while the machine waits for the operator
+    operatorMessage?: string
     alarmCode: number
     errorCode: number
     streamStatus: StreamStatus

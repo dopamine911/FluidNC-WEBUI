@@ -16,197 +16,92 @@ ProbeCNC.js - ESP3D WebUI component file
  Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 */
 
-import { Fragment } from "preact"
-import type { FunctionalComponent, TargetedMouseEvent } from "preact"
+import type { FunctionalComponent } from "preact"
 import { useEffect, useState } from "preact/hooks"
-import { T } from "../Translations"
-import {
-    panelBodyClass,
-    statusCtrlsClass,
-    extraControlClass,
-    extraControlHeaderClass,
-    extraControlValueClass,
-    fieldGroupClass,
-    fieldGroupSeparatorsClass,
-    fieldGroupLabelClass,
-    fieldGroupContentClass,
-    statesButtonsContainerClass,
-    pinBadgeClass,
-    pinBadgeLabelClass,
-} from "./classes"
 import { Underline } from "preact-feather"
+import { T } from "../Translations"
 import { useUiContextFn, useSettingsContext, useToastsContext } from "../../contexts"
-import { useTargetContext, variablesList, eventsList } from "../../targets"
-import { ButtonImg, Field } from "../Controls"
-import { PanelCard } from "./Card"
-import { useMachineLocks } from "./axisCommands"
-import { isFieldValid, probeMove, waitForProbe } from "./probing"
-import { checkDependencies } from "../Helpers"
+import { useTargetContext, eventsList } from "../../targets"
 import { useTargetCommands } from "../../hooks"
+import { checkDependencies } from "../Helpers"
+import { PanelCard } from "./Card"
+import { NumberField, SelectField, type FieldValue } from "./PanelField"
+import { press, useMachineLocks } from "./axisCommands"
+import { isFieldValid, probeMove, waitForProbe } from "./probing"
 
-/*
- * Local const
- *
- */
-
-type NumberValue = { current: number }
-type StringValue = { current: string }
-const maxprobe = {} as Partial<NumberValue>
-const probefeedrate = {} as Partial<NumberValue>
-const probethickness = {} as Partial<NumberValue>
-const proberetract = {} as Partial<NumberValue>
-const probetype = {} as Partial<StringValue>
-const probeaxis = {} as Partial<StringValue>
+// kept while the card is closed, until the page reloads; before that the preferences apply
+const maxprobe: FieldValue = {}
+const probefeedrate: FieldValue = {}
+const probethickness: FieldValue = {}
+const proberetract: FieldValue = {}
+const probetype: FieldValue = { current: "G38.2" }
+const probeaxis: FieldValue = { current: "Z" }
+const probeTypes = ["G38.2", "G38.3", "G38.4", "G38.5"]
+const axisLetters = ["X", "Y", "Z", "A", "B", "C", "U", "V", "W"]
 // outside the panel: a probe goes on when another page is opened
 const lastProbe = { isRunning: false, isFailed: false }
 
-const ProbeControls: FunctionalComponent = () => {
-    const { gcodeParameters, pinsStates } = useTargetContext() as any
-    if (!useUiContextFn.getValue("showprobepanel")) return null
-    return (
-        <Fragment>
-            <div class={statusCtrlsClass}>
-                <div class={`${extraControlClass} tooltip tooltip-bottom`} data-tip={T("CN103")}>
-                    <div class={extraControlHeaderClass}>{T("CN104")}</div>
-                    <div class={extraControlValueClass}>
-                        {gcodeParameters.PRB ? T(gcodeParameters.PRB.success ? "CN101" : "CN102") : "?"}
-                    </div>
-                    {pinsStates && (
-                        <div class={extraControlValueClass}>
-                            <div class={pinBadgeClass(pinsStates.P)}>
-                                <div class={pinBadgeLabelClass(pinsStates.P)}>P</div>
-                            </div>
-                        </div>
-                    )}
-                </div>
-            </div>
-        </Fragment>
-    )
-}
-
-type ProbeInputElement = {
-    id: string
-    type: string
-    label: string
-    append?: string
-    options?: { value: string | number; depend?: Parameters<typeof checkDependencies>[0] }[]
-    min?: number
-    max?: number
-    step?: number
-    variableName?: string
-    value: { current: string | number }
-}
-
-// onChange: the panel has to know, it owns the Probe button
-const ProbeInputField: FunctionalComponent<{ element: ProbeInputElement; onChange: () => void }> = ({
-    element,
-    onChange,
-}) => {
-    const { interfaceSettings, connectionSettings } = useSettingsContext()
-    //we won't handle modified state just handle error
-    //too many user cases where changing value to show button is not suitable
-    const [validation, setvalidation] = useState({
-        message: null,
-        valid: true,
-        modified: false,
-    })
-
-    const generateValidation = () => {
-        if (element.type === "select") {
-            const options = filterOptions(element.options) ?? []
-            if (-1 == options.findIndex((item) => item.value == element.value.current)) {
-                const [first] = options
-                if (first) {
-                    element.value.current = first.value
-                }
-            }
-        }
-        //No error message to keep all control aligned
-        return { message: null, valid: isFieldValid(element), modified: false }
-    }
-
-    const filterOptions = (options: ProbeInputElement["options"]) => {
-        if (options)
-            return options.filter((option) => {
-                return checkDependencies(option.depend, interfaceSettings.current.settings, connectionSettings.current)
-            })
-        return options
-    }
-
-    return (
-        <Field
-            inline
-            id={element.id}
-            type={element.type}
-            label={T(element.label)}
-            append={element.append}
-            options={filterOptions(element.options)}
-            min={element.min}
-            max={element.max}
-            step={element.step}
-            value={element.value.current}
-            setValue={(val: string | number, update = false) => {
-                if (!update) {
-                    element.value.current = val
-                }
-                const validationObj = generateValidation()
-                setvalidation(validationObj)
-                onChange()
-                if (validationObj.valid && element.variableName) {
-                    variablesList.addCommand({
-                        name: element.variableName,
-                        value: element.value.current,
-                    })
-                }
-            }}
-            validation={validation}
-        />
-    )
-}
-
 const ProbePanel: FunctionalComponent = () => {
+    const { gcodeParameters, pinsStates } = useTargetContext() as any
+    const { interfaceSettings, connectionSettings } = useSettingsContext()
     const { targetCommands } = useTargetCommands()
     const { locked } = useMachineLocks()
     const { toasts } = useToastsContext()
     const [, setUpdates] = useState(0)
     const update = (): void => setUpdates((count) => count + 1)
-    const id = "ProbePanel"
 
     useEffect(() => {
         eventsList.on("probeEnd", update)
         return () => eventsList.off("probeEnd", update)
     }, [])
 
-    if (typeof maxprobe.current === "undefined") {
-        maxprobe.current = useUiContextFn.getValue("maxprobe")
-    }
-    if (typeof probefeedrate.current === "undefined") {
-        probefeedrate.current = useUiContextFn.getValue("probefeedrate")
-    }
-    if (typeof probethickness.current === "undefined") {
-        probethickness.current = useUiContextFn.getValue("probethickness")
-    }
-    if (typeof proberetract.current === "undefined") {
-        proberetract.current = useUiContextFn.getValue("proberetract")
-    }
-    if (typeof probetype.current === "undefined") {
-        probetype.current = "G38.2"
-    }
-    if (typeof probeaxis.current === "undefined") {
-        probeaxis.current = "Z"
-    }
+    maxprobe.current ??= useUiContextFn.getValue("maxprobe")
+    probefeedrate.current ??= useUiContextFn.getValue("probefeedrate")
+    probethickness.current ??= useUiContextFn.getValue("probethickness")
+    proberetract.current ??= useUiContextFn.getValue("proberetract")
 
-    const hasError = (): boolean =>
-        !probe_controls.every(({ controls }) =>
-            controls.every(({ elements }) => (elements as ProbeInputElement[]).every(isFieldValid))
+    // shown in the settings and reported by the machine
+    const axes = axisLetters.filter((letter) =>
+        checkDependencies(
+            [
+                { id: `show${letter.toLowerCase()}`, value: true },
+                { connection_id: "Axisletters", contains: letter },
+            ],
+            interfaceSettings.current.settings,
+            connectionSettings.current
         )
+    )
+
+    const numberFields = [
+        { id: "probe_max_distance", label: "CN93", unit: "CN96", value: maxprobe, min: 1 },
+        { id: "probe_feedrate", label: "CN9", unit: "CN1", value: probefeedrate, min: 1 },
+        {
+            id: "probe_thickness",
+            label: "CN94",
+            unit: "CN96",
+            value: probethickness,
+            min: 0,
+            step: useUiContextFn.getElement("probethickness").step,
+            variableName: "#probe_thickness#",
+        },
+        {
+            id: "probe_retract",
+            label: "CN200",
+            unit: "CN96",
+            value: proberetract,
+            min: 0,
+            step: useUiContextFn.getElement("proberetract").step,
+            variableName: "#probe_retract#",
+        },
+    ]
+    const hasError = (): boolean => !numberFields.every((field) => isFieldValid({ type: "number", ...field }))
 
     const probe = (): void => {
         if (lastProbe.isRunning || hasError()) return
         const { current: distance = 0 } = maxprobe
         const { current: feed = 1 } = probefeedrate
-        const { current: type = "G38.2" } = probetype
-        const { current: axis = "Z" } = probeaxis
+        const type = String(probetype.current)
+        const axis = String(probeaxis.current)
         // the values of this click: the fields can be edited while the machine probes
         const followUp: string[] = useUiContextFn
             .getValue("probepostcommand")
@@ -230,289 +125,58 @@ const ProbePanel: FunctionalComponent = () => {
         targetCommands(probeMove(type, axis, distance, feed), undefined, undefined, { onFail: fail })
     }
 
-    const probe_controls = [
-        {
-            label: "",
-            id: "probe_group",
-            controls: [
-                {
-                    id: "probe_type",
-                    elements: [
-                        {
-                            id: "probe_axis",
-                            type: "select",
-                            label: "CN99",
-                            tooltip: "CN98",
-                            options: [
-                                {
-                                    label: "X",
-                                    value: "X",
-                                    depend: [
-                                        { id: "showx", value: true },
-                                        {
-                                            connection_id: "Axisletters",
-                                            contains: "X",
-                                        },
-                                    ],
-                                },
-                                {
-                                    label: "Y",
-                                    value: "Y",
-                                    depend: [
-                                        { id: "showy", value: true },
-                                        {
-                                            connection_id: "Axisletters",
-                                            contains: "Y",
-                                        },
-                                    ],
-                                },
-                                {
-                                    label: "Z",
-                                    value: "Z",
-                                    depend: [
-                                        { id: "showz", value: true },
-                                        {
-                                            connection_id: "Axisletters",
-                                            contains: "Z",
-                                        },
-                                    ],
-                                },
-                                {
-                                    label: "A",
-                                    value: "A",
-                                    depend: [
-                                        { id: "showa", value: true },
-                                        {
-                                            connection_id: "Axisletters",
-                                            contains: "A",
-                                        },
-                                    ],
-                                },
-                                {
-                                    label: "B",
-                                    value: "B",
-                                    depend: [
-                                        { id: "showb", value: true },
-                                        {
-                                            connection_id: "Axisletters",
-                                            contains: "B",
-                                        },
-                                    ],
-                                },
-                                {
-                                    label: "C",
-                                    value: "C",
-                                    depend: [
-                                        { id: "showc", value: true },
-                                        {
-                                            connection_id: "Axisletters",
-                                            contains: "C",
-                                        },
-                                    ],
-                                },
-                                {
-                                    label: "U",
-                                    value: "U",
-                                    depend: [
-                                        { id: "showu", value: true },
-                                        {
-                                            connection_id: "Axisletters",
-                                            contains: "U",
-                                        },
-                                    ],
-                                },
-                                {
-                                    label: "V",
-                                    value: "V",
-                                    depend: [
-                                        { id: "showv", value: true },
-                                        {
-                                            connection_id: "Axisletters",
-                                            contains: "V",
-                                        },
-                                    ],
-                                },
-                                {
-                                    label: "W",
-                                    value: "W",
-                                    depend: [
-                                        { id: "showw", value: true },
-                                        {
-                                            connection_id: "Axisletters",
-                                            contains: "W",
-                                        },
-                                    ],
-                                },
-                            ],
-
-                            value: probeaxis,
-                            variableName: "#selected_axis#",
-                        },
-                        {
-                            id: "probe_type",
-                            type: "select",
-                            label: "CN98",
-                            tooltip: "CN98",
-                            options: [
-                                { label: "G38.2", value: "G38.2" },
-                                { label: "G38.3", value: "G38.3" },
-                                { label: "G38.4", value: "G38.4" },
-                                { label: "G38.5", value: "G38.5" },
-                            ],
-                            value: probetype,
-                        },
-                    ],
-                },
-                {
-                    id: "probe_max",
-                    elements: [
-                        {
-                            id: "probe_max_distance",
-                            type: "number",
-                            label: "CN93",
-                            tooltip: "CN93",
-                            min: 1,
-                            value: maxprobe,
-                            append: "CN96",
-                        },
-                    ],
-                },
-
-                {
-                    id: "probe_feedrate",
-                    elements: [
-                        {
-                            id: "probe_feedrate",
-                            type: "number",
-                            label: "CN9",
-                            tooltip: "CN9",
-                            append: "CN1",
-                            min: 1,
-                            value: probefeedrate,
-                        },
-                    ],
-                },
-                {
-                    id: "probe_thickness",
-                    elements: [
-                        {
-                            id: "probe_thickness",
-                            type: "number",
-                            label: "CN94",
-                            tooltip: "CN94",
-                            min: 0,
-                            step: useUiContextFn.getElement("probethickness").step,
-                            value: probethickness,
-                            append: "CN96",
-                            variableName: "#probe_thickness#",
-                        },
-                    ],
-                },
-                {
-                    id: "probe_retract",
-                    elements: [
-                        {
-                            id: "probe_retract",
-                            type: "number",
-                            label: "CN200",
-                            tooltip: "CN200",
-                            min: 0,
-                            step: useUiContextFn.getElement("proberetract").step,
-                            value: proberetract,
-                            append: "CN96",
-                            variableName: "#probe_retract#",
-                        },
-                    ],
-                },
-                {
-                    id: "spacer",
-                    elements: [
-                        {
-                            id: "spacer",
-                            type: "m2",
-                        },
-                    ],
-                },
-                {
-                    id: "probe_buttons",
-                    elements: [
-                        {
-                            id: "probe_button",
-                            m2: true,
-                            icon: <Underline />,
-                            type: "button",
-                            label: "CN37",
-                            tooltip: "CN100",
-                            onclick: (e: TargetedMouseEvent<HTMLButtonElement>) => {
-                                e.currentTarget.blur()
-                                useUiContextFn.haptic()
-                                probe()
-                            },
-                        },
-                    ],
-                },
-            ],
-        },
-    ]
+    const { PRB: result } = gcodeParameters
+    const isTouching = Boolean(pinsStates?.P)
 
     return (
-        <PanelCard id={id} icon={<Underline />} title={T("CN37")}>
-            <div class={panelBodyClass}>
-                <ProbeControls />
-                {lastProbe.isFailed && <div class="mt-2 text-center text-sm text-error">{T("S286")}</div>}
-                {probe_controls.map((block) => {
-                    return (
-                        <fieldset
-                            key={block.id}
-                            class={
-                                block.label.length > 0
-                                    ? `${fieldGroupClass} ${fieldGroupSeparatorsClass}`
-                                    : fieldGroupClass
-                            }>
-                            <legend>
-                                {block.label.length > 0 && <label class={fieldGroupLabelClass}>{T(block.label)}</label>}
-                            </legend>
-
-                            <div class={`${fieldGroupContentClass} text-base-content`}>
-                                {block.controls.map((control) => {
-                                    return (
-                                        <div key={control.id} class={statesButtonsContainerClass}>
-                                            {control.elements.map((element: any) => {
-                                                if (element.type === "m2") {
-                                                    return <div key={element.id} class="m-2" />
-                                                } else if (element.type === "button") {
-                                                    return (
-                                                        <ButtonImg
-                                                            key={element.id}
-                                                            label={T(element.label)}
-                                                            // sent now it would wait for the job's end (#97)
-                                                            disabled={locked || lastProbe.isRunning || hasError()}
-                                                            icon={element.icon}
-                                                            tooltip
-                                                            iconRight={element.iconRight}
-                                                            data-tip={T(element.tooltip)}
-                                                            mode={element.mode}
-                                                            useinput={element.useinput}
-                                                            onclick={element.onclick}
-                                                        />
-                                                    )
-                                                } else {
-                                                    return (
-                                                        <ProbeInputField
-                                                            key={element.id}
-                                                            element={element}
-                                                            onChange={update}
-                                                        />
-                                                    )
-                                                }
-                                            })}
-                                        </div>
-                                    )
-                                })}
-                            </div>
-                        </fieldset>
-                    )
-                })}
+        <PanelCard id="ProbePanel" icon={<Underline />} title={T("CN37")}>
+            <div class="flex flex-col gap-3 p-3">
+                <div class="grid grid-cols-2 gap-x-3 gap-y-2">
+                    <SelectField
+                        id="probe_type"
+                        label="CN98"
+                        value={probetype}
+                        options={probeTypes}
+                        onChange={update}
+                    />
+                    <SelectField
+                        id="probe_axis"
+                        label="CN99"
+                        value={probeaxis}
+                        options={axes}
+                        variableName="#selected_axis#"
+                        onChange={update}
+                    />
+                    {numberFields.map((field) => (
+                        <NumberField key={field.id} {...field} onChange={update} />
+                    ))}
+                </div>
+                {lastProbe.isFailed && <div class="text-sm text-error">{T("S286")}</div>}
+                {/* a failed probe has its own text above */}
+                {result && !lastProbe.isFailed && (
+                    <div class="text-sm">
+                        {T("CN103")}: {T(result.success ? "CN101" : "CN102")}
+                    </div>
+                )}
+                <div class="flex items-center gap-3">
+                    <span class={`flex items-center gap-1.5 text-sm ${isTouching ? "font-bold" : ""}`}>
+                        <span
+                            class={`shrink-0 size-3 rounded-full border border-base-content/30 ${isTouching ? "bg-info" : "bg-base-300"}`}
+                        />
+                        {T("CN37")}: {T(isTouching ? "S241" : "S242")}
+                    </span>
+                    <button
+                        type="button"
+                        id="probe_button"
+                        class="btn grow gap-2"
+                        title={T("CN100")}
+                        // sent now it would wait for the job's end (#97)
+                        disabled={locked || lastProbe.isRunning || hasError()}
+                        onClick={(e) => press(e, probe)}>
+                        <Underline size={"1rem" as any} />
+                        {T("CN37")}
+                    </button>
+                </div>
             </div>
         </PanelCard>
     )
@@ -528,4 +192,4 @@ const ProbePanelElement = {
     settingid: "probe",
 }
 
-export { ProbePanel, ProbePanelElement, ProbeControls }
+export { ProbePanel, ProbePanelElement }

@@ -9,12 +9,14 @@
  the rest of the UI waits for a reply.
 */
 import type { TargetedMouseEvent } from "preact"
-import { AlertCircle, Pause, Play, RefreshCcw, Unlock } from "preact-feather"
+import { AlertCircle, MessageSquare, Pause, Play, RefreshCcw, Unlock } from "preact-feather"
 import { useTargetCommands } from "../../../../hooks"
 import { useUiContextFn, useModalsContext } from "../../../../contexts"
 import { T } from "../../../../components/Translations"
 import { showConfirmationModal } from "../../../../components/Modal"
+import { buttonStateClass } from "../../../../components/Helpers"
 import { useTargetContext } from "../../.."
+import { canResume, type Accessories } from "../liveState"
 
 // square icons below 601 px (sm), wider icons from 601 px, icon + label where the top bar itself has 940 px:
 // the docked sidebar takes a part of the window
@@ -24,7 +26,10 @@ const labelClass = "hidden @min-[940px]:inline"
 const QuickButtonsBar = () => {
     const { targetCommands } = useTargetCommands()
     const { modals } = useModalsContext()
-    const { status, job } = useTargetContext() as unknown as { status: { state?: string }; job?: object | null }
+    const { status, job } = useTargetContext() as unknown as {
+        status: { state?: string; code?: string }
+        job?: object | null
+    }
     const state = status?.state ?? ""
     // Hold and Resume are separate buttons that never move: a second tap on Hold lands on a disabled Hold,
     // never on Resume (one shared slot turned into Resume within one status report and restarted the move).
@@ -35,9 +40,9 @@ const QuickButtonsBar = () => {
         !["Hold", "Door", "Tool", "Home", "Check", "Alarm", "Sleep"].includes(state) &&
         (state != "Idle" || Boolean(job))
     const isMoving = Boolean(job) || state == "Run" || state == "Jog"
-    // Door: Quick Stop's default (#SAFETYDOOR#) leaves the machine here; cycle start resumes once the door
-    // input is closed (FluidNC ignores it while the door is open)
-    const canResume = state == "Hold" || state == "Tool" || state == "Door"
+    // Quick Stop's default (#SAFETYDOOR#) leaves the machine in Door; it can go on once the door input is closed
+    const isResumable = canResume(status ?? {})
+    const holdLook = canHold && isMoving ? "btn-warning" : state == "Hold" ? buttonStateClass.held : ""
     const inAlarm = state == "Alarm"
 
     const send = (e: TargetedMouseEvent<HTMLButtonElement>, cmd: string) => {
@@ -75,7 +80,7 @@ const QuickButtonsBar = () => {
             </button>
             <button
                 type="button"
-                class={`${barButtonClass} ${canHold && isMoving ? "btn-warning" : ""}`}
+                class={`${barButtonClass} ${holdLook}`}
                 title={T("Hold")}
                 aria-label={T("Hold")}
                 disabled={!canHold}
@@ -85,10 +90,10 @@ const QuickButtonsBar = () => {
             </button>
             <button
                 type="button"
-                class={`${barButtonClass} ${canResume ? "btn-success" : ""}`}
+                class={`${barButtonClass} ${isResumable ? "btn-success" : ""}`}
                 title={T("CN61")}
                 aria-label={T("CN61")}
-                disabled={!canResume}
+                disabled={!isResumable}
                 onClick={(e) => send(e, "#CYCLESTART#")}>
                 <Play />
                 <span class={labelClass}>{T("CN61")}</span>
@@ -162,4 +167,46 @@ const AlarmBanner = () => {
     )
 }
 
-export { QuickButtonsBar, AlarmBanner }
+// Shown under the top bar while the machine waits for the operator: the program's message (a manual tool change asks
+// for its tool this way), or the door. A plain Hold needs none: Resume is lit in the top bar.
+const WaitBanner = () => {
+    const { targetCommands } = useTargetCommands()
+    const { status, operatorMessage, accessories } = useTargetContext() as unknown as {
+        status: { state?: string; code?: string }
+        operatorMessage?: string
+        accessories?: Accessories
+    }
+    const isDoor = status?.state == "Door" && Boolean(status.code)
+    const isMessage = status?.state == "Hold" && Boolean(operatorMessage)
+    if (!isDoor && !isMessage) return null
+    return (
+        <div
+            role="alert"
+            class="do-not-disable alert alert-warning rounded-none py-2 px-3 flex flex-wrap items-center gap-x-3 gap-y-2">
+            {isDoor ? <AlertCircle class="shrink-0" /> : <MessageSquare class="shrink-0" />}
+            <span class="flex-1 basis-[calc(100%-3rem)] sm:basis-auto min-w-0">
+                <strong class="text-lg wrap-anywhere">
+                    {isDoor ? T(status.code == "0" ? "S325" : "S239") : operatorMessage}
+                </strong>
+                <span class="block">
+                    {isDoor ? T(`Door:${status.code}`) : accessories && T(accessories.spindle ? "S326" : "S327")}
+                </span>
+            </span>
+            {canResume(status) && (
+                <button
+                    type="button"
+                    class="btn btn-success w-full sm:w-auto"
+                    onClick={(e: TargetedMouseEvent<HTMLButtonElement>) => {
+                        useUiContextFn.haptic()
+                        e.currentTarget.blur()
+                        targetCommands("#CYCLESTART#")
+                    }}>
+                    <Play />
+                    {T("CN61")}
+                </button>
+            )}
+        </div>
+    )
+}
+
+export { QuickButtonsBar, AlarmBanner, WaitBanner }
