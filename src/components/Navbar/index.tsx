@@ -91,8 +91,10 @@ const stateBadgeClass = (state: string): string => {
     return "badge-neutral"
 }
 
-// ghost button with an icon; the label hides on phones
-const barButtonClass = "btn btn-ghost btn-square sm:w-auto sm:px-3 gap-2"
+// ghost button with an icon; small below 481 px (xs) so the bar fits 320 px, label from 601 px (sm)
+const barButtonClass = "btn btn-ghost btn-square btn-sm xs:btn-md sm:w-auto sm:px-3 gap-2"
+// icon-only ghost button, small below 481 px
+const iconButtonClass = "btn btn-ghost btn-square btn-sm xs:btn-md"
 
 interface TopBarProps {
     onMenu: () => void
@@ -154,29 +156,32 @@ const TopBar = ({ onMenu }: TopBarProps) => {
     }
 
     return (
-        <header class="navbar min-h-12 gap-1 px-2 py-0 bg-base-200 border-b border-base-300">
-            <div class="navbar-start w-auto gap-1">
-                <button type="button" class="btn btn-ghost btn-square" aria-label="Menu" onClick={onMenu}>
+        // Below 481 px (xs): smaller buttons and logo, tighter gaps, no state badge (the button colours and
+        // the alarm banner still show the state), so the bar fits a 320 px screen
+        <header class="navbar min-h-12 gap-0.5 xs:gap-1 px-1 xs:px-2 py-0 bg-base-200 border-b border-base-300">
+            <div class="navbar-start w-auto gap-0.5 xs:gap-1">
+                <button type="button" class={iconButtonClass} aria-label="Menu" onClick={onMenu}>
                     <MenuIcon />
                 </button>
                 <Link
-                    className="flex items-center px-1 no-underline"
+                    className="flex items-center px-1 no-underline [&_svg]:h-6 xs:[&_svg]:h-[30px]"
                     href="/about"
                     onClick={() => useUiContextFn.haptic()}>
                     <AppLogo bgcolor="var(--color-base-200)" />
                 </Link>
             </div>
-            <div class="navbar-end gap-1 w-auto grow">
+            <div class="navbar-end gap-0.5 xs:gap-1 w-auto grow">
                 <QuickButtonsBar />
                 {status?.state && (
-                    <span class={`badge badge-sm sm:badge-md font-semibold ${stateBadgeClass(status.state)}`}>
+                    <span
+                        class={`badge badge-sm sm:badge-md font-semibold hidden xs:inline-flex ${stateBadgeClass(status.state)}`}>
                         {T(status.state)}
                     </span>
                 )}
                 {!isIOS() && (
                     <button
                         type="button"
-                        class="btn btn-ghost btn-square"
+                        class={iconButtonClass}
                         onClick={toggleFullscreen}
                         aria-label={isFullscreen ? "Exit fullscreen" : "Fullscreen"}
                         title={isFullscreen ? "Exit Fullscreen (F11)" : "Enter Fullscreen (F11)"}>

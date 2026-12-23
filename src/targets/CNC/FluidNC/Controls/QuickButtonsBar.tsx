@@ -16,7 +16,7 @@ import { T } from "../../../../components/Translations"
 import { showConfirmationModal } from "../../../../components/Modal"
 import { useTargetContext } from "../../.."
 
-// icon-only on phones, icon + label from 481 px
+// square icons below 601 px (sm), wider icons from 601 px, icon + label from 841 px (md)
 const barButtonClass = "btn btn-sm sm:btn-md btn-square sm:w-auto sm:px-3 gap-2"
 const labelClass = "hidden md:inline"
 
@@ -25,6 +25,9 @@ const QuickButtonsBar = () => {
     const { modals } = useModalsContext()
     const { status } = useTargetContext() as unknown as { status: { state?: string } }
     const state = status?.state ?? ""
+    // Hold and Resume are separate buttons that never move: a second tap on Hold lands on a disabled Hold,
+    // never on Resume (one shared slot turned into Resume within one status report and restarted the move).
+    const canHold = state == "Run" || state == "Jog" || state == "Home"
     // Door: Quick Stop's default (#SAFETYDOOR#) leaves the machine here; cycle start resumes once the door
     // input is closed (FluidNC ignores it while the door is open)
     const canResume = state == "Hold" || state == "Tool" || state == "Door"
@@ -52,7 +55,7 @@ const QuickButtonsBar = () => {
     }
 
     return (
-        <div class="do-not-disable flex items-center gap-1">
+        <div class="do-not-disable flex items-center gap-0.5 xs:gap-1">
             <button
                 type="button"
                 id="btnEStop"
@@ -63,27 +66,26 @@ const QuickButtonsBar = () => {
                 <AlertCircle />
                 <span class={labelClass}>{T("P15")}</span>
             </button>
-            {canResume ? (
-                <button
-                    type="button"
-                    class={`${barButtonClass} btn-success`}
-                    title={T("CN61")}
-                    aria-label={T("CN61")}
-                    onClick={(e) => send(e, "#CYCLESTART#")}>
-                    <Play />
-                    <span class={labelClass}>{T("CN61")}</span>
-                </button>
-            ) : (
-                <button
-                    type="button"
-                    class={`${barButtonClass} ${state == "Run" || state == "Jog" || state == "Home" ? "btn-warning" : ""}`}
-                    title={T("Hold")}
-                    aria-label={T("Hold")}
-                    onClick={(e) => send(e, "#FEEDHOLD#")}>
-                    <Pause />
-                    <span class={labelClass}>{T("Hold")}</span>
-                </button>
-            )}
+            <button
+                type="button"
+                class={`${barButtonClass} ${canHold ? "btn-warning" : ""}`}
+                title={T("Hold")}
+                aria-label={T("Hold")}
+                disabled={!canHold}
+                onClick={(e) => send(e, "#FEEDHOLD#")}>
+                <Pause />
+                <span class={labelClass}>{T("Hold")}</span>
+            </button>
+            <button
+                type="button"
+                class={`${barButtonClass} ${canResume ? "btn-success" : ""}`}
+                title={T("CN61")}
+                aria-label={T("CN61")}
+                disabled={!canResume}
+                onClick={(e) => send(e, "#CYCLESTART#")}>
+                <Play />
+                <span class={labelClass}>{T("CN61")}</span>
+            </button>
             <button
                 type="button"
                 class={barButtonClass}
@@ -93,9 +95,10 @@ const QuickButtonsBar = () => {
                 <RefreshCcw />
                 <span class={labelClass}>{T("CN41")}</span>
             </button>
+            {/* below 481 px only in the alarm banner, so the bar fits a 320 px screen */}
             <button
                 type="button"
-                class={`${barButtonClass} ${inAlarm ? "btn-warning" : ""}`}
+                class={`${barButtonClass} ${inAlarm ? "btn-warning" : ""} hidden xs:inline-flex`}
                 title={T("CN42")}
                 aria-label={T("CN42")}
                 disabled={!inAlarm}
@@ -117,9 +120,12 @@ const AlarmBanner = () => {
     }
     if (status?.state != "Alarm") return null
     return (
-        <div role="alert" class="do-not-disable alert alert-error rounded-none py-2 px-3 flex items-center gap-3">
+        // flex-wrap: below 601 px the text fills the row next to the icon and the buttons go below it
+        <div
+            role="alert"
+            class="do-not-disable alert alert-error rounded-none py-2 px-3 flex flex-wrap items-center gap-x-3 gap-y-2">
             <AlertCircle class="shrink-0" />
-            <span class="flex-1 min-w-0">
+            <span class="flex-1 basis-[calc(100%-3rem)] sm:basis-auto min-w-0">
                 <strong>{T("Alarm")}</strong>
                 {alarmCode != 0 && (
                     <span>
