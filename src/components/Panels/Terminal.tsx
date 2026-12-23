@@ -16,21 +16,49 @@
  Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 */
 
+/*
+ The dashboard card and the Terminal page (src/pages/terminal) show the same view (#54): command line with
+ history (Up/Down) and completion of $ commands (Tab), and the output. The options are the same in both; the
+ page adds a filter and a search.
+*/
 import type { TargetedKeyboardEvent, TargetedEvent, FunctionalComponent, VNode } from "preact"
-import { useEffect, useRef, useState, useMemo } from "preact/hooks"
+import { Fragment } from "preact"
+import { useEffect, useMemo, useRef, useState } from "preact/hooks"
 import { T } from "../Translations"
 import { PanelCard } from "./Card"
-import { Terminal, Send, CheckCircle, Circle, PauseCircle, ChevronLeft, ChevronRight } from "preact-feather"
-import { useUiContext, useDatasContext, useUiContextFn, type TerminalElement } from "../../contexts"
+import {
+    Terminal,
+    Send,
+    CheckCircle,
+    Circle,
+    PauseCircle,
+    ChevronLeft,
+    ChevronRight,
+    ChevronUp,
+    ChevronDown,
+} from "preact-feather"
+import { useUiContext, useDatasContext, useUiContextFn } from "../../contexts"
 import { useTargetContext, variablesList } from "../../targets"
-import { useTargetCommands } from "../../hooks"
-import { replaceVariables } from "../Helpers"
+import { useHttpQueue, useTargetCommands } from "../../hooks"
+import {
+    completeCommand,
+    matches,
+    parseCommands,
+    replaceVariables,
+    searchPattern,
+    splitMatches,
+    uiURL,
+    useStoredState,
+} from "../Helpers"
+import type { CommandInfo, ConsoleLine } from "../Helpers"
 import { ButtonImg } from "../Controls"
 import { Menu as PanelMenu } from "./"
 
-// output box: fixed 300px high, scrolls vertically, small wrapped text the user can select
-export const outputClass =
-    "flex flex-col flex-auto h-[300px] min-h-[300px] m-1 mt-0 p-[5px] overflow-x-hidden overflow-y-scroll border border-base-300 rounded-sm text-sm whitespace-pre-wrap break-all select-text"
+// output box: scrolls vertically, small wrapped text the user can select. relative: line positions count from it
+const outputBoxClass =
+    "relative flex flex-col flex-auto p-[5px] overflow-x-hidden overflow-y-scroll border border-base-300 rounded-sm text-sm whitespace-pre-wrap break-all select-text"
+// in a card: fixed 300px high
+export const outputClass = `${outputBoxClass} h-[300px] min-h-[300px] m-1 mt-0`
 // one output line
 const lineClass = "my-0 mx-[5px] whitespace-pre-wrap break-all"
 // colour of a line (or of its tag) by message type
@@ -40,174 +68,157 @@ const typeClass = {
     warning: "text-warning font-bold",
     info: "text-success font-bold",
 }
-
-/*
- * Local const
- *
- */
-type TerminalLine = TerminalElement & {
-    content: string
-    type?: string
-    isAction?: boolean
-    actionType?: string
-    isverboseOnly?: boolean
+// coloured word at the start of a line: "<Hold:0|…", "[MSG:ERR: …"
+const lineTag = /^([<[])(Hold|Door|Alarm|MSG:ERR|MSG:WARN|MSG:INFO)/
+const tagClass: Record<string, string> = {
+    "MSG:ERR": typeClass.error,
+    "MSG:INFO": typeClass.info,
 }
 
-const TerminalPanel: FunctionalComponent = () => {
-    const { panels: _panels, uisettings } = useUiContext()
+const wholeLineClass = ({ type, content }: ConsoleLine): string => {
+    if (type == "echo") return typeClass.echo
+    if (type == "error") return typeClass.error
+    if (type != "stream") return ""
+    if (content.startsWith("error:")) return typeClass.error
+    return /^(ALARM|Hold|Door):/.test(content) ? typeClass.warning : ""
+}
+
+interface TerminalOptions {
+    hideOk: boolean
+    hideStatus: boolean
+    inputAtBottom: boolean
+    // lines with this are hidden on the Terminal page
+    hideText: string
+}
+
+const defaultOptions: TerminalOptions = { hideOk: false, hideStatus: false, inputAtBottom: false, hideText: "" }
+
+// The options and their switches: the card shows them as a menu, the page as checkboxes. Verbose mode and
+// autoscroll start from the Interface settings, the others are kept in this browser
+const useTerminalOptions = () => {
+    const { uisettings } = useUiContext()
     const { terminal } = useDatasContext()
-    const { processData } = useTargetContext()
-    const { targetCommands } = useTargetCommands()
     if (terminal.isVerbose.current == undefined) terminal.isVerbose.current = uisettings.getValue("verbose")
     if (terminal.isAutoScroll.current == undefined) terminal.isAutoScroll.current = uisettings.getValue("autoscroll")
     if (terminal.maxTerminalMessages.current == undefined)
         terminal.maxTerminalMessages.current = uisettings.getValue("MaxTerminalMessages") || 400
     const [isVerbose, setIsVerbose] = useState<boolean | undefined>(terminal.isVerbose.current)
     const [isAutoScroll, setIsAutoScroll] = useState<boolean>(terminal.isAutoScroll.current)
-    const [isAutoScrollPaused, setIsAutoScrollPaused] = useState<boolean>(false)
-    let lastPos: number = 0
+    const [isPaused, setIsPaused] = useState<boolean>(Boolean(terminal.isAutoScrollPaused.current))
+    const [stored, setStored] = useStoredState<TerminalOptions>("terminalOptions", defaultOptions)
+
+    // paused: scrolled up, until the end is in view again
+    const pause = (paused: boolean): void => {
+        terminal.isAutoScrollPaused.current = paused
+        setIsPaused(paused)
+    }
+    const change = (changes: Partial<TerminalOptions>): void => setStored((prev) => ({ ...prev, ...changes }))
+
+    const toggles = [
+        {
+            label: "S76",
+            checked: Boolean(isVerbose),
+            toggle: () => {
+                terminal.isVerbose.current = !isVerbose
+                setIsVerbose(!isVerbose)
+            },
+        },
+        { label: "S248", checked: stored.hideOk, toggle: () => change({ hideOk: !stored.hideOk }) },
+        { label: "S249", checked: stored.hideStatus, toggle: () => change({ hideStatus: !stored.hideStatus }) },
+        {
+            label: "S77",
+            checked: isAutoScroll,
+            paused: isPaused,
+            // while paused: go on scrolling
+            toggle: () => {
+                if (!isPaused) {
+                    terminal.isAutoScroll.current = !isAutoScroll
+                    setIsAutoScroll(!isAutoScroll)
+                }
+                pause(false)
+            },
+        },
+        {
+            label: "S250",
+            checked: stored.inputAtBottom,
+            toggle: () => change({ inputAtBottom: !stored.inputAtBottom }),
+        },
+    ].map((option) => ({
+        ...option,
+        toggle: () => {
+            useUiContextFn.haptic()
+            option.toggle()
+        },
+    }))
+
+    const clear = (): void => {
+        useUiContextFn.haptic()
+        terminal.clear()
+    }
+
+    return { ...stored, isVerbose, isAutoScroll, isPaused, pause, change, toggles, clear }
+}
+
+// FluidNC's commands, asked for at the first Tab
+let commandList: CommandInfo[] = []
+
+const CommandLine: FunctionalComponent<{ atBottom: boolean }> = ({ atBottom }) => {
+    const { terminal } = useDatasContext()
+    const { processData } = useTargetContext()
+    const { targetCommands } = useTargetCommands()
+    const { createNewRequest } = useHttpQueue()
     const inputRef = useRef<HTMLInputElement | null>(null)
-    const messagesEndRef = useRef<HTMLDivElement | null>(null)
-    const terminalOutput = useRef<HTMLDivElement | null>(null)
-    const id = "terminalPanel"
-    const inputHistoryIndex = useRef<number>(terminal.inputHistory.length)
-    const renderedMessages = useRef<Array<VNode | null>>([])
-    const lastRenderedCount = useRef<number>(0)
-    const lastFirstMessage = useRef<TerminalLine | null>(null)
-    const lastVerboseState = useRef<boolean | undefined>(isVerbose)
-    const scrollToBottom = () => {
-        if (terminal.isAutoScroll.current && !terminal.isAutoScrollPaused.current) {
-            terminalOutput.current!.scrollTop = terminalOutput.current!.scrollHeight
-        }
+    // how far back in the history: 0 = the command being typed, 1 = the last one sent
+    const historySteps = useRef<number>(0)
+    // undefined = no list open, null = the command list could not be read
+    const [suggestions, setSuggestions] = useState<ReturnType<typeof completeCommand>["found"] | null | undefined>()
+
+    const setInput = (value: string): void => {
+        terminal.input.current = value
+        if (inputRef.current) inputRef.current.value = value
     }
 
-    const renderLine = (line: TerminalLine, index: number): VNode | null => {
-        if (line.isAction) {
-            return (
-                <pre key={index} class={lineClass} title={line.actionType}>
-                    {line.content}
-                </pre>
-            )
-        } else if (isVerbose || isVerbose === line.isverboseOnly) {
-            let className = lineClass
-            switch (line.type) {
-                case "echo":
-                    className += ` ${typeClass.echo}`
-                    break
-                case "error":
-                    className += ` ${typeClass.error}`
-                    break
-                case "stream":
-                    if (
-                        line.content.startsWith("ALARM:") ||
-                        line.content.startsWith("Hold:") ||
-                        line.content.startsWith("Door:")
-                    ) {
-                        className += ` ${typeClass.warning}`
-                    } else if (line.content.startsWith("error:")) {
-                        className += ` ${typeClass.error}`
-                    } else if (line.content.startsWith("<Hold:")) {
-                        return (
-                            <pre key={index} class={lineClass}>
-                                &lt;<span class={typeClass.warning}>Hold</span>
-                                {line.content.substring(5)}
-                            </pre>
-                        )
-                    } else if (line.content.startsWith("<Door:")) {
-                        return (
-                            <pre key={index} class={lineClass}>
-                                &lt;<span class={typeClass.warning}>Door</span>
-                                {line.content.substring(5)}
-                            </pre>
-                        )
-                    } else if (line.content.startsWith("<Alarm")) {
-                        return (
-                            <pre key={index} class={lineClass}>
-                                &lt;<span class={typeClass.warning}>Alarm</span>
-                                {line.content.substring(6)}
-                            </pre>
-                        )
-                    } else if (line.content.startsWith("[MSG:ERR")) {
-                        return (
-                            <pre key={index} class={lineClass}>
-                                [<span class={typeClass.error}>MSG:ERR</span>
-                                {line.content.substring(8)}
-                            </pre>
-                        )
-                    } else if (line.content.startsWith("[MSG:WARN")) {
-                        return (
-                            <pre key={index} class={lineClass}>
-                                [<span class={typeClass.warning}>MSG:WARN</span>
-                                {line.content.substring(9)}
-                            </pre>
-                        )
-                    } else if (line.content.startsWith("[MSG:INFO")) {
-                        return (
-                            <pre key={index} class={lineClass}>
-                                [<span class={typeClass.info}>MSG:INFO</span>
-                                {line.content.substring(9)}
-                            </pre>
-                        )
-                    }
-                    break
-                default:
-                //do nothing
+    const showHistory = (steps: number): void => {
+        const { inputHistory } = terminal
+        if (steps > inputHistory.length) return
+        historySteps.current = Math.max(steps, 0)
+        setInput(steps > 0 ? (inputHistory[inputHistory.length - steps] ?? "") : "")
+        setSuggestions(undefined)
+    }
+
+    const complete = (): void => {
+        const { value, found } = completeCommand(terminal.input.current ?? "", commandList)
+        setInput(value)
+        setSuggestions(found.length > 1 ? found : undefined)
+    }
+
+    const onTab = (): void => {
+        if (commandList.length > 0) {
+            complete()
+            return
+        }
+        // "plain": the answer comes in the response, not in the terminal
+        createNewRequest(
+            uiURL("command", { plain: "$CMD" }),
+            { method: "GET", id: "commandList", max: 1 },
+            {
+                onSuccess: (answer: string) => {
+                    commandList = parseCommands(answer)
+                    complete()
+                },
+                onFail: () => setSuggestions(null),
             }
-
-            return (
-                <pre key={index} class={className}>
-                    {line.content}
-                </pre>
-            )
-        }
-        return null
-    }
-    const historyPrev = (): void => {
-        if (terminal.inputHistory.length > 0 && inputHistoryIndex.current > 0) {
-            inputHistoryIndex.current--
-            // index kept inside the history by the check above
-            if (inputRef.current) inputRef.current.value = terminal.inputHistory[inputHistoryIndex.current] ?? ""
-            terminal.input.current = inputRef.current ? inputRef.current.value : ""
-        }
+        )
     }
 
-    const historyNext = (): void => {
-        if (terminal.inputHistory.length > 0 && inputHistoryIndex.current < terminal.inputHistory.length - 1) {
-            inputHistoryIndex.current++
-            if (inputRef.current) inputRef.current.value = terminal.inputHistory[inputHistoryIndex.current] ?? ""
-            terminal.input.current = inputRef.current ? inputRef.current.value : ""
-        } else {
-            if (inputRef.current) inputRef.current.value = ""
-            terminal.input.current = inputRef.current ? inputRef.current.value : ""
-            inputHistoryIndex.current = terminal.inputHistory.length
-        }
-    }
-    const onKeyUp = (e: TargetedKeyboardEvent<HTMLInputElement>) => {
-        switch (e.key) {
-            case "Enter":
-                onSend(e)
-                break
-            case "ArrowUp": //prev
-                historyPrev()
-                break
-            case "ArrowDown": //next
-                historyNext()
-                break
-            default:
-            //ignore
-        }
-    }
-    const onSend = (_e?: Event) => {
+    const onSend = () => {
         useUiContextFn.haptic()
         inputRef.current?.focus()
-        if (!terminal.input.current && variablesList.allowEmptyLine) terminal.input.current = ""
-        if ((terminal.input.current && terminal.input.current.trim().length > 0) || variablesList.allowEmptyLine) {
-            const cmd = terminal.input.current.trim()
+        const cmd = (terminal.input.current ?? "").trim()
+        if (cmd.length > 0 || variablesList.allowEmptyLine) {
             if (cmd.length > 0 && terminal.inputHistory[terminal.inputHistory.length - 1] != cmd) {
                 terminal.addInputHistory(cmd)
             }
-            inputHistoryIndex.current = terminal.inputHistory.length
-
             // echo here to prevent verbose mode from filtering out
             // polling commands and whatnot.  If the user sends it
             // explicitly, we want to echo it.
@@ -215,151 +226,252 @@ const TerminalPanel: FunctionalComponent = () => {
             // echo:false because it was echoed above
             targetCommands(cmd, null, { echo: false })
         }
-        inputHistoryIndex.current = terminal.inputHistory.length
-        terminal.input.current = ""
-        if (inputRef.current) inputRef.current.value = ""
+        historySteps.current = 0
+        setInput("")
+        setSuggestions(undefined)
     }
-    const onInput = (e: TargetedEvent<HTMLInputElement, Event>) => {
-        terminal.input.current = e.currentTarget.value
-    }
-    useEffect(() => {
-        scrollToBottom()
-    }, [terminal.content])
-    useEffect(() => {
-        return () => {
-            //console.log('Resetting terminal history');
-            inputHistoryIndex.current = terminal.inputHistory.length - 1
+
+    const onKeyDown = (e: TargetedKeyboardEvent<HTMLInputElement>) => {
+        // Tab moves on as usual unless a $ command is being typed
+        if (e.key == "Tab" && !e.shiftKey && /^\$[^\s=]*$/.test(e.currentTarget.value)) {
+            e.preventDefault()
+            onTab()
         }
-    }, [])
-
-    const toggleVerboseMode = (): void => {
-        useUiContextFn.haptic()
-        terminal.isVerbose.current = !isVerbose
-        setIsVerbose(!isVerbose)
     }
-
-    const toggleAutoScroll = (): void => {
-        useUiContextFn.haptic()
-        if (!isAutoScrollPaused) {
-            terminal.isAutoScroll.current = !isAutoScroll
-            setIsAutoScroll(!isAutoScroll)
-        }
-        terminal.isAutoScrollPaused.current = false
-        setIsAutoScrollPaused(false)
-        scrollToBottom()
+    const onKeyUp = (e: TargetedKeyboardEvent<HTMLInputElement>) => {
+        if (e.key == "Enter") onSend()
+        else if (e.key == "ArrowUp") showHistory(historySteps.current + 1)
+        else if (e.key == "ArrowDown") showHistory(historySteps.current - 1)
+        else if (e.key == "Escape") setSuggestions(undefined)
     }
-
-    const menu = [
-        {
-            label: T("S76"),
-            displayToggle: () => (
-                <span class="align-middle mt-1">
-                    {isVerbose ? (
-                        <CheckCircle style={{ width: "0.8rem", height: "0.8rem" }} />
-                    ) : (
-                        <Circle style={{ width: "0.8rem", height: "0.8rem" }} />
-                    )}
-                </span>
-            ),
-            onClick: toggleVerboseMode,
-        },
-        {
-            label: T("S77"),
-            displayToggle: () => (
-                <span class="align-middle mt-1">
-                    {isAutoScroll ? (
-                        isAutoScrollPaused ? (
-                            <PauseCircle style={{ width: "0.8rem", height: "0.8rem" }} />
-                        ) : (
-                            <CheckCircle style={{ width: "0.8rem", height: "0.8rem" }} />
-                        )
-                    ) : (
-                        <Circle style={{ width: "0.8rem", height: "0.8rem" }} />
-                    )}
-                </span>
-            ),
-            onClick: toggleAutoScroll,
-        },
-        { divider: true },
-        {
-            label: T("S79"),
-            onClick: (_e: MouseEvent) => {
-                useUiContextFn.haptic()
-                terminal.clear()
-            },
-            icon: <span aria-hidden="true">✕</span>,
-        },
-    ]
 
     return (
-        <PanelCard id={id} icon={<Terminal />} title={T("Terminal")} controls={<PanelMenu items={menu} />}>
+        <div class={`flex flex-col shrink-0 ${atBottom ? "order-last" : ""}`}>
             <div class="flex join m-2">
                 <input
                     type="text"
                     class="input join-item flex-1"
-                    onInput={onInput}
+                    onInput={(e) => {
+                        terminal.input.current = e.currentTarget.value
+                        setSuggestions(undefined)
+                    }}
+                    onKeyDown={onKeyDown}
                     onKeyUp={onKeyUp}
                     ref={inputRef}
-                    value={terminal.input.current as unknown as string}
+                    value={terminal.input.current}
                     placeholder={T("S80")}
+                    autocomplete="off"
+                    autocapitalize="off"
+                    spellcheck={false}
                 />
                 <ButtonImg group ltooltip data-tip={T("S82")} label={T("S81")} icon={<Send />} onClick={onSend} />
             </div>
+            {suggestions === null && <div class="mx-2 mb-2 text-sm text-warning">{T("S253")}</div>}
+            {suggestions && (
+                <div class="mx-2 mb-2 max-h-40 overflow-y-auto border border-base-300 rounded-sm">
+                    {suggestions.map(({ name, command }) => (
+                        <button
+                            key={command.names[0]}
+                            type="button"
+                            class="btn btn-ghost btn-sm w-full justify-start font-normal"
+                            onClick={() => {
+                                setInput(name)
+                                setSuggestions(undefined)
+                                inputRef.current?.focus()
+                            }}>
+                            <strong>{name}</strong>
+                            <span class="truncate opacity-60">
+                                {[...command.names.filter((other) => other != name), command.description].join(" ")}
+                            </span>
+                        </button>
+                    ))}
+                </div>
+            )}
             <div class="hidden mobile:block">
-                <ButtonImg class="m-2" icon={<ChevronLeft />} onClick={historyPrev} />
-                <ButtonImg class="m-2" icon={<ChevronRight />} onClick={historyNext} />
+                <ButtonImg class="m-2" icon={<ChevronLeft />} onClick={() => showHistory(historySteps.current + 1)} />
+                <ButtonImg class="m-2" icon={<ChevronRight />} onClick={() => showHistory(historySteps.current - 1)} />
             </div>
+        </div>
+    )
+}
+
+interface TerminalViewProps {
+    options: ReturnType<typeof useTerminalOptions>
+    // the Terminal page: fills the height, with filter and search
+    page?: boolean
+}
+
+const TerminalView: FunctionalComponent<TerminalViewProps> = ({ options, page = false }) => {
+    const { terminal } = useDatasContext()
+    const { isVerbose, hideOk, hideStatus, hideText, isAutoScroll, isPaused, pause } = options
+    const [search, setSearch] = useState<string>("")
+    // the match the search stands on
+    const [currentId, setCurrentId] = useState<number | undefined>()
+    const output = useRef<HTMLDivElement | null>(null)
+    const lastScrollTop = useRef<number>(0)
+
+    const hidePattern = useMemo(() => searchPattern(page ? hideText : ""), [page, hideText])
+    const pattern = useMemo(() => searchPattern(search), [search])
+
+    const lines = useMemo(
+        () =>
+            terminal.content
+                .filter(
+                    (line) =>
+                        (isVerbose || !line.isverboseOnly) &&
+                        !(hideOk && line.kind == "ok") &&
+                        !(hideStatus && line.kind == "status") &&
+                        !(hidePattern && matches(line.content, hidePattern))
+                )
+                .slice(-(terminal.maxTerminalMessages.current ?? 400)),
+        [terminal.content, terminal.maxTerminalMessages, isVerbose, hideOk, hideStatus, hidePattern]
+    )
+    const found = useMemo(
+        () => (pattern ? lines.filter((line) => matches(line.content, pattern)).map(({ id }) => id) : []),
+        [lines, pattern]
+    )
+    const position = currentId == undefined ? -1 : found.indexOf(currentId)
+
+    // Elements of the lines drawn so far: only new lines are built, unless the search changes
+    const drawn = useMemo(() => new WeakMap<ConsoleLine, VNode>(), [pattern, currentId])
+    const drawLine = (line: ConsoleLine): VNode => {
+        const { id, content } = line
+        const pieces = pattern ? splitMatches(content, pattern) : []
+        const tag = lineTag.exec(content)
+        let text: VNode | string = content
+        if (pieces.length > 1)
+            text = <Fragment>{pieces.map((piece, i) => (i % 2 ? <mark key={i}>{piece}</mark> : piece))}</Fragment>
+        else if (line.type == "stream" && tag?.[2])
+            text = (
+                <Fragment>
+                    {tag[1]}
+                    <span class={tagClass[tag[2]] ?? typeClass.warning}>{tag[2]}</span>
+                    {content.slice(tag[0].length)}
+                </Fragment>
+            )
+        return (
+            <pre
+                key={id}
+                data-line={id}
+                class={`${lineClass} ${wholeLineClass(line)} ${id == currentId ? "bg-base-300" : ""}`}>
+                {text}
+            </pre>
+        )
+    }
+
+    useEffect(() => {
+        const box = output.current
+        if (box && isAutoScroll && !terminal.isAutoScrollPaused.current) box.scrollTop = box.scrollHeight
+    }, [lines, isAutoScroll, isPaused, terminal.isAutoScrollPaused])
+
+    // Goes to another match, first to the newest one
+    const goToMatch = (step: number): void => {
+        if (found.length == 0) return
+        const next = position < 0 ? found.length - 1 : (position + step + found.length) % found.length
+        const id = found[next]
+        setCurrentId(id)
+        pause(true)
+        const box = output.current
+        const element = box?.querySelector<HTMLElement>(`[data-line="${id}"]`)
+        if (box && element) box.scrollTop = element.offsetTop - box.clientHeight / 2
+    }
+
+    return (
+        <Fragment>
+            <CommandLine atBottom={options.inputAtBottom} />
+            {page && (
+                <div class="flex flex-wrap shrink-0 gap-2 mx-2 mb-2">
+                    <input
+                        type="text"
+                        class={`input input-sm flex-1 min-w-52 ${hidePattern === null ? "input-error" : ""}`}
+                        placeholder={T("S251")}
+                        aria-label={T("S251")}
+                        value={hideText}
+                        onInput={(e) => options.change({ hideText: e.currentTarget.value })}
+                    />
+                    <div class="flex flex-1 items-center gap-1 min-w-52">
+                        <input
+                            type="text"
+                            class={`input input-sm flex-1 ${pattern === null ? "input-error" : ""}`}
+                            placeholder={T("S252")}
+                            aria-label={T("S252")}
+                            value={search}
+                            onInput={(e) => {
+                                setSearch(e.currentTarget.value)
+                                setCurrentId(undefined)
+                            }}
+                            onKeyUp={(e) => {
+                                if (e.key == "Enter") goToMatch(e.shiftKey ? 1 : -1)
+                            }}
+                        />
+                        {pattern && (
+                            <span class="text-sm tabular-nums">
+                                {position < 0 ? found.length : `${position + 1}/${found.length}`}
+                            </span>
+                        )}
+                        {[
+                            { label: "S254", icon: <ChevronUp />, step: -1 },
+                            { label: "S255", icon: <ChevronDown />, step: 1 },
+                        ].map(({ label, icon, step }) => (
+                            <button
+                                key={label}
+                                type="button"
+                                class="btn btn-sm btn-square"
+                                title={T(label)}
+                                aria-label={T(label)}
+                                disabled={found.length == 0}
+                                onClick={() => goToMatch(step)}>
+                                {icon}
+                            </button>
+                        ))}
+                    </div>
+                </div>
+            )}
             <div
-                ref={terminalOutput}
-                class={outputClass}
+                ref={output}
+                class={page ? `${outputBoxClass} min-h-0 mx-2` : outputClass}
                 onScroll={(e: TargetedEvent<HTMLDivElement, UIEvent>) => {
                     const el = e.currentTarget
-                    if (lastPos > el.scrollTop && terminal.isAutoScroll.current) {
-                        terminal.isAutoScrollPaused.current = true
-                        setIsAutoScrollPaused(true)
-                    }
-                    if (
-                        terminal.isAutoScrollPaused.current &&
-                        Math.abs(el.scrollTop + el.offsetHeight - el.scrollHeight) < 5
-                    ) {
-                        terminal.isAutoScrollPaused.current = false
-                        setIsAutoScrollPaused(false)
-                    }
-                    lastPos = el.scrollTop
+                    const atEnd = Math.abs(el.scrollTop + el.offsetHeight - el.scrollHeight) < 5
+                    if (isPaused ? atEnd : isAutoScroll && !atEnd && el.scrollTop < lastScrollTop.current)
+                        pause(!isPaused)
+                    lastScrollTop.current = el.scrollTop
                 }}>
-                {useMemo(() => {
-                    if (!terminal.content) return null
-
-                    const currentCount = terminal.content.length
-                    const firstMessage = terminal.content[0]
-                    const verboseChanged = isVerbose !== lastVerboseState.current
-
-                    // If verbose mode changed, content was cleared, or messages rolled off (first message changed), re-render everything
-                    if (
-                        verboseChanged ||
-                        currentCount < lastRenderedCount.current ||
-                        (currentCount > 0 && firstMessage !== lastFirstMessage.current)
-                    ) {
-                        // Re-render all current messages
-                        renderedMessages.current = terminal.content.map((line, index) =>
-                            renderLine(line as unknown as TerminalLine, index)
-                        )
-                        lastRenderedCount.current = currentCount
-                        lastFirstMessage.current = firstMessage as unknown as TerminalLine
-                        lastVerboseState.current = isVerbose
-                    } else {
-                        // Only process new messages since last render
-                        for (let i = lastRenderedCount.current; i < currentCount; i++) {
-                            renderedMessages.current.push(renderLine(terminal.content[i] as unknown as TerminalLine, i))
-                        }
-                        lastRenderedCount.current = currentCount
-                        lastFirstMessage.current = firstMessage as unknown as TerminalLine
-                    }
-
-                    return renderedMessages.current
-                }, [terminal.content, isVerbose])}
-                <div ref={messagesEndRef} />
+                {lines.map((line) => {
+                    const element = drawn.get(line) ?? drawLine(line)
+                    drawn.set(line, element)
+                    return element
+                })}
             </div>
+        </Fragment>
+    )
+}
+
+const TerminalPanel: FunctionalComponent = () => {
+    const options = useTerminalOptions()
+    const iconSize = { width: "0.8rem", height: "0.8rem" }
+    const menu = [
+        ...options.toggles.map(({ label, checked, paused, toggle }) => ({
+            label: T(label),
+            displayToggle: () => (
+                <span class="align-middle mt-1">
+                    {!checked ? (
+                        <Circle style={iconSize} />
+                    ) : paused ? (
+                        <PauseCircle style={iconSize} />
+                    ) : (
+                        <CheckCircle style={iconSize} />
+                    )}
+                </span>
+            ),
+            onClick: toggle,
+        })),
+        { divider: true },
+        { label: T("S79"), onClick: options.clear, icon: <span aria-hidden="true">✕</span> },
+    ]
+    return (
+        <PanelCard id="terminalPanel" icon={<Terminal />} title={T("Terminal")} controls={<PanelMenu items={menu} />}>
+            <TerminalView options={options} />
         </PanelCard>
     )
 }
@@ -374,4 +486,4 @@ const TerminalPanelElement = {
     settingid: "terminal",
 }
 
-export { TerminalPanel, TerminalPanelElement }
+export { TerminalPanel, TerminalPanelElement, TerminalView, useTerminalOptions }

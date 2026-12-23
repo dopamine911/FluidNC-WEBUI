@@ -20,7 +20,7 @@
 
  TopBar: menu button, logo (→ About), the target's safety buttons (QuickButtonsBar, #47), machine state,
  fullscreen, log out; shown on every page.
- Sidebar: Dashboard, Settings and the extra pages, with icons and labels; on large screens it can be
+ Sidebar: Dashboard, Terminal, Settings and the extra pages, with icons and labels; on large screens it can be
  narrowed to icons only (labels then show as tooltips). The drawer itself is in src/areas/menu.tsx.
 */
 import type { ComponentChildren } from "preact"
@@ -45,6 +45,7 @@ import {
     ChevronsRight,
     Sun,
     Moon,
+    Terminal,
 } from "preact-feather"
 
 interface NavLinkItem {
@@ -245,10 +246,11 @@ const Sidebar = ({ docked, onNavigate, onToggleWidth }: SidebarProps) => {
     const extraPages = useExtraPageLinks()
     const links: NavLinkItem[] = [
         { label: T("S13"), icon: <Server />, href: "/dashboard", id: "dashboardLink" },
+        { label: T("S75"), icon: <Terminal />, href: "/terminal", id: "terminalLink" },
         { label: T("S14"), icon: <Settings />, href: "/settings", id: "settingsLink" },
     ]
     const renderLink = ({ label, icon, href, id }: NavLinkItem) => {
-        if (connectionSettings.current.FWTarget == 0 && href == "/dashboard") return null
+        if (connectionSettings.current.FWTarget == 0 && (href == "/dashboard" || href == "/terminal")) return null
         return (
             <li key={href}>
                 <Link
