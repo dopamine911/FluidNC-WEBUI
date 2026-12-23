@@ -325,6 +325,8 @@ const TargetContextProvider = ({ children }: TargetContextProviderProps) => {
     }
 
     useTargetContextFn.processData = processData
+    // a job reports Idle while it dwells
+    useTargetContextFn.isIdle = () => status.state == "Idle" && !job
 
     const store = useMemo(
         () => ({

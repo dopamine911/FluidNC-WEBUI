@@ -135,6 +135,7 @@ Example: `{type:'query', target:'webui', id:'filemanager', url:'files', args:{ac
 **id** is `terminal` (optional)  
 **url** is the base url in our case `files` for `/files` (mandatory)   
 **args** is the set of arguments url in our case `{action:'list', path:'/'}` for `/files?action=list&path=/` (optional for query)   
+**onlyIdle** is `true` to send it only if the machine is idle and no job runs (optional). Otherwise nothing is sent and the answer has the status `error` and the error `not idle`. Use it for commands that move the machine: sent during a job they would wait and run after it.   
 
 Note:  `noDispatch:true` and `id:'term'` are applicable in this case if needed   
 

@@ -24,6 +24,7 @@ import type { Job } from "./CNC/FluidNC/jobProgress"
 export interface TargetContextFn {
     isStaId: (subsectionId: string, label: string, fieldData: any) => boolean
     processData: (type: string, data: any) => void
+    isIdle: () => boolean
     [key: string]: any
 }
 

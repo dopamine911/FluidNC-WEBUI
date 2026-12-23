@@ -1,5 +1,5 @@
 <script type="text/javascript">
-    const click2go_version = "1.0.1";
+    const click2go_version = "1.0.2";
     let margin = 40; // Définir la taille de la marge
     let xPos = 0;
     let yPos = 0;
@@ -70,7 +70,9 @@
         target: "webui",
         id: "click2go_command",
         url: 'command',
-        args: { cmd: "" }
+        args: { cmd: "" },
+        // during a job the move would wait and run by itself after it
+        onlyIdle: true
     }
 
 
@@ -225,6 +227,7 @@
         currentSettings.gotoprecision = parseInt(settings.gotoprecision);
         currentSettings.gotofeedrate = parseInt(settings.gotofeedrate);
         currentSettings.gotocommand = settings.gotocommand;
+        setTarget(null); // the marked spot may be outside the new area
         updateSettings();
         drawCanvas();
         //Todo: Save settings to preferences.json
@@ -242,8 +245,38 @@
         sendMessage(about_modal);
     }
 
+    //Mark a spot; only the Move here button moves the machine
+    function setTarget(position) {
+        lastClickPosition = position;
+        const button = document.getElementById("move-button");
+        button.disabled = !position;
+        button.textContent = position
+            ? `Move to X ${position.x.toFixed(currentSettings.gotoprecision)} Y ${position.y.toFixed(currentSettings.gotoprecision)}`
+            : "Move here";
+        showMessage(position ? "" : "Click the map to choose a spot");
+    }
+
+    function showMessage(text) {
+        document.getElementById("move-message").textContent = text;
+    }
+
+    //Answer to the move command
+    function processMove(content) {
+        if (content.status == "success") {
+            setTarget(null); // one move for each click on the map
+            drawCanvas();
+        } else {
+            document.getElementById("move-button").disabled = false;
+            showMessage(content.error == "not idle"
+                ? "Not sent: the machine is not idle"
+                : `Not sent: ${content.error}`);
+        }
+    }
+
     //Command function
     function commandFn() {
+        if (!lastClickPosition) return;
+        document.getElementById("move-button").disabled = true; // until the answer
         let command = currentSettings.gotocommand
             .replace("{X}", lastClickPosition.x.toFixed(currentSettings.gotoprecision))
             .replace("{Y}", lastClickPosition.y.toFixed(currentSettings.gotoprecision))
@@ -284,7 +317,9 @@
                 if (
                     eventMsg.data.type &&
                     (!eventMsg.data.id || eventMsg.data.id.startsWith("click2go"))) {
-                    if (eventMsg.data.type === "modal" && eventMsg.data.id === "click2go_settings") {
+                    if (eventMsg.data.type === "query" && eventMsg.data.id === "click2go_command") {
+                        processMove(eventMsg.data.content);
+                    } else if (eventMsg.data.type === "modal" && eventMsg.data.id === "click2go_settings") {
                         if (eventMsg.data.content.response === "update") {
                             onSave(eventMsg.data.content.inputData)
                         }
@@ -395,11 +430,9 @@
     //Handle touch end which is a click if in the zone
     function handleTouchEnd(event) {
         if (inZone) {
-            const virtualCoords = convertToVirtualCoordinates(xPos, yPos);
-            lastClickPosition = virtualCoords; //Store the coordinates of the last click
+            setTarget(convertToVirtualCoordinates(xPos, yPos));
             drawCanvas(); // Redraw the canvas to clear the cursor
             drawCrosshair(xPos, yPos); // Redraw the crosshair at the last valid position
-            commandFn(); // Call the command function
         }
     }
 
@@ -412,6 +445,7 @@
         canvas.addEventListener('click', handleClick);
         canvas.addEventListener('touchmove', handleTouchMove, { passive: false });
         canvas.addEventListener('touchend', handleTouchEnd);
+        document.getElementById('move-button').addEventListener('click', commandFn);
         const ctx = canvas.getContext('2d');
         ctx.font = window.getComputedStyle(canvas).getPropertyValue('--axis-label-font-step');
         const textMetrics = ctx.measureText(currentSettings.gotoxmax.toFixed(currentSettings.gotoprecision).toString());
@@ -531,6 +565,21 @@
         ctx.fillRect(margin, margin, canvas.width - margin * 2, canvas.height - margin * 2);
         drawAxes()
         drawPositionInfo(); // Draw the position info
+        drawTarget();
+    }
+
+    //Draw the marked spot
+    function drawTarget() {
+        if (!lastClickPosition) return;
+        const canvas = document.getElementById('machine-canvas');
+        const ctx = canvas.getContext('2d');
+        const { gotoxmin, gotoxmax, gotoymin, gotoymax } = currentSettings;
+        const x = margin + ((lastClickPosition.x - gotoxmin) / (gotoxmax - gotoxmin)) * (canvas.width - margin * 2);
+        const y = canvas.height - margin - ((lastClickPosition.y - gotoymin) / (gotoymax - gotoymin)) * (canvas.height - margin * 2);
+        ctx.beginPath();
+        ctx.arc(x, y, 5, 0, 2 * Math.PI);
+        ctx.fillStyle = window.getComputedStyle(canvas).getPropertyValue('--last-click-font-color');
+        ctx.fill();
     }
     //Draw the crosshair
     function drawCrosshair(xadj, yadj) {
@@ -646,11 +695,9 @@
     function handleClick(event) {
 
         if (inZone) {
-            const virtualCoords = convertToVirtualCoordinates(xPos, yPos);
-            lastClickPosition = virtualCoords; // Store the coordinates of the last click
+            setTarget(convertToVirtualCoordinates(xPos, yPos));
             drawCanvas(); // Redraw the canvas to clear the cursor
             drawCrosshair(xPos, yPos); // Redraw the crosshair at the last valid position
-            commandFn(); // Call the command function
         }
     }
 
@@ -686,9 +733,9 @@
 
     #machine-canvas {
         max-width: 100%;
-        max-height: calc(100% - 50px);
+        max-height: calc(100% - 120px);
         border: 1px solid black;
-        margin-bottom: 20px;
+        margin-bottom: 10px;
         --axis-label-font-step: 9px Arial, sans-serif;
         --axis-label-font-step-color: black;
         --axis-label-font: bold 16px Arial, sans-serif;
@@ -713,5 +760,7 @@
 
 <div id="machine-container">
     <canvas id="machine-canvas"></canvas>
+    <button id="move-button" type="button" class="btn btn-primary" disabled>Move here</button>
+    <div id="move-message" class="text-sm text-center">Click the map to choose a spot</div>
     <div class="button-container"></div>
 </div>
