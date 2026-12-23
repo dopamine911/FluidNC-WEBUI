@@ -1,9 +1,10 @@
 /*
- axisCommands.tsx - home, zero and "move to" for one axis or all (#51)
+ axisCommands.tsx - home, zero and "move to" for one axis or all (#51), and when they are allowed (#53)
 
  Shared by the Status card's position rows (Dro.tsx) and the Jog panel, so both send the same commands:
  the "homecmd" ($H#) and "zerocmd" (G10 L20 P0 #) preferences with # replaced by the axis.
 */
+import type { TargetedMouseEvent } from "preact"
 import { Fragment } from "preact"
 import { Move } from "preact-feather"
 import { useTargetCommands } from "../../hooks"
@@ -12,16 +13,46 @@ import { useTargetContext } from "../../targets"
 import { showModal } from "../Modal"
 import { T } from "../Translations"
 
-// Jog feed rates changed in the Jog panel's menu, until the page reloads. Keys: XY, Z, A, B, C, U, V, W
-const currentFeedRate: Record<string, any> = {}
+const axisLetters = "xyzabcuvw".split("")
+
+// The axes the machine reports and the Jog settings show
+const shownAxes = (positions: Record<string, any>): string[] =>
+    axisLetters.filter(
+        (letter) =>
+            (positions[letter] != undefined || positions[`w${letter}`] != undefined) &&
+            useUiContextFn.getValue(`show${letter}`)
+    )
+
+const press = (e: TargetedMouseEvent<HTMLElement>, action: () => void) => {
+    useUiContextFn.haptic()
+    e.currentTarget.blur()
+    action()
+}
+
+// moving, or stopped in the middle of a move
+const busyStates = ["Run", "Jog", "Home", "Hold", "Door", "Tool"]
+
+// Jog feed rates changed in the Jog panel, until the page reloads. Keys: XY, Z, A, B, C, U, V, W
+const currentFeedRate: Record<string, string> = {}
+const setFeedRate = (key: string, value: string) => {
+    currentFeedRate[key] = value
+}
 
 // The feed rate for a key: the one set in the Jog panel, else the preference (xyfeedrate, zfeedrate…)
 const feedRate = (key: string) => currentFeedRate[key] ?? useUiContextFn.getValue(`${key.toLowerCase()}feedrate`)
 
 const useAxisCommands = () => {
     const { modals } = useModalsContext()
-    const { positions } = useTargetContext()
+    const { positions, status, job } = useTargetContext()
     const { targetCommands } = useTargetCommands()
+
+    // Homing waits until the machine is still. A job reports Idle while it dwells, hence the check for one
+    const busy = Boolean(job) || busyStates.includes(status.state)
+    // Zero and "move to": FluidNC also rejects G10 and $J in Alarm (error:9, error:8). Home stays: homing is
+    // a way out of an alarm
+    const locked = busy || status.state == "Alarm"
+    // Jogs can be queued while jogging
+    const jogLocked = locked && status.state != "Jog"
 
     // axis: a letter, or "" for all axes
     const home = (axis: string) => {
@@ -30,9 +61,7 @@ const useAxisCommands = () => {
 
     // axis: a letter, or "" for every axis the machine reports
     const zero = (axis: string) => {
-        const letters = axis
-            ? [axis]
-            : "xyzabcuvw".split("").filter((letter) => positions[letter] || positions[`w${letter}`])
+        const letters = axis ? [axis] : axisLetters.filter((letter) => positions[letter] || positions[`w${letter}`])
         const words = letters.map((letter) => `${letter.toUpperCase()}0`).join(" ")
         targetCommands(useUiContextFn.getValue("zerocmd").replace("#", words))
     }
@@ -76,7 +105,7 @@ const useAxisCommands = () => {
         })
     }
 
-    return { home, zero, showMoveToDialog }
+    return { home, zero, showMoveToDialog, busy, locked, jogLocked }
 }
 
-export { currentFeedRate, useAxisCommands }
+export { feedRate, press, setFeedRate, shownAxes, useAxisCommands }
