@@ -33,11 +33,15 @@ jobs:
         if: github.event_name == 'pull_request'
         runs-on: ubuntu-latest
         continue-on-error: true
+        # npx runs a package from outside: it may read the code and nothing else
+        permissions:
+            contents: read
         steps:
             - uses: actions/checkout@v4
               with:
                   # the comparison needs the base branch
                   fetch-depth: 0
+                  persist-credentials: false
             - name: Use Node.js
               uses: actions/setup-node@v4
               with:
