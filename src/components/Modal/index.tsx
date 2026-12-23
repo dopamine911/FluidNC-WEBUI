@@ -41,7 +41,7 @@ const ModalContainer: FunctionalComponent<ModalContainerProps> = ({ id }) => {
         disableUI(true)
     }
     return (
-        // z-index above #menu (z-index 10000, a flex item of #app) so the top navbar stays under the backdrop
+        // z-index above the top bar #menu and the sidebar (z-index 10000, src/areas/menu.tsx) so both stay under the backdrop
         <div class="z-[100000]" id={id}>
             {modals.modalList &&
                 modals.modalList.length > 0 &&

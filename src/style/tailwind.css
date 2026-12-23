@@ -271,20 +271,16 @@
         color: var(--color-success);
     }
 
-    /* Active top-navbar link (Navbar/index.tsx keeps "active" on it); a tinted background on phones.
+    /* Active sidebar link (Navbar/index.tsx keeps "active" on it); a tinted background on phones.
        !important as before: daisyUI's button colours sit in a later layer */
-    section .active,
     li .active {
         color: var(--color-primary) !important;
-        font-weight: 700;
     }
     @media (width < 481px) {
-        section .active,
         li .active {
             background-color: rgb(100 100 100 / 0.1) !important;
         }
     }
-    .mobile-view section .active,
     .mobile-view li .active {
         background-color: color-mix(in oklab, var(--color-primary) 10%, transparent) !important;
     }

@@ -1,6 +1,5 @@
 /*
- Navbar.js - ESP3D WebUI navigation bar file
-
+ Navbar - top bar and sidebar of the app shell (#46)
 
  Copyright (c) 2021 Luc Lebosse. All rights reserved.
  Original code inspiration : 2021 Alexandre Aussourd
@@ -18,54 +17,41 @@
  You should have received a copy of the GNU Lesser General Public
  License along with This code; if not, write to the Free Software
  Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
+
+ TopBar: menu button, logo (→ About), machine state, fullscreen, log out; shown on every page.
+ Sidebar: Dashboard, Settings and the extra pages, with icons and labels; on large screens it can be
+ narrowed to icons only (labels then show as tooltips). The drawer itself is in src/areas/menu.tsx.
 */
-import type { ComponentChildren, TargetedMouseEvent } from "preact"
-import { Fragment } from "preact"
-import { useState, useEffect, useRef } from "preact/hooks"
+import type { ComponentChildren } from "preact"
+import { useState, useEffect } from "preact/hooks"
 import { iconsFeather } from "../Images"
-import { iconsTarget, AppLogo } from "../../targets"
+import { iconsTarget, AppLogo, useTargetContext } from "../../targets"
 import { Link } from "../Router"
 import { T } from "../Translations"
-import { menuListClass, menuItemClass } from "../Controls/menu"
 import { useSettingsContext, useUiContext, useModalsContext, useUiContextFn } from "../../contexts"
 import { useWebSocketService } from "../../hooks/useWebSocketService"
 import { useHttpQueue } from "../../hooks"
 import { espHttpURL } from "../Helpers"
 import { showConfirmationModal } from "../Modal"
-import { Server, Settings, LogOut, Trello, ChevronDown, Maximize, Minimize } from "preact-feather"
+import {
+    Server,
+    Settings,
+    LogOut,
+    Maximize,
+    Minimize,
+    Menu as MenuIcon,
+    ChevronsLeft,
+    ChevronsRight,
+} from "preact-feather"
 
-/*
- * Local const
- *
- */
 interface NavLinkItem {
-    label: any
-    icon: any
+    label: string
+    icon: ComponentChildren
     href: string
     id?: string
 }
 
-const defaultLinks: NavLinkItem[] = [
-    {
-        label: <AppLogo bgcolor="var(--color-base-200)" />,
-        icon: null,
-        href: "/about",
-    },
-    {
-        label: "S13",
-        icon: <Server />,
-        href: "/dashboard",
-        id: "dashboardLink",
-    },
-    {
-        label: "S14",
-        icon: <Settings />,
-        href: "/settings",
-        id: "settingsLink",
-    },
-]
-
-// Utility to detect iOS/iPadOS
+// Utility to detect iOS/iPadOS (no Fullscreen API for pages there)
 function isIOS(): boolean {
     return (
         /iPad|iPhone|iPod/.test(navigator.userAgent) ||
@@ -73,30 +59,63 @@ function isIOS(): boolean {
     )
 }
 
-const Navbar = () => {
-    const { connectionSettings } = useSettingsContext()
+// The extra contents whose target is a page, as sidebar links
+const useExtraPageLinks = (): NavLinkItem[] => {
     const { uisettings } = useUiContext()
+    if (!uisettings.current || !uisettings.getValue("showextracontents")) return []
+    const iconsList: Record<string, any> = { ...iconsTarget, ...iconsFeather }
+    const links: NavLinkItem[] = []
+    for (const curr of uisettings.getValue("extracontents") as any[]) {
+        const item = curr.value.reduce((acc: any, current: any) => {
+            acc[current.name] = current.initial
+            return acc
+        }, {})
+        if (item.target == "page")
+            links.push({
+                label: item.name,
+                icon: iconsList[item.icon] ?? "",
+                href: `/extrapage/${curr.id}`,
+                id: curr.id,
+            })
+    }
+    return links
+}
+
+// Machine state badge colours, by meaning: ready, moving, waiting, fault, asleep
+const stateBadgeClass = (state: string): string => {
+    if (state == "Idle") return "badge-success"
+    if (state == "Run" || state == "Jog" || state == "Home") return "badge-info"
+    if (state == "Hold" || state == "Door") return "badge-warning"
+    if (state == "Alarm" || state == "Error") return "badge-error"
+    return "badge-neutral"
+}
+
+// ghost button with an icon; the label hides on phones
+const barButtonClass = "btn btn-ghost btn-square sm:w-auto sm:px-3 gap-2"
+
+interface TopBarProps {
+    onMenu: () => void
+}
+
+const TopBar = ({ onMenu }: TopBarProps) => {
+    const { connectionSettings } = useSettingsContext()
     const { modals } = useModalsContext()
     const { createNewRequest } = useHttpQueue()
     const webSocketService = useWebSocketService()
-    const buttonExtraPage = useRef<HTMLAnchorElement | null>(null)
-    const iconsList: Record<string, any> = { ...iconsTarget, ...iconsFeather }
-    const [textbutton, setTextButton] = useState<ComponentChildren>(
-        <Fragment>
-            <Trello />
-            <label class="mobile:hidden">{T("S155")}</label>
-        </Fragment>
-    )
-    const [hrefbutton, setHrefButton] = useState<string | undefined>(undefined)
-    const [isFullscreen, setIsFullscreen] = useState(false)
+    const { status } = useTargetContext() as unknown as { status: { state?: string } }
+    const [isFullscreen, setIsFullscreen] = useState(!!document.fullscreenElement)
 
-    /*
-    auto-scroll textarea into view if mobile keyboard is blocking textarea to prevent
-    page resize and navbar from snapping out of viewport due to using fixed heights
-    */
-    window.visualViewport?.addEventListener("resize", () => {
-        window.scrollTo(0, 0)
-    })
+    useEffect(() => {
+        // a phone keyboard resizes the visual viewport; scroll back so the bar does not leave the screen
+        const onViewportResize = () => window.scrollTo(0, 0)
+        window.visualViewport?.addEventListener("resize", onViewportResize)
+        const onFullscreenChange = () => setIsFullscreen(!!document.fullscreenElement)
+        document.addEventListener("fullscreenchange", onFullscreenChange)
+        return () => {
+            window.visualViewport?.removeEventListener("resize", onViewportResize)
+            document.removeEventListener("fullscreenchange", onFullscreenChange)
+        }
+    }, [])
 
     const disconnectNow = () => {
         const formData = new FormData()
@@ -105,40 +124,10 @@ const Navbar = () => {
             espHttpURL("login"),
             { method: "POST", id: "login", body: formData },
             {
-                onSuccess: (_result: string) => {
-                    webSocketService.disconnect("sessiontimeout")
-                },
-                onFail: (_error: string) => {
-                    webSocketService.disconnect("sessiontimeout")
-                },
+                onSuccess: (_result: string) => webSocketService.disconnect("sessiontimeout"),
+                onFail: (_error: string) => webSocketService.disconnect("sessiontimeout"),
             }
         )
-    }
-    const menuLinks: NavLinkItem[] = []
-    if (uisettings.current) {
-        if (uisettings.getValue("showextracontents")) {
-            const extraContents = uisettings.getValue("extracontents")
-
-            const extraPages = extraContents.reduce((acc: NavLinkItem[], curr: any) => {
-                const item = curr.value.reduce((accumulator: any, current: any) => {
-                    accumulator[current.name] = current.initial
-                    return accumulator
-                }, {})
-
-                if (item.target == "page") {
-                    const pageIcon = iconsList[item.icon] ? iconsList[item.icon] : ""
-                    acc.push({
-                        label: item.name,
-                        icon: pageIcon,
-                        href: `#/extrapage/${curr.id}`,
-                        id: curr.id,
-                    })
-                }
-
-                return acc
-            }, [])
-            menuLinks.push(...extraPages)
-        }
     }
 
     const onDisconnect = () => {
@@ -155,163 +144,121 @@ const Navbar = () => {
     const toggleFullscreen = () => {
         useUiContextFn.haptic()
         if (!document.fullscreenElement) {
-            document.documentElement
-                .requestFullscreen()
-                .then(() => {
-                    setIsFullscreen(true)
-                })
-                .catch((err) => {
-                    console.log(`Error attempting to enable fullscreen: ${err.message}`)
-                })
+            document.documentElement.requestFullscreen().catch((err) => {
+                console.log(`Error attempting to enable fullscreen: ${err.message}`)
+            })
         } else {
-            if (document.exitFullscreen) {
-                document.exitFullscreen().then(() => {
-                    setIsFullscreen(false)
-                })
-            }
+            document.exitFullscreen()
         }
     }
 
-    useEffect(() => {
-        const handleFullscreenChange = () => {
-            setIsFullscreen(!!document.fullscreenElement)
-        }
-        document.addEventListener("fullscreenchange", handleFullscreenChange)
-        return () => {
-            document.removeEventListener("fullscreenchange", handleFullscreenChange)
-        }
-    }, [])
-
-    if (uisettings.current) {
-        return (
-            // daisyUI navbar (#31), sized like the spectre one it replaced: no min-height, 15px left padding.
-            <header class="navbar min-h-0 p-0 pl-[15px] items-stretch justify-between flex-wrap bg-base-200">
-                <section class="navbar-start grow basis-0">
-                    {defaultLinks &&
-                        defaultLinks.map(({ label, icon, href, id }) => {
-                            if (href == "/informations" && !uisettings.getValue("showinformationpage")) return
-                            return (
-                                <Link
-                                    key={href}
-                                    onClick={(_e: TargetedMouseEvent<HTMLAnchorElement>) => {
-                                        useUiContextFn.haptic()
-                                        if (buttonExtraPage.current)
-                                            buttonExtraPage.current.classList.remove("active", "btn-active")
-                                    }}
-                                    id={id}
-                                    className={
-                                        href == "/about"
-                                            ? "text-[0.9rem] no-underline rounded-[5px] pt-[7px] px-1 shadow-none"
-                                            : connectionSettings.current.FWTarget == 0 && href == "/dashboard"
-                                              ? "hidden"
-                                              : // no-underline: spectre underlined a.active and a:hover
-                                                "btn btn-ghost no-underline [&_label]:align-top [&_label]:ml-[5px]"
-                                    }
-                                    // "active" is a hook: section .active (src/style/tailwind.css)
-                                    activeClassName="active btn-active"
-                                    href={href}>
-                                    {icon}
-                                    <label class={href == "/about" ? "" : "mobile:hidden"}>
-                                        {typeof label === "string" ? T(label) : label}
-                                    </label>
-                                </Link>
-                            )
-                        })}
-                    {menuLinks && menuLinks.length > 0 && (
-                        <Fragment>
-                            {hrefbutton && (
-                                <Link
-                                    id="extrapagebutton"
-                                    className="btn btn-ghost no-underline [&_label]:align-top [&_label]:ml-[5px]"
-                                    activeClassName="active btn-active"
-                                    href={hrefbutton}>
-                                    {textbutton}
-                                </Link>
-                            )}
-
-                            {/* daisyUI dropdown: opens while the toggle has focus, closes on blur */}
-                            <div class="dropdown dropdown-end">
-                                {/* "dropdown-toggle" is a hook for disableNode (Helpers/components.tsx), which
-                                    sets tabIndex -1 on it while the UI is disabled; no spectre style matches it here */}
-                                <a
-                                    class="btn btn-ghost no-underline dropdown-toggle [&_label]:align-top [&_label]:ml-[5px]"
-                                    ref={buttonExtraPage}
-                                    role="button"
-                                    onClick={(_e: TargetedMouseEvent<HTMLAnchorElement>) => {
-                                        useUiContextFn.haptic()
-                                    }}
-                                    tabIndex={0}>
-                                    {!hrefbutton && <label class="mobile:hidden">{T("S155")}</label>}
-                                    <ChevronDown />
-                                </a>
-                                <ul tabIndex={0} class={menuListClass}>
-                                    {menuLinks &&
-                                        menuLinks.map(({ label, icon, href, id }) => {
-                                            return (
-                                                <li key={href}>
-                                                    <a
-                                                        id={id}
-                                                        class={`${menuItemClass} no-underline text-base-content`}
-                                                        href={href}
-                                                        onClick={(_e: TargetedMouseEvent<HTMLAnchorElement>) => {
-                                                            useUiContextFn.haptic()
-                                                            // close the dropdown: it stays open while it has focus
-                                                            ;(document.activeElement as HTMLElement | null)?.blur()
-                                                            if (buttonExtraPage.current)
-                                                                buttonExtraPage.current.classList.add(
-                                                                    "active",
-                                                                    "btn-active"
-                                                                )
-                                                            setTextButton(
-                                                                <Fragment>
-                                                                    {icon}
-                                                                    <label class="mobile:hidden">{label}</label>
-                                                                </Fragment>
-                                                            )
-                                                            setHrefButton(href.replace("#/", ""))
-                                                        }}>
-                                                        <span class="flex items-center gap-2 min-w-0">
-                                                            {icon}
-                                                            <label class="truncate">{label}</label>
-                                                        </span>
-                                                    </a>
-                                                </li>
-                                            )
-                                        })}
-                                </ul>
-                            </div>
-                        </Fragment>
-                    )}
-                </section>
-                <section class="navbar-end grow basis-0">
-                    {!isIOS() && (
-                        <span
-                            className="btn btn-ghost [&_label]:align-top [&_label]:ml-[5px]"
-                            onClick={toggleFullscreen}
-                            title={isFullscreen ? "Exit Fullscreen (F11)" : "Enter Fullscreen (F11)"}>
-                            {isFullscreen ? <Minimize /> : <Maximize />}
-                            <label style="cursor:pointer;" class="mobile:hidden">
-                                {/* {isFullscreen ? "Exit" : "Fullscreen"} */}
-                            </label>
-                        </span>
-                    )}
-                    <span
-                        className={
-                            connectionSettings.current.Authentication == "Disabled"
-                                ? "hidden"
-                                : "btn btn-ghost mx-2 [&_label]:align-top [&_label]:ml-[5px]"
-                        }
-                        onClick={onDisconnect}>
-                        <LogOut />
-                        <label style="cursor:pointer;" class="mobile:hidden">
-                            {T("S151")}
-                        </label>
+    return (
+        <header class="navbar min-h-12 gap-1 px-2 py-0 bg-base-200 border-b border-base-300">
+            <div class="navbar-start gap-1">
+                <button type="button" class="btn btn-ghost btn-square" aria-label="Menu" onClick={onMenu}>
+                    <MenuIcon />
+                </button>
+                <Link
+                    className="flex items-center px-1 no-underline"
+                    href="/about"
+                    onClick={() => useUiContextFn.haptic()}>
+                    <AppLogo bgcolor="var(--color-base-200)" />
+                </Link>
+            </div>
+            <div class="navbar-end gap-1">
+                {status?.state && (
+                    <span class={`badge badge-sm sm:badge-md font-semibold ${stateBadgeClass(status.state)}`}>
+                        {T(status.state)}
                     </span>
-                </section>
-            </header>
-        )
-    }
-    return null
+                )}
+                {!isIOS() && (
+                    <button
+                        type="button"
+                        class="btn btn-ghost btn-square"
+                        onClick={toggleFullscreen}
+                        aria-label={isFullscreen ? "Exit fullscreen" : "Fullscreen"}
+                        title={isFullscreen ? "Exit Fullscreen (F11)" : "Enter Fullscreen (F11)"}>
+                        {isFullscreen ? <Minimize /> : <Maximize />}
+                    </button>
+                )}
+                {connectionSettings.current.Authentication != "Disabled" && (
+                    <button type="button" class={barButtonClass} onClick={onDisconnect}>
+                        <LogOut />
+                        <span class="hidden sm:inline">{T("S151")}</span>
+                    </button>
+                )}
+            </div>
+        </header>
+    )
 }
 
-export { Navbar }
+interface SidebarProps {
+    // large screen: the sidebar stays on the page and can be narrowed to icons
+    docked: boolean
+    onNavigate: () => void
+    onToggleWidth: () => void
+}
+
+// one sidebar link; "active" is a hook: li .active (src/style/tailwind.css) colours the current page.
+// Icons-only mode names the link in a native title tooltip: daisyUI's tooltip under the is-drawer-close
+// variant would add about 8 KB of CSS.
+const navLinkClass =
+    "btn btn-ghost w-full justify-start gap-3 px-3 no-underline font-normal is-drawer-close:justify-center is-drawer-close:px-0"
+
+const Sidebar = ({ docked, onNavigate, onToggleWidth }: SidebarProps) => {
+    const { connectionSettings } = useSettingsContext()
+    const extraPages = useExtraPageLinks()
+    const links: NavLinkItem[] = [
+        { label: T("S13"), icon: <Server />, href: "/dashboard", id: "dashboardLink" },
+        { label: T("S14"), icon: <Settings />, href: "/settings", id: "settingsLink" },
+    ]
+    const renderLink = ({ label, icon, href, id }: NavLinkItem) => {
+        if (connectionSettings.current.FWTarget == 0 && href == "/dashboard") return null
+        return (
+            <li key={href}>
+                <Link
+                    id={id}
+                    className={navLinkClass}
+                    activeClassName="active btn-active"
+                    title={label}
+                    href={href}
+                    onClick={() => {
+                        useUiContextFn.haptic()
+                        onNavigate()
+                    }}>
+                    {icon}
+                    <span class="truncate is-drawer-close:hidden">{label}</span>
+                </Link>
+            </li>
+        )
+    }
+    return (
+        <aside
+            id="sidebar"
+            class="flex flex-col min-h-full bg-base-200 border-e border-base-300 w-52 is-drawer-close:w-16">
+            <ul class="list-none m-0 flex flex-col gap-1 p-2 grow">
+                {links.map(renderLink)}
+                {extraPages.length > 0 && (
+                    <li class="mt-3 mb-1 px-3 text-xs font-semibold opacity-60 is-drawer-close:hidden">{T("S155")}</li>
+                )}
+                {extraPages.length > 0 && <li class="hidden is-drawer-close:block border-t border-base-300 my-1" />}
+                {extraPages.map(renderLink)}
+            </ul>
+            {docked && (
+                <div class="p-2 border-t border-base-300">
+                    <button
+                        type="button"
+                        class={navLinkClass}
+                        title="Narrow or widen the menu"
+                        aria-label="Narrow or widen the menu"
+                        onClick={onToggleWidth}>
+                        <ChevronsRight class="hidden is-drawer-close:block" />
+                        <ChevronsLeft class="is-drawer-close:hidden" />
+                    </button>
+                </div>
+            )}
+        </aside>
+    )
+}
+
+export { TopBar, Sidebar }
