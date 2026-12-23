@@ -8,6 +8,8 @@ import {
     commandState,
     getAccessories,
     getOperatorMessage,
+    isKnownStill,
+    isQuestion,
     keepOperatorMessage,
     liveCodes,
 } from "./liveState"
@@ -121,4 +123,25 @@ describe("canResume", () => {
         for (const code of ["1", "2", "3"]) expect(canResume({ state: "Door", code })).toBe(false)
         expect(canResume({ state: "Run", code: "" })).toBe(false)
     })
+})
+
+describe("isKnownStill", () => {
+    const idle = { isBusy: false, accessories: { flood: false, mist: false }, lastReportAt: 2000 }
+
+    test("only when the last report shows no motion and no spindle", () => {
+        expect(isKnownStill(idle)).toBe(true)
+        expect(isKnownStill({ ...idle, isBusy: true })).toBe(false)
+        expect(isKnownStill({ ...idle, accessories: { spindle: "M3", flood: false, mist: false } })).toBe(false)
+        expect(isKnownStill({ ...idle, lastReportAt: undefined })).toBe(false)
+    })
+
+    test("not when a command was sent after that report", () => {
+        expect(isKnownStill({ ...idle, lastCommandAt: 1000 })).toBe(true)
+        expect(isKnownStill({ ...idle, lastCommandAt: 2500 })).toBe(false)
+    })
+})
+
+test("isQuestion: polling is not taken for a command that starts something", () => {
+    expect(["?", "$G", "$I", "$#", "[ESP800]json=yes"].map(isQuestion)).toEqual([true, true, true, true, true])
+    expect(["$J=G91 X10", "$H", "M3 S1000", "~", "$SD/Run=/a.nc"].map(isQuestion)).toEqual(Array(5).fill(false))
 })

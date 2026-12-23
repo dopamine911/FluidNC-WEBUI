@@ -73,9 +73,9 @@ export class WebSocketService {
     // FluidNC answers each ping. When Wi-Fi is lost the browser may not notice for minutes, so this many pings
     // without any message count as a lost connection. Counted in pings, not seconds: a hidden tab's timers are slow
     private readonly maxUnansweredPings: number = 3
-    // FluidNC writes an upload to flash in the same task that answers pings
-    private readonly maxUnansweredPingsInUpload: number = 10
-    private isUploading: boolean = false
+    // FluidNC writes uploads and reads its drives in the same task that answers pings, and a bad card takes long
+    private readonly maxUnansweredPingsInFileRequest: number = 10
+    private isFileRequest: boolean = false
     private unansweredPings: number = 0
     // firmware that never answers pings is not watched
     private hasPingAnswer: boolean = false
@@ -187,13 +187,14 @@ export class WebSocketService {
         this.status = ControllerStatus.CONNECTION_LOST
         this._stopPing()
         this.wsAdapter.drop()
+        // once per loss, not once per attempt
+        if (this.reconnectAttempts === 0) this._showToast(createConnectionErrorToast("connectionlost"))
+        // before the requests are dropped: whoever sent them is told, and must find the connection lost
+        this._scheduleReconnection()
         // Nothing that was clicked without a connection may run when it is back, such as a row of jogs. This also
         // ends a request that hangs, behind which the next Quick Stop would wait
         this.serviceContext?.abortRequests?.()
         this._clearModalsAndNotify()
-        // once per loss, not once per attempt
-        if (this.reconnectAttempts === 0) this._showToast(createConnectionErrorToast("connectionlost"))
-        this._scheduleReconnection()
     }
 
     private _scheduleReconnection(): void {
@@ -473,10 +474,10 @@ export class WebSocketService {
     }
 
     /**
-     * An upload is being sent: the machine may take longer to answer
+     * An upload, or a request to list or change files, is on its way: the machine may take longer to answer
      */
-    setUploading(isUploading: boolean): void {
-        this.isUploading = isUploading
+    setFileRequest(isFileRequest: boolean): void {
+        this.isFileRequest = isFileRequest
         this.unansweredPings = 0
     }
 
@@ -502,7 +503,7 @@ export class WebSocketService {
                 return
             }
 
-            const maxUnanswered = this.isUploading ? this.maxUnansweredPingsInUpload : this.maxUnansweredPings
+            const maxUnanswered = this.isFileRequest ? this.maxUnansweredPingsInFileRequest : this.maxUnansweredPings
             if (this.hasPingAnswer && this.unansweredPings >= maxUnanswered) {
                 this.reportLost()
                 return

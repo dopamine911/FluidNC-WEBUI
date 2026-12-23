@@ -157,6 +157,14 @@ describe("a lost connection", () => {
         FakeSocket.last().close()
         expect(abortRequests).toHaveBeenCalledTimes(1)
     })
+
+    test("whoever sent a dropped command finds the connection lost, so nothing is sent again", async () => {
+        const { service, abortRequests } = await connected()
+        const wasLost: boolean[] = []
+        abortRequests.mockImplementation(() => wasLost.push(service.isLost()))
+        FakeSocket.last().close()
+        expect(wasLost).toEqual([true])
+    })
 })
 
 describe("pings", () => {
@@ -192,7 +200,7 @@ describe("an upload", () => {
     test("gets more time, since writing to flash delays the answers", async () => {
         const { service, last } = await connected()
         FakeSocket.last().receive("PING:60000:60000")
-        service.setUploading(true)
+        service.setFileRequest(true)
         await seconds(25)
         expect(last()).toMatchObject({ connected: true })
         await seconds(10)
@@ -202,9 +210,9 @@ describe("an upload", () => {
     test("a machine that stops answering after the upload is noticed as quickly as before", async () => {
         const { service, last } = await connected()
         FakeSocket.last().receive("PING:60000:60000")
-        service.setUploading(true)
+        service.setFileRequest(true)
         await seconds(20)
-        service.setUploading(false)
+        service.setFileRequest(false)
         await seconds(5)
         expect(last()).toMatchObject({ connected: true })
         await seconds(7)

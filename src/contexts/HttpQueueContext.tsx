@@ -32,8 +32,8 @@ interface HttpRequest {
     onSuccess: (response: any) => void
     onFail?: ((error: string) => void) | null
     onProgress?: (percent: number) => void
-    // taken from the queue without being sent
-    onRemoved?: () => void
+    // taken from the queue without being sent; reason: none if whoever sent it removed it
+    onRemoved?: (reason?: string) => void
 }
 
 interface HttpQueueContextValue {
@@ -41,7 +41,7 @@ interface HttpQueueContextValue {
     addInTopQueue: (request: HttpRequest) => void
     removeRequests: (requestIds: string | string[]) => void
     getCurrentRequest: () => any
-    removeAllRequests: () => void
+    removeAllRequests: (reason?: string) => void
     processRequests: () => void
 }
 
@@ -117,12 +117,12 @@ const HttpQueueContextProvider: FunctionalComponent<HttpQueueContextProviderProp
     }
 
     //Remove all request from queue
-    const removeAllRequests = () => {
+    const removeAllRequests = (reason?: string) => {
         // the one being sent ends through its onFail
         const waiting = requestQueue.current.slice(isBusy.current ? 1 : 0)
         if (currentRequest.current) currentRequest.current.abort()
         requestQueue.current = []
-        waiting.forEach((request) => request.onRemoved?.())
+        waiting.forEach((request) => request.onRemoved?.(reason))
         currentRequest.current = null
     }
 
@@ -142,8 +142,8 @@ const HttpQueueContextProvider: FunctionalComponent<HttpQueueContextProviderProp
         isBusy.current = true
         const { url, params, onSuccess, onFail, onProgress } = request
         let is401Error = false
-        const isUpload = params.body != undefined
-        if (isUpload) getWebSocketService()?.setUploading(true)
+        const isFileRequest = params.body != undefined || /\/(files|upload)(\?|$)/.test(url)
+        if (isFileRequest) getWebSocketService()?.setFileRequest(true)
         try {
             currentRequest.current = httpAdapter(url, params, (percent: number) => {
                 getWebSocketService()?.noteAnswer()
@@ -179,7 +179,7 @@ const HttpQueueContextProvider: FunctionalComponent<HttpQueueContextProviderProp
                 onFail(e.message) //to-check
             }
         } finally {
-            if (isUpload) getWebSocketService()?.setUploading(false)
+            if (isFileRequest) getWebSocketService()?.setFileRequest(false)
             //check if need to remove or not
             if (!is401Error) {
                 removeRequestDone(request)

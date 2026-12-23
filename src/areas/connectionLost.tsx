@@ -11,6 +11,7 @@ import { useEffect } from "preact/hooks"
 import { AlertCircle, RefreshCcw } from "preact-feather"
 import { useSettingsContext, useUiContextFn } from "../contexts"
 import { useTargetContext, AppLogo } from "../targets"
+import { isKnownStill } from "../targets/CNC/FluidNC/liveState"
 import { T } from "../components/Translations"
 import { isBusyState } from "../components/Helpers"
 import { press, shownAxes } from "../components/Panels/axisCommands"
@@ -27,9 +28,13 @@ const Fact: FunctionalComponent<{ label: string; children: ComponentChildren }> 
 
 const ConnectionLost: FunctionalComponent<{ attempt: number }> = ({ attempt }) => {
     const { connectionSettings } = useSettingsContext()
-    const { status, job, positions, lastReportAt } = useTargetContext()
-    // without any report nobody knows, so it counts as running
-    const isStill = !job && !isBusyState(status.state) && lastReportAt != undefined
+    const { status, job, positions, accessories, lastReportAt, lastCommandAt } = useTargetContext()
+    const isStill = isKnownStill({
+        isBusy: Boolean(job) || isBusyState(status.state),
+        accessories,
+        lastReportAt,
+        lastCommandAt,
+    })
     const axes = shownAxes(positions)
 
     useEffect(() => {
@@ -72,6 +77,7 @@ const ConnectionLost: FunctionalComponent<{ attempt: number }> = ({ attempt }) =
                                 {job && `, ${Math.floor(job.percent)}%`}
                             </Fact>
                             {job && <Fact label={T("S141")}>{job.name}</Fact>}
+                            {accessories?.spindle && <Fact label={T("CN36")}>{T("S326")}</Fact>}
                             {axes.length > 0 && (
                                 <Fact label="WPos">
                                     {axes.map((letter) => (

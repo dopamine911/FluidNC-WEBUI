@@ -44,7 +44,7 @@ interface HttpRequest {
     onSuccess: (result: string | Blob) => void
     onProgress: (e: ProgressEvent) => void
     onFail: ((error: string) => void) | null
-    onRemoved?: () => void
+    onRemoved?: (reason?: string) => void
 }
 
 interface HttpQueueReturn {
@@ -101,6 +101,9 @@ const useHttpQueue = (): HttpQueueReturn => {
                       if (onFailCb) onFailCb(error)
                   }
                 : null,
+            onRemoved: (reason?: string) => {
+                if (reason) onFailCb?.(reason)
+            },
         })
     }
 
@@ -133,8 +136,10 @@ const useHttpQueue = (): HttpQueueReturn => {
                 if (onFailCb) onFailCb(error)
             },
             // else its place under "max" would stay taken: a polling command would never be sent again
-            onRemoved: () => {
+            // And with a reason, whoever waits for the answer is told, or it would wait forever
+            onRemoved: (reason?: string) => {
                 localRequests.current.splice(localRequests.current.indexOf(id), 1)
+                if (reason) onFailCb?.(reason)
             },
         })
     }

@@ -23,6 +23,7 @@ import { useEffect, useState, useRef } from "preact/hooks"
 import { ButtonImg, Loading, Progress } from "../../components/Controls"
 import { useHttpQueue, useRestartBoard, useTargetCommands } from "../../hooks"
 import { T } from "../../components/Translations"
+import { getWebSocketService } from "../../hooks/useWebSocketService"
 import {
     panelClass,
     panelHeaderClass,
@@ -179,7 +180,8 @@ const FeaturesTab = () => {
     function endProgression(needrestart: boolean) {
         modals.removeModal(modals.getModalIndex("progression"))
         setIsLoading(false)
-        if (needrestart) {
+        // after a loss the last setting may not have arrived
+        if (needrestart && !getWebSocketService()?.isLost()) {
             showConfirmationModal({
                 modals,
                 title: T("S58"),

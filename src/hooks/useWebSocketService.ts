@@ -3,6 +3,7 @@ import { WebSocketService } from "../Services/WebSocketService"
 import { WebSocketAdapter } from "../Services/WebSocketAdapter"
 import { useUiContext, useToastsContext, useModalsContext, useHttpQueueContext, useSettingsContext } from "../contexts"
 import { useTargetContext } from "../targets"
+import { T } from "../components/Translations"
 import { dispatchToExtensions, uiBase } from "../components/Helpers"
 
 let webSocketServiceInstance: WebSocketService | undefined
@@ -54,7 +55,7 @@ export function useWebSocketService(): WebSocketService {
                 dialogs,
                 activity,
                 modalsCleared: () => modals.clearModals(),
-                abortRequests: removeAllRequests,
+                abortRequests: () => removeAllRequests(T("S10")),
                 announceTakeover: () => otherTabs.postMessage("connected"),
                 extensionsNotify: (type, data, targetId) => dispatchToExtensions(type, data, targetId),
                 uiSettings: uisettings,

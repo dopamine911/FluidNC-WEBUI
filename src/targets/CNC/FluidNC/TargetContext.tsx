@@ -48,7 +48,7 @@ import {
     isStreamingStatus,
     getStreamingStatus,
 } from "./filters"
-import { getAccessories, getOperatorMessage, keepOperatorMessage, type Accessories } from "./liveState"
+import { getAccessories, getOperatorMessage, isQuestion, keepOperatorMessage, type Accessories } from "./liveState"
 
 const lastStatus: Record<string, any> = {}
 const lastStates: Record<string, any> = {}
@@ -72,6 +72,8 @@ const job = signal<Job | null | undefined>(undefined)
 const message = signal<string | undefined>(undefined)
 // when the last status report came (ms)
 const lastReportAt = signal<number | undefined>(undefined)
+// when the last command that may start something was sent (ms)
+const lastCommandAt = signal<number | undefined>(undefined)
 const accessories = signal<Accessories | undefined>(undefined)
 const operatorMessage = signal<string | undefined>(undefined)
 const alarmCode = signal(0)
@@ -118,6 +120,9 @@ const machine = {
     },
     get lastReportAt() {
         return lastReportAt.value
+    },
+    get lastCommandAt() {
+        return lastCommandAt.value
     },
     get accessories() {
         return accessories.value
@@ -366,6 +371,8 @@ const TargetContextProvider = ({ children }: TargetContextProviderProps) => {
 
     const processData = (type: string, data: string, noecho = false) => {
         if (data.length > 0) {
+            // the queue echoes each command when it is sent
+            if (type == "echo" && !isQuestion(data)) lastCommandAt.value = Date.now()
             if (type == "stream") {
                 //TODO
                 //need to handle \r \n and even not having some

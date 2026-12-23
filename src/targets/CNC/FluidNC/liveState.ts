@@ -90,5 +90,30 @@ const liveCodes = ({ spindle, flood, mist }: Accessories): { spindle_mode: strin
     return { spindle_mode: [spindle ?? "M5"], coolant_mode: coolant.length > 0 ? coolant : ["M9"] }
 }
 
-export { canResume, commandState, liveCodes, getAccessories, getOperatorMessage, keepOperatorMessage }
+// "?" and the like only ask; anything else may start something
+const isQuestion = (command: string): boolean => /^(\?|\$[GI#]|\[ESP\d+\].*)$/i.test(command.trim())
+
+interface LastKnown {
+    isBusy: boolean
+    accessories?: Accessories
+    lastReportAt?: number
+    // when the last command that is not a question was sent
+    lastCommandAt?: number
+}
+
+// For a machine that no longer answers: does its last report prove that nothing turns or moves? Not without a report,
+// and not when a command went out after it
+const isKnownStill = ({ isBusy, accessories, lastReportAt, lastCommandAt = 0 }: LastKnown): boolean =>
+    !isBusy && !accessories?.spindle && lastReportAt != undefined && lastCommandAt < lastReportAt
+
+export {
+    isKnownStill,
+    isQuestion,
+    canResume,
+    commandState,
+    liveCodes,
+    getAccessories,
+    getOperatorMessage,
+    keepOperatorMessage,
+}
 export type { Accessories }

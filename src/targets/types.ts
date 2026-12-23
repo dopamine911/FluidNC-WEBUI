@@ -59,6 +59,8 @@ export interface TargetContextValue {
     operatorMessage?: string
     // when the last status report came (ms)
     lastReportAt?: number
+    // when the last command that may start something was sent (ms)
+    lastCommandAt?: number
     alarmCode: number
     errorCode: number
     streamStatus: StreamStatus
