@@ -3,9 +3,18 @@
         "general": [
             {
                 "id": "theme",
-                "type": "pickup",
+                "type": "select",
                 "label": "S181",
-                "value": "default"
+                "value": "default",
+                "options": [
+                    { "value": "default", "label": "System" },
+                    { "value": "light", "label": "Light" },
+                    { "value": "dark", "label": "Dark" },
+                    { "value": "corporate", "label": "Corporate" },
+                    { "value": "nord", "label": "Nord" },
+                    { "value": "business", "label": "Business" },
+                    { "value": "dim", "label": "Dim" }
+                ]
             },
             {
                 "id": "emergencystop",

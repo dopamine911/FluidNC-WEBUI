@@ -18,6 +18,7 @@
 */
 import { espHttpURL, uiBase, uiURL, deviceURL, getCookie, isLimitedEnvironment } from "./http"
 import { getBrowserTime } from "./time"
+import { applyTheme } from "./theme"
 import {
     createComponent,
     disableNode,
@@ -71,6 +72,7 @@ export {
     formatStatus,
     generateUID,
     getBrowserTime,
+    applyTheme,
     columnClass,
     tableClass,
     generateDependIds,

@@ -4,12 +4,11 @@
  *
  * - Tailwind utilities and daisyUI classes have no prefix (btn, m-1); the tw: prefix used while
  *   spectre was loaded side by side was dropped after step 9.
- * - Theme packs (useSettings.ts loadTheme) are inserted twice: unlayered, so their normal rules beat
- *   every layer, and inside "themepack", the first layer, so their !important rules win too (for
- *   !important the layer order is reversed). Goes with the theme packs in step 8.
+ * - Themes are daisyUI's (#44): the Theme setting sets data-theme on <html> (Helpers/theme.ts); without
+ *   it daisyUI follows the OS (light, or dark with prefers-color-scheme: dark).
  * - This file is imported first in src/index.jsx.
  */
-@layer themepack, theme, base, components, utilities;
+@layer theme, base, components, utilities;
 
 /* The extension guide names classes as examples; it must not add them to the CSS */
 @source not "../../extensions_samples/API.md";
@@ -48,12 +47,20 @@
     }
 }
 
+/* The themes the Theme setting offers (keep in step with Helpers/theme.ts and the preferences.json
+   options). corporate, nord, business and dim together add 984 B to the gzipped page. */
 @plugin "daisyui" {
-    themes: false;
+    themes:
+        light --default,
+        dark --prefersdark,
+        corporate,
+        nord,
+        business,
+        dim;
     logs: false;
 }
 
-/* The built-in light theme with the WebUI's colours (spectre's, kept from before #31) */
+/* daisyUI's light theme with the WebUI's colours (spectre's, kept from before #31) */
 @plugin "daisyui/theme" {
     name: "light";
     default: true;
@@ -65,6 +72,23 @@
     /* #e60000 (spectre's error hover border), not #ff0000: white text on it reaches 4.8:1 contrast */
     --color-error: #e60000;
     --color-error-content: #fff;
+}
+
+/* daisyUI's dark theme with the WebUI's blue, lightened to read on the dark background: #3d9be0 is 5.3:1
+   on base-100 as text, and dark #04121f text on it is 6.3:1 */
+@plugin "daisyui/theme" {
+    name: "dark";
+    prefersdark: true;
+    --color-primary: #3d9be0;
+    --color-primary-content: #04121f;
+}
+
+/* daisyUI's business theme: its own primary is 1.9:1 on its background, and the WebUI writes labels,
+   legends and links in primary. #6c9bd2 is 5.6:1; dark #0b1520 text on it is 6.4:1 */
+@plugin "daisyui/theme" {
+    name: "business";
+    --color-primary: #6c9bd2;
+    --color-primary-content: #0b1520;
 }
 
 @layer base {
