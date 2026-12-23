@@ -69,6 +69,17 @@ describe("updateJob", () => {
         expect(left(job)).toBe(16000)
     })
 
+    test("a page opened before the file calls another one does not take either for a new job", () => {
+        const sub = (percent: number) => ({ processed: String(percent), name: "/sd/sub.nc" })
+        const calling: Report[] = [
+            [0, at(40)],
+            [5, sub(0.5)],
+        ]
+        expect(joined(...calling, [8, sub(100)], [9, at(50)])).toMatchObject({ name: "plate.nc", startedAt: undefined })
+        // the called file's last report can be missed
+        expect(joined(...calling, [9, at(50)])).toMatchObject({ name: "plate.nc", startedAt: undefined })
+    })
+
     test("an alarm ends the job", () => {
         expect(run([0, at(0)], [10, at(20)], [11, {}, "Alarm"])).toBeNull()
     })
