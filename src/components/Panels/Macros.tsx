@@ -16,34 +16,31 @@ Macros.js - ESP3D WebUI component file
  Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 */
 
-import type { TargetedMouseEvent } from "preact"
+/*
+ Macros from the Interface settings, by group, and FluidNC's own macro0-macro3 from config.yaml (#56). A button
+ is off while its macro could not run at once: the command would wait and start by itself when the job ends.
+ The keyboard shortcuts click the buttons by id, so a button that is off also turns its shortcut off.
+*/
 import type { FunctionalComponent, ComponentChildren } from "preact"
+import { useEffect, useState } from "preact/hooks"
 import { T } from "../Translations"
 import { panelBodyClass } from "./classes"
 import { PanelCard } from "./Card"
 import { Cast } from "preact-feather"
-import { useUiContext, useUiContextFn } from "../../contexts"
-import { ButtonImg } from "../Controls"
-import { useTargetCommands } from "../../hooks"
+import { useUiContext } from "../../contexts"
+import { useHttpQueue, useTargetCommands } from "../../hooks"
 import { iconsFeather } from "../Images"
-import { iconsTarget, useTargetContextFn, files } from "../../targets"
+import { iconsTarget, useTargetContextFn, files, variablesList } from "../../targets"
 import type { TargetContextFn } from "../../targets/types"
+import { isRealtime, parseConfigMacros, replaceVariables, splitCommands, uiURL } from "../Helpers"
+import type { ConfigMacro } from "../Helpers"
+import { press, useMachineLocks } from "./axisCommands"
 
-/*
- * Local const
- *
- */
-// Types matching MacrosTab.tsx
 type MacroType = "FS" | "SD" | "URI" | "CMD"
 
-interface MacroValue {
-    name: string
-    initial: string
-}
-
-interface MacroItem {
+interface MacroSetting {
     id: string
-    value: MacroValue[]
+    value: { name: string; initial: string }[]
 }
 
 interface MacroButton {
@@ -51,127 +48,147 @@ interface MacroButton {
     name: string
     action: string
     type: MacroType
-    icon?: string
-    color?: string
-    [key: string]: any
+    icon: string
+    group: string
+    color: string
+    when: string
 }
+
+const colorClass: Record<string, string> = {
+    info: "btn-info",
+    success: "btn-success",
+    warning: "btn-warning",
+    error: "btn-error",
+}
+
+// Read once; undefined = not yet. A change in config.yaml needs a restart of the controller anyway
+let configMacros: ConfigMacro[] | undefined
 
 const MacrosPanel: FunctionalComponent = () => {
     const { uisettings } = useUiContext()
     const { processData } = useTargetContextFn as TargetContextFn
     const { targetCommands, failToast } = useTargetCommands()
+    const { createNewRequest } = useHttpQueue()
+    const { busy, locked } = useMachineLocks()
+    const [, setLoaded] = useState(Boolean(configMacros))
     const iconsList: Record<string, ComponentChildren> = { ...iconsTarget, ...iconsFeather }
-    const id = "macrosPanel"
-    const getSDSource = (): string => {
-        for (const source of files.supported) {
-            if (source.value == "DIRECTSD") {
-                return source.value
+
+    // FluidNC does not answer while the machine moves
+    useEffect(() => {
+        if (configMacros || busy) return
+        createNewRequest(
+            uiURL("command", { plain: "$/macros" }),
+            { method: "GET", id: "configMacros", max: 1 },
+            {
+                onSuccess: (answer: string) => {
+                    configMacros = parseConfigMacros(answer)
+                    setLoaded(true)
+                },
             }
-        }
-        return "NONE"
-    }
+        )
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [busy])
+
     const sendCommand = (command: string): void => {
-        const callbacks = {
-            onSuccess: (result: string) => {
-                processData("response", result)
-            },
+        targetCommands(command, undefined, undefined, {
+            onSuccess: (result: string) => processData("response", result),
             onFail: failToast,
-        }
-        targetCommands(command, undefined, undefined, callbacks)
+        })
     }
 
-    const macroList: MacroItem[] = uisettings.getValue("macros")
-    const macroButtons: MacroButton[] = macroList.reduce((acc: MacroButton[], curr: MacroItem) => {
-        const item: MacroButton = curr.value.reduce((accumulator: any, current: MacroValue) => {
-            accumulator[current.name] = current.initial
-            return accumulator
-        }, {} as MacroButton)
-        item.id = curr.id
-        acc.push(item)
-        return acc
-    }, [])
-    const processMacro = (action: string, type: MacroType): void => {
+    const runMacro = ({ action, type }: MacroButton): void => {
         switch (type) {
             case "FS":
-                //[ESP700] //ESP700 should send status to telnet / websocket
-                //Todo: handle response from ESP700
                 sendCommand(`[ESP700]${action}`)
                 break
-            case "SD": {
-                //get command accoring target FW
-                const response = files.command(getSDSource(), "play", "", action)
-
-                const cmds = response.cmd.split("\n")
-                cmds.forEach((cmd: string) => {
-                    sendCommand(cmd)
-                })
-
+            case "SD":
+                sendCommand(files.command("DIRECTSD", "play", "", action).cmd.trim())
                 break
-            }
-            //TODO:
-            //TFT SD ? same as above
-            //TFT USB ? same as above
             case "URI": {
                 //open new page or silent command
-                if (action.trim().startsWith("[SILENT]")) {
-                    const uri = action.trim().replace("[SILENT]", "")
-                    var myInit: RequestInit = {
-                        method: "GET",
-                        mode: "cors",
-                        cache: "default",
-                    }
-                    fetch(uri, myInit)
-                        .then((response) => {
-                            if (response.ok) {
-                                console.log("Request succeeded")
-                            } else {
-                                console.log("Request failed")
-                            }
-                        })
-                        .catch((error) => {
-                            console.log(`Request failed: ${error.message}`)
-                        })
-                } else {
-                    window.open(action)
-                }
+                const uri = action.trim()
+                if (uri.startsWith("[SILENT]"))
+                    fetch(uri.replace("[SILENT]", ""), { mode: "cors" }).catch((error) =>
+                        console.log(`Request failed: ${error.message}`)
+                    )
+                else window.open(uri)
                 break
             }
-            case "CMD": {
-                //split by ; and show in terminal
-                const commandsList = action.trim().split(";")
-                commandsList.forEach((command) => {
-                    sendCommand(command)
-                })
-                break
-            }
-            default:
-                console.log("type:", type, " action:", action)
+            case "CMD":
+                splitCommands(action).forEach(sendCommand)
                 break
         }
     }
 
+    const canRun = ({ action, type, when }: MacroButton): boolean => {
+        if (type == "URI") return true
+        if (type == "FS" || type == "SD" || when == "idle") return !locked
+        // in Alarm too: $X and $H are what gets the machine out of it
+        return (
+            !busy ||
+            isRealtime(splitCommands(action).map((command) => replaceVariables(variablesList.commands, command)))
+        )
+    }
+
+    const macros = (uisettings.getValue("macros") as MacroSetting[]).map(({ id, value }): MacroButton => ({
+        ...(Object.fromEntries(value.map(({ name, initial }) => [name, initial])) as unknown as MacroButton),
+        id,
+    }))
+    const groupNames = [...new Set(macros.map(({ group }) => group.trim()))]
+    const groups = groupNames
+        // macros without a group come first
+        .sort((a, b) => Number(a != "") - Number(b != ""))
+        .map((name) => ({
+            name,
+            buttons: macros
+                .filter(({ group }) => group.trim() == name)
+                .map((macro) => ({
+                    id: macro.id,
+                    label: macro.name,
+                    title: macro.action,
+                    icon: iconsList[macro.icon],
+                    color: colorClass[macro.color] ?? "",
+                    enabled: canRun(macro),
+                    run: () => runMacro(macro),
+                })),
+        }))
+    if (configMacros?.length)
+        groups.push({
+            name: T("S281"),
+            buttons: configMacros.map(({ index, gcode }) => ({
+                id: `configMacro${index}`,
+                label: `Macro ${index}`,
+                title: gcode,
+                icon: undefined,
+                color: "",
+                enabled: !locked,
+                run: () => sendCommand(`$Macros/Run=${index}`),
+            })),
+        })
+
     return (
-        <PanelCard id={id} icon={<Cast />} title={T("macros")}>
-            <div class={panelBodyClass}>
-                <div class="flex flex-wrap content-stretch justify-between my-5 [&_button]:flex-[20%] [&_button]:m-[10px]">
-                    {macroButtons.map((element: MacroButton) => {
-                        const displayIcon = element.icon && iconsList[element.icon] ? iconsList[element.icon] : ""
-                        return (
-                            <ButtonImg
-                                key={element.id}
-                                id={element.id}
-                                showlow
-                                label={element.name}
-                                icon={displayIcon}
-                                onClick={(e: TargetedMouseEvent<HTMLButtonElement>) => {
-                                    useUiContextFn.haptic()
-                                    e.currentTarget.blur()
-                                    processMacro(element.action, element.type)
-                                }}
-                            />
-                        )
-                    })}
-                </div>
+        <PanelCard id="macrosPanel" icon={<Cast />} title={T("macros")}>
+            <div class={`${panelBodyClass} gap-3 py-3`}>
+                {groups.map(({ name, buttons }) => (
+                    <div key={name} role="group" aria-label={name || T("macros")}>
+                        {name && <div class="mb-1 text-sm font-semibold text-primary">{name}</div>}
+                        <div class="grid grid-cols-[repeat(auto-fill,minmax(8rem,1fr))] gap-2">
+                            {buttons.map(({ id, label, title, icon, color, enabled, run }) => (
+                                <button
+                                    key={id}
+                                    type="button"
+                                    id={id}
+                                    class={`btn h-auto min-h-10 px-2 py-1 [&_svg]:shrink-0 ${color}`}
+                                    title={title}
+                                    disabled={!enabled}
+                                    onClick={(e) => press(e, run)}>
+                                    {icon}
+                                    <span class="min-w-0 break-words">{label}</span>
+                                </button>
+                            ))}
+                        </div>
+                    </div>
+                ))}
             </div>
         </PanelCard>
     )

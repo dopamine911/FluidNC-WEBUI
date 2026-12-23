@@ -71,7 +71,12 @@ export interface ImportPreferencesResult {
  * @param {string} [origineId="extrapanels"] - The origin ID of the item.
  * @returns {Object} The formatted item object.
  */
-function formatItem(itemData: RawItemData, index: number = -1, origineId: string = "extrapanels"): FormattedItem {
+function formatItem(savedData: RawItemData, index: number = -1, origineId: string = "extrapanels"): FormattedItem {
+    // macros saved before these settings existed (#56) get them here, so that they can be edited
+    const itemData: RawItemData =
+        origineId == "macros"
+            ? { ...savedData, group: savedData.group ?? "", color: savedData.color ?? "", when: savedData.when ?? "" }
+            : savedData
     const itemFormated: FormattedItem = {
         id: itemData.id,
         index: index,
@@ -100,6 +105,29 @@ function formatItem(itemData: RawItemData, index: number = -1, origineId: string
                 case "name":
                     newItem.type = "text"
                     newItem.label = "S129"
+                    break
+                case "group":
+                    newItem.type = "text"
+                    newItem.label = "S272"
+                    break
+                case "color":
+                    newItem.type = "select"
+                    newItem.label = "S130"
+                    newItem.options = [
+                        { label: "S276", value: "" },
+                        { label: "S277", value: "info" },
+                        { label: "S278", value: "success" },
+                        { label: "S279", value: "warning" },
+                        { label: "S280", value: "error" },
+                    ]
+                    break
+                case "when":
+                    newItem.type = "select"
+                    newItem.label = "S273"
+                    newItem.options = [
+                        { label: "S274", value: "" },
+                        { label: "S275", value: "idle" },
+                    ]
                     break
                 case "icon":
                     newItem.type = "icon"

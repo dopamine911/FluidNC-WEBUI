@@ -4,5 +4,8 @@
     "icon": "Meh",
     "action": "",
     "type": "FS",
-    "key": ""
+    "key": "",
+    "group": "",
+    "color": "",
+    "when": ""
 }
