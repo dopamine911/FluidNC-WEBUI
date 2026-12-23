@@ -156,7 +156,14 @@ const useTerminalOptions = () => {
         terminal.clear()
     }
 
-    return { ...stored, isVerbose, isAutoScroll, isPaused, pause, change, toggles, clear }
+    const showAll = (): void => {
+        useUiContextFn.haptic()
+        terminal.isVerbose.current = true
+        setIsVerbose(true)
+        change({ hideOk: false, hideStatus: false, hideText: "" })
+    }
+
+    return { ...stored, isVerbose, isAutoScroll, isPaused, pause, change, toggles, clear, showAll }
 }
 
 // FluidNC's commands, asked for at the first Tab
@@ -437,6 +444,17 @@ const TerminalView: FunctionalComponent<TerminalViewProps> = ({ options, page = 
                         pause(!isPaused)
                     lastScrollTop.current = el.scrollTop
                 }}>
+                {/* otherwise an empty box looks broken: with status reports hidden there is often nothing else */}
+                {lines.length == 0 && terminal.content.length > 0 && (
+                    <div class="m-auto text-center break-normal">
+                        <div class="mb-2 opacity-70">
+                            {T("S282")} ({terminal.content.length})
+                        </div>
+                        <button type="button" class="btn btn-sm" onClick={options.showAll}>
+                            {T("S283")}
+                        </button>
+                    </div>
+                )}
                 {lines.map((line) => {
                     const element = drawn.get(line) ?? drawLine(line)
                     drawn.set(line, element)

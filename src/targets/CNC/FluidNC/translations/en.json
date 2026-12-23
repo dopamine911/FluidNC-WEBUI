@@ -105,6 +105,8 @@
     "S279": "Yellow",
     "S280": "Red",
     "S281": "From config.yaml",
+    "S282": "All lines are hidden by the options",
+    "S283": "Show all lines",
     "P65": "Move X to",
     "P66": "Move Y to",
     "P75": "Move Z to"
