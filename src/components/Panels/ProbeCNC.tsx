@@ -18,7 +18,7 @@ ProbeCNC.js - ESP3D WebUI component file
 
 import { Fragment } from "preact"
 import type { FunctionalComponent, TargetedMouseEvent } from "preact"
-import { useState } from "preact/hooks"
+import { useEffect, useState } from "preact/hooks"
 import { T } from "../Translations"
 import {
     panelBodyClass,
@@ -35,11 +35,12 @@ import {
     pinBadgeLabelClass,
 } from "./classes"
 import { Underline } from "preact-feather"
-import { useUiContextFn, useSettingsContext } from "../../contexts"
-import { useTargetContext, variablesList } from "../../targets"
+import { useUiContextFn, useSettingsContext, useToastsContext } from "../../contexts"
+import { useTargetContext, variablesList, eventsList } from "../../targets"
 import { ButtonImg, Field } from "../Controls"
 import { PanelCard } from "./Card"
 import { useMachineLocks } from "./axisCommands"
+import { isFieldValid, probeMove, waitForProbe } from "./probing"
 import { checkDependencies } from "../Helpers"
 import { useTargetCommands } from "../../hooks"
 
@@ -48,14 +49,16 @@ import { useTargetCommands } from "../../hooks"
  *
  */
 
-type NumberValue = { current: number; valid?: boolean }
-type StringValue = { current: string; valid?: boolean }
+type NumberValue = { current: number }
+type StringValue = { current: string }
 const maxprobe = {} as Partial<NumberValue>
 const probefeedrate = {} as Partial<NumberValue>
 const probethickness = {} as Partial<NumberValue>
 const proberetract = {} as Partial<NumberValue>
 const probetype = {} as Partial<StringValue>
 const probeaxis = {} as Partial<StringValue>
+// outside the panel: a probe goes on when another page is opened
+const lastProbe = { isRunning: false, isFailed: false }
 
 const ProbeControls: FunctionalComponent = () => {
     const { gcodeParameters, pinsStates } = useTargetContext() as any
@@ -91,10 +94,14 @@ type ProbeInputElement = {
     max?: number
     step?: number
     variableName?: string
-    value: { current: string | number; valid?: boolean }
+    value: { current: string | number }
 }
 
-const ProbeInputField: FunctionalComponent<{ element: ProbeInputElement }> = ({ element }) => {
+// onChange: the panel has to know, it owns the Probe button
+const ProbeInputField: FunctionalComponent<{ element: ProbeInputElement; onChange: () => void }> = ({
+    element,
+    onChange,
+}) => {
     const { interfaceSettings, connectionSettings } = useSettingsContext()
     //we won't handle modified state just handle error
     //too many user cases where changing value to show button is not suitable
@@ -105,11 +112,6 @@ const ProbeInputField: FunctionalComponent<{ element: ProbeInputElement }> = ({ 
     })
 
     const generateValidation = () => {
-        let validation = {
-            message: null,
-            valid: true,
-            modified: false,
-        }
         if (element.type === "select") {
             const options = filterOptions(element.options) ?? []
             if (-1 == options.findIndex((item) => item.value == element.value.current)) {
@@ -119,28 +121,8 @@ const ProbeInputField: FunctionalComponent<{ element: ProbeInputElement }> = ({ 
                 }
             }
         }
-        if (typeof element.step !== "undefined") {
-            //hack to avoid float precision issue
-            const inv = 1 / element.step
-            const mult = inv > 0 ? Number(inv.toFixed(0)) : 1
-            const valueMult = Math.round(Number(element.value.current) * mult)
-            const stepMult = Math.round(element.step * mult)
-            if (valueMult % stepMult != 0) {
-                validation.valid = false
-            }
-        }
-        if (
-            element.type === "number" &&
-            (Number(element.value.current) < Number(element.min) || String(element.value.current).length === 0)
-        ) {
-            //No error message to keep all control aligned
-            //may be have a better way ?
-            // validation.message = T("S42");
-            validation.valid = false
-        }
-
-        element.value.valid = validation.valid
-        return validation
+        //No error message to keep all control aligned
+        return { message: null, valid: isFieldValid(element), modified: false }
     }
 
     const filterOptions = (options: ProbeInputElement["options"]) => {
@@ -169,6 +151,7 @@ const ProbeInputField: FunctionalComponent<{ element: ProbeInputElement }> = ({ 
                 }
                 const validationObj = generateValidation()
                 setvalidation(validationObj)
+                onChange()
                 if (validationObj.valid && element.variableName) {
                     variablesList.addCommand({
                         name: element.variableName,
@@ -184,7 +167,15 @@ const ProbeInputField: FunctionalComponent<{ element: ProbeInputElement }> = ({ 
 const ProbePanel: FunctionalComponent = () => {
     const { targetCommands } = useTargetCommands()
     const { locked } = useMachineLocks()
+    const { toasts } = useToastsContext()
+    const [, setUpdates] = useState(0)
+    const update = (): void => setUpdates((count) => count + 1)
     const id = "ProbePanel"
+
+    useEffect(() => {
+        eventsList.on("probeEnd", update)
+        return () => eventsList.off("probeEnd", update)
+    }, [])
 
     if (typeof maxprobe.current === "undefined") {
         maxprobe.current = useUiContextFn.getValue("maxprobe")
@@ -205,8 +196,38 @@ const ProbePanel: FunctionalComponent = () => {
         probeaxis.current = "Z"
     }
 
-    const hasError = (): boolean => {
-        return !(!!probefeedrate.valid && !!probethickness.valid && !!proberetract.valid && !!maxprobe.valid)
+    const hasError = (): boolean =>
+        !probe_controls.every(({ controls }) =>
+            controls.every(({ elements }) => (elements as ProbeInputElement[]).every(isFieldValid))
+        )
+
+    const probe = (): void => {
+        if (lastProbe.isRunning || hasError()) return
+        const { current: distance = 0 } = maxprobe
+        const { current: feed = 1 } = probefeedrate
+        const { current: type = "G38.2" } = probetype
+        const { current: axis = "Z" } = probeaxis
+        // the values of this click: the fields can be edited while the machine probes
+        const followUp: string[] = useUiContextFn
+            .getValue("probepostcommand")
+            .replaceAll("#selected_axis#", axis)
+            .replaceAll("#probe_thickness#", String(probethickness.current))
+            .replaceAll("#probe_retract#", String(proberetract.current))
+            .split(";")
+        lastProbe.isRunning = true
+        lastProbe.isFailed = false
+        update()
+        // the time the whole distance takes, and 30 s for everything else
+        const timeout = (Number(distance) / Number(feed)) * 60000 + 30000
+        const fail = waitForProbe(eventsList, timeout, (isTouched) => {
+            lastProbe.isRunning = false
+            lastProbe.isFailed = !isTouched
+            // zero and retract only after a touch (#82)
+            if (isTouched) targetCommands(["G90", ...followUp])
+            else toasts.addToast({ content: T("S286"), type: "error" })
+            eventsList.emit("probeEnd", isTouched)
+        })
+        targetCommands(probeMove(type, axis, distance, feed), undefined, undefined, { onFail: fail })
     }
 
     const probe_controls = [
@@ -423,22 +444,9 @@ const ProbePanel: FunctionalComponent = () => {
                             label: "CN37",
                             tooltip: "CN100",
                             onclick: (e: TargetedMouseEvent<HTMLButtonElement>) => {
-                                const commands = [
-                                    "G91",
-                                    () => {
-                                        const signe =
-                                            probetype.current == "G38.2" || probetype.current == "G38.3" ? "-" : ""
-                                        return `${probetype.current} ${probeaxis.current}${signe}${maxprobe.current} F${
-                                            probefeedrate.current
-                                        }`
-                                    },
-                                    "G90",
-
-                                    ...useUiContextFn.getValue("probepostcommand").split(";"),
-                                ]
                                 e.currentTarget.blur()
                                 useUiContextFn.haptic()
-                                targetCommands(commands)
+                                probe()
                             },
                         },
                     ],
@@ -451,6 +459,7 @@ const ProbePanel: FunctionalComponent = () => {
         <PanelCard id={id} icon={<Underline />} title={T("CN37")}>
             <div class={panelBodyClass}>
                 <ProbeControls />
+                {lastProbe.isFailed && <div class="mt-2 text-center text-sm text-error">{T("S286")}</div>}
                 {probe_controls.map((block) => {
                     return (
                         <fieldset
@@ -477,7 +486,7 @@ const ProbePanel: FunctionalComponent = () => {
                                                             key={element.id}
                                                             label={T(element.label)}
                                                             // sent now it would wait for the job's end (#97)
-                                                            disabled={locked || hasError()}
+                                                            disabled={locked || lastProbe.isRunning || hasError()}
                                                             icon={element.icon}
                                                             tooltip
                                                             iconRight={element.iconRight}
@@ -488,7 +497,13 @@ const ProbePanel: FunctionalComponent = () => {
                                                         />
                                                     )
                                                 } else {
-                                                    return <ProbeInputField key={element.id} element={element} />
+                                                    return (
+                                                        <ProbeInputField
+                                                            key={element.id}
+                                                            element={element}
+                                                            onChange={update}
+                                                        />
+                                                    )
                                                 }
                                             })}
                                         </div>

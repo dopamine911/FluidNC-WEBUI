@@ -250,6 +250,7 @@ const TargetContextProvider = ({ children }: TargetContextProviderProps) => {
                             })
                         }
                         setGcodeParameters(gcodeParametersRef.current)
+                        if (response.code == "PRB") eventsList.emit("probe", response.success)
                     }
                 }
                 if (isVersion(data)) {
