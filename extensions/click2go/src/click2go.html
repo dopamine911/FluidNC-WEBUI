@@ -253,7 +253,8 @@
         button.textContent = position
             ? `Move to X ${position.x.toFixed(currentSettings.gotoprecision)} Y ${position.y.toFixed(currentSettings.gotoprecision)}`
             : "Move here";
-        showMessage(position ? "" : "Click the map to choose a spot");
+        const movesZ = /z/i.test(currentSettings.gotocommand);
+        showMessage(!position ? "Click the map to choose a spot" : movesZ ? "" : "Z stays at its current height");
     }
 
     function showMessage(text) {
