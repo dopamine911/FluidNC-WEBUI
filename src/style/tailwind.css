@@ -11,13 +11,17 @@
  */
 @layer themepack, theme, base, components, utilities;
 
+/* The extension guide names classes as examples; it must not add them to the CSS */
+@source not "../../extensions_samples/API.md";
+
 @import "tailwindcss/theme.css" layer(theme);
 @import "tailwindcss/preflight.css" layer(base);
 @import "tailwindcss/utilities.css" layer(utilities);
 
 /* Words in the source (comments and data values such as "status", "menu", "progress", "visible") that
    Tailwind would take for classes and that no element uses as one: about 22 KB of unused CSS. Remove a
-   name here before using it as a class. */
+   name here before using it as a class: several are daisyUI components (link, menu, progress, radio,
+   textarea, status, stack, steps), and an excluded name leaves the element unstyled with no warning. */
 @source not inline("blur capitalize container contents disabled fieldset filter footer inline invert invisible link list mask menu progress radio resize ring stack static stats status step steps textarea transform visible m-812 m-3968");
 
 /* spectre's breakpoints, in px. The grid ported from spectre is desktop-first ("col-md-8" = width <=

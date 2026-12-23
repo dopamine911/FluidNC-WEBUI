@@ -185,9 +185,9 @@ const Navbar = () => {
     if (uisettings.current) {
         return (
             // daisyUI navbar (#31), sized like the spectre one it replaced: no min-height, 15px left padding.
-            // "navbar" stays only as a hook for theme packs (.navbar, .menu-container .navbar) until
-            // daisyUI themes replace them (step 8).
-            <header class="navbar navbar min-h-0 p-0 pl-[15px] items-stretch justify-between flex-wrap bg-[#eef0f3]">
+            // Theme packs (.navbar, .menu-container .navbar) also select it until daisyUI themes replace
+            // them (step 8).
+            <header class="navbar min-h-0 p-0 pl-[15px] items-stretch justify-between flex-wrap bg-[#eef0f3]">
                 <section class="navbar-start grow basis-0">
                     {defaultLinks &&
                         defaultLinks.map(({ label, icon, href, id }) => {
