@@ -47,7 +47,7 @@ const QuickButtonsBar = () => {
             showConfirmationModal({
                 modals,
                 title: T("P15"),
-                content: T("P17"),
+                content: T("S236"),
                 button1: { cb: stop, text: T("S27") },
                 button2: { text: T("S28") },
             })

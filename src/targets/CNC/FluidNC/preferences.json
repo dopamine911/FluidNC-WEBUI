@@ -26,7 +26,7 @@
             {
                 "id": "confirmquickstop",
                 "type": "boolean",
-                "label": "P16",
+                "label": "S235",
                 "value": false
             }
         ],
