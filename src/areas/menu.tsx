@@ -31,6 +31,16 @@ const Menu: FunctionalComponent<{ children: ComponentChildren }> = ({ children }
         return () => query.removeEventListener("change", onChange)
     }, [])
 
+    // Escape closes the sidebar opened over the page (daisyUI's drawer has no key handling)
+    useEffect(() => {
+        if (!overlayOpen) return
+        const onKey = (e: KeyboardEvent) => {
+            if (e.key == "Escape") setOverlayOpen(false)
+        }
+        document.addEventListener("keydown", onKey)
+        return () => document.removeEventListener("keydown", onKey)
+    }, [overlayOpen])
+
     // docked: checked = wide (labels shown); not docked: checked = sidebar open over the page
     const open = docked ? wide : overlayOpen
     const setOpen = (value: boolean) => (docked ? setWide(value) : setOverlayOpen(value))
