@@ -27,9 +27,12 @@ const QuickButtonsBar = () => {
     const state = status?.state ?? ""
     // Hold and Resume are separate buttons that never move: a second tap on Hold lands on a disabled Hold,
     // never on Resume (one shared slot turned into Resume within one status report and restarted the move).
-    // Off only where it does nothing: FluidNC ignores it while homing (Quick Stop does stop homing). A job
-    // reports Idle while it dwells (G4) and can be held there too
-    const canHold = !["Hold", "Door", "Tool", "Home", "Check", "Alarm", "Sleep"].includes(state)
+    // Off where it does nothing (FluidNC ignores it while homing; Quick Stop does stop homing), and on an idle
+    // machine without a job, where it would only lock the panel until Resume. A job reports Idle while it
+    // dwells (G4) and can be held there too
+    const canHold =
+        !["Hold", "Door", "Tool", "Home", "Check", "Alarm", "Sleep"].includes(state) &&
+        (state != "Idle" || Boolean(job))
     const isMoving = Boolean(job) || state == "Run" || state == "Jog"
     // Door: Quick Stop's default (#SAFETYDOOR#) leaves the machine here; cycle start resumes once the door
     // input is closed (FluidNC ignores it while the door is open)
