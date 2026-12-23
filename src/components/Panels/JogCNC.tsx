@@ -18,7 +18,8 @@ Jog.tsx - ESP3D WebUI component file
 
 /*
  Cross pad for X/Y with Stop in the middle, a Z column, then distance and feed rate per axis group (#53).
- Home and zero are in the Status card (Dro.tsx), except for the rotary axis selected here.
+ Positions, home and zero are in the Status card (Dro.tsx), or here while that card is closed (#84). Home and
+ zero for the rotary axis selected here are always here.
 
  The keyboard shortcuts click the buttons by id (keymap in FluidNC/preferences.json: btn+X, btnStop…), so
  the ids must stay, and a disabled button also disables its shortcut.
@@ -27,9 +28,10 @@ import type { FunctionalComponent } from "preact"
 import { Fragment } from "preact"
 import { Move, Home, Edit3, StopCircle } from "preact-feather"
 import { useTargetCommands } from "../../hooks"
-import { useUiContextFn, useModalsContext } from "../../contexts"
+import { useUiContext, useUiContextFn, useModalsContext } from "../../contexts"
 import { T } from "../Translations"
 import { PanelCard } from "./Card"
+import { AxisRows } from "./Dro"
 import { useState } from "preact/hooks"
 import { showModal } from "../Modal"
 import { useTargetContext } from "../../targets"
@@ -50,6 +52,7 @@ const jogDistance = (group: AxisGroup): string =>
     chosenDistance[group] ?? useUiContextFn.getValue(distances[group].setting)
 
 const JogPanel: FunctionalComponent = () => {
+    const { panels } = useUiContext()
     const { modals } = useModalsContext()
     const { positions, job } = useTargetContext()
     const { targetCommands } = useTargetCommands()
@@ -157,6 +160,12 @@ const JogPanel: FunctionalComponent = () => {
     return (
         <PanelCard id="jogPanel" icon={<Move />} title={T("S66")}>
             <div class="flex flex-col items-center gap-3 p-2">
+                {/* never in both cards: the shortcuts find the buttons by id */}
+                {!panels.visibles.some(({ id }) => id == "statusPanel") && (
+                    <div class="w-full">
+                        <AxisRows />
+                    </div>
+                )}
                 <div class="flex justify-center gap-6">
                     <div class="grid grid-cols-3 gap-1">
                         <span />
