@@ -93,8 +93,8 @@ const formatSettingItem = (settingItem: RawSettingItem): SettingFieldProps => {
 const formatStructure = (settings: RawSettingItem[]): FeaturesStructure => {
     const sections = new Map<string, Map<string, SettingFieldProps[]>>()
     for (const setting of settings) {
-        // split always returns item 0; an "F" without "/" keeps the old subsection key "undefined"
-        const [section = "", subSection = "undefined"] = setting.F.split("/")
+        // split always returns item 0; an "F" without "/" is a section with one subsection of the same name
+        const [section = "", subSection = section] = setting.F.split("/")
         let subSections = sections.get(section)
         if (!subSections) sections.set(section, (subSections = new Map()))
         let fields = subSections.get(subSection)
