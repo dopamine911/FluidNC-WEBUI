@@ -16,136 +16,87 @@ Jog.tsx - ESP3D WebUI component file
  Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 */
 
+/*
+ Cross pad for X/Y with Stop in the middle, a Z column, then distance and feed rate per axis group (#53).
+ Home and zero are in the Status card (Dro.tsx), except for the rotary axis selected here.
+
+ The keyboard shortcuts click the buttons by id (keymap in FluidNC/preferences.json: btn+X, btnStop…), so
+ the ids must stay, and a disabled button also disables its shortcut.
+*/
+import type { FunctionalComponent } from "preact"
 import { Fragment } from "preact"
-import { Move, Home, MoreVertical, Edit3, StopCircle, MoreHorizontal } from "preact-feather"
+import { Move, Home, Edit3, StopCircle } from "preact-feather"
 import { useTargetCommands } from "../../hooks"
 import { useUiContextFn, useModalsContext } from "../../contexts"
 import { T } from "../Translations"
 import { PanelCard } from "./Card"
-import { menuListClass, menuItemClass } from "../Controls/menu"
-import { Button, ButtonImg } from "../Controls"
-import { useEffect, useState } from "preact/hooks"
+import { useState } from "preact/hooks"
 import { showModal } from "../Modal"
 import { useTargetContext } from "../../targets"
-import { currentFeedRate, useAxisCommands } from "./axisCommands"
+import { feedRate, press, setFeedRate, shownAxes, useAxisCommands } from "./axisCommands"
 
-let currentJogDistanceXY: any = "-1"
-let currentJogDistanceZ: any = "-1"
-let currentAxis: string = "-1"
+type AxisGroup = "XY" | "Z"
 
-const feedList = ["XY", "Z", "A", "B", "C", "U", "V", "W"]
-const selectableAxisLettersList = ["A", "B", "C", "U", "V", "W"]
-
-/*
- * Local const
- *
- */
-interface DistanceSelectorProps {
-    name: string
-    idPrefix: string
-    values: number[]
-    current: number | string
-    onCheck: (e: any, distance: number) => void
+const distances: Record<AxisGroup, { setting: string; idPrefix: string; values: string[] }> = {
+    XY: { setting: "jogdistancedefault", idPrefix: "move_xy_", values: ["0.1", "1", "10", "50", "100"] },
+    Z: { setting: "zjogdistancedefault", idPrefix: "move_z_", values: ["0.1", "1", "10", "25", "50"] },
 }
 
-// Jog step: daisyUI radio buttons in a vertical join (#31; was spectre-style .flatbtn labels)
-const DistanceSelector = ({ name, idPrefix, values, current, onCheck }: DistanceSelectorProps) => (
-    // flex/flex-col: daisyUI's tooltip sets display:inline-block, which would beat the container's flex
-    <div class="tooltip tooltip-left flex flex-col justify-center text-center" data-tip={T("CN18")}>
-        <div class="text-xs">mm</div>
-        <div class="join join-vertical">
-            {values.map((value) => (
-                <input
-                    key={value}
-                    type="radio"
-                    class="join-item btn btn-sm px-1"
-                    id={`${idPrefix}${String(value).replace(".", "_")}`}
-                    name={name}
-                    value={String(value)}
-                    aria-label={String(value)}
-                    checked={current == value}
-                    onClick={(e: any) => {
-                        useUiContextFn.haptic()
-                        onCheck(e, value)
-                    }}
-                />
-            ))}
-        </div>
-    </div>
-)
+// Chosen in the panel, kept until the page reloads; before that the preferences apply
+const chosenDistance: Partial<Record<AxisGroup, string>> = {}
+let chosenRotaryAxis = ""
 
-const JogPanel = () => {
+const jogDistance = (group: AxisGroup): string =>
+    chosenDistance[group] ?? useUiContextFn.getValue(distances[group].setting)
+
+const JogPanel: FunctionalComponent = () => {
     const { modals } = useModalsContext()
-    const [currentSelectedAxis, setCurrentSelectedAxis] = useState(currentAxis)
-    const { positions } = useTargetContext()
-    const id = "jogPanel"
-
-    const onChangeAxis = (e: any) => {
-        let value = e.target ? e.target.value : e
-        setCurrentSelectedAxis(value)
-        currentAxis = value
-    }
-
+    const { positions, job } = useTargetContext()
     const { targetCommands } = useTargetCommands()
-    const { home, zero } = useAxisCommands()
-    // "Axis": the one selected in the A-W list. The keyboard shortcuts click the buttons that use these
-    // (btnHX, btnZX… in preferences.json), so they stay here next to the Status card's own
-    const sendHomeCommand = (axis: string) => home(axis == "Axis" ? currentAxis : axis)
-    const sendZeroCommand = (axis: string) => zero(axis == "Axis" ? currentAxis : axis)
+    const { home, zero, busy, locked, jogLocked } = useAxisCommands()
+    // the choices live outside the component, so they survive closing the panel
+    const [, setChanges] = useState(0)
+    const redraw = () => setChanges((changes) => changes + 1)
 
-    const sendJogCommand = (axis: string) => {
-        let selected_axis: string
-        let distance: string | number
-        let feedrate =
-            axis.startsWith("X") || axis.startsWith("Y")
-                ? currentFeedRate["XY"]
-                : axis.startsWith("Z")
-                  ? currentFeedRate["Z"]
-                  : currentFeedRate[currentAxis]
+    const axes = shownAxes(positions).map((letter) => letter.toUpperCase())
+    const rotaryAxes = axes.filter((axis) => !"XYZ".includes(axis))
+    const rotaryAxis = rotaryAxes.includes(chosenRotaryAxis) ? chosenRotaryAxis : rotaryAxes[0]
+    const groups = [
+        ...(axes.includes("X") || axes.includes("Y") ? ["XY" as const] : []),
+        ...(axes.includes("Z") ? ["Z" as const] : []),
+    ]
 
-        // Determine which distance to use based on axis
-        if (axis.startsWith("X") || axis.startsWith("Y")) {
-            distance = currentJogDistanceXY
-        } else if (axis.startsWith("Z")) {
-            distance = currentJogDistanceZ
-        } else {
-            distance = currentJogDistanceXY // Default for other axes
-        }
-
-        if (axis.startsWith("Axis")) selected_axis = axis.replace("Axis", currentAxis)
-        else selected_axis = axis
-        let cmd = `$J=G91 G21 ${selected_axis}${distance} F${feedrate}`
-        targetCommands(cmd)
+    const selectRotaryAxis = (axis: string | undefined) => {
+        if (!axis) return
+        chosenRotaryAxis = axis
+        redraw()
+    }
+    const stepRotaryAxis = (step: number) => {
+        const count = rotaryAxes.length
+        selectRotaryAxis(rotaryAxes[(rotaryAxes.indexOf(rotaryAxis ?? "") + step + count) % count])
     }
 
-    //click distance button
-    const onCheckXY = (e: any, distance: number | string) => {
-        e.target.blur()
-        currentJogDistanceXY = distance
+    const feedKey = (axis: string) => (axis == "X" || axis == "Y" ? "XY" : axis)
+
+    // rotary axes use the X/Y distance
+    const jog = (axis: string, direction: "+" | "-") => {
+        const distance = jogDistance(axis == "Z" ? "Z" : "XY")
+        targetCommands(`$J=G91 G21 ${axis}${direction}${distance} F${feedRate(feedKey(axis))}`)
     }
 
-    //click distance button for Z
-    const onCheckZ = (e: any, distance: number | string) => {
-        e.target.blur()
-        currentJogDistanceZ = distance
-    }
-
-    //Set the current feedrate for axis
-    const setFeedrate = (axis: string) => {
-        let value = currentFeedRate[axis]
-        let t
-        if (axis == "XY") {
-            t = T("CN2")
-        } else {
-            t = T("CN3").replace("$", axis)
-        }
+    const askFeedRate = (key: string) => {
+        const title = key == "XY" ? T("CN2") : T("CN3").replace("$", key)
+        let value = String(feedRate(key))
+        const isValid = () => Number(value) >= 0.1
         showModal({
             modals,
-            title: t,
+            title,
             button2: { text: T("S28") },
             button1: {
                 cb: () => {
-                    if ((value.length > 0.1) as any) currentFeedRate[axis] = value
+                    if (!isValid()) return
+                    setFeedRate(key, value)
+                    redraw()
                 },
                 text: T("S43"),
                 id: "applyFrBtn",
@@ -154,24 +105,16 @@ const JogPanel = () => {
             id: "inputFeedrate",
             content: (
                 <Fragment>
-                    <div>{t}</div>
+                    <div>{title}</div>
                     <input
                         class="input w-full"
                         type="number"
                         step="0.1"
                         value={value}
                         onInput={(e) => {
-                            value = (e.target as HTMLInputElement).value.trim()
+                            value = e.currentTarget.value.trim()
                             const btn = document.getElementById("applyFrBtn") as HTMLButtonElement
-                            if (parseFloat(value) < 0.1) {
-                                if (btn) {
-                                    btn.disabled = true
-                                }
-                            } else {
-                                if (btn) {
-                                    btn.disabled = false
-                                }
-                            }
+                            if (btn) btn.disabled = !isValid()
                         }}
                     />
                 </Fragment>
@@ -179,462 +122,148 @@ const JogPanel = () => {
         })
     }
 
-    // Axis selector for additional axes (A, B, C, U, V, W)
-    const selectorBtn = (type: string) => {
-        if (type == "prev" || type == "next") {
-            const axisList = selectableAxisLettersList.reduce((acc: string[], letter) => {
-                if (
-                    (positions[letter.toLowerCase()] || positions[`w${letter.toLowerCase()}`]) &&
-                    useUiContextFn.getValue(`show${[letter.toLowerCase()]}`)
-                ) {
-                    acc.push(letter)
-                }
-
-                return acc
-            }, [])
-
-            if (axisList.length > 1) {
-                let index = axisList.indexOf(currentAxis)
-                if (type == "next") {
-                    index++
-                    if (index >= axisList.length) index = 0
-                } else {
-                    index--
-                    if (index < 0) index = axisList.length - 1
-                }
-
-                // index wrapped into 0..length-1 above
-                const axis = axisList[index]
-                const selectElement = document.getElementById("selectAxisList") as HTMLSelectElement
-                if (selectElement && axis) {
-                    selectElement.value = axis
-                    onChangeAxis(axis)
-                }
-            }
-        }
+    const jogButton = (axis: string, direction: "+" | "-", id = `btn${direction}${axis}`) => {
+        // an axis that is not shown leaves its place in the pad empty
+        if (!axes.includes(axis)) return <span />
+        const name = `${axis}${direction}`
+        return (
+            <button
+                type="button"
+                id={id}
+                class="btn btn-lg btn-square text-base"
+                title={`${T("S66")} ${name}`}
+                aria-label={`${T("S66")} ${name}`}
+                disabled={jogLocked}
+                onClick={(e) => press(e, () => jog(axis, direction))}>
+                {name}
+            </button>
+        )
     }
 
-    useEffect(() => {
-        if (currentJogDistanceXY == "-1") {
-            currentJogDistanceXY = useUiContextFn.getValue("jogdistancedefault")
-        }
-        if (currentJogDistanceZ == "-1") {
-            currentJogDistanceZ = useUiContextFn.getValue("zjogdistancedefault") || "10"
-        }
-
-        if (currentAxis == "-1") {
-            feedList.forEach((letter) => {
-                if (!currentFeedRate[letter]) {
-                    currentFeedRate[letter] = useUiContextFn.getValue(`${letter.toLowerCase()}feedrate`)
-                }
-                feedList.forEach((letter) => {
-                    if (!(letter == "XY" || letter == "Z")) {
-                        if (
-                            currentAxis == "-1" &&
-                            useUiContextFn.getValue(`show${letter.toLowerCase()}`) &&
-                            (positions[letter.toLowerCase()] || positions[`w${letter.toLowerCase()}`])
-                        ) {
-                            currentAxis = letter
-                        }
-                    }
-                })
-            })
-            setCurrentSelectedAxis(currentAxis)
-        }
-    })
+    const feedButton = (key: string) => {
+        const title = key == "XY" ? T("CN2") : T("CN3").replace("$", key)
+        return (
+            <button
+                type="button"
+                class="btn btn-sm px-2 tabular-nums"
+                title={title}
+                aria-label={title}
+                onClick={(e) => press(e, () => askFeedRate(key))}>
+                {feedRate(key)}
+            </button>
+        )
+    }
 
     return (
-        <PanelCard
-            id={id}
-            icon={<Move />}
-            title={T("S66")}
-            controls={
-                <div class="dropdown dropdown-end">
-                    {/* "dropdown-toggle" is a hook for disableNode (Helpers/components.tsx) */}
-                    <span
-                        class="dropdown-toggle btn btn-xs btn-ghost btn-square m-1"
-                        tabIndex={0}
-                        aria-label={T("S226")}>
-                        <MoreVertical size={"0.8rem" as any} />
-                    </span>
-
-                    <ul tabIndex={0} class={menuListClass}>
-                        {feedList.map((letter) => {
-                            let help
-                            let condition = false
-                            if (letter.length == 2) {
-                                help = T("CN2")
-                                condition =
-                                    (useUiContextFn.getValue("showx") && (positions.x || positions.wx)) ||
-                                    (useUiContextFn.getValue("showy") && (positions.y || positions.wy))
-                            } else {
-                                help = T("CN3").replace("$", letter)
-                                condition =
-                                    (positions[letter.toLowerCase()] || positions[`w${letter.toLowerCase()}`]) &&
-                                    useUiContextFn.getValue(`show${letter.toLowerCase()}`)
-                            }
-                            if (condition)
-                                return (
-                                    <li key={letter}>
-                                        <div
-                                            class={menuItemClass}
-                                            onClick={(_e: any) => {
-                                                useUiContextFn.haptic()
-                                                setFeedrate(letter)
-                                            }}>
-                                            <span class="truncate">{help}</span>
-                                        </div>
-                                    </li>
-                                )
-                            return null
-                        })}
-                    </ul>
-                </div>
-            }>
-            <div class="m-1 flex flex-col justify-evenly items-center w-full h-full">
-                <div class="m-1">
-                    <div class="flex justify-between gap-2">
-                        {/* XY Group */}
-                        <div class="flex border border-base-300 rounded-[5px]">
-                            {/* X and Y axes with shared distance selector */}
-                            {["X", "Y"].map((letter) => {
-                                if (
-                                    (positions[letter.toLowerCase()] || positions[`w${letter.toLowerCase()}`]) &&
-                                    useUiContextFn.getValue(`show${letter.toLowerCase()}`)
-                                ) {
-                                    return (
-                                        <div
-                                            key={letter}
-                                            class="m-1 flex flex-col justify-between max-[400px]:[&_.m-2]:m-[8px_4px]!">
-                                            <Button
-                                                m2
-                                                sm
-                                                class="px-2"
-                                                tooltip
-                                                data-tip={T("CN12")}
-                                                id={`btn+${letter}`}
-                                                onClick={(e: any) => {
-                                                    useUiContextFn.haptic()
-                                                    ;(e.target as HTMLElement).blur()
-                                                    sendJogCommand(`${letter}+`)
-                                                }}>
-                                                +{letter}
-                                            </Button>
-                                            {useUiContextFn.getValue("homesingleaxis") && (
-                                                <Button
-                                                    m2
-                                                    sm
-                                                    class="px-2"
-                                                    tooltip
-                                                    data-tip={T("CN10")}
-                                                    id={`btnH${letter}`}
-                                                    onClick={(e: any) => {
-                                                        useUiContextFn.haptic()
-                                                        ;(e.target as HTMLElement).blur()
-                                                        sendHomeCommand(letter)
-                                                    }}>
-                                                    <Home size={"1rem" as any} />
-                                                    <span class="text-[0.8em]">{letter.toLowerCase()}</span>
-                                                </Button>
-                                            )}
-
-                                            <Button
-                                                m2
-                                                sm
-                                                class="px-2"
-                                                tooltip
-                                                data-tip={T("CN19")}
-                                                id={`btnZ${letter}`}
-                                                onClick={(e: any) => {
-                                                    useUiContextFn.haptic()
-                                                    ;(e.target as HTMLElement).blur()
-                                                    sendZeroCommand(letter)
-                                                }}>
-                                                &Oslash;
-                                                <span class="text-[0.8em]">{letter.toLowerCase()}</span>
-                                            </Button>
-                                            <Button
-                                                m2
-                                                sm
-                                                class="px-2"
-                                                tooltip
-                                                data-tip={T("CN13")}
-                                                id={`btn-${letter}`}
-                                                onClick={(e: any) => {
-                                                    useUiContextFn.haptic()
-                                                    ;(e.target as HTMLElement).blur()
-                                                    sendJogCommand(`${letter}-`)
-                                                }}>
-                                                -{letter}
-                                            </Button>
-                                        </div>
-                                    )
-                                }
-                                return null
-                            })}
-                            {/* XY Distance Selector */}
-                            <div class="m-1 p-2 flex flex-col justify-between">
-                                <DistanceSelector
-                                    name="select_distance_xy"
-                                    idPrefix="move_xy_"
-                                    values={[100, 50, 10, 1, 0.1]}
-                                    current={currentJogDistanceXY}
-                                    onCheck={onCheckXY}
-                                />
-                            </div>
-                        </div>
-
-                        {/* Z axis with its own distance selector */}
-                        {(positions.z || positions.wz) && useUiContextFn.getValue("showz") && (
-                            <div class="flex border border-base-300 rounded-[5px]">
-                                <div class="m-1 flex flex-col justify-between max-[400px]:[&_.m-2]:m-[8px_4px]!">
-                                    <Button
-                                        m2
-                                        sm
-                                        class="px-2"
-                                        tooltip
-                                        data-tip={T("CN12")}
-                                        id="btn+Z"
-                                        onClick={(e: any) => {
-                                            useUiContextFn.haptic()
-                                            ;(e.target as HTMLElement).blur()
-                                            sendJogCommand("Z+")
-                                        }}>
-                                        +Z
-                                    </Button>
-                                    {useUiContextFn.getValue("homesingleaxis") && (
-                                        <Button
-                                            m2
-                                            sm
-                                            class="px-2"
-                                            tooltip
-                                            data-tip={T("CN10")}
-                                            id="btnHZ"
-                                            onClick={(e: any) => {
-                                                useUiContextFn.haptic()
-                                                ;(e.target as HTMLElement).blur()
-                                                sendHomeCommand("Z")
-                                            }}>
-                                            <Home size={"1rem" as any} />
-                                            <span class="text-[0.8em]">z</span>
-                                        </Button>
-                                    )}
-                                    <Button
-                                        m2
-                                        sm
-                                        class="px-2"
-                                        tooltip
-                                        data-tip={T("CN19")}
-                                        id="btnZZ"
-                                        onClick={(e: any) => {
-                                            useUiContextFn.haptic()
-                                            ;(e.target as HTMLElement).blur()
-                                            sendZeroCommand("Z")
-                                        }}>
-                                        &Oslash;
-                                        <span class="text-[0.8em]">z</span>
-                                    </Button>
-                                    <Button
-                                        m2
-                                        sm
-                                        class="px-2"
-                                        tooltip
-                                        data-tip={T("CN13")}
-                                        id="btn-Z"
-                                        onClick={(e: any) => {
-                                            useUiContextFn.haptic()
-                                            ;(e.target as HTMLElement).blur()
-                                            sendJogCommand("Z-")
-                                        }}>
-                                        -Z
-                                    </Button>
-                                </div>
-                                {/* Z Distance Selector */}
-                                <div class="m-1 p-2 flex flex-col justify-between">
-                                    <DistanceSelector
-                                        name="select_distance_z"
-                                        idPrefix="move_z_"
-                                        values={[50, 25, 10, 1, 0.1]}
-                                        current={currentJogDistanceZ}
-                                        onCheck={onCheckZ}
-                                    />
-                                </div>
-                            </div>
-                        )}
-                    </div>
-                </div>
-
-                {selectableAxisLettersList.reduce((acc, letter) => {
-                    if (
-                        useUiContextFn.getValue(`show${letter.toLowerCase()}`) &&
-                        (positions[letter.toLowerCase()] || positions[`w${letter.toLowerCase()}`])
-                    )
-                        acc = true
-                    return acc
-                }, false as boolean) && (
-                    <div class="m-1 flex justify-between">
-                        <div
-                            class="hidden"
-                            id="btnaxisSel+"
-                            onClick={() => {
-                                selectorBtn("next")
-                            }}
-                        />
-                        <div
-                            class="hidden"
-                            id="btnaxisSel-"
-                            onClick={() => {
-                                selectorBtn("prev")
-                            }}
-                        />
-                        <div class="m-2">
-                            <select
-                                id="selectAxisList"
-                                class="select select-sm w-auto"
-                                onChange={(e: any) => {
-                                    onChangeAxis(e)
-                                }}
-                                value={currentSelectedAxis}>
-                                {selectableAxisLettersList.map((letter) => {
-                                    if (
-                                        (positions[letter.toLowerCase()] || positions[`w${letter.toLowerCase()}`]) &&
-                                        useUiContextFn.getValue(`show${letter.toLowerCase()}`)
-                                    )
-                                        return (
-                                            <option key={letter} value={letter}>
-                                                {letter}
-                                            </option>
-                                        )
-                                    return null
-                                })}
-                            </select>
-                        </div>
-                        <Button
-                            m2
-                            sm
-                            class="px-2"
-                            tooltip
-                            data-tip={T("CN12")}
-                            id="btn+axis"
-                            onClick={(e: any) => {
-                                useUiContextFn.haptic()
-                                ;(e.target as HTMLElement).blur()
-                                sendJogCommand("Axis+")
-                            }}>
-                            +{currentSelectedAxis}
-                        </Button>
-                        {useUiContextFn.getValue("homesingleaxis") && (
-                            <Button
-                                m2
-                                sm
-                                class="px-2"
-                                tooltip
-                                data-tip={T("CN10")}
-                                id="btnHaxis"
-                                onClick={(e: any) => {
-                                    useUiContextFn.haptic()
-                                    ;(e.target as HTMLElement).blur()
-                                    sendHomeCommand("Axis")
-                                }}>
-                                <Home size={"1rem" as any} />
-                                <span class="text-[0.8em]">{currentSelectedAxis}</span>
-                            </Button>
-                        )}
-
-                        <Button
-                            m2
-                            sm
-                            class="px-2"
-                            tooltip
-                            data-tip={T("CN19")}
-                            id="btnZaxis"
-                            onClick={(e: any) => {
-                                useUiContextFn.haptic()
-                                ;(e.target as HTMLElement).blur()
-                                sendZeroCommand("Axis")
-                            }}>
-                            &Oslash;
-                            <span class="text-[0.8em]">{currentSelectedAxis}</span>
-                        </Button>
-                        <Button
-                            m2
-                            sm
-                            class="px-2"
-                            tooltip
-                            data-tip={T("CN13")}
-                            id="btn-axis"
-                            onClick={(e: any) => {
-                                useUiContextFn.haptic()
-                                ;(e.target as HTMLElement).blur()
-                                sendJogCommand("Axis-")
-                            }}>
-                            -{currentSelectedAxis}
-                        </Button>
-                    </div>
-                )}
-                {(positions.x ||
-                    positions.wx ||
-                    positions.y ||
-                    positions.wy ||
-                    positions.z ||
-                    positions.wz ||
-                    positions.a ||
-                    positions.wa ||
-                    positions.b ||
-                    positions.wb ||
-                    positions.c ||
-                    positions.wc) && (
-                    <div>
-                        <Button
-                            m1
-                            sm
-                            class="px-2"
-                            tooltip
-                            data-tip={T("CN21")}
-                            id="btnHAll"
-                            onClick={(e: any) => {
-                                useUiContextFn.haptic()
-                                ;(e.target as HTMLElement).blur()
-                                sendHomeCommand("")
-                            }}>
-                            <Home />
-                            <MoreHorizontal />
-                        </Button>
-                        <Button
-                            m1
-                            sm
-                            class="px-2"
-                            tooltip
-                            data-tip={T("CN20")}
-                            id="btnZAll"
-                            onClick={(e: any) => {
-                                useUiContextFn.haptic()
-                                ;(e.target as HTMLElement).blur()
-                                sendZeroCommand("")
-                            }}>
-                            <label class="align-top text-[28px]">&Oslash;</label>
-                            <MoreHorizontal />
-                        </Button>
-                        <ButtonImg
-                            m1
-                            sm
-                            className="px-2"
-                            tooltip
-                            label={T("CN23")}
+        <PanelCard id="jogPanel" icon={<Move />} title={T("S66")}>
+            <div class="flex flex-col items-center gap-3 p-2">
+                <div class="flex justify-center gap-6">
+                    <div class="grid grid-cols-3 gap-1">
+                        <span />
+                        {jogButton("Y", "+")}
+                        <span />
+                        {jogButton("X", "-")}
+                        {/* The firmware ignores jog cancel unless it is jogging, so this must not look like a
+                            stop while a job runs */}
+                        <button
+                            type="button"
                             id="btnStop"
-                            icon={
-                                <span class="text-error">
-                                    <StopCircle />
-                                </span>
-                            }
-                            data-tip={T("CN23")}
-                            onClick={(e: any) => {
-                                useUiContextFn.haptic()
-                                ;(e.target as HTMLElement).blur()
-                                const cmds = useUiContextFn.getValue("jogstopcmd")
-                                targetCommands(cmds, ";")
-                            }}
-                        />
+                            class="btn btn-lg btn-square btn-error"
+                            title={T("btnStop")}
+                            aria-label={T("btnStop")}
+                            disabled={jogLocked}
+                            onClick={(e) => press(e, () => targetCommands(useUiContextFn.getValue("jogstopcmd"), ";"))}>
+                            <StopCircle />
+                        </button>
+                        {jogButton("X", "+")}
+                        <span />
+                        {jogButton("Y", "-")}
+                        <span />
+                    </div>
+                    {axes.includes("Z") && (
+                        <div class="flex flex-col justify-between">
+                            {jogButton("Z", "+")}
+                            {jogButton("Z", "-")}
+                        </div>
+                    )}
+                </div>
+                {job && <div class="text-center text-sm opacity-70">{T("S247")}</div>}
+                <div class="grid grid-cols-[auto_auto_auto] items-center gap-x-2 gap-y-1">
+                    <span />
+                    <span class="text-center text-xs opacity-60">mm</span>
+                    <span class="text-center text-xs opacity-60">{T("CN1")}</span>
+                    {groups.map((group) => {
+                        const { idPrefix, values } = distances[group]
+                        return (
+                            <Fragment key={group}>
+                                <strong class="text-primary">{group}</strong>
+                                <div class="join" role="radiogroup" aria-label={`${T("CN18")} ${group}`}>
+                                    {values.map((value) => (
+                                        <input
+                                            key={value}
+                                            type="radio"
+                                            class="join-item btn btn-sm px-2"
+                                            id={`${idPrefix}${value.replace(".", "_")}`}
+                                            name={`select_distance_${group.toLowerCase()}`}
+                                            value={value}
+                                            aria-label={value}
+                                            checked={jogDistance(group) == value}
+                                            onClick={(e) =>
+                                                press(e, () => {
+                                                    chosenDistance[group] = value
+                                                    redraw()
+                                                })
+                                            }
+                                        />
+                                    ))}
+                                </div>
+                                {feedButton(group)}
+                            </Fragment>
+                        )
+                    })}
+                </div>
+                {rotaryAxis && (
+                    <div class="flex flex-wrap items-center justify-center gap-1">
+                        {/* targets of the "next / previous rotary axis" shortcuts */}
+                        <div class="hidden" id="btnaxisSel+" onClick={() => stepRotaryAxis(1)} />
+                        <div class="hidden" id="btnaxisSel-" onClick={() => stepRotaryAxis(-1)} />
+                        <select
+                            id="selectAxisList"
+                            class="select select-sm w-auto"
+                            aria-label={T("CN8")}
+                            value={rotaryAxis}
+                            onChange={(e) => selectRotaryAxis(e.currentTarget.value)}>
+                            {rotaryAxes.map((axis) => (
+                                <option key={axis} value={axis}>
+                                    {axis}
+                                </option>
+                            ))}
+                        </select>
+                        {jogButton(rotaryAxis, "-", "btn-axis")}
+                        {jogButton(rotaryAxis, "+", "btn+axis")}
+                        {useUiContextFn.getValue("homesingleaxis") && (
+                            <button
+                                type="button"
+                                id="btnHaxis"
+                                class="btn btn-sm btn-square"
+                                title={`${T("CN10")} ${rotaryAxis}`}
+                                aria-label={`${T("CN10")} ${rotaryAxis}`}
+                                disabled={busy}
+                                onClick={(e) => press(e, () => home(rotaryAxis))}>
+                                <Home size={"1rem" as any} />
+                            </button>
+                        )}
+                        <button
+                            type="button"
+                            id="btnZaxis"
+                            class="btn btn-sm btn-square"
+                            title={`${T("CN19")} ${rotaryAxis}`}
+                            aria-label={`${T("CN19")} ${rotaryAxis}`}
+                            disabled={locked}
+                            onClick={(e) => press(e, () => zero(rotaryAxis))}>
+                            &Oslash;
+                        </button>
+                        {feedButton(rotaryAxis)}
                     </div>
                 )}
             </div>

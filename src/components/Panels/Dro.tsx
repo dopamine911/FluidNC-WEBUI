@@ -2,64 +2,57 @@
  Dro.tsx - the Status card's live values (#51)
 
  AxisRows: one row per axis with the work position (large; a click asks for a position to move to), the
- machine position (small), Home and Zero; Home all in the header row.
+ machine position (small), Home and Zero; Home all and Zero all in the header row. The keyboard shortcuts
+ click these by id (btnHX, btnZX, btnHAll… in FluidNC/preferences.json).
  LiveValues: actual feed and spindle speed (FS in the status report) with their overrides, and the rapid
  override (Ov).
  PinLights: input pins (Pn). FluidNC only reports pins that are active, so an unlit light means "not
  active" or "not configured".
 */
-import type { FunctionalComponent, TargetedMouseEvent } from "preact"
+import type { FunctionalComponent } from "preact"
 import { Fragment } from "preact"
 import { Home, MoreHorizontal } from "preact-feather"
 import { useUiContextFn } from "../../contexts"
 import { useTargetContext } from "../../targets"
 import { T } from "../Translations"
-import { useAxisCommands } from "./axisCommands"
+import { press, shownAxes, useAxisCommands } from "./axisCommands"
 import { statusCtrlsClass, extraControlClass, extraControlHeaderClass, extraControlValueClass } from "./classes"
 
-const axisLetters = "xyzabcuvw".split("")
-// moving, or stopped in the middle of a move: homing, zeroing and moving wait until it is over
-const busyStates = ["Run", "Jog", "Home", "Hold", "Door", "Tool"]
-// FluidNC rejects G10 and $J in Alarm (error:9, error:8). Home stays: homing is a way out of an alarm
-const lockedStates = [...busyStates, "Alarm"]
-
-// The axes the machine reports and the Jog settings show
-const shownAxes = (positions: Record<string, any>): string[] =>
-    axisLetters.filter(
-        (letter) =>
-            (positions[letter] != undefined || positions[`w${letter}`] != undefined) &&
-            useUiContextFn.getValue(`show${letter}`)
-    )
-
-const press = (e: TargetedMouseEvent<HTMLButtonElement>, action: () => void) => {
-    useUiContextFn.haptic()
-    e.currentTarget.blur()
-    action()
-}
-
 const AxisRows: FunctionalComponent = () => {
-    const { positions, status } = useTargetContext()
-    const { home, zero, showMoveToDialog } = useAxisCommands()
+    const { positions } = useTargetContext()
+    const { home, zero, showMoveToDialog, busy, locked } = useAxisCommands()
     const axes = shownAxes(positions)
     if (axes.length == 0) return null
-    const busy = busyStates.includes(status.state)
-    const locked = lockedStates.includes(status.state)
     const homeEach = useUiContextFn.getValue("homesingleaxis")
     return (
         <div class="my-1 grid grid-cols-[auto_1fr_auto_auto] items-center gap-x-3 gap-y-1">
             <span />
             <span class="text-right text-xs opacity-60">WPos</span>
             <span class="text-right text-xs opacity-60">MPos</span>
-            <button
-                type="button"
-                class="btn btn-xs px-1"
-                title={T("CN21")}
-                aria-label={T("CN21")}
-                disabled={busy}
-                onClick={(e) => press(e, () => home(""))}>
-                <Home size={"1rem" as any} />
-                <MoreHorizontal size={"1rem" as any} />
-            </button>
+            <span class="flex justify-end gap-1">
+                <button
+                    type="button"
+                    id="btnHAll"
+                    class="btn btn-xs px-1"
+                    title={T("CN21")}
+                    aria-label={T("CN21")}
+                    disabled={busy}
+                    onClick={(e) => press(e, () => home(""))}>
+                    <Home size={"1rem" as any} />
+                    <MoreHorizontal size={"1rem" as any} />
+                </button>
+                <button
+                    type="button"
+                    id="btnZAll"
+                    class="btn btn-xs px-1"
+                    title={T("CN20")}
+                    aria-label={T("CN20")}
+                    disabled={locked}
+                    onClick={(e) => press(e, () => zero(""))}>
+                    &Oslash;
+                    <MoreHorizontal size={"1rem" as any} />
+                </button>
+            </span>
             {axes.map((letter) => {
                 const name = letter.toUpperCase()
                 const work = positions[`w${letter}`]
@@ -82,6 +75,7 @@ const AxisRows: FunctionalComponent = () => {
                             {homeEach && (
                                 <button
                                     type="button"
+                                    id={`btnH${name}`}
                                     class="btn btn-sm btn-square"
                                     title={`${T("CN10")} ${name}`}
                                     aria-label={`${T("CN10")} ${name}`}
@@ -92,6 +86,7 @@ const AxisRows: FunctionalComponent = () => {
                             )}
                             <button
                                 type="button"
+                                id={`btnZ${name}`}
                                 class="btn btn-sm btn-square"
                                 title={`${T("CN19")} ${name}`}
                                 aria-label={`${T("CN19")} ${name}`}
