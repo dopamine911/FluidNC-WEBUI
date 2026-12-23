@@ -398,5 +398,16 @@
     "S233": "Collapse",
     "S234": "Expand",
     "S287": "Clear all",
-    "S288": "No messages"
+    "S288": "No messages",
+    "S289": "Edit layout",
+    "S290": "Drag the cards or use the arrows. Every number of columns has its own layout. Columns on this screen:",
+    "S291": "Default",
+    "S292": "Move up",
+    "S293": "Move down",
+    "S294": "Move left",
+    "S295": "Move right",
+    "S296": "Always at the top",
+    "S297": "Saving is off while the machine moves or a job runs",
+    "S298": "Not shown",
+    "S299": "The layout was not saved"
 }
