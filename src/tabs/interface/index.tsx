@@ -481,13 +481,14 @@ const InterfaceTab = () => {
                 {!isLoading && (
                     <Fragment>
                         {interfaceSettings.current.settings && (
-                            <div class="grid gap-[5px] grid-cols-[repeat(auto-fill,minmax(340px,1fr))]">
+                            <div class="grid gap-[5px] grid-cols-[repeat(auto-fill,minmax(min(340px,100%),1fr))]">
                                 {Object.keys(interfaceSettings.current.settings).map((sectionId) => {
                                     const section = interfaceSettings.current.settings[sectionId]
                                     if (Object.values(section).every((field: any) => field.hide)) return null
                                     return (
                                         <Fragment key={sectionId}>
-                                            <div class={`${panelClass} m-[5px] max-h-[600px] select-none`}>
+                                            <div
+                                                class={`${panelClass} m-[5px] max-h-[600px] mobile:max-h-none select-none`}>
                                                 <div class={panelHeaderClass}>
                                                     <span class={panelTitleClass}>
                                                         <strong class="truncate">{T(sectionId)}</strong>

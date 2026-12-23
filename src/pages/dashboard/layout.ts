@@ -18,6 +18,10 @@ type SavedLayouts = Partial<Record<string, Layout>>
 // Always the first card of the first column: it shows what the machine does
 const topCard = "statusPanel"
 
+// On a phone the last cards of its one long column: they show text instead of controls, they are long, and each
+// has a page of its own, one touch away
+const lastCardsOnPhone = ["terminalPanel", "filesPanel"]
+
 // width: of the dashboard itself, without the sidebar
 const columnCount = (width: number): number => (width < 700 ? 1 : width < 1060 ? 2 : 3)
 
@@ -38,7 +42,12 @@ const addToShortest = (columns: string[][], ids: string[]): string[][] => {
 // ids: all cards in their order
 const defaultLayout = (ids: string[], hidden: string[], count: number): Layout => {
     const shown = ids.filter((id) => !hidden.includes(id))
-    const ordered = shown.includes(topCard) ? [topCard, ...shown.filter((id) => id != topCard)] : shown
+    const last = count == 1 ? shown.filter((id) => lastCardsOnPhone.includes(id)) : []
+    const ordered = [
+        ...shown.filter((id) => id == topCard),
+        ...shown.filter((id) => id != topCard && !last.includes(id)),
+        ...last,
+    ]
     return {
         columns: Array.from({ length: count }, (_, i) => ordered.filter((_id, index) => index % count == i)),
         hidden: ids.filter((id) => hidden.includes(id)),

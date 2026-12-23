@@ -26,17 +26,7 @@ import { Fragment } from "preact"
 import { useEffect, useMemo, useRef, useState } from "preact/hooks"
 import { T } from "../Translations"
 import { PanelCard } from "./Card"
-import {
-    Terminal,
-    Send,
-    CheckCircle,
-    Circle,
-    PauseCircle,
-    ChevronLeft,
-    ChevronRight,
-    ChevronUp,
-    ChevronDown,
-} from "preact-feather"
+import { Terminal, Send, CheckCircle, Circle, PauseCircle, ChevronUp, ChevronDown } from "preact-feather"
 import { useUiContext, useDatasContext, useUiContextFn } from "../../contexts"
 import { useTargetContext, variablesList } from "../../targets"
 import { useHttpQueue, useTargetCommands } from "../../hooks"
@@ -256,9 +246,24 @@ const CommandLine: FunctionalComponent<{ atBottom: boolean }> = ({ atBottom }) =
     return (
         <div class={`flex flex-col shrink-0 ${atBottom ? "order-last" : ""}`}>
             <div class="flex join m-2">
+                {/* a phone's keyboard has no arrow keys for the last commands */}
+                {[
+                    { label: "S164", icon: <ChevronUp />, step: 1 },
+                    { label: "S163", icon: <ChevronDown />, step: -1 },
+                ].map(({ label, icon, step }) => (
+                    <button
+                        key={label}
+                        type="button"
+                        class="btn join-item px-2 hidden mobile:inline-flex mobile:h-11"
+                        title={T(label)}
+                        aria-label={T(label)}
+                        onClick={() => showHistory(historySteps.current + step)}>
+                        {icon}
+                    </button>
+                ))}
                 <input
                     type="text"
-                    class="input join-item flex-1"
+                    class="input join-item flex-1 mobile:h-11"
                     onInput={(e) => {
                         terminal.input.current = e.currentTarget.value
                         setSuggestions(undefined)
@@ -272,7 +277,15 @@ const CommandLine: FunctionalComponent<{ atBottom: boolean }> = ({ atBottom }) =
                     autocapitalize="off"
                     spellcheck={false}
                 />
-                <ButtonImg group ltooltip data-tip={T("S82")} label={T("S81")} icon={<Send />} onClick={onSend} />
+                <ButtonImg
+                    group
+                    ltooltip
+                    class="mobile:h-11"
+                    data-tip={T("S82")}
+                    label={T("S81")}
+                    icon={<Send />}
+                    onClick={onSend}
+                />
             </div>
             {suggestions === null && <div class="mx-2 mb-2 text-sm text-warning">{T("S253")}</div>}
             {suggestions && (
@@ -295,10 +308,6 @@ const CommandLine: FunctionalComponent<{ atBottom: boolean }> = ({ atBottom }) =
                     ))}
                 </div>
             )}
-            <div class="hidden mobile:block">
-                <ButtonImg class="m-2" icon={<ChevronLeft />} onClick={() => showHistory(historySteps.current + 1)} />
-                <ButtonImg class="m-2" icon={<ChevronRight />} onClick={() => showHistory(historySteps.current - 1)} />
-            </div>
         </div>
     )
 }
@@ -307,9 +316,11 @@ interface TerminalViewProps {
     options: ReturnType<typeof useTerminalOptions>
     // the Terminal page: fills the height, with filter and search
     page?: boolean
+    // classes for the row with filter and search
+    toolsClass?: string
 }
 
-const TerminalView: FunctionalComponent<TerminalViewProps> = ({ options, page = false }) => {
+const TerminalView: FunctionalComponent<TerminalViewProps> = ({ options, page = false, toolsClass = "" }) => {
     const { terminal } = useDatasContext()
     const { isVerbose, hideOk, hideStatus, hideText, isAutoScroll, isPaused, pause } = options
     const [search, setSearch] = useState<string>("")
@@ -388,7 +399,7 @@ const TerminalView: FunctionalComponent<TerminalViewProps> = ({ options, page = 
         <Fragment>
             <CommandLine atBottom={options.inputAtBottom} />
             {page && (
-                <div class="flex flex-wrap shrink-0 gap-2 mx-2 mb-2">
+                <div class={`flex flex-wrap shrink-0 gap-2 mx-2 mb-2 ${toolsClass}`}>
                     <input
                         type="text"
                         class={`input input-sm flex-1 min-w-52 ${hidePattern === null ? "input-error" : ""}`}

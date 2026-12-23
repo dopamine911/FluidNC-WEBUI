@@ -37,7 +37,7 @@ const AxisRows: FunctionalComponent = () => {
                         type="button"
                         id="btnHAll"
                         // the position may be lost: homing is the way out
-                        class={`btn btn-xs px-1 ${status.state == "Alarm" ? buttonStateClass.changed : ""}`}
+                        class={`btn btn-xs px-1 mobile:h-10 ${status.state == "Alarm" ? buttonStateClass.changed : ""}`}
                         title={T("CN21")}
                         aria-label={T("CN21")}
                         disabled={busy}
@@ -48,7 +48,7 @@ const AxisRows: FunctionalComponent = () => {
                     <button
                         type="button"
                         id="btnZAll"
-                        class="btn btn-xs px-1"
+                        class="btn btn-xs px-1 mobile:h-10"
                         title={T("CN20")}
                         aria-label={T("CN20")}
                         disabled={locked}

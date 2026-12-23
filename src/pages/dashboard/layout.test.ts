@@ -11,6 +11,17 @@ test("the default deals the cards out in their order, Status first", () => {
     expect(defaultLayout(ids, [], 1).columns).toEqual([["statusPanel", "terminal", "jog", "probe", "files"]])
 })
 
+test("on a phone the controls come before the terminal and the files, which have pages of their own", () => {
+    const all = ["statusPanel", "terminalPanel", "jogPanel", "filesPanel", "macrosPanel"]
+    expect(defaultLayout(all, [], 1).columns).toEqual([
+        ["statusPanel", "jogPanel", "macrosPanel", "terminalPanel", "filesPanel"],
+    ])
+    expect(defaultLayout(all, [], 2).columns).toEqual([
+        ["statusPanel", "jogPanel", "macrosPanel"],
+        ["terminalPanel", "filesPanel"],
+    ])
+})
+
 describe("a saved layout", () => {
     const saved = { columns: [["jog"], ["terminal", "statusPanel"]], hidden: ["files"] }
 

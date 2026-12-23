@@ -810,7 +810,7 @@ const About: FunctionalComponent = (): JSX.Element => {
     }, [])
 
     return (
-        <div id="about" class="w-full mx-auto px-2">
+        <div id="about" class="w-full mx-auto px-2 overflow-x-clip">
             <input ref={inputFilesRef} type="file" class="hidden" onChange={filesSelected} />
             <h4>
                 {T("S12").replace(

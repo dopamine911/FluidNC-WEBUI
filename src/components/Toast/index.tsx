@@ -62,8 +62,8 @@ const ToastsContainer = () => {
         toasts.toastList && (
             // daisyUI toast: fixed bottom right, above modals and extra-content pages (z-index 9999). Never over
             // the safety buttons in the top bar and the alarm banner: many at once are cut off at half the
-            // height, the oldest first
-            <div class="toast toast-bottom toast-end justify-end max-h-[50vh] overflow-hidden z-[100000]">
+            // height, the oldest first. Nor over the pages at the bottom of a phone
+            <div class="toast toast-bottom toast-end justify-end max-h-[50vh] overflow-hidden z-[100000] [body:has(#dock)_&]:bottom-18">
                 {toasts.toastList.map((toast: any) => {
                     const { id, type, content } = toast
                     return (

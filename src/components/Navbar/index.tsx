@@ -20,10 +20,12 @@
 
  TopBar: menu button, logo (→ About), Upload and run (#55), the target's safety buttons (QuickButtonsBar,
  #47), machine state, notifications (#57), theme, fullscreen, log out; shown on every page. What does not fit
- a narrower bar is at the bottom of the sidebar: fullscreen, and on phones the theme. The widths with @ are the
- bar's own, not the window's: the docked sidebar takes a part of the window.
+ a narrower bar is at the bottom of the sidebar: fullscreen, and on phones the theme and log out. The widths with @
+ are the bar's own, not the window's: the docked sidebar takes a part of the window. On phones (below sm) the state
+ stands next to the logo and Quick Stop in the corner, where it is found without looking.
  Sidebar: Dashboard, Files, Terminal, Settings and the extra pages, with icons and labels; on large screens it can be
  narrowed to icons only (labels then show as tooltips). The drawer itself is in src/areas/menu.tsx.
+ Dock: the same four pages at the bottom of phones and tablets, and Menu for the sidebar (#59).
 */
 import type { ComponentChildren } from "preact"
 import { useState, useEffect } from "preact/hooks"
@@ -110,7 +112,7 @@ const ThemeSwitch = ({ class: extraClass = "" }: { class?: string }) => {
     return (
         <button
             type="button"
-            class={`btn btn-ghost btn-square btn-sm xs:btn-md ${extraClass}`}
+            class={`${iconButtonClass} ${extraClass}`}
             title={label}
             aria-label={label}
             onClick={() => {
@@ -153,28 +155,17 @@ const FullscreenSwitch = ({ class: extraClass = "" }: { class?: string }) => {
     )
 }
 
-// ghost button with an icon; small below 481 px (xs) so the bar fits 320 px, label from 601 px (sm)
-const barButtonClass = "btn btn-ghost btn-square btn-sm xs:btn-md sm:w-auto sm:px-3 gap-2"
-// icon-only ghost button, small below 481 px
-const iconButtonClass = "btn btn-ghost btn-square btn-sm xs:btn-md"
+// ghost button with an icon and a label
+const barButtonClass = "btn btn-ghost sm:px-3 gap-2"
+// icon-only ghost button; on phones 44 px for a finger, less below 380 px so the bar fits 320 px
+const iconButtonClass = "btn btn-ghost btn-square max-sm:size-11 max-[379px]:size-9"
 
-interface TopBarProps {
-    onMenu: () => void
-}
-
-const TopBar = ({ onMenu }: TopBarProps) => {
+const LogOutButton = ({ class: extraClass = "" }: { class?: string }) => {
     const { connectionSettings } = useSettingsContext()
     const { modals } = useModalsContext()
     const { createNewRequest } = useHttpQueue()
     const webSocketService = useWebSocketService()
-    const { status } = useTargetContext() as unknown as { status: { state?: string } }
-
-    useEffect(() => {
-        // a phone keyboard resizes the visual viewport; scroll back so the bar does not leave the screen
-        const onViewportResize = () => window.scrollTo(0, 0)
-        window.visualViewport?.addEventListener("resize", onViewportResize)
-        return () => window.visualViewport?.removeEventListener("resize", onViewportResize)
-    }, [])
+    if (connectionSettings.current.Authentication == "Disabled") return null
 
     const disconnectNow = () => {
         const formData = new FormData()
@@ -201,13 +192,38 @@ const TopBar = ({ onMenu }: TopBarProps) => {
     }
 
     return (
-        // Below 481 px (xs): smaller buttons and logo, tighter gaps, no state badge (the button colours and
-        // the alarm banner still show the state), so the bar fits a 320 px screen
+        <button type="button" class={`${iconButtonClass} ${extraClass}`} title={T("S151")} onClick={onDisconnect}>
+            <LogOut />
+            <span class="sr-only">{T("S151")}</span>
+        </button>
+    )
+}
+
+interface TopBarProps {
+    // widens or narrows the docked sidebar; undefined where it cannot
+    onMenu: (() => void) | undefined
+}
+
+const TopBar = ({ onMenu }: TopBarProps) => {
+    const { status } = useTargetContext() as unknown as { status: { state?: string } }
+
+    useEffect(() => {
+        // a phone keyboard resizes the visual viewport; scroll back so the bar does not leave the screen
+        const onViewportResize = () => window.scrollTo(0, 0)
+        window.visualViewport?.addEventListener("resize", onViewportResize)
+        return () => window.visualViewport?.removeEventListener("resize", onViewportResize)
+    }, [])
+
+    return (
+        // Below 380 px: smaller buttons, no state badge (the button colours and the alarm banner still show the
+        // state), so the bar fits a 320 px screen
         <header class="@container navbar min-h-12 gap-0.5 xs:gap-1 px-1 xs:px-2 py-0 bg-base-200 border-b border-base-300">
             <div class="navbar-start w-auto gap-0.5 xs:gap-1">
-                <button type="button" class={iconButtonClass} aria-label={T("S226")} onClick={onMenu}>
-                    <MenuIcon />
-                </button>
+                {onMenu && (
+                    <button type="button" class={iconButtonClass} aria-label={T("S226")} onClick={onMenu}>
+                        <MenuIcon />
+                    </button>
+                )}
                 <Link
                     className="flex items-center px-1 no-underline [&_svg]:h-6 xs:[&_svg]:h-[30px]"
                     href="/about"
@@ -221,30 +237,39 @@ const TopBar = ({ onMenu }: TopBarProps) => {
                 <QuickButtonsBar />
                 {status?.state && (
                     <span
-                        class={`badge badge-sm sm:badge-md font-semibold hidden xs:inline-flex ${stateBadgeClass(status.state)}`}>
+                        class={`badge badge-sm sm:badge-md font-semibold max-[379px]:hidden max-sm:order-first max-sm:me-auto ${stateBadgeClass(status.state)}`}>
                         {T(status.state)}
                     </span>
                 )}
-                <NotificationsButton class={iconButtonClass} />
+                <div class="max-sm:-order-1">
+                    <NotificationsButton class={iconButtonClass} />
+                </div>
                 {/* below these widths they are in the sidebar, so the bar fits a 320 px screen */}
-                <ThemeSwitch class="hidden xs:inline-flex" />
+                <ThemeSwitch class="hidden sm:inline-flex" />
                 <FullscreenSwitch class="hidden @min-[940px]:inline-flex" />
-                {connectionSettings.current.Authentication != "Disabled" && (
-                    <button type="button" class={iconButtonClass} title={T("S151")} onClick={onDisconnect}>
-                        <LogOut />
-                        <span class="sr-only">{T("S151")}</span>
-                    </button>
-                )}
+                <LogOutButton class="hidden sm:inline-flex" />
             </div>
         </header>
     )
 }
 
 interface SidebarProps {
-    // large screen: the sidebar stays on the page and can be narrowed to icons
-    docked: boolean
     onNavigate: () => void
-    onToggleWidth: () => void
+    // undefined where the width cannot be changed
+    onToggleWidth: (() => void) | undefined
+}
+
+// the pages every WebUI has; without a target firmware only the settings
+const usePageLinks = (): NavLinkItem[] => {
+    const { connectionSettings } = useSettingsContext()
+    const settings = { label: T("S14"), icon: <Settings />, href: "/settings", id: "settingsLink" }
+    if (connectionSettings.current.FWTarget == 0) return [settings]
+    return [
+        { label: T("S13"), icon: <Server />, href: "/dashboard", id: "dashboardLink" },
+        { label: T("S65"), icon: <HardDrive />, href: "/files", id: "filesLink" },
+        { label: T("S75"), icon: <Terminal />, href: "/terminal", id: "terminalLink" },
+        settings,
+    ]
 }
 
 // one sidebar link; "active" is a hook: li .active (src/style/tailwind.css) colours the current page.
@@ -253,36 +278,26 @@ interface SidebarProps {
 const navLinkClass =
     "btn btn-ghost w-full justify-start gap-3 px-3 no-underline font-normal is-drawer-close:justify-center is-drawer-close:px-0"
 
-const Sidebar = ({ docked, onNavigate, onToggleWidth }: SidebarProps) => {
-    const { connectionSettings } = useSettingsContext()
+const Sidebar = ({ onNavigate, onToggleWidth }: SidebarProps) => {
+    const links = usePageLinks()
     const extraPages = useExtraPageLinks()
-    const links: NavLinkItem[] = [
-        { label: T("S13"), icon: <Server />, href: "/dashboard", id: "dashboardLink" },
-        { label: T("S65"), icon: <HardDrive />, href: "/files", id: "filesLink" },
-        { label: T("S75"), icon: <Terminal />, href: "/terminal", id: "terminalLink" },
-        { label: T("S14"), icon: <Settings />, href: "/settings", id: "settingsLink" },
-    ]
-    const renderLink = ({ label, icon, href, id }: NavLinkItem) => {
-        if (connectionSettings.current.FWTarget == 0 && ["/dashboard", "/files", "/terminal"].includes(href))
-            return null
-        return (
-            <li key={href}>
-                <Link
-                    id={id}
-                    className={navLinkClass}
-                    activeClassName="active btn-active"
-                    title={label}
-                    href={href}
-                    onClick={() => {
-                        useUiContextFn.haptic()
-                        onNavigate()
-                    }}>
-                    {icon}
-                    <span class="truncate is-drawer-close:hidden">{label}</span>
-                </Link>
-            </li>
-        )
-    }
+    const renderLink = ({ label, icon, href, id }: NavLinkItem) => (
+        <li key={href}>
+            <Link
+                id={id}
+                className={navLinkClass}
+                activeClassName="active btn-active"
+                title={label}
+                href={href}
+                onClick={() => {
+                    useUiContextFn.haptic()
+                    onNavigate()
+                }}>
+                {icon}
+                <span class="truncate is-drawer-close:hidden">{label}</span>
+            </Link>
+        </li>
+    )
     return (
         <aside
             id="sidebar"
@@ -297,11 +312,12 @@ const Sidebar = ({ docked, onNavigate, onToggleWidth }: SidebarProps) => {
             </ul>
             {/* what the top bar has no room for; from 1170 px it has 940 px inside, next to the wide sidebar */}
             <div
-                class={`flex justify-center gap-1 p-2 border-t border-base-300 ${isIOS() ? "xs:hidden" : "min-[1170px]:hidden"}`}>
-                <ThemeSwitch class="xs:hidden" />
+                class={`flex justify-center gap-1 p-2 border-t border-base-300 ${isIOS() ? "sm:hidden" : "min-[1170px]:hidden"}`}>
+                <ThemeSwitch class="sm:hidden" />
                 <FullscreenSwitch />
+                <LogOutButton class="sm:hidden" />
             </div>
-            {docked && (
+            {onToggleWidth && (
                 <div class="p-2 border-t border-base-300">
                     <button
                         type="button"
@@ -318,4 +334,38 @@ const Sidebar = ({ docked, onNavigate, onToggleWidth }: SidebarProps) => {
     )
 }
 
-export { TopBar, Sidebar }
+interface DockProps {
+    isMenuOpen: boolean
+    onMenu: () => void
+}
+
+const Dock = ({ isMenuOpen, onMenu }: DockProps) => (
+    // relative: a row of the page's column instead of over it, so nothing on the page ends up behind it.
+    // z-index as the top bar: extension frames lie over the page and scroll under both
+    <nav id="dock" aria-label={T("S226")} class="dock relative shrink-0 z-[10000] bg-base-200 border-base-300">
+        {usePageLinks().map(({ label, icon, href }) => (
+            <Link
+                key={href}
+                className="text-base-content no-underline"
+                activeClassName="dock-active text-primary!"
+                href={href}
+                onClick={() => useUiContextFn.haptic()}>
+                {icon}
+                <span class="dock-label">{label}</span>
+            </Link>
+        ))}
+        <button
+            type="button"
+            aria-expanded={isMenuOpen}
+            aria-controls="sidebar"
+            onClick={() => {
+                useUiContextFn.haptic()
+                onMenu()
+            }}>
+            <MenuIcon />
+            <span class="dock-label">{T("S226")}</span>
+        </button>
+    </nav>
+)
+
+export { TopBar, Sidebar, Dock }
