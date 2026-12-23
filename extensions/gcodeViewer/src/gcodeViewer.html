@@ -3783,6 +3783,19 @@
         }
     }
 
+    /* three columns, two where it is narrow: next to the drawing there is no room for six */
+    .gcodeviewer_views {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(max(2.75rem, 30%), 1fr));
+        gap: 4px;
+        width: 100%;
+        padding: 4px 0;
+    }
+
+    .gcodeviewer_views .btn {
+        padding-inline: 0;
+    }
+
     /* Pour les écrans où la largeur est plus grande que la hauteur */
     @media (min-aspect-ratio: 1/1) {
         .gcodeviewer_extension_container {
@@ -3854,8 +3867,7 @@
         <div style="align-self: stretch">
             <div id="progressBar">0%</div>
         </div>
-        <!-- two rows: next to the drawing there is no room for six in one -->
-        <div class="grid grid-cols-3 gap-1 w-full p-1">
+        <div class="gcodeviewer_views">
             <button class="btn btn-sm" id="frontView">Front</button>
             <button class="btn btn-sm" id="backView">Back</button>
             <button class="btn btn-sm" id="leftView">Left</button>
