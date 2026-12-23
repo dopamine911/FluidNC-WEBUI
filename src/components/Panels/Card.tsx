@@ -13,6 +13,7 @@ import type { ComponentChildren, FunctionalComponent } from "preact"
 import { ChevronDown, ChevronUp } from "preact-feather"
 import { useUiContextFn } from "../../contexts"
 import { useStoredState } from "../Helpers"
+import { T } from "../Translations"
 import { FullScreenButton, CloseButton, ContainerHelper } from "../Controls"
 import { panelClass, panelHeaderClass, panelTitleClass, panelControlsClass } from "./classes"
 
@@ -87,7 +88,7 @@ const PanelCard: FunctionalComponent<PanelCardProps> = ({
                             <button
                                 type="button"
                                 class="btn btn-xs btn-ghost btn-square m-1"
-                                aria-label={collapsed ? "Expand" : "Collapse"}
+                                aria-label={T(collapsed ? "S234" : "S233")}
                                 aria-expanded={!collapsed}
                                 onClick={toggle}>
                                 {collapsed ? (

@@ -32,7 +32,7 @@ import { T } from "../Translations"
 import { useSettingsContext, useUiContext, useModalsContext, useUiContextFn } from "../../contexts"
 import { useWebSocketService } from "../../hooks/useWebSocketService"
 import { useHttpQueue } from "../../hooks"
-import { espHttpURL } from "../Helpers"
+import { espHttpURL, isDarkPage, stateBadgeClass, toggleThemeOverride } from "../Helpers"
 import { showConfirmationModal } from "../Modal"
 import {
     Server,
@@ -43,6 +43,8 @@ import {
     Menu as MenuIcon,
     ChevronsLeft,
     ChevronsRight,
+    Sun,
+    Moon,
 } from "preact-feather"
 
 interface NavLinkItem {
@@ -82,13 +84,37 @@ const useExtraPageLinks = (): NavLinkItem[] => {
     return links
 }
 
-// Machine state badge colours, by meaning: ready, moving, waiting, fault, asleep
-const stateBadgeClass = (state: string): string => {
-    if (state == "Idle") return "badge-success"
-    if (state == "Run" || state == "Jog" || state == "Home") return "badge-info"
-    if (state == "Hold" || state == "Door") return "badge-warning"
-    if (state == "Alarm" || state == "Error") return "badge-error"
-    return "badge-neutral"
+// Light/dark switch (#48): changes the page at once and keeps the choice in this browser
+// (Helpers/theme.ts); the icon shows what a click switches to
+const ThemeSwitch = ({ class: extraClass = "" }: { class?: string }) => {
+    const [dark, setDark] = useState(isDarkPage())
+    useEffect(() => {
+        // System theme follows the OS while the page is open; "themechange" keeps the top bar's and the
+        // sidebar's switch in step
+        const query = window.matchMedia("(prefers-color-scheme: dark)")
+        const onChange = () => setDark(isDarkPage())
+        query.addEventListener("change", onChange)
+        window.addEventListener("themechange", onChange)
+        return () => {
+            query.removeEventListener("change", onChange)
+            window.removeEventListener("themechange", onChange)
+        }
+    }, [])
+    const label = T(dark ? "S227" : "S228")
+    return (
+        <button
+            type="button"
+            class={`btn btn-ghost btn-square btn-sm xs:btn-md ${extraClass}`}
+            title={label}
+            aria-label={label}
+            onClick={() => {
+                useUiContextFn.haptic()
+                toggleThemeOverride()
+                window.dispatchEvent(new Event("themechange"))
+            }}>
+            {dark ? <Sun /> : <Moon />}
+        </button>
+    )
 }
 
 // ghost button with an icon; small below 481 px (xs) so the bar fits 320 px, label from 601 px (sm)
@@ -160,7 +186,7 @@ const TopBar = ({ onMenu }: TopBarProps) => {
         // the alarm banner still show the state), so the bar fits a 320 px screen
         <header class="navbar min-h-12 gap-0.5 xs:gap-1 px-1 xs:px-2 py-0 bg-base-200 border-b border-base-300">
             <div class="navbar-start w-auto gap-0.5 xs:gap-1">
-                <button type="button" class={iconButtonClass} aria-label="Menu" onClick={onMenu}>
+                <button type="button" class={iconButtonClass} aria-label={T("S226")} onClick={onMenu}>
                     <MenuIcon />
                 </button>
                 <Link
@@ -178,13 +204,15 @@ const TopBar = ({ onMenu }: TopBarProps) => {
                         {T(status.state)}
                     </span>
                 )}
+                {/* below 481 px it is in the sidebar, so the bar fits a 320 px screen */}
+                <ThemeSwitch class="hidden xs:inline-flex" />
                 {!isIOS() && (
                     <button
                         type="button"
                         class={iconButtonClass}
                         onClick={toggleFullscreen}
-                        aria-label={isFullscreen ? "Exit fullscreen" : "Fullscreen"}
-                        title={isFullscreen ? "Exit Fullscreen (F11)" : "Enter Fullscreen (F11)"}>
+                        aria-label={T(isFullscreen ? "S230" : "S229")}
+                        title={T(isFullscreen ? "S230" : "S229")}>
                         {isFullscreen ? <Minimize /> : <Maximize />}
                     </button>
                 )}
@@ -251,13 +279,17 @@ const Sidebar = ({ docked, onNavigate, onToggleWidth }: SidebarProps) => {
                 {extraPages.length > 0 && <li class="hidden is-drawer-close:block border-t border-base-300 my-1" />}
                 {extraPages.map(renderLink)}
             </ul>
+            {/* phones: the top bar has no room for the light/dark switch */}
+            <div class="xs:hidden p-2 border-t border-base-300">
+                <ThemeSwitch />
+            </div>
             {docked && (
                 <div class="p-2 border-t border-base-300">
                     <button
                         type="button"
                         class={navLinkClass}
-                        title="Narrow or widen the menu"
-                        aria-label="Narrow or widen the menu"
+                        title={T("S231")}
+                        aria-label={T("S231")}
                         onClick={onToggleWidth}>
                         <ChevronsRight class="hidden is-drawer-close:block" />
                         <ChevronsLeft class="is-drawer-close:hidden" />

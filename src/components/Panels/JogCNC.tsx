@@ -389,7 +389,10 @@ const JogPanel = () => {
             controls={
                 <div class="dropdown dropdown-end">
                     {/* "dropdown-toggle" is a hook for disableNode (Helpers/components.tsx) */}
-                    <span class="dropdown-toggle btn btn-xs btn-ghost btn-square m-1" tabIndex={0} aria-label="Menu">
+                    <span
+                        class="dropdown-toggle btn btn-xs btn-ghost btn-square m-1"
+                        tabIndex={0}
+                        aria-label={T("S226")}>
                         <MoreVertical size={"0.8rem" as any} />
                     </span>
 

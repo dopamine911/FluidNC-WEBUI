@@ -15,6 +15,7 @@ import { TopBar, Sidebar } from "../components/Navbar"
 import { AlarmBanner } from "../targets"
 import { useUiContext } from "../contexts"
 import { useStoredState } from "../components/Helpers"
+import { T } from "../components/Translations"
 
 const largeScreen = "(width >= 961px)"
 
@@ -63,7 +64,7 @@ const Menu: FunctionalComponent<{ children: ComponentChildren }> = ({ children }
                 {children}
             </div>
             <div class="drawer-side z-[10000] is-drawer-close:overflow-visible">
-                <label for="app-drawer" aria-label="Close the menu" class="drawer-overlay" />
+                <label for="app-drawer" aria-label={T("S232")} class="drawer-overlay" />
                 <Sidebar
                     docked={docked}
                     onNavigate={() => !docked && setOverlayOpen(false)}

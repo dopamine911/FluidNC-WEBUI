@@ -32,7 +32,11 @@ export const useStoredState = <T>(key: string, defaultValue: T): [T, (newState: 
     const setState = (newState: T | ((prev: T) => T)): void => {
         setInternalState((prev) => {
             const value = typeof newState === "function" ? (newState as (p: T) => T)(prev) : newState
-            localStorage.setItem(key, JSON.stringify(value))
+            try {
+                localStorage.setItem(key, JSON.stringify(value))
+            } catch {
+                // storage blocked by the browser: keep the value for this page only
+            }
             return value
         })
     }

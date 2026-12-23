@@ -23,7 +23,7 @@ import { useState, useRef } from "preact/hooks"
 import { useSettingsContext, useSettingsContextFn, useUiContextFn, useToastsContext } from "../../contexts"
 import { ButtonImg, Loading } from "../../components/Controls"
 import { useHttpQueue, useSettings } from "../../hooks"
-import { espHttpURL, uiBase, uiURL, checkDependencies, knownTheme } from "../../components/Helpers"
+import { espHttpURL, uiBase, uiURL, checkDependencies, knownTheme, clearThemeOverride } from "../../components/Helpers"
 import { T } from "../../components/Translations"
 import { panelClass, panelHeaderClass, panelTitleClass, panelBodyClass } from "../../components/Panels/classes"
 import { RefreshCcw, Save, ExternalLink, Flag, Download } from "preact-feather"
@@ -412,8 +412,12 @@ const InterfaceTab = () => {
             false
         )
         const preferencestosave = JSON.stringify(settings_to_save, null, " ")
+        // a newly chosen Theme replaces this browser's top-bar light/dark choice (#48)
+        const theme = useUiContextFn.getElement("theme", interfaceSettings.current.settings)
+        const themeChanged = theme && theme.value != theme.initial
         const saveCallbacks = {
             onSuccess: (_result: string) => {
+                if (themeChanged) clearThemeOverride()
                 setTimeout(() => {
                     window.location.reload()
                 }, 1000)
