@@ -49,6 +49,7 @@ const parseFilesList = (answer: string, sorted: boolean): FilesList => {
         files: sorted ? sortedFilesList(entries) : entries,
         status: formatStatus(status),
         failed: /^(cannot |missing |upload failed)/i.test(status),
+        noCard: status == "No SD card",
     }
 }
 

@@ -87,7 +87,7 @@
     "S261": "Files with the same name are replaced.",
     "S262": "The file is uploaded, but was not started: the machine is not ready",
     "S263": "The file did not arrive complete and was not started",
-    "S264": "Files cannot be replaced, renamed or deleted while a job runs",
+    "S264": "Files cannot be changed while a job runs",
     "S265": "Name",
     "S266": "Size",
     "S267": "Date",

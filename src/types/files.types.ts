@@ -86,6 +86,7 @@ export interface FilesList {
     status: string
     // the action before this list did not work; status says why
     failed: boolean
+    noCard: boolean
 }
 
 export interface FileSort {

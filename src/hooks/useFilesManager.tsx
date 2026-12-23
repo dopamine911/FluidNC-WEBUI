@@ -84,7 +84,8 @@ const useFileActions = () => {
 
     const showError = (content: string) => toasts.addToast({ content, type: "error" })
 
-    // The file being read must stay as it is
+    // The file being read must stay as it is, and writing to the SD card or flash may stall the motion: FluidNC
+    // holds back pages and files while moving ($HTTP/BlockDuringMotion), but not uploads
     const isBlockedByJob = (): boolean => {
         if (now.current.inJob) showError(T("S264"))
         return now.current.inJob
@@ -161,7 +162,7 @@ const useFileActions = () => {
                     onSuccess: (answer: string) => {
                         if (ended) return
                         const list: FilesList = files.command(fs, "formatResult", answer)
-                        if (list.failed) {
+                        if (list.failed || list.noCard) {
                             removeAllRequests()
                             showError(`${file.name}: ${T(list.status)}`)
                             end()
@@ -252,7 +253,7 @@ const useFilesManager = () => {
                 onSuccess: (answer: string) => {
                     setIsLoading(false)
                     const newList: FilesList = files.command(fs, "formatResult", answer)
-                    if (newList.failed) showError(T(newList.status))
+                    if (newList.failed || (newList.noCard && command != "list")) showError(T(newList.status))
                     setList(fs, folder, newList)
                 },
                 onFail: (error: string) => {
@@ -287,7 +288,7 @@ const useFilesManager = () => {
     }, [])
 
     const askUpload = (chosen: File[]): void => {
-        if (chosen.length == 0 || fs == "") return
+        if (chosen.length == 0 || fs == "" || isBlockedByJob()) return
         const names = chosen.map(({ name }) => name)
         showConfirmationModal({
             modals,
@@ -300,8 +301,7 @@ const useFilesManager = () => {
             ),
             button1: {
                 cb: () => {
-                    // new files are fine during a job
-                    if (names.some(nameExists) && isBlockedByJob()) return
+                    if (isBlockedByJob()) return
                     upload(fs, path, chosen, (newList) => {
                         if (newList) setList(fs, path, newList)
                         else refresh()
@@ -387,7 +387,9 @@ const useFilesManager = () => {
             if (!isBlockedByJob()) request("rename", path, entry.name, name)
         })
     const askNewFolder = (): void =>
-        askName(T("S104"), T("S105"), T("S106"), "", (name) => request("createdir", path, name))
+        askName(T("S104"), T("S105"), T("S106"), "", (name) => {
+            if (!isBlockedByJob()) request("createdir", path, name)
+        })
 
     const download = (entry: FileEntry): void => {
         const cmd = files.command(fs, "download", path, entry.name)

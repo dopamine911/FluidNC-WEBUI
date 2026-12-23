@@ -92,6 +92,7 @@ const formatStatus = (status: string): string => {
     // the whole text: other answers contain a file name ("Cannot delete book.nc")
     if (status.toUpperCase() == "OK") return "S126"
     if (status.toUpperCase() == "ERROR") return "S22"
+    if (status == "No SD card") return "S110"
     return status
 }
 

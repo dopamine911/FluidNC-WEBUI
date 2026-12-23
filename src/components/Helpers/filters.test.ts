@@ -31,7 +31,11 @@ describe("parseFilesList", () => {
 
     test("no SD card: the answer has no files", () => {
         for (const sorted of [true, false])
-            expect(parseFilesList(answer("No SD card"), sorted)).toMatchObject({ files: [], status: "No SD card" })
+            expect(parseFilesList(answer("No SD card"), sorted)).toMatchObject({
+                files: [],
+                status: "S110",
+                noCard: true,
+            })
     })
 })
 

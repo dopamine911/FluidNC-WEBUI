@@ -112,7 +112,7 @@ const FilesView: FunctionalComponent = () => {
         ...(hasDates ? [{ by: "datetime" as const, label: "S267", class: "hidden sm:table-cell" }] : []),
     ]
     const folders = path.split("/").filter(Boolean)
-    const noCard = list?.status == "No SD card"
+    const noChanges = inJob || Boolean(list?.noCard)
 
     const toolButton = (label: string, icon: ComponentChildren, action: () => void, disabled = false) => (
         <button
@@ -162,8 +162,8 @@ const FilesView: FunctionalComponent = () => {
                     ))}
                 </div>
                 <div class="flex gap-1">
-                    {toolButton("S89", <Upload size={iconSize} />, () => input.current?.click(), noCard)}
-                    {toolButton("S90", <FolderPlus size={iconSize} />, manager.askNewFolder, noCard)}
+                    {toolButton("S89", <Upload size={iconSize} />, () => input.current?.click(), noChanges)}
+                    {toolButton("S90", <FolderPlus size={iconSize} />, manager.askNewFolder, noChanges)}
                     {toolButton("S50", <RefreshCcw size={iconSize} />, manager.refresh)}
                 </div>
                 <input
@@ -193,7 +193,7 @@ const FilesView: FunctionalComponent = () => {
                 onDrop={(e) => {
                     e.preventDefault()
                     setIsDropTarget(false)
-                    if (!isLoading && !noCard) manager.askUpload(Array.from(e.dataTransfer?.files ?? []))
+                    if (!isLoading && !list?.noCard) manager.askUpload(Array.from(e.dataTransfer?.files ?? []))
                 }}>
                 {isLoading ? (
                     <div class="flex flex-col items-center gap-2 p-4">
