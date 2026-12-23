@@ -162,7 +162,9 @@ const Input: FunctionalComponent<InputProps> = ({
     }
     const { modals } = useModalsContext()
     const props = {
-        type,
+        // also "number" and "password": Preact's types accept only one literal, and none of the attributes below
+        // depend on which
+        type: type as "text",
         id,
         name: id,
         value,

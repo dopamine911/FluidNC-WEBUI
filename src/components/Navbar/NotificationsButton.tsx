@@ -67,7 +67,7 @@ const NotificationsButton: FunctionalComponent<{ class: string }> = ({ class: bu
                 aria-label={label}
                 // hidden: a browser without popovers would always show it
                 class="hidden open:block inset-auto right-1 m-0 p-0 w-96 max-w-[calc(100vw-0.5rem)] bg-base-100 text-base-content border border-base-300 rounded-box shadow-sm"
-                style={{ top }}
+                style={{ top: `${top}px` }}
                 onToggle={(e) => setIsOpen(e.newState == "open")}>
                 <div class="flex items-center justify-between px-3 py-2 border-b border-base-300">
                     <strong>{label}</strong>

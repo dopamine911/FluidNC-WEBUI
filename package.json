@@ -20,8 +20,8 @@
         "analyze": "vp build --mode analyze"
     },
     "dependencies": {
-        "preact": "^10.27.2",
-        "preact-feather": "^4.2.1",
+        "preact": "^11.3.0",
+        "preact-feather": "^4.3.0",
         "smoothie": "^1.36.0"
     },
     "devDependencies": {
@@ -43,6 +43,9 @@
         "ws": "^8.23.4"
     },
     "overrides": {
+        "preact-feather": {
+            "preact": "$preact"
+        },
         "vite": "npm:@voidzero-dev/vite-plus-core@8.4.4001"
     },
     "browserslist": {
