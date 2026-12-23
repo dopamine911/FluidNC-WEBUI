@@ -109,6 +109,7 @@
     "S282": "All lines are hidden by the options",
     "S283": "Show all lines",
     "S285": "Hidden lines:",
+    "S286": "The last probe did not report a touch. The zero was not changed.",
     "P65": "Move X to",
     "P66": "Move Y to",
     "P75": "Move Z to"
