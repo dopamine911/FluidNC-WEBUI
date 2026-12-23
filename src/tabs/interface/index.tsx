@@ -434,7 +434,10 @@ const InterfaceTab = () => {
                     window.location.reload()
                 }, 1000)
             },
-            onFail: () => setIsLoading(false),
+            onFail: (error) => {
+                setIsLoading(false)
+                toasts.addToast({ content: error, type: "error" })
+            },
         })
     }
     //console.log(JSON.stringify(interfaceSettings.current, null, 2))

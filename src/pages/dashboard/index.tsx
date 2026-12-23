@@ -122,6 +122,9 @@ const keyboardEventHandlerDown = (e: KeyboardEvent): void => {
     }
 }
 let intialisationDone = false
+// Number of columns the open cards were last chosen for. Like the open cards it outlives this page: the window
+// can change while another page is shown
+let openedForCount: number | undefined
 
 interface PanelMenuItemProps {
     id: string
@@ -230,11 +233,12 @@ const Dashboard: FunctionalComponent = (): JSX.Element => {
     }
 
     // Another number of columns has another layout. Without a saved one the open cards stay as they are
-    const lastCount = useRef(count)
     useEffect(() => {
-        if (lastCount.current == count) return
-        const isSaved = savedLayouts[count] || savedLayouts[lastCount.current]
-        lastCount.current = count
+        const last = openedForCount
+        openedForCount = count
+        // undefined: the first time, the cards are opened below
+        if (last == undefined || last == count) return
+        const isSaved = savedLayouts[count] || savedLayouts[last]
         setDraft(undefined)
         if (isSaved) openCardsOf(layout)
     }, [count])

@@ -2,7 +2,7 @@
  useSavePreferences.ts - writes preferences.json to the controller, for the Interface settings, the dashboard
  layout (#50) and the settings of extensions
 */
-import { espHttpURL, uiBase, uiURL } from "../components/Helpers"
+import { espHttpURL, parseFilesList, uiBase, uiURL } from "../components/Helpers"
 import { useSettingsContextFn } from "../contexts/SettingsContext"
 import { useHttpQueue } from "./useHttpQueue"
 
@@ -43,7 +43,15 @@ const useSavePreferences = () => {
         createNewRequest(
             espHttpURL(useSettingsContextFn.getValue("HostTarget")),
             { method: "POST", id: "preferences", body: formData },
-            callbacks
+            {
+                onFail: callbacks.onFail,
+                // the controller answers "200 OK" to a failed upload too; the reason is in the text
+                onSuccess: (answer) => {
+                    const { failed, status } = parseFilesList(answer, false)
+                    if (failed) callbacks.onFail(status)
+                    else callbacks.onSuccess(answer)
+                },
+            }
         )
     }
 }

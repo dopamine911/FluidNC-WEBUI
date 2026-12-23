@@ -51,15 +51,16 @@ const isLayout = (saved: unknown): saved is Layout => {
     return Array.isArray(columns) && columns.every(isIdList) && isIdList(hidden)
 }
 
-// The saved layout, made to fit the cards there are now: removed ones left out, new ones added. An edited
-// settings file can contain anything, so what is not a layout counts as none
+// The saved layout, made to fit the cards there are now: removed ones left out, new ones added, hidden if they
+// are in the default's hidden list. An edited settings file can contain anything, so what is not a layout counts
+// as none
 const resolveLayout = (saved: unknown, ids: string[], hidden: string[], count: number): Layout => {
     if (!isLayout(saved)) return defaultLayout(ids, hidden, count)
     const seen = new Set<string>()
     const take = (list: string[]) => list.filter((id) => ids.includes(id) && !seen.has(id) && seen.add(id))
     const columns = Array.from({ length: count }, (_, i) => take(saved.columns[i] ?? []))
-    const stillHidden = take(saved.hidden)
-    return { columns: withTopCard(addToShortest(columns, take(ids))), hidden: stillHidden }
+    const allHidden = [...take(saved.hidden), ...take(hidden)]
+    return { columns: withTopCard(addToShortest(columns, take(ids))), hidden: allHidden }
 }
 
 // The columns with only the open cards. A hidden card that was opened from the list goes to the shortest column

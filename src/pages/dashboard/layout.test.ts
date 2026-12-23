@@ -21,6 +21,12 @@ describe("a saved layout", () => {
         })
     })
 
+    test("opens a new card only if its setting says so, and keeps what was chosen for the others", () => {
+        const { columns, hidden } = resolveLayout(saved, [...ids, "camera"], ["camera", "jog"], 2)
+        expect(columns).toEqual([["statusPanel", "jog", "probe"], ["terminal"]])
+        expect(hidden).toEqual(["files", "camera"])
+    })
+
     test("never shows a card twice or loses one, whatever the file contains", () => {
         const odd = { columns: [["jog", "jog"], ["jog", "files"], ["probe"]], hidden: ["files", "terminal"] }
         const { columns, hidden } = resolveLayout(odd, ids, [], 2)
