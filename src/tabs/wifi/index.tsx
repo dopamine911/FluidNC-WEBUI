@@ -26,6 +26,7 @@ import Input from "../../components/Controls/Fields/Input"
 import Select from "../../components/Controls/Fields/Select"
 import { Save } from "preact-feather"
 import { T } from "../../components/Translations"
+import { settingsTabClass, settingsListClass } from "../../components/Panels/classes"
 import WifiStats from "./WifiStats"
 import { getWebSocketService } from "../../hooks/useWebSocketService"
 import type { Settings } from "../../Services/Commands/GetSettingsCommand"
@@ -349,13 +350,9 @@ const WifiTab = () => {
         refreshWifiStats()
     }, [])
 
-    let style: string = hasChanges
-        ? "max-height: calc(100dvh - 170px); overflow-y: scroll;"
-        : "max-height: 100%; overflow-y: scroll;"
-
     return (
-        <Fragment>
-            <div id="interface" style={style}>
+        <div class={settingsTabClass}>
+            <div id="interface" class={settingsListClass}>
                 {isLoading && <Loading large />}
                 {!isLoading && (
                     <Fragment>
@@ -856,7 +853,7 @@ const WifiTab = () => {
                     </Fragment>
                 )}
             </div>
-            <div style="text-align: center">
+            <div class="shrink-0 text-center">
                 {hasChanges && (
                     <ButtonImg
                         m2
@@ -873,7 +870,7 @@ const WifiTab = () => {
                     />
                 )}
             </div>
-        </Fragment>
+        </div>
     )
 }
 

@@ -26,7 +26,6 @@ interface ButtonImgProps {
     label?: string
     icon?: ComponentChildren
     iconRight?: boolean
-    width?: string
     nomin?: string | boolean
     style?: string
     showlow?: boolean
@@ -39,7 +38,6 @@ const ButtonImg: FunctionalComponent<ButtonImgProps> = ({
     label,
     icon,
     iconRight,
-    width,
     nomin: _nomin,
     style,
     showlow,
@@ -52,19 +50,13 @@ const ButtonImg: FunctionalComponent<ButtonImgProps> = ({
     if (!icon) shouldShowLow = true
     return (
         <Button
-            class={`${icon ? "[&_label]:align-top [&_label]:ml-[5px]" : ""} ${className ? className : ""} ${disabled ? "pointer-events-none" : ""}`}
+            class={`${className ? className : ""} ${disabled ? "pointer-events-none" : ""}`}
             {...rest}
             disabled={disabled}
             style={style}>
-            <div class="pointer-events-none">
+            <div class="pointer-events-none flex items-center justify-center gap-[5px]">
                 {iconRight ? "" : icon}
-                {label && (
-                    <label
-                        class={shouldShowLow ? "" : "mobile:hidden"}
-                        style={`display:inline${width ? `max-width:${width}` : "max-width:3rem"}`}>
-                        {label}
-                    </label>
-                )}
+                {label && <label class={shouldShowLow ? "" : "mobile:hidden"}>{label}</label>}
                 {iconRight ? icon : ""}
             </div>
         </Button>

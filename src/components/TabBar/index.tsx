@@ -56,7 +56,7 @@ const TabBar = () => {
 
     return (
         // daisyUI tabs (#31): the tabs must be direct children of tabs
-        <div role="tablist" class="tabs tabs-border mb-2">
+        <div role="tablist" class="tabs tabs-border shrink-0 mb-2">
             {defaultLinks &&
                 defaultLinks.map(({ label, icon, href }) => {
                     if (href == "/settings/machine" && !uisettings.getValue("showmachinesettings")) return

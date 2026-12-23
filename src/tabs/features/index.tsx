@@ -29,6 +29,8 @@ import {
     panelTitleClass,
     panelControlsClass,
     panelBodyClass,
+    settingsTabClass,
+    settingsListClass,
 } from "../../components/Panels/classes"
 import { useWebSocketService } from "../../hooks/useWebSocketService"
 import { useUiContext, useModalsContext, useToastsContext, useSettingsContext, useUiContextFn } from "../../contexts"
@@ -453,8 +455,8 @@ const FeaturesTab = () => {
     console.log("feature")
     //console.log(featuresSettings.current)
     return (
-        <div>
-            <div id="features" style="max-height: calc(100dvh - 170px); overflow-y: scroll;">
+        <div class={settingsTabClass}>
+            <div id="features" class={settingsListClass}>
                 <input ref={inputFile} type="file" class="hidden" accept=".json" onChange={fileSelected} />
                 <h4 class="hidden mobile:block">{T("S36")}</h4>
                 <div class="m-2" />
@@ -509,8 +511,8 @@ const FeaturesTab = () => {
                     </Fragment>
                 )}
             </div>
-            <div>
-                <div style="margin-top: 10px; text-align: center">
+            <div class="shrink-0 pt-2">
+                <div class="text-center">
                     {!isLoading && (
                         <ButtonImg
                             m2

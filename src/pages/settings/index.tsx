@@ -49,7 +49,8 @@ const routes: RoutesMap = {
 
 const Settings: FunctionalComponent = (): JSX.Element => {
     return (
-        <div id="settings" class="w-full mx-auto px-2">
+        // as high as #main without its footer, whatever the job strip and alarm banner leave of it (#91)
+        <div id="settings" class="flex flex-col h-[calc(100%-0.5rem)] w-full mx-auto px-2">
             <TabBar />
             <Router routesList={routes} parentRoutes={mainRoutes} localDefault={"/settings/features"} />
         </div>
