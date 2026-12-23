@@ -17,6 +17,7 @@
         "type-check": "tsc -b",
         "lint": "vp lint",
         "lint:fix": "vp lint --fix",
+        "doctor": "npx -y react-doctor@0.9.23 . --no-telemetry --yes",
         "analyze": "vp build --mode analyze"
     },
     "dependencies": {

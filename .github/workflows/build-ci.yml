@@ -26,3 +26,33 @@ jobs:
                   name: index.html.gz
                   path: dist/index.html.gz
                   compression-level: 0
+
+    # Advice only: findings never fail this job, and a failure of the tool itself does not fail the workflow. Shows
+    # what the pull request adds, in the job's summary
+    doctor:
+        if: github.event_name == 'pull_request'
+        runs-on: ubuntu-latest
+        continue-on-error: true
+        # npx runs a package from outside: it may read the code and nothing else
+        permissions:
+            contents: read
+        steps:
+            - uses: actions/checkout@v4
+              with:
+                  # the comparison needs the base branch
+                  fetch-depth: 0
+                  persist-credentials: false
+            - name: Use Node.js
+              uses: actions/setup-node@v4
+              with:
+                  node-version-file: .nvmrc
+            - name: React Doctor
+              env:
+                  BASE: ${{ github.event.pull_request.base.sha }}
+              # bash: with pipefail, so that a crash of the tool shows as a failed job
+              shell: bash
+              run: |
+                  status=0
+                  npm run doctor -- --scope changed --base "$BASE" --verbose --no-color 2>&1 | tee doctor.txt || status=$?
+                  { echo '```'; cat doctor.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+                  exit $status
