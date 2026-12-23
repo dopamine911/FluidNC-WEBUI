@@ -37,6 +37,7 @@ import { useUiContextFn } from "../../contexts"
 import { useTargetContext, variablesList, eventsList } from "../../targets"
 import { ButtonImg, Field } from "../Controls"
 import { PanelCard } from "./Card"
+import { useMachineLocks } from "./axisCommands"
 import { useTargetCommands } from "../../hooks"
 
 /*
@@ -160,6 +161,7 @@ const LaserInputField: FunctionalComponent<{ element: LaserInputElement }> = ({ 
 const LaserPanel: FunctionalComponent = () => {
     const { states } = useTargetContext() as { states: StatesMap }
     const { targetCommands } = useTargetCommands()
+    const { busy } = useMachineLocks()
     const id = "laserPanel"
 
     if (typeof laserPercentage.current === "undefined") {
@@ -306,7 +308,8 @@ const LaserPanel: FunctionalComponent = () => {
                                                         <ButtonImg
                                                             key={element.id}
                                                             label={T(element.label)}
-                                                            disabled={element.useinput ? hasError() : false}
+                                                            // sent now it would wait for the job's end (#97)
+                                                            disabled={busy || (element.useinput && hasError())}
                                                             icon={element.icon}
                                                             className={classname}
                                                             tooltip

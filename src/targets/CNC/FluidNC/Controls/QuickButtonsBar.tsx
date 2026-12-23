@@ -23,11 +23,13 @@ const labelClass = "hidden md:inline"
 const QuickButtonsBar = () => {
     const { targetCommands } = useTargetCommands()
     const { modals } = useModalsContext()
-    const { status } = useTargetContext() as unknown as { status: { state?: string } }
+    const { status, job } = useTargetContext() as unknown as { status: { state?: string }; job?: object | null }
     const state = status?.state ?? ""
     // Hold and Resume are separate buttons that never move: a second tap on Hold lands on a disabled Hold,
     // never on Resume (one shared slot turned into Resume within one status report and restarted the move).
-    const canHold = state == "Run" || state == "Jog" || state == "Home"
+    // Off only where it does nothing: a job reports Idle while it dwells (G4) and can be held there too
+    const canHold = !["Hold", "Door", "Tool", "Alarm", "Sleep"].includes(state)
+    const isMoving = Boolean(job) || state == "Run" || state == "Jog" || state == "Home"
     // Door: Quick Stop's default (#SAFETYDOOR#) leaves the machine here; cycle start resumes once the door
     // input is closed (FluidNC ignores it while the door is open)
     const canResume = state == "Hold" || state == "Tool" || state == "Door"
@@ -68,7 +70,7 @@ const QuickButtonsBar = () => {
             </button>
             <button
                 type="button"
-                class={`${barButtonClass} ${canHold ? "btn-warning" : ""}`}
+                class={`${barButtonClass} ${canHold && isMoving ? "btn-warning" : ""}`}
                 title={T("Hold")}
                 aria-label={T("Hold")}
                 disabled={!canHold}

@@ -34,10 +34,11 @@ import {
 } from "./classes"
 import { Target, Zap, Wind, CloudDrizzle } from "preact-feather"
 import { useUiContextFn, useSettingsContext, useToastsContext } from "../../contexts"
-import { useTargetContext, eventsList } from "../../targets"
+import { useTargetContext, eventsList, variablesList } from "../../targets"
 import { ButtonImg, Field } from "../Controls"
 import { PanelCard } from "./Card"
-import { checkDependencies } from "../Helpers"
+import { checkDependencies, runsAtOnce } from "../Helpers"
+import { useMachineLocks } from "./axisCommands"
 import { useTargetCommands } from "../../hooks"
 
 /*
@@ -137,6 +138,7 @@ const SpindlePanel: FunctionalComponent = () => {
     const { interfaceSettings, connectionSettings } = useSettingsContext()
     const { status, states } = useTargetContext() as { status: { state?: string }; states: StatesMap }
     const { targetCommands } = useTargetCommands()
+    const { busy, inJob } = useMachineLocks()
     const id = "SpindlePanel"
 
     if (typeof spindleSpeedValue.current === "undefined") {
@@ -266,6 +268,7 @@ const SpindlePanel: FunctionalComponent = () => {
         <PanelCard id={id} icon={<Target />} title={T("CN36")}>
             <div class={panelBodyClass}>
                 <SpindleControls />
+                {inJob && <div class="mt-2 text-center text-sm opacity-70">{T("S284")}</div>}
                 {buttons_list.map((item) => {
                     if (item.depend) {
                         if (
@@ -317,7 +320,11 @@ const SpindlePanel: FunctionalComponent = () => {
                         return (
                             <ButtonImg
                                 key={button.label}
-                                disabled={button.useinput ? !validation.valid : false}
+                                // G-code sent now would run by itself when the job or move ends (#97)
+                                disabled={
+                                    (button.useinput && !validation.valid) ||
+                                    (busy && !runsAtOnce(button.command, variablesList.commands))
+                                }
                                 label={T(button.label)}
                                 icon={button.icon}
                                 className={classname}

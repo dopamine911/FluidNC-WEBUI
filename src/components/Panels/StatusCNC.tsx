@@ -33,7 +33,7 @@ import {
 } from "./classes"
 import { useUiContextFn } from "../../contexts"
 import { useTargetContext, variablesList, JobCard } from "../../targets"
-import { ButtonImg, Button } from "../Controls"
+import { ButtonImg } from "../Controls"
 import { PanelCard } from "./Card"
 import { AxisRows, LiveValues, PinLights } from "./Dro"
 import { useTargetCommands } from "../../hooks"
@@ -131,6 +131,7 @@ const StatusPanel: FunctionalComponent = () => {
                         </legend>
                         <div class={fieldGroupContentClass}>
                             <div class={statesButtonsContainerClass}>
+                                {/* labels, not buttons: an M5 here looked like a way to stop the spindle (#97) */}
                                 {(variablesList.modes as ModeDescriptor[]).map((element) => {
                                     if ((states as StatesMap)[element.id]) {
                                         const stateEntry = (states as StatesMap)[element.id]
@@ -138,37 +139,25 @@ const StatusPanel: FunctionalComponent = () => {
                                             return (stateEntry as Array<{ value: string; pre?: string }>).map(
                                                 (item) => {
                                                     return (
-                                                        <Button
+                                                        <span
                                                             key={item.value}
-                                                            m1
-                                                            tooltip
-                                                            data-tip={T(item.value)}
-                                                            onClick={(e: TargetedMouseEvent<HTMLButtonElement>) => {
-                                                                useUiContextFn.haptic()
-                                                                e.currentTarget.blur()
-                                                                //TBD if need to change value from here
-                                                            }}>
+                                                            class="tooltip badge m-1"
+                                                            data-tip={T(item.value)}>
                                                             {item.pre ? item.pre : null}
                                                             {item.value}
-                                                        </Button>
+                                                        </span>
                                                     )
                                                 }
                                             )
                                         } else
                                             return (
-                                                <Button
+                                                <span
                                                     key={element.id}
-                                                    m1
-                                                    tooltip
-                                                    data-tip={T(element.label)}
-                                                    onClick={(e: TargetedMouseEvent<HTMLButtonElement>) => {
-                                                        useUiContextFn.haptic()
-                                                        e.currentTarget.blur()
-                                                        //TBD if need to change value from here
-                                                    }}>
+                                                    class="tooltip badge m-1"
+                                                    data-tip={T(element.label)}>
                                                     {element.pre ? element.pre : null}
                                                     {(stateEntry as { value: string }).value}
-                                                </Button>
+                                                </span>
                                             )
                                     }
                                     return null
