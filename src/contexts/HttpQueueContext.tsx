@@ -146,14 +146,13 @@ const HttpQueueContextProvider: FunctionalComponent<HttpQueueContextProviderProp
         if (isFileRequest) getWebSocketService()?.setFileRequest(true)
         try {
             currentRequest.current = httpAdapter(url, params, (percent: number) => {
-                getWebSocketService()?.noteAnswer()
+                if (isFileRequest) getWebSocketService()?.noteAnswer()
                 onProgress?.(percent)
             })
             if (params.echo) {
                 processData("echo", params.echo)
             }
             const response = await currentRequest.current.response
-            getWebSocketService()?.noteAnswer()
             onSuccess(response)
             counterNoAnswer = 0
         } catch (e: any) {

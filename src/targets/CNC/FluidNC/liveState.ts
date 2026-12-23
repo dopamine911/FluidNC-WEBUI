@@ -101,10 +101,14 @@ interface LastKnown {
     lastCommandAt?: number
 }
 
-// For a machine that no longer answers: does its last report prove that nothing turns or moves? Not without a report,
-// and not when a command went out after it
+// For a machine that no longer answers: do its last reports prove that nothing turns or moves? Not without a report, not
+// before one of them told about the spindle, and not when a command went out after it
 const isKnownStill = ({ isBusy, accessories, lastReportAt, lastCommandAt = 0 }: LastKnown): boolean =>
-    !isBusy && !accessories?.spindle && lastReportAt != undefined && lastCommandAt < lastReportAt
+    !isBusy &&
+    accessories != undefined &&
+    !accessories.spindle &&
+    lastReportAt != undefined &&
+    lastCommandAt < lastReportAt
 
 export {
     isKnownStill,

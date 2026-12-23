@@ -133,6 +133,8 @@ describe("isKnownStill", () => {
         expect(isKnownStill({ ...idle, isBusy: true })).toBe(false)
         expect(isKnownStill({ ...idle, accessories: { spindle: "M3", flood: false, mist: false } })).toBe(false)
         expect(isKnownStill({ ...idle, lastReportAt: undefined })).toBe(false)
+        // no report with A: or Ov: yet
+        expect(isKnownStill({ ...idle, accessories: undefined })).toBe(false)
     })
 
     test("not when a command was sent after that report", () => {
