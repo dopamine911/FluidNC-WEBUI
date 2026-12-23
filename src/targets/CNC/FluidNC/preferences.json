@@ -505,7 +505,7 @@
                         "id": "jogdistancedefault",
                         "type": "select",
                         "label": "XY",
-                        "value": "100",
+                        "value": "10",
                         "options": [
                             { "value": "0.1", "label": "0.1" },
                             { "value": "1", "label": "1" },
