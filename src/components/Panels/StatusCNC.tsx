@@ -38,6 +38,7 @@ import { useTargetContext, variablesList } from "../../targets"
 import { ButtonImg, Button } from "../Controls"
 import { PanelCard } from "./Card"
 import { useTargetCommands } from "../../hooks"
+import { stateFillClass } from "../Helpers"
 import { Layers, Unlock, RefreshCcw, Moon, Play, Pause } from "preact-feather"
 
 /*
@@ -68,16 +69,7 @@ const StatusControls: FunctionalComponent = () => {
             {status.state && (
                 <div class={statusCtrlsClass}>
                     <div class={`${extraControlClass} tooltip tooltip-bottom`} data-tip={T("CN34")}>
-                        <div
-                            class={`${extraControlHeaderClass} text-[18px]! ${
-                                status.state == "Alarm" || status.state == "Error"
-                                    ? "text-error-content! bg-error!"
-                                    : status.state == "Door" || status.state == "Hold"
-                                      ? "text-warning-content! bg-warning!"
-                                      : status.state == "Sleep"
-                                        ? "text-base-100! bg-base-content!"
-                                        : ""
-                            }`}>
+                        <div class={`${extraControlHeaderClass} text-[18px]! ${stateFillClass(status.state)}`}>
                             {T(status.state)}
                         </div>
                         {streamStatus.status && (

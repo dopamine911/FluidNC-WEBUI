@@ -1,26 +1,56 @@
 /*
- theme.ts - daisyUI theme of the page (#44)
+ theme.ts - daisyUI theme of the page (#44, #48)
 
  The Theme setting (preferences.json "theme") names one of the daisyUI themes built into the page
  (src/style/tailwind.css). "default" means System: no data-theme, so daisyUI picks light or dark from the
  OS colour scheme. Any other value (an old theme pack such as "theme-purple.gz") also falls back to System,
  and knownTheme turns it into "default" when preferences are loaded or imported: the Theme field has no
  option for it, and a field in error hides the Interface tab's Save button.
+
+ The top bar's light/dark switch (#48) stores "light" or "dark" in this browser's localStorage
+ ("themeOverride"); it wins over the Theme setting on this browser only, so no click writes to the
+ controller's flash. Saving a changed Theme in Settings clears it.
 */
 
 // Keep in step with the daisyUI plugin's themes in src/style/tailwind.css and the options in the
 // preferences.json files
 const themes = ["light", "dark", "corporate", "nord", "business", "dim"]
+const overrideKey = "themeOverride"
 
 const isTheme = (theme: unknown): theme is string => typeof theme === "string" && themes.includes(theme)
 
 // The stored Theme value if the page has that theme, otherwise "default" (System)
 const knownTheme = (theme: unknown): string => (isTheme(theme) ? theme : "default")
 
-const applyTheme = (theme?: string): void => {
-    const root = document.documentElement
-    if (isTheme(theme)) root.dataset.theme = theme
-    else delete root.dataset.theme
+const themeOverride = (): string | null => {
+    const value = localStorage.getItem(overrideKey)
+    return value == "light" || value == "dark" ? value : null
 }
 
-export { applyTheme, knownTheme }
+const clearThemeOverride = (): void => localStorage.removeItem(overrideKey)
+
+// Sets data-theme on the page and on the extension frames (they copy it once when they load)
+const setPageTheme = (theme: string | null): void => {
+    for (const doc of [document, ...[...document.querySelectorAll("iframe")].map((f) => f.contentDocument)]) {
+        if (!doc) continue
+        if (theme) doc.documentElement.dataset.theme = theme
+        else delete doc.documentElement.dataset.theme
+    }
+}
+
+// theme: the Theme setting; the browser's override wins
+const applyTheme = (theme?: string): void => {
+    setPageTheme(themeOverride() ?? (isTheme(theme) ? theme : null))
+}
+
+// Is the page dark now? daisyUI themes set color-scheme, so this also covers System and the dark themes
+const isDarkPage = (): boolean => getComputedStyle(document.documentElement).colorScheme == "dark"
+
+// Top bar switch: the opposite of what the page shows now, kept in this browser
+const toggleThemeOverride = (): void => {
+    const next = isDarkPage() ? "light" : "dark"
+    localStorage.setItem(overrideKey, next)
+    setPageTheme(next)
+}
+
+export { applyTheme, knownTheme, clearThemeOverride, isDarkPage, toggleThemeOverride }

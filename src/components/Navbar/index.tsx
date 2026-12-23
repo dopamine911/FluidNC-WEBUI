@@ -32,7 +32,7 @@ import { T } from "../Translations"
 import { useSettingsContext, useUiContext, useModalsContext, useUiContextFn } from "../../contexts"
 import { useWebSocketService } from "../../hooks/useWebSocketService"
 import { useHttpQueue } from "../../hooks"
-import { espHttpURL } from "../Helpers"
+import { espHttpURL, isDarkPage, stateBadgeClass, toggleThemeOverride } from "../Helpers"
 import { showConfirmationModal } from "../Modal"
 import {
     Server,
@@ -43,6 +43,8 @@ import {
     Menu as MenuIcon,
     ChevronsLeft,
     ChevronsRight,
+    Sun,
+    Moon,
 } from "preact-feather"
 
 interface NavLinkItem {
@@ -82,13 +84,37 @@ const useExtraPageLinks = (): NavLinkItem[] => {
     return links
 }
 
-// Machine state badge colours, by meaning: ready, moving, waiting, fault, asleep
-const stateBadgeClass = (state: string): string => {
-    if (state == "Idle") return "badge-success"
-    if (state == "Run" || state == "Jog" || state == "Home") return "badge-info"
-    if (state == "Hold" || state == "Door") return "badge-warning"
-    if (state == "Alarm" || state == "Error") return "badge-error"
-    return "badge-neutral"
+// Light/dark switch (#48): changes the page at once and keeps the choice in this browser
+// (Helpers/theme.ts); the icon shows what a click switches to
+const ThemeSwitch = ({ class: extraClass = "" }: { class?: string }) => {
+    const [dark, setDark] = useState(isDarkPage())
+    useEffect(() => {
+        // System theme follows the OS while the page is open; "themechange" keeps the top bar's and the
+        // sidebar's switch in step
+        const query = window.matchMedia("(prefers-color-scheme: dark)")
+        const onChange = () => setDark(isDarkPage())
+        query.addEventListener("change", onChange)
+        window.addEventListener("themechange", onChange)
+        return () => {
+            query.removeEventListener("change", onChange)
+            window.removeEventListener("themechange", onChange)
+        }
+    }, [])
+    const label = dark ? "Light theme" : "Dark theme"
+    return (
+        <button
+            type="button"
+            class={`btn btn-ghost btn-square btn-sm xs:btn-md ${extraClass}`}
+            title={label}
+            aria-label={label}
+            onClick={() => {
+                useUiContextFn.haptic()
+                toggleThemeOverride()
+                window.dispatchEvent(new Event("themechange"))
+            }}>
+            {dark ? <Sun /> : <Moon />}
+        </button>
+    )
 }
 
 // ghost button with an icon; small below 481 px (xs) so the bar fits 320 px, label from 601 px (sm)
@@ -178,6 +204,8 @@ const TopBar = ({ onMenu }: TopBarProps) => {
                         {T(status.state)}
                     </span>
                 )}
+                {/* below 481 px it is in the sidebar, so the bar fits a 320 px screen */}
+                <ThemeSwitch class="hidden xs:inline-flex" />
                 {!isIOS() && (
                     <button
                         type="button"
@@ -251,6 +279,10 @@ const Sidebar = ({ docked, onNavigate, onToggleWidth }: SidebarProps) => {
                 {extraPages.length > 0 && <li class="hidden is-drawer-close:block border-t border-base-300 my-1" />}
                 {extraPages.map(renderLink)}
             </ul>
+            {/* phones: the top bar has no room for the light/dark switch */}
+            <div class="xs:hidden p-2 border-t border-base-300">
+                <ThemeSwitch />
+            </div>
             {docked && (
                 <div class="p-2 border-t border-base-300">
                     <button
