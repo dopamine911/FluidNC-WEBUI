@@ -51,8 +51,8 @@ const useAxisCommands = () => {
     // Zero and "move to": FluidNC also rejects G10 and $J in Alarm (error:9, error:8). Home stays: homing is
     // a way out of an alarm
     const locked = busy || status.state == "Alarm"
-    // Jogs can be queued while jogging
-    const jogLocked = locked && status.state != "Jog"
+    // Jogs can be queued while jogging, but not when the jog comes from a job ($J= in a file or macro)
+    const jogLocked = Boolean(job) || (locked && status.state != "Jog")
 
     // axis: a letter, or "" for all axes
     const home = (axis: string) => {
