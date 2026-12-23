@@ -3854,13 +3854,14 @@
         <div style="align-self: stretch">
             <div id="progressBar">0%</div>
         </div>
-        <div class="join w-full m-1">
-            <button class="btn btn-sm join-item flex-1" id="frontView">Front</button>
-            <button class="btn btn-sm join-item flex-1" id="backView">Back</button>
-            <button class="btn btn-sm join-item flex-1" id="leftView">Left</button>
-            <button class="btn btn-sm join-item flex-1" id="rightView">Right</button>
-            <button class="btn btn-sm join-item flex-1" id="topView">Top</button>
-            <button class="btn btn-sm join-item flex-1" id="bottomView">Bottom</button>
+        <!-- two rows: next to the drawing there is no room for six in one -->
+        <div class="grid grid-cols-3 gap-1 w-full p-1">
+            <button class="btn btn-sm" id="frontView">Front</button>
+            <button class="btn btn-sm" id="backView">Back</button>
+            <button class="btn btn-sm" id="leftView">Left</button>
+            <button class="btn btn-sm" id="rightView">Right</button>
+            <button class="btn btn-sm" id="topView">Top</button>
+            <button class="btn btn-sm" id="bottomView">Bottom</button>
         </div>
         <div id="layers_control" class="hidden">
             <div>
