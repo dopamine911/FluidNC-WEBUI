@@ -51,6 +51,7 @@ import {
 } from "./html"
 import { parseFilesList, sortedFilesList, sortFiles } from "./filters"
 import { useStoredState } from "./storedState"
+import { isRealtime, parseConfigMacros } from "./macros"
 import { completeCommand, matches, parseCommands, searchPattern, splitMatches, trimLines } from "./console"
 
 export {
@@ -98,6 +99,8 @@ export {
     isFloat,
     BitsArray,
     useStoredState,
+    isRealtime,
+    parseConfigMacros,
     parseFilesList,
     sortFiles,
     completeCommand,
@@ -115,3 +118,4 @@ export type { BitsArrayType, HasId } from "./arrays"
 export type { IframeCache, MessageData } from "./html"
 export type { FileEntry } from "./filters"
 export type { CommandInfo, ConsoleLine } from "./console"
+export type { ConfigMacro } from "./macros"

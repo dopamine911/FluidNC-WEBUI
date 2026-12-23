@@ -100,7 +100,8 @@ const useFileActions = () => {
         if (index != -1) now.current.modals.removeModal(index)
     }
 
-    // FluidNC starts a file at any time: during a job it would run in the middle of that job
+    // During a job FluidNC would keep the command and start the file by itself when the job ends (or refuse it,
+    // if the job was started from another page)
     const runFile = (fs: string, path: string, name: string): void => {
         if (isNotReady()) return
         targetCommands(files.command(fs, "play", path, name).cmd, undefined, undefined, { onFail: showError })
