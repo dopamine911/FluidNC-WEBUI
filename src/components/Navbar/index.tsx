@@ -47,7 +47,7 @@ interface NavLinkItem {
 
 const defaultLinks: NavLinkItem[] = [
     {
-        label: <AppLogo bgcolor="#ffffff" />,
+        label: <AppLogo bgcolor="var(--color-base-200)" />,
         icon: null,
         href: "/about",
     },
@@ -185,9 +185,7 @@ const Navbar = () => {
     if (uisettings.current) {
         return (
             // daisyUI navbar (#31), sized like the spectre one it replaced: no min-height, 15px left padding.
-            // Theme packs (.navbar, .menu-container .navbar) also select it until daisyUI themes replace
-            // them (step 8).
-            <header class="navbar min-h-0 p-0 pl-[15px] items-stretch justify-between flex-wrap bg-[#eef0f3]">
+            <header class="navbar min-h-0 p-0 pl-[15px] items-stretch justify-between flex-wrap bg-base-200">
                 <section class="navbar-start grow basis-0">
                     {defaultLinks &&
                         defaultLinks.map(({ label, icon, href, id }) => {
@@ -209,7 +207,7 @@ const Navbar = () => {
                                               : // no-underline: spectre underlined a.active and a:hover
                                                 "btn btn-ghost no-underline [&_label]:align-top [&_label]:ml-[5px]"
                                     }
-                                    // "active" is a hook: section .active (src/style/tailwind.css) and theme packs (a.active svg)
+                                    // "active" is a hook: section .active (src/style/tailwind.css)
                                     activeClassName="active btn-active"
                                     href={href}>
                                     {icon}

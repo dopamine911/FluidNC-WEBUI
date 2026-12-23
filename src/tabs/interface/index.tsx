@@ -23,7 +23,7 @@ import { useState, useRef } from "preact/hooks"
 import { useSettingsContext, useSettingsContextFn, useUiContextFn, useToastsContext } from "../../contexts"
 import { ButtonImg, Loading } from "../../components/Controls"
 import { useHttpQueue, useSettings } from "../../hooks"
-import { espHttpURL, uiBase, uiURL, checkDependencies } from "../../components/Helpers"
+import { espHttpURL, uiBase, uiURL, checkDependencies, knownTheme } from "../../components/Helpers"
 import { T } from "../../components/Translations"
 import { panelClass, panelHeaderClass, panelTitleClass, panelBodyClass } from "../../components/Panels/classes"
 import { RefreshCcw, Save, ExternalLink, Flag, Download } from "preact-feather"
@@ -372,6 +372,9 @@ const InterfaceTab = () => {
                         throw new Error("File result is not a string")
                     }
                     const importData = JSON.parse(result)
+                    // An old theme pack value becomes "default" (System): see Helpers/theme.ts
+                    if (importData.settings && "theme" in importData.settings)
+                        importData.settings.theme = knownTheme(importData.settings.theme)
 
                     const importResult: ImportPreferencesResult = importPreferencesSection(
                         interfaceSettings.current.settings,

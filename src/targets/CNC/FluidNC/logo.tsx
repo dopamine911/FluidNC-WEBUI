@@ -32,7 +32,12 @@ interface LogoProps {
  *ESP3D Logo
  * default height is 30px
  */
-const AppLogo: FunctionalComponent<LogoProps> = ({ height = "30px", color = "#20262C", bgcolor = "white" }) => {
+// Lettering and outline follow the theme (#44): text colour on the page background
+const AppLogo: FunctionalComponent<LogoProps> = ({
+    height = "30px",
+    color = "var(--color-base-content)",
+    bgcolor = "var(--color-base-100)",
+}) => {
     const { interfaceSettings } = useSettingsContext() as any
     if (interfaceSettings.current && interfaceSettings.custom && interfaceSettings.custom.logo)
         return (

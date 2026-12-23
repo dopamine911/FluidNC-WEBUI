@@ -17,7 +17,7 @@
  Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 */
 import { h } from "preact"
-import { espHttpURL, uiBase, uiURL, isLimitedEnvironment } from "../components/Helpers"
+import { espHttpURL, uiBase, uiURL, isLimitedEnvironment, applyTheme, knownTheme } from "../components/Helpers"
 import { useHttpQueue, useTargetCommands } from "../hooks/"
 import {
     useUiContext,
@@ -214,62 +214,13 @@ const useSettings = (): UseSettingsReturn => {
             console.log("Ui is ready")
             ui.setReady(true)
         }
-        function loadTheme(themepack?: string) {
-            if (!themepack) {
-                if (next) next()
-                if (setLoading) {
-                    setLoading(false)
-                }
-                finalizeDisplay()
-                return
+        function loadTheme(theme?: string) {
+            applyTheme(theme)
+            if (next) next()
+            if (setLoading) {
+                setLoading(false)
             }
-            const elem = document.getElementById("themestyle")
-            if (elem && elem.parentNode) elem.parentNode.removeChild(elem)
-
-            if (themepack != "default") {
-                //console.log("Loading theme: " + themepack)
-                createNewRequest(
-                    espHttpURL(useSettingsContextFn.getValue("HostDownloadPath") + themepack),
-                    { method: "GET" },
-                    {
-                        onSuccess: (result: string) => {
-                            const styleItem = document.createElement("style")
-                            styleItem.id = "themestyle"
-                            // Twice: unlayered so its normal rules beat every cascade layer, and in the
-                            // first layer "themepack" so its !important rules win too (layers reverse the
-                            // order for !important). See src/style/tailwind.css; goes away with theme
-                            // packs in step 8 of #31.
-                            styleItem.innerHTML = `${result}\n@layer themepack {\n${result}\n}`
-                            document.head.appendChild(styleItem)
-                            if (next) next()
-                            if (setLoading) {
-                                setLoading(false)
-                            }
-                            finalizeDisplay()
-                        },
-                        onFail: (error: string) => {
-                            if (next) next()
-                            if (setLoading) {
-                                setLoading(false)
-                            }
-                            finalizeDisplay()
-                            console.log("error")
-                            toasts.addToast({
-                                content: `${error} ${themepack}`,
-                                type: "error",
-                            })
-                        },
-                    }
-                )
-            } else {
-                const elem = document.getElementById("themestyle")
-                if (elem && elem.parentNode) elem.parentNode.removeChild(elem)
-                if (next) next()
-                if (setLoading) {
-                    setLoading(false)
-                }
-                finalizeDisplay()
-            }
+            finalizeDisplay()
         }
         const preferencesCallbacks = {
             onSuccess: (result: string) => {
@@ -277,6 +228,9 @@ const useSettings = (): UseSettingsReturn => {
 
                 //console.log("preferences.json")
                 //console.log(jsonResult)
+                // An old theme pack value becomes "default" (System): see Helpers/theme.ts
+                if (jsonResult.settings && "theme" in jsonResult.settings)
+                    jsonResult.settings.theme = knownTheme(jsonResult.settings.theme)
                 const importResult = importPreferencesSection(defaultPreferences.settings, jsonResult.settings)
                 //console.log("Format preferences.settings")
                 formatPreferences(importResult.preferences)
@@ -311,7 +265,7 @@ const useSettings = (): UseSettingsReturn => {
                 }
                 //language
                 const languagepack = uisettings.getValue("language", importResult.preferences)
-                const themepack = uisettings.getValue("theme", importResult.preferences)
+                const theme = uisettings.getValue("theme", importResult.preferences)
                 //set default first
                 setCurrentLanguage(baseLangRessource)
                 if (!(languagepack == "default" || languagepack == undefined)) {
@@ -325,10 +279,10 @@ const useSettings = (): UseSettingsReturn => {
                             onSuccess: (result: string) => {
                                 const langjson = JSON.parse(result)
                                 setCurrentLanguage(langjson)
-                                loadTheme(themepack)
+                                loadTheme(theme)
                             },
                             onFail: (error: string) => {
-                                loadTheme(themepack)
+                                loadTheme(theme)
                                 console.log("Error")
                                 toasts.addToast({
                                     content: `${error} ${languagepack}`,
@@ -338,7 +292,7 @@ const useSettings = (): UseSettingsReturn => {
                         }
                     )
                 } else {
-                    loadTheme(themepack)
+                    loadTheme(theme)
                 }
             },
             onFail: (error: string) => {

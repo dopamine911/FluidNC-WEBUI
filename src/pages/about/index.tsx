@@ -397,7 +397,7 @@ const About: FunctionalComponent = (): JSX.Element => {
             title: "Download Web UI from GitHub",
             content: (
                 <CenterLeft>
-                    <div style="background-color: #f8f9fa; border-radius: 4px;">
+                    <div class="bg-base-200 rounded">
                         <div class="flex">
                             <div style="flex: 1;">
                                 <small class="block opacity-80">Current Version</small>

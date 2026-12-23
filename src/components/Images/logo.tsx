@@ -31,7 +31,12 @@ interface LogoProps {
  *ESP3D Logo
  * default height is 50px
  */
-const AppLogo: FunctionalComponent<LogoProps> = ({ height = "50px", color = "currentColor", bgcolor = "white" }) => {
+// bgcolor follows the daisyUI theme's page background (a white default left a white box in dark themes, #44)
+const AppLogo: FunctionalComponent<LogoProps> = ({
+    height = "50px",
+    color = "currentColor",
+    bgcolor = "var(--color-base-100)",
+}) => {
     const { interfaceSettings } = useSettingsContext()
     if (interfaceSettings.current && interfaceSettings.current.custom && interfaceSettings.current.custom.logo)
         return (

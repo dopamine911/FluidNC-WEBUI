@@ -35,19 +35,13 @@ interface PickUpProps {
 }
 
 const PickUp: FunctionalComponent<PickUpProps> = ({ label: _label = "", id = "", inline, setValue, value }) => {
-    const [displayValue, setDisplayValue] = useState(id == "language" ? T("lang") : T("none"))
+    // Language packs only (the theme packs it also picked were replaced by daisyUI themes, #44)
+    const [displayValue, setDisplayValue] = useState(T("lang"))
     const { modals } = useModalsContext()
-    const defaultDisplayValue = id == "language" ? T("lang", true) : T("none")
+    const defaultDisplayValue = T("lang", true)
     const onChange = (value: string) => {
         if (setValue) setValue(value)
-
-        setDisplayValue(
-            value == "default"
-                ? defaultDisplayValue
-                : id == "language"
-                  ? getLanguageName(value)
-                  : value.replace("theme-", "").replace(".gz", "")
-        )
+        setDisplayValue(value == "default" ? defaultDisplayValue : getLanguageName(value))
     }
 
     let ScanPacks: (() => void) | null = null
@@ -57,13 +51,7 @@ const PickUp: FunctionalComponent<PickUpProps> = ({ label: _label = "", id = "",
     useEffect(() => {
         //to update state
         if (setValue) setValue(null, true)
-        setDisplayValue(
-            value == "default"
-                ? defaultDisplayValue
-                : id == "language"
-                  ? getLanguageName(value || "")
-                  : (value || "").replace("theme-", "").replace(".gz", "")
-        )
+        setDisplayValue(value == "default" ? defaultDisplayValue : getLanguageName(value || ""))
     }, [value])
 
     return (
@@ -76,7 +64,7 @@ const PickUp: FunctionalComponent<PickUpProps> = ({ label: _label = "", id = "",
                     const modalId = `${id}Pickup`
                     showModal({
                         modals,
-                        title: id == "language" ? T("S177") : T("S182"),
+                        title: T("S177"),
                         button2: { text: T("S24") },
                         button1: {
                             cb: refreshList,

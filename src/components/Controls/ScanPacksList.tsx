@@ -80,19 +80,19 @@ const ScanPacksList = ({ id, setValue, refreshfn }: ScanPacksListProps) => {
                 <table class={tableClass}>
                     <thead class="mobile:hidden">
                         <tr>
-                            <th>{id == "languagePickup" ? T("S67") : T("S183")}</th>
+                            <th>{T("S67")}</th>
                             <th>{T("S178")}</th>
                         </tr>
                     </thead>
                     <tbody>
                         <tr>
-                            <td>{id == "languagePickup" ? T("lang", true) : T("none")}</td>
+                            <td>{T("lang", true)}</td>
 
                             <td>
                                 <ButtonImg
                                     m2
                                     ltooltip
-                                    data-tip={id == "languagePickup" ? T("S179") : T("S180")}
+                                    data-tip={T("S179")}
                                     icon={<CheckCircle />}
                                     onClick={() => {
                                         useUiContextFn.haptic()
@@ -103,17 +103,12 @@ const ScanPacksList = ({ id, setValue, refreshfn }: ScanPacksListProps) => {
                             </td>
                         </tr>
                         {packsList.map((e) => {
-                            if (
-                                (id == "languagePickup" && e.name.match(/^lang-\w*.json(.gz)*/g)) ||
-                                (id == "themePickup" && e.name.match(/^theme-\w*(.gz)*/g))
-                            )
+                            if (e.name.match(/^lang-\w*.json(.gz)*/g))
                                 return (
                                     <tr key={e.name}>
                                         <td>
                                             <span class="tooltip tooltip-right" data-tip={e.name}>
-                                                {id == "languagePickup"
-                                                    ? getLanguageName(e.name.replace(".gz", ""))
-                                                    : e.name.replace(".gz", "").replace("theme-", "")}
+                                                {getLanguageName(e.name.replace(".gz", ""))}
                                             </span>
                                         </td>
 
@@ -121,7 +116,7 @@ const ScanPacksList = ({ id, setValue, refreshfn }: ScanPacksListProps) => {
                                             <ButtonImg
                                                 m2
                                                 ltooltip
-                                                data-tip={id == "languagePickup" ? T("S179") : T("S180")}
+                                                data-tip={T("S179")}
                                                 icon={<CheckCircle />}
                                                 onClick={() => {
                                                     useUiContextFn.haptic()
