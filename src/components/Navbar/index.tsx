@@ -18,9 +18,9 @@
  License along with This code; if not, write to the Free Software
  Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 
- TopBar: menu button, logo (→ About), the target's safety buttons (QuickButtonsBar, #47), machine state,
- fullscreen, log out; shown on every page.
- Sidebar: Dashboard, Terminal, Settings and the extra pages, with icons and labels; on large screens it can be
+ TopBar: menu button, logo (→ About), Upload and run (#55), the target's safety buttons (QuickButtonsBar,
+ #47), machine state, fullscreen, log out; shown on every page.
+ Sidebar: Dashboard, Files, Terminal, Settings and the extra pages, with icons and labels; on large screens it can be
  narrowed to icons only (labels then show as tooltips). The drawer itself is in src/areas/menu.tsx.
 */
 import type { ComponentChildren } from "preact"
@@ -34,7 +34,9 @@ import { useWebSocketService } from "../../hooks/useWebSocketService"
 import { useHttpQueue } from "../../hooks"
 import { espHttpURL, isDarkPage, stateBadgeClass, toggleThemeOverride } from "../Helpers"
 import { showConfirmationModal } from "../Modal"
+import { UploadAndRun } from "./UploadAndRun"
 import {
+    HardDrive,
     Server,
     Settings,
     LogOut,
@@ -198,6 +200,8 @@ const TopBar = ({ onMenu }: TopBarProps) => {
                 </Link>
             </div>
             <div class="navbar-end gap-0.5 xs:gap-1 w-auto grow">
+                {/* the bar has no room for it below about 1120 px; the Files page can do the same */}
+                <UploadAndRun class={`${barButtonClass} hidden min-[1121px]:inline-flex`} />
                 <QuickButtonsBar />
                 {status?.state && (
                     <span
@@ -246,11 +250,13 @@ const Sidebar = ({ docked, onNavigate, onToggleWidth }: SidebarProps) => {
     const extraPages = useExtraPageLinks()
     const links: NavLinkItem[] = [
         { label: T("S13"), icon: <Server />, href: "/dashboard", id: "dashboardLink" },
+        { label: T("S65"), icon: <HardDrive />, href: "/files", id: "filesLink" },
         { label: T("S75"), icon: <Terminal />, href: "/terminal", id: "terminalLink" },
         { label: T("S14"), icon: <Settings />, href: "/settings", id: "settingsLink" },
     ]
     const renderLink = ({ label, icon, href, id }: NavLinkItem) => {
-        if (connectionSettings.current.FWTarget == 0 && (href == "/dashboard" || href == "/terminal")) return null
+        if (connectionSettings.current.FWTarget == 0 && ["/dashboard", "/files", "/terminal"].includes(href))
+            return null
         return (
             <li key={href}>
                 <Link

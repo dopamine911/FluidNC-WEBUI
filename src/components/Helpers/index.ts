@@ -49,7 +49,7 @@ import {
     getFullscreenElement,
     invalidateIframeCache,
 } from "./html"
-import { sortedFilesList, filterResultFiles } from "./filters"
+import { parseFilesList, sortedFilesList, sortFiles } from "./filters"
 import { useStoredState } from "./storedState"
 import { completeCommand, matches, parseCommands, searchPattern, splitMatches, trimLines } from "./console"
 
@@ -70,7 +70,6 @@ export {
     uiBase,
     uiURL,
     deviceURL,
-    filterResultFiles,
     formatStatus,
     generateUID,
     getBrowserTime,
@@ -99,6 +98,8 @@ export {
     isFloat,
     BitsArray,
     useStoredState,
+    parseFilesList,
+    sortFiles,
     completeCommand,
     matches,
     parseCommands,

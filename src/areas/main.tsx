@@ -25,6 +25,7 @@ import { Router } from "../components/Router"
 import { useUiContext } from "../contexts"
 import About from "../pages/about"
 import Dashboard from "../pages/dashboard"
+import FilesPage from "../pages/files"
 import Settings from "../pages/settings"
 import TerminalPage from "../pages/terminal"
 import ExtraPage from "../pages/extrapages"
@@ -38,6 +39,10 @@ const defRoutes: RoutesMap = {
     DASHBOARD: {
         component: <Dashboard />,
         path: "/dashboard",
+    },
+    FILES: {
+        component: <FilesPage />,
+        path: "/files",
     },
     TERMINAL: {
         component: <TerminalPage />,

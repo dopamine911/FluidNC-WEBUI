@@ -286,22 +286,3 @@
         background-color: color-mix(in oklab, var(--color-primary) 10%, transparent) !important;
     }
 }
-
-/* Files panel: the dashed border that runs round the drop zone while a file is dragged over it
-   (Panels/Files.tsx) */
-@keyframes border-dance {
-    0% {
-        background-position:
-            0 0,
-            100% 100%,
-            0 100%,
-            100% 0;
-    }
-    100% {
-        background-position:
-            100% 0,
-            0 100%,
-            0 0,
-            100% 100%;
-    }
-}
