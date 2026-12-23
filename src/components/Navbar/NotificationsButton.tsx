@@ -23,6 +23,17 @@ const NotificationsButton: FunctionalComponent<{ class: string }> = ({ class: bu
     const { notifications } = useToastsContext()
     const { list, unread, hasUnreadError, markRead, clear } = notifications
     const [isOpen, setIsOpen] = useState(false)
+    const [top, setTop] = useState(0)
+
+    // Below the top bar, the job strip and the alarm banner, also when they come or go while the list is open:
+    // on phones the banner has the only Unlock button
+    useEffect(() => {
+        const menu = document.getElementById("menu")
+        if (!menu) return
+        const observer = new ResizeObserver(() => setTop(menu.getBoundingClientRect().bottom + 2))
+        observer.observe(menu)
+        return () => observer.disconnect()
+    }, [])
 
     // also for what arrives while the list is open
     useEffect(() => {
@@ -54,8 +65,9 @@ const NotificationsButton: FunctionalComponent<{ class: string }> = ({ class: bu
                 popover="auto"
                 role="region"
                 aria-label={label}
-                // below the top bar, so the safety buttons stay in reach
-                class="inset-auto top-[50px] right-1 m-0 p-0 w-96 max-w-[calc(100vw-0.5rem)] bg-base-100 text-base-content border border-base-300 rounded-box shadow-sm"
+                // hidden: a browser without popovers would always show it
+                class="hidden open:block inset-auto right-1 m-0 p-0 w-96 max-w-[calc(100vw-0.5rem)] bg-base-100 text-base-content border border-base-300 rounded-box shadow-sm"
+                style={{ top }}
                 onToggle={(e) => setIsOpen(e.newState == "open")}>
                 <div class="flex items-center justify-between px-3 py-2 border-b border-base-300">
                     <strong>{label}</strong>
@@ -70,7 +82,7 @@ const NotificationsButton: FunctionalComponent<{ class: string }> = ({ class: bu
                         {T("S287")}
                     </button>
                 </div>
-                <ul class="list-none m-0 p-0 max-h-[60vh] overflow-y-auto">
+                <ul class="list-none m-0 p-0 max-h-[50vh] overflow-y-auto">
                     {list.length == 0 && <li class="px-3 py-4 text-center opacity-70">{T("S288")}</li>}
                     {isOpen &&
                         [...list].reverse().map(({ id, type, time, content }) => {
