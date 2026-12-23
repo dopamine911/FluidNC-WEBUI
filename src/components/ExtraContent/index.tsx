@@ -81,15 +81,9 @@ const ExtraContent = ({
     useEffect(() => {
         if (useUiContextFn.panels.isVisible(id)) {
             const main = document.getElementById("main")
-            if (main) {
-                main.removeEventListener("scroll", handleScrollAndResize)
-                main.removeEventListener("resize", handleScrollAndResize)
-            }
+            if (main) main.removeEventListener("scroll", handleScrollAndResize)
             window.removeEventListener("resize", handleScrollAndResize)
-            if (main) {
-                main.addEventListener("scroll", handleScrollAndResize)
-                main.addEventListener("resize", handleScrollAndResize)
-            }
+            if (main) main.addEventListener("scroll", handleScrollAndResize)
             window.addEventListener("resize", handleScrollAndResize)
             updateContentPosition()
         }
@@ -117,18 +111,19 @@ const ExtraContent = ({
         }
 
         const main = document.getElementById("main")
-        if (main) {
-            main.addEventListener("scroll", handleScrollAndResize)
-            main.addEventListener("resize", handleScrollAndResize)
-        }
+        if (main) main.addEventListener("scroll", handleScrollAndResize)
         window.addEventListener("resize", handleScrollAndResize)
+        // The content sits over target_<id> from outside it: follow the target's size, which changes
+        // without a window resize when the docked sidebar is narrowed or widened (#46). Elements send no
+        // "resize" events, so #main is not listened to for that.
+        const targetElement = document.getElementById(target_id)
+        const targetObserver = new ResizeObserver(handleScrollAndResize)
+        if (targetElement) targetObserver.observe(targetElement)
 
         return () => {
+            targetObserver.disconnect()
             const main = document.getElementById("main")
-            if (main) {
-                main.removeEventListener("scroll", handleScrollAndResize)
-                main.removeEventListener("resize", handleScrollAndResize)
-            }
+            if (main) main.removeEventListener("scroll", handleScrollAndResize)
             window.removeEventListener("resize", handleScrollAndResize)
             eventBus.emit("updateState", { id: extra_content_id, isVisible: false, from: "extraContent(return)" })
         }

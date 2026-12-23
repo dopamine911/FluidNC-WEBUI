@@ -1,29 +1,73 @@
 /*
- menu.tsx - ESP3D WebUI Menu file
+ menu.tsx - app shell (#46): daisyUI drawer with the sidebar, and the top bar above the page
 
- Copyright (c) 2020 Luc Lebosse. All rights reserved.
+ Large screen (>= 961px, Tailwind "lg" here) and "Force mobile view" off: the sidebar is docked; its
+ width (labels or icons only) is kept per browser in localStorage ("sidebarWide").
+ Otherwise the sidebar opens over the page from the top bar's menu button and closes when a page is
+ picked or the backdrop is clicked.
 
- This code is free software; you can redistribute it and/or
- modify it under the terms of the GNU Lesser General Public
- License as published by the Free Software Foundation; either
- version 2.1 of the License, or (at your option) any later version.
-
- This code is distributed in the hope that it will be useful,
- but WITHOUT ANY WARRANTY; without even the implied warranty of
- MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
- Lesser General Public License for more details.
-
- You should have received a copy of the GNU Lesser General Public
- License along with This code; if not, write to the Free Software
- Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
+ Ids used elsewhere: "menu" (top bar) and "sidebar" are disabled with #main by disableUI
+ (Helpers/components.tsx); #main is the page's scroll container (ExtraContent listens to its scroll).
 */
-import type { FunctionalComponent } from "preact"
-import { Navbar } from "../components/Navbar"
+import type { ComponentChildren, FunctionalComponent } from "preact"
+import { useEffect, useState } from "preact/hooks"
+import { TopBar, Sidebar } from "../components/Navbar"
+import { useUiContext } from "../contexts"
+import { useStoredState } from "../components/Helpers"
 
-const Menu: FunctionalComponent = () => {
+const largeScreen = "(width >= 961px)"
+
+const Menu: FunctionalComponent<{ children: ComponentChildren }> = ({ children }) => {
+    const { uisettings } = useUiContext()
+    const [isLarge, setIsLarge] = useState(() => window.matchMedia(largeScreen).matches)
+    const [wide, setWide] = useStoredState<boolean>("sidebarWide", true)
+    const [overlayOpen, setOverlayOpen] = useState(false)
+    const docked = isLarge && !uisettings.getValue("mobileview")
+
+    useEffect(() => {
+        const query = window.matchMedia(largeScreen)
+        const onChange = () => setIsLarge(query.matches)
+        query.addEventListener("change", onChange)
+        return () => query.removeEventListener("change", onChange)
+    }, [])
+
+    // Escape closes the sidebar opened over the page (daisyUI's drawer has no key handling)
+    useEffect(() => {
+        if (!overlayOpen) return
+        const onKey = (e: KeyboardEvent) => {
+            if (e.key == "Escape") setOverlayOpen(false)
+        }
+        document.addEventListener("keydown", onKey)
+        return () => document.removeEventListener("keydown", onKey)
+    }, [overlayOpen])
+
+    // docked: checked = wide (labels shown); not docked: checked = sidebar open over the page
+    const open = docked ? wide : overlayOpen
+    const setOpen = (value: boolean) => (docked ? setWide(value) : setOverlayOpen(value))
+
     return (
-        <div id="menu" class="flex-[0_1_auto] z-[10000] border-0">
-            <Navbar />
+        <div class={`drawer flex-1 min-h-0 ${docked ? "drawer-open" : ""}`}>
+            <input
+                id="app-drawer"
+                type="checkbox"
+                class="drawer-toggle"
+                checked={open}
+                onChange={(e) => setOpen(e.currentTarget.checked)}
+            />
+            <div class="drawer-content flex flex-col min-h-0 h-full">
+                <div id="menu" class="sticky top-0 z-[10000] shrink-0">
+                    <TopBar onMenu={() => setOpen(!open)} />
+                </div>
+                {children}
+            </div>
+            <div class="drawer-side z-[10000] is-drawer-close:overflow-visible">
+                <label for="app-drawer" aria-label="Close the menu" class="drawer-overlay" />
+                <Sidebar
+                    docked={docked}
+                    onNavigate={() => !docked && setOverlayOpen(false)}
+                    onToggleWidth={() => setWide(!wide)}
+                />
+            </div>
         </div>
     )
 }
