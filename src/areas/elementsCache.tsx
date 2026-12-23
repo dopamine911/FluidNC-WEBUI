@@ -86,7 +86,8 @@ const ElementsCache: FunctionalComponent = () => {
     const memoizedContent = useMemo(() => content, [content])
 
     return (
-        <div style="position: fixed; top: 0; left: 0; width: 0; height: 0; overflow: visible;" id="elementsCache">
+        // z-1: above the cards and pages the frames are shown in, below menus, top bar, modals and toasts (#80)
+        <div class="fixed top-0 left-0 size-0 overflow-visible z-1" id="elementsCache">
             {memoizedContent}
         </div>
     )
