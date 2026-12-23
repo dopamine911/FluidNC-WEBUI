@@ -6,8 +6,8 @@
 
  Collapsed state: per panel id in localStorage (useStoredState, key "panelCollapsed_<id>"), so it is kept
  per browser and no click writes to the controller's flash. While collapsed the body stays mounted but
- hidden (terminal output, inputs and timers keep their state); a card shown fullscreen always shows its
- body.
+ hidden (terminal output, inputs and timers keep their state). Fullscreen on a collapsed card expands it
+ first, so the body, the panel's controls and an extension's frame all show.
 */
 import type { ComponentChildren, FunctionalComponent } from "preact"
 import { ChevronDown, ChevronUp } from "preact-feather"
@@ -61,11 +61,13 @@ const PanelCard: FunctionalComponent<PanelCardProps> = ({
     children,
 }) => {
     const [collapsed, setCollapsed] = useStoredState<boolean>(collapsedKey(id), false)
-    const toggle = () => {
-        useUiContextFn.haptic()
-        const next = !collapsed
+    const setCollapsedState = (next: boolean) => {
         setCollapsed(next)
         onCollapse?.(next)
+    }
+    const toggle = () => {
+        useUiContextFn.haptic()
+        setCollapsedState(!collapsed)
     }
     const showBody = !collapsed || hideHeader
     return (
@@ -94,15 +96,20 @@ const PanelCard: FunctionalComponent<PanelCardProps> = ({
                                     <ChevronUp style={{ width: "0.8rem", height: "0.8rem" }} />
                                 )}
                             </button>
-                            <FullScreenButton elementId={fullScreenId} />
+                            <FullScreenButton
+                                elementId={fullScreenId}
+                                onclick={() => {
+                                    if (collapsed) setCollapsedState(false)
+                                }}
+                            />
                             <CloseButton elementId={id} hideOnFullScreen={true} />
                         </span>
                     </span>
                 </div>
             )}
-            {/* display:contents: the body's children lay out in the card exactly as before; a fullscreen card
-                shows them. (The "contents" utility is excluded in tailwind.css, so it is written out.) */}
-            <div class={showBody ? "[display:contents]" : "hidden [:fullscreen>&]:[display:contents]"}>{children}</div>
+            {/* display:contents: the body's children lay out in the card exactly as before. (The "contents"
+                utility is excluded in tailwind.css, so it is written out.) */}
+            <div class={showBody ? "[display:contents]" : "hidden"}>{children}</div>
         </div>
     )
 }
