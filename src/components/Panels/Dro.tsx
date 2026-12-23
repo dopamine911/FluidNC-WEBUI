@@ -20,6 +20,8 @@ import { statusCtrlsClass, extraControlClass, extraControlHeaderClass, extraCont
 const axisLetters = "xyzabcuvw".split("")
 // moving, or stopped in the middle of a move: homing, zeroing and moving wait until it is over
 const busyStates = ["Run", "Jog", "Home", "Hold", "Door", "Tool"]
+// FluidNC rejects G10 and $J in Alarm (error:9, error:8). Home stays: homing is a way out of an alarm
+const lockedStates = [...busyStates, "Alarm"]
 
 // The axes the machine reports and the Jog settings show
 const shownAxes = (positions: Record<string, any>): string[] =>
@@ -41,6 +43,7 @@ const AxisRows: FunctionalComponent = () => {
     const axes = shownAxes(positions)
     if (axes.length == 0) return null
     const busy = busyStates.includes(status.state)
+    const locked = lockedStates.includes(status.state)
     const homeEach = useUiContextFn.getValue("homesingleaxis")
     return (
         <div class="my-1 grid grid-cols-[auto_1fr_auto_auto] items-center gap-x-3 gap-y-1">
@@ -68,7 +71,7 @@ const AxisRows: FunctionalComponent = () => {
                             // disabled:text-base-content: disabled while moving, when the position matters most
                             class="btn btn-ghost btn-sm justify-end px-1 font-mono text-xl font-semibold tabular-nums disabled:text-base-content"
                             title={`${T("S237")} ${name}`}
-                            disabled={busy || work == undefined}
+                            disabled={locked || work == undefined}
                             onClick={(e) => press(e, () => showMoveToDialog(letter, work))}>
                             {work ?? "–"}
                         </button>
@@ -92,7 +95,7 @@ const AxisRows: FunctionalComponent = () => {
                                 class="btn btn-sm btn-square"
                                 title={`${T("CN19")} ${name}`}
                                 aria-label={`${T("CN19")} ${name}`}
-                                disabled={busy}
+                                disabled={locked}
                                 onClick={(e) => press(e, () => zero(name))}>
                                 &Oslash;
                             </button>
