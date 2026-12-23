@@ -59,6 +59,27 @@ describe("updateJob", () => {
         expect(joined([0, { processed: "50", name: "macro0" }], [5, at(30)])).toMatchObject({ name: "plate.nc" })
     })
 
+    test("a page opened during a macro does not take the macro's end for the start of the file", () => {
+        const macro: Report[] = [
+            [0, { processed: "50", name: "macro0" }],
+            [3, { processed: "100", name: "macro0" }],
+        ]
+        const job = joined(...macro, [4, at(73)], [10, at(74)], [20, at(84)])
+        expect(job).toMatchObject({ name: "plate.nc", startedAt: undefined })
+        expect(left(job)).toBe(16000)
+    })
+
+    test("a page opened before the file calls another one does not take either for a new job", () => {
+        const sub = (percent: number) => ({ processed: String(percent), name: "/sd/sub.nc" })
+        const calling: Report[] = [
+            [0, at(40)],
+            [5, sub(0.5)],
+        ]
+        expect(joined(...calling, [8, sub(100)], [9, at(50)])).toMatchObject({ name: "plate.nc", startedAt: undefined })
+        // the called file's last report can be missed
+        expect(joined(...calling, [9, at(50)])).toMatchObject({ name: "plate.nc", startedAt: undefined })
+    })
+
     test("an alarm ends the job", () => {
         expect(run([0, at(0)], [10, at(20)], [11, {}, "Alarm"])).toBeNull()
     })
