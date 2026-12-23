@@ -123,8 +123,11 @@ export interface SubTargetModuleExports {
     /** Web UI logo component */
     WebUILogo: FunctionalComponent<any>
 
-    /** Quick action buttons bar component */
+    /** Safety buttons shown in the top bar on every page */
     QuickButtonsBar: FunctionalComponent<any>
+
+    /** Banner under the top bar while the machine is in a fault state (e.g. Alarm) */
+    AlarmBanner: FunctionalComponent<any>
 
     /** Background container component */
     BackgroundContainer: FunctionalComponent<any>

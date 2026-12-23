@@ -1,30 +1,158 @@
 /*
- index.tsx - ESP3D WebUI Target file
+ QuickButtonsBar.tsx - safety controls in the top bar, on every page (#47)
 
- Copyright (c) 2020 Luc Lebosse. All rights reserved.
+ Quick Stop sends the "emergencystop" preference (default #SAFETYDOOR#), optionally after a confirmation
+ ("confirmquickstop", off by default). Hold / Resume, Soft reset and Unlock ($X) send the same commands as
+ the Status panel's buttons.
 
- This code is free software; you can redistribute it and/or
- modify it under the terms of the GNU Lesser General Public
- License as published by the Free Software Foundation; either
- version 2.1 of the License, or (at your option) any later version.
-
- This code is distributed in the hope that it will be useful,
- but WITHOUT ANY WARRANTY; without even the implied warranty of
- MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
- Lesser General Public License for more details.
-
- You should have received a copy of the GNU Lesser General Public
- License along with This code; if not, write to the Free Software
- Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
+ "do-not-disable": disableUI (Helpers/components.tsx) skips this bar, so the machine can be stopped while
+ the rest of the UI waits for a reply.
 */
-import { QuickStopButton } from "../../Controls"
+import type { TargetedMouseEvent } from "preact"
+import { AlertCircle, Pause, Play, RefreshCcw, Unlock } from "preact-feather"
+import { useTargetCommands } from "../../../../hooks"
+import { useUiContextFn, useModalsContext } from "../../../../contexts"
+import { T } from "../../../../components/Translations"
+import { showConfirmationModal } from "../../../../components/Modal"
+import { useTargetContext } from "../../.."
+
+// square icons below 601 px (sm), wider icons from 601 px, icon + label from 841 px (md)
+const barButtonClass = "btn btn-sm sm:btn-md btn-square sm:w-auto sm:px-3 gap-2"
+const labelClass = "hidden md:inline"
 
 const QuickButtonsBar = () => {
+    const { targetCommands } = useTargetCommands()
+    const { modals } = useModalsContext()
+    const { status } = useTargetContext() as unknown as { status: { state?: string } }
+    const state = status?.state ?? ""
+    // Hold and Resume are separate buttons that never move: a second tap on Hold lands on a disabled Hold,
+    // never on Resume (one shared slot turned into Resume within one status report and restarted the move).
+    const canHold = state == "Run" || state == "Jog" || state == "Home"
+    // Door: Quick Stop's default (#SAFETYDOOR#) leaves the machine here; cycle start resumes once the door
+    // input is closed (FluidNC ignores it while the door is open)
+    const canResume = state == "Hold" || state == "Tool" || state == "Door"
+    const inAlarm = state == "Alarm"
+
+    const send = (e: TargetedMouseEvent<HTMLButtonElement>, cmd: string) => {
+        useUiContextFn.haptic()
+        e.currentTarget.blur()
+        targetCommands(cmd)
+    }
+
+    const quickStop = (e: TargetedMouseEvent<HTMLButtonElement>) => {
+        useUiContextFn.haptic()
+        e.currentTarget.blur()
+        const stop = () => targetCommands(useUiContextFn.getValue("emergencystop"), ";")
+        if (useUiContextFn.getValue("confirmquickstop")) {
+            showConfirmationModal({
+                modals,
+                title: T("P15"),
+                content: T("P17"),
+                button1: { cb: stop, text: T("S27") },
+                button2: { text: T("S28") },
+            })
+        } else stop()
+    }
+
     return (
-        <div class="quick-buttons-bar">
-            <QuickStopButton />
+        <div class="do-not-disable flex items-center gap-0.5 xs:gap-1">
+            <button
+                type="button"
+                id="btnEStop"
+                class={`${barButtonClass} btn-error`}
+                title={T("P15")}
+                aria-label={T("P15")}
+                onClick={quickStop}>
+                <AlertCircle />
+                <span class={labelClass}>{T("P15")}</span>
+            </button>
+            <button
+                type="button"
+                class={`${barButtonClass} ${canHold ? "btn-warning" : ""}`}
+                title={T("Hold")}
+                aria-label={T("Hold")}
+                disabled={!canHold}
+                onClick={(e) => send(e, "#FEEDHOLD#")}>
+                <Pause />
+                <span class={labelClass}>{T("Hold")}</span>
+            </button>
+            <button
+                type="button"
+                class={`${barButtonClass} ${canResume ? "btn-success" : ""}`}
+                title={T("CN61")}
+                aria-label={T("CN61")}
+                disabled={!canResume}
+                onClick={(e) => send(e, "#CYCLESTART#")}>
+                <Play />
+                <span class={labelClass}>{T("CN61")}</span>
+            </button>
+            <button
+                type="button"
+                class={barButtonClass}
+                title={T("CN41")}
+                aria-label={T("CN41")}
+                onClick={(e) => send(e, "#SOFTRESET#")}>
+                <RefreshCcw />
+                <span class={labelClass}>{T("CN41")}</span>
+            </button>
+            {/* below 481 px only in the alarm banner, so the bar fits a 320 px screen */}
+            <button
+                type="button"
+                class={`${barButtonClass} ${inAlarm ? "btn-warning" : ""} hidden xs:inline-flex`}
+                title={T("CN42")}
+                aria-label={T("CN42")}
+                disabled={!inAlarm}
+                onClick={(e) => send(e, "$X")}>
+                <Unlock />
+                <span class={labelClass}>{T("CN42")}</span>
+            </button>
         </div>
     )
 }
 
-export { QuickButtonsBar }
+// Shown under the top bar while the machine is in Alarm: the alarm's text, Unlock and Soft reset. Some
+// alarms only clear with a reset (FluidNC answers $X after a soft-limit alarm with "Reset to continue").
+const AlarmBanner = () => {
+    const { targetCommands } = useTargetCommands()
+    const { status, alarmCode } = useTargetContext() as unknown as {
+        status: { state?: string }
+        alarmCode: number
+    }
+    if (status?.state != "Alarm") return null
+    return (
+        // flex-wrap: below 601 px the text fills the row next to the icon and the buttons go below it
+        <div
+            role="alert"
+            class="do-not-disable alert alert-error rounded-none py-2 px-3 flex flex-wrap items-center gap-x-3 gap-y-2">
+            <AlertCircle class="shrink-0" />
+            <span class="flex-1 basis-[calc(100%-3rem)] sm:basis-auto min-w-0">
+                <strong>{T("Alarm")}</strong>
+                {alarmCode != 0 && (
+                    <span>
+                        {` ${alarmCode}: `}
+                        {T(`ALARM:${alarmCode}`)}
+                    </span>
+                )}
+            </span>
+            {[
+                { cmd: "$X", icon: <Unlock />, label: T("CN42") },
+                { cmd: "#SOFTRESET#", icon: <RefreshCcw />, label: T("CN41") },
+            ].map(({ cmd, icon, label }) => (
+                <button
+                    key={cmd}
+                    type="button"
+                    class="btn btn-sm"
+                    onClick={(e: TargetedMouseEvent<HTMLButtonElement>) => {
+                        useUiContextFn.haptic()
+                        e.currentTarget.blur()
+                        targetCommands(cmd)
+                    }}>
+                    {icon}
+                    {label}
+                </button>
+            ))}
+        </div>
+    )
+}
+
+export { QuickButtonsBar, AlarmBanner }

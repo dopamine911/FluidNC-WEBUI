@@ -22,6 +22,12 @@
                 "label": "P15",
                 "value": "#SAFETYDOOR#",
                 "help": "S97"
+            },
+            {
+                "id": "confirmquickstop",
+                "type": "boolean",
+                "label": "P16",
+                "value": false
             }
         ],
         "panels": [

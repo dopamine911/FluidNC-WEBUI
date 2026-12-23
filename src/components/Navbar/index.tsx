@@ -18,14 +18,15 @@
  License along with This code; if not, write to the Free Software
  Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 
- TopBar: menu button, logo (→ About), machine state, fullscreen, log out; shown on every page.
+ TopBar: menu button, logo (→ About), the target's safety buttons (QuickButtonsBar, #47), machine state,
+ fullscreen, log out; shown on every page.
  Sidebar: Dashboard, Settings and the extra pages, with icons and labels; on large screens it can be
  narrowed to icons only (labels then show as tooltips). The drawer itself is in src/areas/menu.tsx.
 */
 import type { ComponentChildren } from "preact"
 import { useState, useEffect } from "preact/hooks"
 import { iconsFeather } from "../Images"
-import { iconsTarget, AppLogo, useTargetContext } from "../../targets"
+import { iconsTarget, AppLogo, useTargetContext, QuickButtonsBar } from "../../targets"
 import { Link } from "../Router"
 import { T } from "../Translations"
 import { useSettingsContext, useUiContext, useModalsContext, useUiContextFn } from "../../contexts"
@@ -90,8 +91,10 @@ const stateBadgeClass = (state: string): string => {
     return "badge-neutral"
 }
 
-// ghost button with an icon; the label hides on phones
-const barButtonClass = "btn btn-ghost btn-square sm:w-auto sm:px-3 gap-2"
+// ghost button with an icon; small below 481 px (xs) so the bar fits 320 px, label from 601 px (sm)
+const barButtonClass = "btn btn-ghost btn-square btn-sm xs:btn-md sm:w-auto sm:px-3 gap-2"
+// icon-only ghost button, small below 481 px
+const iconButtonClass = "btn btn-ghost btn-square btn-sm xs:btn-md"
 
 interface TopBarProps {
     onMenu: () => void
@@ -153,28 +156,32 @@ const TopBar = ({ onMenu }: TopBarProps) => {
     }
 
     return (
-        <header class="navbar min-h-12 gap-1 px-2 py-0 bg-base-200 border-b border-base-300">
-            <div class="navbar-start gap-1">
-                <button type="button" class="btn btn-ghost btn-square" aria-label="Menu" onClick={onMenu}>
+        // Below 481 px (xs): smaller buttons and logo, tighter gaps, no state badge (the button colours and
+        // the alarm banner still show the state), so the bar fits a 320 px screen
+        <header class="navbar min-h-12 gap-0.5 xs:gap-1 px-1 xs:px-2 py-0 bg-base-200 border-b border-base-300">
+            <div class="navbar-start w-auto gap-0.5 xs:gap-1">
+                <button type="button" class={iconButtonClass} aria-label="Menu" onClick={onMenu}>
                     <MenuIcon />
                 </button>
                 <Link
-                    className="flex items-center px-1 no-underline"
+                    className="flex items-center px-1 no-underline [&_svg]:h-6 xs:[&_svg]:h-[30px]"
                     href="/about"
                     onClick={() => useUiContextFn.haptic()}>
                     <AppLogo bgcolor="var(--color-base-200)" />
                 </Link>
             </div>
-            <div class="navbar-end gap-1">
+            <div class="navbar-end gap-0.5 xs:gap-1 w-auto grow">
+                <QuickButtonsBar />
                 {status?.state && (
-                    <span class={`badge badge-sm sm:badge-md font-semibold ${stateBadgeClass(status.state)}`}>
+                    <span
+                        class={`badge badge-sm sm:badge-md font-semibold hidden xs:inline-flex ${stateBadgeClass(status.state)}`}>
                         {T(status.state)}
                     </span>
                 )}
                 {!isIOS() && (
                     <button
                         type="button"
-                        class="btn btn-ghost btn-square"
+                        class={iconButtonClass}
                         onClick={toggleFullscreen}
                         aria-label={isFullscreen ? "Exit fullscreen" : "Fullscreen"}
                         title={isFullscreen ? "Exit Fullscreen (F11)" : "Enter Fullscreen (F11)"}>
