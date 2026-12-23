@@ -21,7 +21,7 @@ import type { FunctionalComponent, TargetedEvent } from "preact"
 import { Fragment, render } from "preact"
 import { Menu } from "./menu"
 import { iconsFeather } from "../components/Images"
-import { machineSettings } from "../targets"
+import { machineSettings, useTargetContextFn } from "../targets"
 import { ConnectionContainer } from "./connection"
 import { MainContainer } from "./main"
 import { useUiContext, useUiContextFn } from "../contexts/UiContext"
@@ -114,7 +114,7 @@ const ContentContainer: FunctionalComponent = () => {
                     break
                 }
                 case "query": {
-                    const { url, args } = eventMsg.data
+                    const { url, args, onlyIdle } = eventMsg.data
                     const queryCallbacks = {
                         onSuccess: (result: string) => {
                             if (!eventMsg.data.noDispatch)
@@ -143,8 +143,10 @@ const ContentContainer: FunctionalComponent = () => {
                         },
                     }
 
+                    // Sent during a job or move, a command would wait and run by itself afterwards (#102)
+                    if (onlyIdle && !useTargetContextFn.isIdle()) queryCallbacks.onFail("not idle")
                     // one request only: a command sent twice moves the machine twice (#86)
-                    if (url == "command" && typeof args?.cmd == "string")
+                    else if (url == "command" && typeof args?.cmd == "string")
                         targetCommands(args.cmd, undefined, undefined, queryCallbacks)
                     else createNewRequest(deviceURL(url, args), { method: "GET" }, queryCallbacks)
                     break

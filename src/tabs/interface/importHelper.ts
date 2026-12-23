@@ -251,7 +251,7 @@ function formatItemsList(itemsList: (RawItemData | FormattedItem)[], origineId: 
     return itemsList.map((item, index) => (isFormatted(item) ? item : formatItem(item, index, origineId)))
 }
 
-// A raw item's own "value" (keymap: "jog") is never an array; a formatted item's is the array of its fields
+// A raw item's own "value" (panelsorder: "jog") is never an array; a formatted item's is the array of its fields
 const isFormatted = (item: RawItemData | FormattedItem): item is FormattedItem => Array.isArray(item.value)
 
 /**
