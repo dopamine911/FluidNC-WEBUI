@@ -21,6 +21,7 @@
         "analyze": "vp build --mode analyze"
     },
     "dependencies": {
+        "@preact/signals": "^2.12.0",
         "preact": "^11.3.0",
         "preact-feather": "^4.3.0",
         "smoothie": "^1.36.0"
