@@ -147,7 +147,7 @@ export class WebSocketService {
         this.buffer = ""
         this._startPing()
         this.serviceContext?.announceTakeover?.()
-        // After a loss the page waits for the first message, see _noteMessage()
+        // After a loss the page waits for a status report, see _noteStatusReport()
         if (this.reconnectAttempts === 0) this._reportConnected()
 
         const socket = this.wsAdapter.getNativeWebSocket()
@@ -212,18 +212,20 @@ export class WebSocketService {
     }
 
     /**
-     * Something arrived from the machine, over the WebSocket or as an HTTP answer or upload progress
+     * The machine is there: a message on the WebSocket, or progress of a file request, during which it may be too busy
+     * to answer pings. Other HTTP answers do not count: the status reports come over the WebSocket, and without them the
+     * page would go on showing an old state
      */
     noteAnswer(): void {
         this.unansweredPings = 0
     }
 
     /**
-     * The first message ends a loss, not the open socket: a server may accept and hang up at once, as FluidNC does when
-     * it has no memory left for another client. The page with its Quick Stop would flash up at each attempt
+     * A status report ends a loss, not the open socket and not the greeting: until then the page only knows the state
+     * from before the loss, and its Jog, Home and Zero would be enabled by it. The open socket alone says even less: a
+     * server may accept and hang up at once, as FluidNC does when it has no memory left for another client
      */
-    private _noteMessage(): void {
-        this.noteAnswer()
+    private _noteStatusReport(): void {
         if (this.reconnectAttempts === 0 || this.status !== ControllerStatus.CONNECTED) return
         this.reconnectAttempts = 0
         this._reportConnected()
@@ -297,7 +299,7 @@ export class WebSocketService {
      * Using arrow function to preserve 'this' context when passed as a callback
      */
     private _handleSystemMessage = (message: string): void => {
-        this._noteMessage()
+        this.noteAnswer()
         const parts = message.split(":")
         if (parts.length < 2) {
             return
@@ -383,6 +385,9 @@ export class WebSocketService {
         while (endLineIndex >= 0) {
             const line = this.buffer.substring(0, endLineIndex)
             this.buffer = this.buffer.substring(endLineIndex + 1)
+            // Only the end of the line: "currentID:3" and "PING:…" come without a line end and stand in front of it.
+            // The page has the report already: _handleBinaryData passes it on first
+            if (/<[a-z]+[:|][^<>]*>$/i.test(line)) this._noteStatusReport()
 
             // Check if this is a system message
             const [command] = this.commands
@@ -514,6 +519,8 @@ export class WebSocketService {
                 this.wsAdapter.write(`PING:${this.sessionId || "none"}`).catch((error) => {
                     console.error("Failed to send ping:", error)
                 })
+                // the page's own polling waits until the loss is over, and that takes a report
+                if (this.reconnectAttempts > 0) this.wsAdapter.write("?").catch(console.error)
             }
 
             // Schedule next ping
@@ -629,7 +636,7 @@ export class WebSocketService {
      * Handles binary data (terminal/stream data from ArrayBuffer)
      */
     private _handleBinaryData = (data: ArrayBuffer): void => {
-        this._noteMessage()
+        this.noteAnswer()
         try {
             const decodedString = new TextDecoder("utf-8").decode(data)
             // Route binary data to listeners as stream type

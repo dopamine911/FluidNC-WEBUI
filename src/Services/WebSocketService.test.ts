@@ -89,6 +89,11 @@ describe("a lost connection", () => {
         FakeSocket.last().accept()
         await seconds(0)
         FakeSocket.last().receive("CURRENTID:2")
+        FakeSocket.last().receive("PING:60000:60000")
+        // the page would show the state from before the loss, with Jog and Home enabled
+        expect(service.isLost()).toBe(true)
+        expect(FakeSocket.last().sent).toContain("?")
+        FakeSocket.last().receive("<Run|MPos:1.000,0.000,0.000|FS:500,0>\n")
         expect(last()).toMatchObject({ connected: true })
         expect(service.isLost()).toBe(false)
     })
@@ -124,7 +129,7 @@ describe("a lost connection", () => {
         await seconds(2)
         FakeSocket.last().accept()
         await seconds(0)
-        FakeSocket.last().receive("CURRENTID:2")
+        FakeSocket.last().receive("<Idle|MPos:0.000,0.000,0.000|FS:0,0>\n")
         FakeSocket.last().close()
         expect(last()).toMatchObject({ connected: false, attempt: 1 })
         expect(toasts).toHaveLength(2)
@@ -177,13 +182,12 @@ describe("pings", () => {
         expect(last()).toMatchObject({ connected: false, page: "connectionlost" })
     })
 
-    test("any message or HTTP answer counts as an answer", async () => {
-        const { service, last } = await connected()
+    test("any message on the socket counts as an answer", async () => {
+        const { last } = await connected()
         FakeSocket.last().receive("PING:60000:60000")
         for (let i = 0; i < 10; i++) {
             await seconds(5)
-            if (i % 2) FakeSocket.last().receive("NOTIFICATION:x")
-            else service.noteAnswer()
+            FakeSocket.last().receive("NOTIFICATION:x")
         }
         expect(last()).toMatchObject({ connected: true })
     })
