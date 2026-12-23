@@ -27,8 +27,8 @@ import { Button, ButtonImg } from "../Controls"
 import { useEffect, useState } from "preact/hooks"
 import { showModal } from "../Modal"
 import { useTargetContext } from "../../targets"
+import { currentFeedRate, useAxisCommands } from "./axisCommands"
 
-let currentFeedRate: Record<string, any> = {}
 let currentJogDistanceXY: any = "-1"
 let currentJogDistanceZ: any = "-1"
 let currentAxis: string = "-1"
@@ -40,70 +40,6 @@ const selectableAxisLettersList = ["A", "B", "C", "U", "V", "W"]
  * Local const
  *
  */
-//A separate control to avoid the full panel to be updated when the positions are updated
-interface PositionsControlsProps {
-    onWPosClick: (letter: string, position: string) => void
-}
-
-const PositionsControls = ({ onWPosClick }: PositionsControlsProps) => {
-    const { positions } = useTargetContext()
-    const posLines = [
-        ["x", "y", "z"],
-        ["a", "b", "c"],
-        ["u", "v", "w"],
-    ] as const
-    return (
-        <Fragment>
-            {posLines.map((line) => {
-                if (typeof positions[line[0]] != "undefined" || typeof positions[`w${line[0]}`] != "undefined")
-                    return (
-                        <div key={line.join("")} class="m-1 flex w-full justify-evenly">
-                            {line.map((letter) => {
-                                if (
-                                    (typeof positions[letter] != "undefined" ||
-                                        typeof positions[`w${letter}`] != "undefined") &&
-                                    useUiContextFn.getValue(`show${letter}`)
-                                ) {
-                                    return (
-                                        <div key={letter} class="min-w-[60px] border border-base-300 rounded-[5px]">
-                                            {typeof positions[letter] != "undefined" && (
-                                                <Fragment>
-                                                    <div class="flex justify-center items-center bg-base-200 border-b border-base-300 text-[70%] font-bold text-primary">
-                                                        MPos {letter.toUpperCase()}
-                                                    </div>
-                                                    <div class="m-1 flex justify-center items-center text-[80%] text-primary">
-                                                        {positions[letter]}
-                                                    </div>
-                                                </Fragment>
-                                            )}
-                                            {typeof positions[`w${letter}`] != "undefined" && (
-                                                <Fragment>
-                                                    <div class="flex justify-center items-center bg-base-200 border-b border-base-300 text-[70%] font-bold text-primary">
-                                                        WPos {letter.toUpperCase()}
-                                                    </div>
-                                                    <div
-                                                        class="m-1 flex justify-center items-center text-[80%] text-primary cursor-pointer transition-colors duration-200 hover:bg-primary/10 active:bg-primary/20"
-                                                        onClick={() => {
-                                                            useUiContextFn.haptic()
-                                                            onWPosClick(letter, positions[`w${letter}`])
-                                                        }}>
-                                                        {positions[`w${letter}`]}
-                                                    </div>
-                                                </Fragment>
-                                            )}
-                                        </div>
-                                    )
-                                }
-                                return null
-                            })}
-                        </div>
-                    )
-                return null
-            })}
-        </Fragment>
-    )
-}
-
 interface DistanceSelectorProps {
     name: string
     idPrefix: string
@@ -151,85 +87,11 @@ const JogPanel = () => {
     }
 
     const { targetCommands } = useTargetCommands()
-
-    //Send Home command
-    const sendHomeCommand = (axis: string) => {
-        let selected_axis
-        if (axis == "Axis") selected_axis = currentAxis
-        else selected_axis = axis
-        const cmd = useUiContextFn.getValue("homecmd").replace("#", selected_axis)
-        targetCommands(cmd)
-    }
-
-    //Send Zero command
-    const sendZeroCommand = (axis: string) => {
-        let selected_axis: string
-        if (axis == "Axis") selected_axis = `${currentAxis}0`
-        else selected_axis = `${axis}0`
-        if (axis.length == 0) {
-            selected_axis = ""
-            "xyzabcuvw".split("").reduce((acc, letter) => {
-                if (positions[letter] || positions[`w${letter}`]) acc += selected_axis += ` ${letter.toUpperCase()}0`
-                return acc
-            }, "")
-        }
-        const cmd = useUiContextFn.getValue("zerocmd").replace("#", selected_axis.trim())
-        targetCommands(cmd)
-    }
-
-    const sendMoveToCommand = (axis: string, targetPosition: string) => {
-        let upperAxis = axis.toUpperCase()
-        let selected_axis: string
-        let feedrate =
-            upperAxis.startsWith("X") || upperAxis.startsWith("Y")
-                ? currentFeedRate["XY"]
-                : upperAxis.startsWith("Z")
-                  ? currentFeedRate["Z"]
-                  : currentFeedRate[currentAxis]
-        if (axis.startsWith("Axis")) selected_axis = axis.replace("Axis", currentAxis)
-        else selected_axis = axis
-        let cmd = `$J=G90 G21 ${selected_axis.toUpperCase()}${targetPosition} F${feedrate}`
-        targetCommands(cmd)
-    }
-
-    const showMoveToDialog = (axis: string, currentPosition: string) => {
-        let targetValue = currentPosition
-        const axisUpper = axis.toUpperCase()
-        showModal({
-            modals,
-            title: `Move to ${axisUpper} position`,
-            button2: { text: T("S28") },
-            button1: {
-                cb: () => {
-                    if (targetValue.length > 0 && !isNaN(parseFloat(targetValue))) {
-                        sendMoveToCommand(axisUpper, targetValue)
-                    }
-                },
-                text: T("S43"),
-                id: "applyMoveToBtn",
-            },
-            icon: <Move />,
-            id: "inputMoveTo",
-            content: (
-                <Fragment>
-                    <div>{T("CN15")?.replace("$", axisUpper) || `Enter target ${axisUpper} position:`}</div>
-                    <input
-                        class="input w-full"
-                        type="number"
-                        step="0.01"
-                        value={targetValue}
-                        onInput={(e) => {
-                            targetValue = (e.target as HTMLInputElement).value.trim()
-                            const btn = document.getElementById("applyMoveToBtn") as HTMLButtonElement
-                            if (btn) {
-                                btn.disabled = targetValue.length === 0 || isNaN(targetValue as any)
-                            }
-                        }}
-                    />
-                </Fragment>
-            ),
-        })
-    }
+    const { home, zero } = useAxisCommands()
+    // "Axis": the one selected in the A-W list. The keyboard shortcuts click the buttons that use these
+    // (btnHX, btnZX… in preferences.json), so they stay here next to the Status card's own
+    const sendHomeCommand = (axis: string) => home(axis == "Axis" ? currentAxis : axis)
+    const sendZeroCommand = (axis: string) => zero(axis == "Axis" ? currentAxis : axis)
 
     const sendJogCommand = (axis: string) => {
         let selected_axis: string
@@ -430,7 +292,6 @@ const JogPanel = () => {
                 </div>
             }>
             <div class="m-1 flex flex-col justify-evenly items-center w-full h-full">
-                <PositionsControls onWPosClick={showMoveToDialog} />
                 <div class="m-1">
                     <div class="flex justify-between gap-2">
                         {/* XY Group */}
@@ -791,4 +652,4 @@ const JogPanelElement = {
     settingid: "jog",
 }
 
-export { JogPanel, JogPanelElement, PositionsControls }
+export { JogPanel, JogPanelElement }

@@ -78,6 +78,9 @@ const TargetContextProvider = ({ children }: TargetContextProviderProps) => {
     const [overrides, setOverrides] = useState({})
     const [pinsStates, setPinStates] = useState(lastPins)
     const [states, setStates] = useState({})
+    // actual feed and spindle speed from the status report's FS; states.feed_rate and states.spindle_speed
+    // are also set from [GC:], which has the programmed ones
+    const [liveSpeeds, setLiveSpeeds] = useState<{ feed?: string; spindle?: string }>({})
     const [streamStatus, setStreamStatus] = useState({})
     const [message, setMessage] = useState<string | undefined>()
     const [alarmCode, setAlarmCode] = useState(0)
@@ -176,6 +179,8 @@ const TargetContextProvider = ({ children }: TargetContextProviderProps) => {
                             value: response.rpm.value,
                         }
                     setStates((lastStates as any).current)
+                    if (response.f.value != undefined)
+                        setLiveSpeeds({ feed: response.f.value, spindle: response.rpm.value })
                 }
                 if (response.sd) {
                     setStreamStatus(response.sd)
@@ -359,6 +364,7 @@ const TargetContextProvider = ({ children }: TargetContextProviderProps) => {
             streamStatus,
             status,
             states,
+            liveSpeeds,
             pinsStates,
             message,
             alarmCode,
@@ -374,6 +380,7 @@ const TargetContextProvider = ({ children }: TargetContextProviderProps) => {
             streamStatus,
             status,
             states,
+            liveSpeeds,
             pinsStates,
             message,
             alarmCode,

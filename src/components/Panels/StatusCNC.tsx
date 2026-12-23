@@ -17,7 +17,7 @@
 */
 
 import { Fragment } from "preact"
-import type { FunctionalComponent, VNode, TargetedMouseEvent } from "preact"
+import type { FunctionalComponent, TargetedMouseEvent } from "preact"
 import { T } from "../Translations"
 import {
     panelBodyClass,
@@ -30,16 +30,15 @@ import {
     fieldGroupLabelClass,
     fieldGroupContentClass,
     statesButtonsContainerClass,
-    pinBadgeClass,
-    pinBadgeLabelClass,
 } from "./classes"
 import { useUiContextFn } from "../../contexts"
 import { useTargetContext, variablesList } from "../../targets"
 import { ButtonImg, Button } from "../Controls"
 import { PanelCard } from "./Card"
+import { AxisRows, LiveValues, PinLights } from "./Dro"
 import { useTargetCommands } from "../../hooks"
 import { stateFillClass } from "../Helpers"
-import { Layers, Unlock, RefreshCcw, Moon, Play, Pause } from "preact-feather"
+import { Layers, Moon } from "preact-feather"
 
 /*
  * Local const
@@ -108,89 +107,20 @@ const StatusControls: FunctionalComponent = () => {
 }
 
 type ModeDescriptor = { id: string; label: string; pre?: string }
-type PinsStates = Record<string, boolean>
 type StatesMap = Record<string, { value: string; pre?: string } | Array<{ value: string; pre?: string }> | unknown>
 
 const StatusPanel: FunctionalComponent = () => {
-    const {
-        status,
-        states,
-        pinsStates,
-        streamStatus: _streamStatus,
-    } = useTargetContext() as unknown as {
-        status: { state?: string }
-        states: StatesMap
-        pinsStates: PinsStates
-        streamStatus: StreamStatus
-    }
+    const { states } = useTargetContext() as unknown as { states: StatesMap }
     const { targetCommands } = useTargetCommands()
     const id = "statusPanel"
-    const buttonsList: Array<{
-        name: string
-        depend?: string[] | (() => boolean)
-        buttons: Array<{
-            cmd: string
-            icon: VNode
-            desc: string
-            depend?: string[] | (() => boolean)
-        }>
-    }> = [
-        {
-            name: "CN40",
-            buttons: [
-                {
-                    cmd: "$X",
-                    icon: <Unlock />,
-                    desc: T("CN42"),
-                },
-                {
-                    cmd: "#SOFTRESET#",
-                    icon: <RefreshCcw />,
-                    desc: T("CN41"),
-                },
-                {
-                    cmd: "$SLP",
-                    icon: <Moon />,
-                    desc: T("CN43"),
-                },
-                {
-                    cmd: "#FEEDHOLD#",
-                    icon: <Pause />,
-                    desc: T("Hold"),
-                    depend: ["Door", "Sleep", "Alarm", "Error", "Check", "Run", "Idle", "Home", "Jog", "Tool", "?"],
-                },
-                {
-                    cmd: "#CYCLESTART#",
-                    icon: <Play />,
-                    desc: T("CN61"),
-                    depend: ["Hold", "Tool"],
-                },
-            ],
-        },
-    ]
 
     return (
         <PanelCard id={id} icon={<Layers />} title={T("CN34")}>
             <div class={panelBodyClass}>
                 <StatusControls />
-                {pinsStates && Object.keys(pinsStates).length > 0 && (
-                    <fieldset class={`${fieldGroupClass} ${fieldGroupSeparatorsClass}`}>
-                        <legend>
-                            <label class={fieldGroupLabelClass}>{T("CN92")}</label>
-                        </legend>
-                        <div class={fieldGroupContentClass}>
-                            <div class={statesButtonsContainerClass}>
-                                {Object.keys(pinsStates).map((pin) => {
-                                    return (
-                                        <div key={pin} class={pinBadgeClass(pinsStates[pin])}>
-                                            <div class={pinBadgeLabelClass(pinsStates[pin])}>{pin}</div>
-                                        </div>
-                                    )
-                                })}
-                            </div>
-                        </div>
-                    </fieldset>
-                )}
+                <AxisRows />
+                <LiveValues />
+                <PinLights />
 
                 {states && Object.keys(states).length > 0 && states["motion_mode"] && variablesList.modes && (
                     <fieldset class={`${fieldGroupClass} ${fieldGroupSeparatorsClass}`}>
@@ -245,50 +175,18 @@ const StatusPanel: FunctionalComponent = () => {
                         </div>
                     </fieldset>
                 )}
-                {buttonsList.map((list) => {
-                    if (list.depend) {
-                        if (list.depend) {
-                            if (typeof list.depend === "function") {
-                                if (!list.depend()) {
-                                    return
-                                }
-                            } else if (!list.depend.includes(status.state || "")) return
-                        }
-                    }
-                    return (
-                        <fieldset key={list.name} class={`${fieldGroupClass} ${fieldGroupSeparatorsClass}`}>
-                            <legend>
-                                <label class={fieldGroupLabelClass}>{T(list.name)}</label>
-                            </legend>
-                            <div class={fieldGroupContentClass}>
-                                <div class="flex w-full items-center justify-around p-2.5">
-                                    {list.buttons.map((button) => {
-                                        if (button.depend) {
-                                            if (typeof button.depend === "function") {
-                                                if (!button.depend()) {
-                                                    return
-                                                }
-                                            } else if (!button.depend.includes(status.state || "")) return
-                                        }
-                                        return (
-                                            <ButtonImg
-                                                key={button.desc}
-                                                icon={button.icon}
-                                                tooltip
-                                                data-tip={T(button.desc)}
-                                                onClick={(e: TargetedMouseEvent<HTMLButtonElement>) => {
-                                                    useUiContextFn.haptic()
-                                                    e.currentTarget.blur()
-                                                    targetCommands(button.cmd)
-                                                }}
-                                            />
-                                        )
-                                    })}
-                                </div>
-                            </div>
-                        </fieldset>
-                    )
-                })}
+                {/* Quick Stop, Hold, Resume, Soft Reset and Unlock are in the top bar on every page (#47) */}
+                <div class="my-2 flex justify-center">
+                    <ButtonImg
+                        icon={<Moon />}
+                        label={T("CN43")}
+                        onClick={(e: TargetedMouseEvent<HTMLButtonElement>) => {
+                            useUiContextFn.haptic()
+                            e.currentTarget.blur()
+                            targetCommands("$SLP")
+                        }}
+                    />
+                </div>
             </div>
         </PanelCard>
     )
