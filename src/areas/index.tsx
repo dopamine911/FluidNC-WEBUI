@@ -58,10 +58,9 @@ const ViewContainer: FunctionalComponent = () => {
     }
     if (connection.connectionState.connected && !connection.connectionState.updating)
         return (
-            <Fragment>
-                <Menu />
+            <Menu>
                 <MainContainer />
-            </Fragment>
+            </Menu>
         )
     else {
         return <ConnectionContainer />

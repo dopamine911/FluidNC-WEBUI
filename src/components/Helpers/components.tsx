@@ -91,6 +91,7 @@ function disableUI(state: boolean = true, ignore?: string): void {
     disableNode(document.getElementById("main"), state, ignore)
     disableNode(document.getElementById("info"), state, ignore)
     disableNode(document.getElementById("menu"), state, ignore)
+    disableNode(document.getElementById("sidebar"), state, ignore)
 }
 
 const generateDependIds = (depend: DependItem[] | undefined, settings: any): any[] => {
