@@ -31,7 +31,6 @@ import { TargetContextProvider } from "../../targets"
 import { ContainerHelper } from "../Controls"
 import { ContentContainer } from "../../areas"
 import { ElementsCache } from "../../areas/elementsCache"
-import { ConnectionManager } from "../ConnectionManager"
 
 const App = () => {
     return (
@@ -44,7 +43,6 @@ const App = () => {
                                 <SettingsContextProvider>
                                     <ToastsContextProvider>
                                         <ModalsContextProvider>
-                                            <ConnectionManager />
                                             <ContainerHelper id="top_container" active={true} />
                                             <ElementsCache />
                                             <ContentContainer />

@@ -57,6 +57,8 @@ export interface TargetContextValue {
     accessories?: Accessories
     // the program's (MSG, ...) text while the machine waits for the operator
     operatorMessage?: string
+    // when the last status report came (ms)
+    lastReportAt?: number
     alarmCode: number
     errorCode: number
     streamStatus: StreamStatus

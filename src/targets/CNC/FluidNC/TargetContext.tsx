@@ -70,6 +70,8 @@ const liveSpeeds = signal<{ feed?: string; spindle?: string }>({})
 const streamStatus = signal<Record<string, any>>({})
 const job = signal<Job | null | undefined>(undefined)
 const message = signal<string | undefined>(undefined)
+// when the last status report came (ms)
+const lastReportAt = signal<number | undefined>(undefined)
 const accessories = signal<Accessories | undefined>(undefined)
 const operatorMessage = signal<string | undefined>(undefined)
 const alarmCode = signal(0)
@@ -113,6 +115,9 @@ const machine = {
     },
     get message() {
         return message.value
+    },
+    get lastReportAt() {
+        return lastReportAt.value
     },
     get accessories() {
         return accessories.value
@@ -213,6 +218,7 @@ const TargetContextProvider = ({ children }: TargetContextProviderProps) => {
                         })
                     })
                 }
+                lastReportAt.value = Date.now()
                 if (response.status) {
                     update(status, response.status)
                     if (response.status.state == "Door") eventsList.emit("door", data)

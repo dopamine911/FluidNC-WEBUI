@@ -40,6 +40,8 @@ interface ConnectionState {
     page: string
     extraMsg?: string
     updating?: boolean
+    // connectionlost: the number of the next try
+    attempt?: number
 }
 
 interface SoundNote {

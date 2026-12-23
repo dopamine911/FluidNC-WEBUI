@@ -104,23 +104,3 @@ export function createConnectionStatusToast(status: string): Omit<Toast, "id"> |
 
     return messages[status] || null
 }
-
-/**
- * Creates a reconnection attempt toast
- */
-export function createReconnectionToast(attempt: number, maxAttempts: number): Omit<Toast, "id"> {
-    return {
-        content: `Reconnection attempt ${attempt}/${maxAttempts}`,
-        type: "warning",
-    }
-}
-
-/**
- * Creates a max reconnection attempts reached toast
- */
-export function createMaxReconnectionToast(): Omit<Toast, "id"> {
-    return {
-        content: "Maximum reconnection attempts reached. Please check your connection.",
-        type: "error",
-    }
-}

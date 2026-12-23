@@ -185,6 +185,8 @@ export const fakeMachine = (): Plugin => ({
                 socket.on("message", (message) => {
                     const text = message.toString()
                     console.log(wscolor("[ws] received:", text))
+                    // like FluidNC (WSChannel.cpp): the page takes missing answers for a lost connection
+                    if (text.startsWith("PING:")) socket.send("PING:60000:60000")
                     if (text.startsWith("$Settings/List")) sendSettingsList(sendWS)
                 })
             })

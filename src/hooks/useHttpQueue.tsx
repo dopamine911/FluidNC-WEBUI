@@ -19,6 +19,8 @@
 import { useState, useRef } from "preact/hooks"
 import { useHttpQueueContext } from "../contexts"
 import { generateUID } from "../components/Helpers"
+import { T } from "../components/Translations"
+import { getWebSocketService } from "./useWebSocketService"
 
 // Type definitions
 interface HttpRequestParams {
@@ -42,6 +44,7 @@ interface HttpRequest {
     onSuccess: (result: string | Blob) => void
     onProgress: (e: ProgressEvent) => void
     onFail: ((error: string) => void) | null
+    onRemoved?: () => void
 }
 
 interface HttpQueueReturn {
@@ -60,6 +63,14 @@ interface UseHttpFn {
 
 const useHttpFn: UseHttpFn = {} as UseHttpFn
 
+// A command must not wait in the queue for the connection to come back and then move the machine. The page is gone
+// while the connection is lost, but extension frames stay and can still send
+const refuseWhileLost = (onFail: HttpCallbacks["onFail"]): boolean => {
+    if (!getWebSocketService()?.isLost()) return false
+    onFail?.(T("S10"))
+    return true
+}
+
 /*
  * Local const
  *
@@ -72,6 +83,7 @@ const useHttpQueue = (): HttpQueueReturn => {
 
     const createNewTopRequest = (url: string, params: HttpRequestParams, callbacks: HttpCallbacks = {}): void => {
         const { onSuccess: onSuccessCb, onFail: onFailCb, onProgress: onProgressCb } = callbacks
+        if (refuseWhileLost(onFailCb)) return
         const id = params.id ? params.id : generateUID()
         localRequests.current = [...localRequests.current, id]
         addInTopQueue({
@@ -94,6 +106,7 @@ const useHttpQueue = (): HttpQueueReturn => {
 
     const createNewRequest = (url: string, params: HttpRequestParams, callbacks: HttpCallbacks = {}): void => {
         const { onSuccess: onSuccessCb, onFail: onFailCb, onProgress: onProgressCb } = callbacks
+        if (refuseWhileLost(onFailCb)) return
         const id = params.id ? params.id : generateUID()
 
         if (params.max != undefined) {
@@ -118,6 +131,10 @@ const useHttpQueue = (): HttpQueueReturn => {
             onFail: (error: string) => {
                 localRequests.current.splice(localRequests.current.indexOf(id), 1)
                 if (onFailCb) onFailCb(error)
+            },
+            // else its place under "max" would stay taken: a polling command would never be sent again
+            onRemoved: () => {
+                localRequests.current.splice(localRequests.current.indexOf(id), 1)
             },
         })
     }

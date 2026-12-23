@@ -32,6 +32,7 @@ import { defaultPreferences, useTargetContextFn, variablesList } from "../target
 import { importPreferencesSection, formatPreferences } from "../tabs/interface/importHelper"
 import { Info } from "preact-feather"
 import { showModal } from "../components/Modal"
+import { getWebSocketService } from "./useWebSocketService"
 
 /*
  * Local const
@@ -91,6 +92,8 @@ const useSettings = (): UseSettingsReturn => {
                         if (refreshtime != 0) {
                             if (cmds.length > 0) {
                                 activity.startPolling(cmdEntry.id, refreshtime, () => {
+                                    // goes on by itself when the connection is back
+                                    if (getWebSocketService()?.isLost()) return
                                     cmds.forEach((cmd: string, index: number) => {
                                         if (cmd.trim().length > 0) {
                                             if (typeof variablesList.formatCommand !== "undefined") {

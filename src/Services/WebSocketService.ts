@@ -5,13 +5,7 @@ import { CommandState } from "./Commands/Command"
 import type { Toast } from "../../src/contexts/ToastsContext"
 
 import type { NotificationHandler } from "./NotificationHandlers"
-import {
-    parseNotification,
-    parseError,
-    createConnectionErrorToast,
-    createReconnectionToast,
-    createMaxReconnectionToast,
-} from "./NotificationHandlers"
+import { parseNotification, parseError, createConnectionErrorToast } from "./NotificationHandlers"
 
 export enum ControllerStatus {
     CONNECTION_LOST,
@@ -19,6 +13,15 @@ export enum ControllerStatus {
     CONNECTING,
     CONNECTED,
     UNKNOWN_DEVICE,
+}
+
+// attempt: the number of the next try after a loss
+interface ConnectionState {
+    connected: boolean
+    page: string
+    extraMsg?: string
+    updating?: boolean
+    attempt?: number
 }
 
 export type ControllerStatusListener = (status: ControllerStatus) => void
@@ -34,6 +37,9 @@ export interface ServiceContext {
     activity?: {
         stopPolling: (id?: string) => void
     }
+    abortRequests?: () => void
+    // tells the browser's other tabs that this one has the connection now
+    announceTakeover?: () => void
     modalsCleared?: () => void
     extensionsNotify?: (type: string, data: any, targetId?: string) => void
     uiSettings?: {
@@ -51,8 +57,10 @@ export class WebSocketService {
 
     // Auto-reconnection settings
     private reconnectAttempts: number = 0
-    private maxReconnectAttempts: number = 4
-    private baseRetryDelayMs: number = 2000
+    private readonly retryDelayMs: number = 2000
+    // after this many attempts the pause gets longer. There is no last attempt: a job goes on without the page
+    private readonly quickAttempts: number = 5
+    private readonly slowRetryDelayMs: number = 5000
     private reconnectTimeoutId: number | undefined
     private isManualDisconnect: boolean = false
 
@@ -61,8 +69,16 @@ export class WebSocketService {
 
     // Ping/keep-alive settings
     private pingIntervalId: number | undefined
-    private pingDelayMs: number = 5000 // 5 seconds
-    private isPingPaused: boolean = false
+    private pingDelayMs: number = 3000
+    // FluidNC answers each ping. When Wi-Fi is lost the browser may not notice for minutes, so this many pings
+    // without any message count as a lost connection. Counted in pings, not seconds: a hidden tab's timers are slow
+    private readonly maxUnansweredPings: number = 3
+    // FluidNC writes an upload to flash in the same task that answers pings
+    private readonly maxUnansweredPingsInUpload: number = 10
+    private isUploading: boolean = false
+    private unansweredPings: number = 0
+    // firmware that never answers pings is not watched
+    private hasPingAnswer: boolean = false
     private sessionId: string | undefined
     private pingListeners: Array<(timeRemaining: number, maxTime: number) => void> = []
     private sessionTimeoutListener: (() => void) | undefined
@@ -75,10 +91,8 @@ export class WebSocketService {
     private binaryDataListeners: Array<(data: string) => void> = []
 
     // Connection state listener (for UI updates)
-    // Matches UiContext ConnectionState: { connected: boolean; page: string; extraMsg?: string; updating?: boolean }
-    private connectionStateListener:
-        | ((state: { connected: boolean; page: string; extraMsg?: string; updating?: boolean }) => void)
-        | undefined
+    // Same shape as UiContext's
+    private connectionStateListener: ((state: ConnectionState) => void) | undefined
 
     // Service context for dependency injection (app-level contexts)
     private serviceContext: ServiceContext | undefined
@@ -93,9 +107,6 @@ export class WebSocketService {
 
         // Register binary data listener for terminal/stream data
         this.wsAdapter.addBinaryReader(this._handleBinaryData)
-
-        // Register error listener
-        this.wsAdapter.addErrorListener(this._handleWebSocketError)
     }
 
     /**
@@ -107,46 +118,44 @@ export class WebSocketService {
     }
 
     /**
-     * Establishes connection and initializes the controller
-     * Automatically attempts to reconnect on connection loss
+     * Connects, or connects again after a loss. If it fails, the next attempt is scheduled, so this does not throw
      */
     async connect(): Promise<ControllerStatus> {
-        try {
-            this.status = ControllerStatus.CONNECTING
-            this.isManualDisconnect = false
-            this._updateConnectionState({ connected: false, page: "connecting" })
-            if (!this.wsAdapter.isOpen()) {
-                await this.wsAdapter.open()
-            }
-
-            this.status = ControllerStatus.CONNECTED
-            this.reconnectAttempts = 0
-
-            // Start ping mechanism
-            this._startPing()
-
-            // Update connection state
-            this._updateConnectionState({ connected: true, page: "/" })
-
-            // Notify extensions that we're connected
-            if (this.serviceContext?.extensionsNotify) {
-                this.serviceContext.extensionsNotify("notification", { isConnected: true }, "all")
-            }
-
-            // Set up disconnect listener for auto-reconnection
-            this.wsAdapter.getNativeWebSocket().addEventListener("close", () => {
-                if (this.status === ControllerStatus.CONNECTED) {
-                    this._handleConnectionLost()
-                }
-            })
-
+        if (this.status === ControllerStatus.CONNECTING || this.status === ControllerStatus.CONNECTED)
             return this.status
+        this._cancelReconnection()
+        this.status = ControllerStatus.CONNECTING
+        this.isManualDisconnect = false
+        try {
+            await this.wsAdapter.open()
         } catch (error) {
             console.error("Failed to connect to controller:", error)
-            this.status = ControllerStatus.DISCONNECTED
+            // disconnect() was called meanwhile
+            if (this.isManualDisconnect) return this.status
+            this.status = ControllerStatus.CONNECTION_LOST
             this._scheduleReconnection()
-            throw error
+            return this.status
         }
+        if (this.isManualDisconnect) {
+            this.wsAdapter.drop()
+            return this.status
+        }
+
+        this.status = ControllerStatus.CONNECTED
+        this.unansweredPings = 0
+        // the rest of a line cut off by the loss will not come
+        this.buffer = ""
+        this._startPing()
+        this.serviceContext?.announceTakeover?.()
+        // After a loss the page waits for the first message, see _noteMessage()
+        if (this.reconnectAttempts === 0) this._reportConnected()
+
+        const socket = this.wsAdapter.getNativeWebSocket()
+        socket.addEventListener("close", () => {
+            // not for a socket that has been replaced
+            if (socket === this.wsAdapter.getNativeWebSocket()) this.reportLost()
+        })
+        return this.status
     }
 
     /**
@@ -170,54 +179,79 @@ export class WebSocketService {
     }
 
     /**
-     * Handles connection loss and initiates auto-reconnection
+     * The machine no longer answers: the socket closed, pings or requests stay without an answer. Connects again by
+     * itself until it works or disconnect() is called
      */
-    private _handleConnectionLost(): void {
-        console.log("Connection lost, attempting auto-reconnect")
+    reportLost(): void {
+        if (this.status !== ControllerStatus.CONNECTED) return
         this.status = ControllerStatus.CONNECTION_LOST
-        this._updateConnectionState({ connected: false, page: "connectionlost" })
-        this._showToast(createConnectionErrorToast("connectionlost"))
+        this._stopPing()
+        this.wsAdapter.drop()
+        // Nothing that was clicked without a connection may run when it is back, such as a row of jogs. This also
+        // ends a request that hangs, behind which the next Quick Stop would wait
+        this.serviceContext?.abortRequests?.()
+        this._clearModalsAndNotify()
+        // once per loss, not once per attempt
+        if (this.reconnectAttempts === 0) this._showToast(createConnectionErrorToast("connectionlost"))
         this._scheduleReconnection()
     }
 
-    /**
-     * Schedules a reconnection attempt
-     */
     private _scheduleReconnection(): void {
-        // Check if reconnection is allowed
-        if (this.isManualDisconnect) {
-            return
-        }
-
-        if (this.reconnectAttempts >= this.maxReconnectAttempts) {
-            console.error(`Max reconnection attempts (${this.maxReconnectAttempts}) reached`)
-            this.status = ControllerStatus.DISCONNECTED
-            this._showToast(createMaxReconnectionToast())
-            this._updateConnectionState({ connected: false, page: "connectionlost" })
-            this._performDisconnectCleanup()
-            return
-        }
-
         this.reconnectAttempts++
-        this._showToast(createReconnectionToast(this.reconnectAttempts, this.maxReconnectAttempts))
-
+        this._updateConnectionState({
+            connected: false,
+            page: "connectionlost",
+            attempt: this.reconnectAttempts,
+        })
         this._cancelReconnection()
         this.reconnectTimeoutId = setTimeout(
-            () => this.connect().catch(() => this._scheduleReconnection()),
-            this.baseRetryDelayMs
+            () => this.connect(),
+            this.reconnectAttempts > this.quickAttempts ? this.slowRetryDelayMs : this.retryDelayMs
         )
     }
 
     /**
-     * Performs disconnect cleanup (called when max reconnections reached)
-     * Stops polling, clears modals, and notifies extensions
+     * Something arrived from the machine, over the WebSocket or as an HTTP answer or upload progress
+     */
+    noteAnswer(): void {
+        this.unansweredPings = 0
+    }
+
+    /**
+     * The first message ends a loss, not the open socket: a server may accept and hang up at once, as FluidNC does when
+     * it has no memory left for another client. The page with its Quick Stop would flash up at each attempt
+     */
+    private _noteMessage(): void {
+        this.noteAnswer()
+        if (this.reconnectAttempts === 0 || this.status !== ControllerStatus.CONNECTED) return
+        this.reconnectAttempts = 0
+        this._reportConnected()
+    }
+
+    private _reportConnected(): void {
+        this._updateConnectionState({ connected: true, page: "/" })
+        this.serviceContext?.extensionsNotify?.("notification", { isConnected: true }, "all")
+    }
+
+    /**
+     * True from the loss of the connection until it is back: commands cannot reach the machine
+     */
+    isLost(): boolean {
+        return this.reconnectAttempts > 0 && !this.isManualDisconnect
+    }
+
+    /**
+     * Cleanup after disconnect(): the page does not connect again by itself
      */
     private _performDisconnectCleanup(): void {
         // Stop any polling activity
         if (this.serviceContext?.activity) {
             this.serviceContext.activity.stopPolling()
         }
+        this._clearModalsAndNotify()
+    }
 
+    private _clearModalsAndNotify(): void {
         // Clear all modals
         if (this.serviceContext?.modalsCleared) {
             this.serviceContext.modalsCleared()
@@ -262,6 +296,7 @@ export class WebSocketService {
      * Using arrow function to preserve 'this' context when passed as a callback
      */
     private _handleSystemMessage = (message: string): void => {
+        this._noteMessage()
         const parts = message.split(":")
         if (parts.length < 2) {
             return
@@ -424,49 +459,6 @@ export class WebSocketService {
     }
 
     /**
-     * Reconnects to the controller
-     */
-    async hardReset(): Promise<void> {
-        this.status = ControllerStatus.CONNECTING
-        try {
-            this.reconnectAttempts = 0
-            await this.disconnect("disconnected", false)
-            await sleep(500)
-            await this.connect()
-        } catch (error) {
-            console.error("Hard reset failed:", error)
-            this.status = ControllerStatus.DISCONNECTED
-            throw error
-        }
-    }
-
-    /**
-     * Configures auto-reconnection settings
-     */
-    setReconnectConfig(options: { maxAttempts?: number; baseDelayMs?: number }): void {
-        if (options.maxAttempts !== undefined) {
-            this.maxReconnectAttempts = options.maxAttempts
-        }
-        if (options.baseDelayMs !== undefined) {
-            this.baseRetryDelayMs = options.baseDelayMs
-        }
-    }
-
-    /**
-     * Gets current reconnection attempt count
-     */
-    getReconnectAttempts(): number {
-        return this.reconnectAttempts
-    }
-
-    /**
-     * Checks if a reconnection is pending
-     */
-    isReconnectPending(): boolean {
-        return this.reconnectTimeoutId !== undefined
-    }
-
-    /**
      * Sets the session ID (typically from CURRENTID message)
      */
     setSessionId(sessionId: string): void {
@@ -481,17 +473,11 @@ export class WebSocketService {
     }
 
     /**
-     * Pauses ping messages (useful during HTTP requests)
+     * An upload is being sent: the machine may take longer to answer
      */
-    setPingPaused(paused: boolean): void {
-        this.isPingPaused = paused
-    }
-
-    /**
-     * Checks if ping is paused
-     */
-    isPingPausedStatus(): boolean {
-        return this.isPingPaused
+    setUploading(isUploading: boolean): void {
+        this.isUploading = isUploading
+        this.unansweredPings = 0
     }
 
     /**
@@ -516,13 +502,17 @@ export class WebSocketService {
                 return
             }
 
-            if (!this.isPingPaused && this.wsAdapter.isOpen()) {
-                const pingmsg = `PING:${this.sessionId || "none"}`
-                try {
-                    this.wsAdapter.write(pingmsg)
-                } catch (error) {
+            const maxUnanswered = this.isUploading ? this.maxUnansweredPingsInUpload : this.maxUnansweredPings
+            if (this.hasPingAnswer && this.unansweredPings >= maxUnanswered) {
+                this.reportLost()
+                return
+            }
+
+            if (this.wsAdapter.isOpen()) {
+                this.unansweredPings++
+                this.wsAdapter.write(`PING:${this.sessionId || "none"}`).catch((error) => {
                     console.error("Failed to send ping:", error)
-                }
+                })
             }
 
             // Schedule next ping
@@ -552,6 +542,7 @@ export class WebSocketService {
             return
         }
 
+        this.hasPingAnswer = true
         // length checked above
         const [, remaining = "", max = ""] = parts
         const timeRemaining = parseInt(remaining, 10)
@@ -637,6 +628,7 @@ export class WebSocketService {
      * Handles binary data (terminal/stream data from ArrayBuffer)
      */
     private _handleBinaryData = (data: ArrayBuffer): void => {
+        this._noteMessage()
         try {
             const decodedString = new TextDecoder("utf-8").decode(data)
             // Route binary data to listeners as stream type
@@ -645,24 +637,6 @@ export class WebSocketService {
         } catch (error) {
             console.error("Error decoding binary data:", error)
         }
-    }
-
-    /**
-     * Handles WebSocket errors (equivalent to onErrorCB in WsContext)
-     * Shows error toast and increments reconnection counter
-     */
-    private _handleWebSocketError = (_error: Event): void => {
-        console.log("WebSocket error occurred")
-        this.reconnectAttempts++
-
-        this._updateConnectionState({ connected: false, page: "error" })
-        // Show error toast to user
-        this._showToast({
-            content: "WebSocket connection error. Attempting to reconnect...",
-            type: "error",
-        })
-
-        this._scheduleReconnection()
     }
 
     /**
@@ -693,23 +667,14 @@ export class WebSocketService {
     /**
      * Sets the connection state listener for UI updates
      */
-    setConnectionStateListener(
-        listener:
-            | ((state: { connected: boolean; page: string; extraMsg?: string; updating?: boolean }) => void)
-            | undefined
-    ): void {
+    setConnectionStateListener(listener: ((state: ConnectionState) => void) | undefined): void {
         this.connectionStateListener = listener
     }
 
     /**
      * Updates connection state and notifies UI
      */
-    private _updateConnectionState(state: {
-        connected: boolean
-        page: string
-        extraMsg?: string
-        updating?: boolean
-    }): void {
+    private _updateConnectionState(state: ConnectionState): void {
         if (this.connectionStateListener) {
             try {
                 this.connectionStateListener(state)

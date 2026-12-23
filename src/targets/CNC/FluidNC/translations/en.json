@@ -118,6 +118,12 @@
     "S330": "Flood",
     "S331": "Mist",
     "S332": "Off",
+    "S333": "The machine may still be running.",
+    "S334": "Nothing on this page can stop it. Use the stop button on the machine.",
+    "S335": "Last report",
+    "S336": "Connecting again, try",
+    "S337": "Try now",
+    "S338": "The page comes back by itself. Commands that were not sent are dropped.",
     "P65": "Move X to",
     "P66": "Move Y to",
     "P75": "Move Z to"

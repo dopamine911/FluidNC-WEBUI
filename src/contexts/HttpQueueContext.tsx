@@ -32,6 +32,8 @@ interface HttpRequest {
     onSuccess: (response: any) => void
     onFail?: ((error: string) => void) | null
     onProgress?: (percent: number) => void
+    // taken from the queue without being sent
+    onRemoved?: () => void
 }
 
 interface HttpQueueContextValue {
@@ -100,6 +102,9 @@ const HttpQueueContextProvider: FunctionalComponent<HttpQueueContextProviderProp
     //Remove finished request from queue
     const removeRequests = (requestIds: string | string[]) => {
         const idsArray = Array.isArray(requestIds) ? requestIds : [requestIds]
+        requestQueue.current.forEach((request) => {
+            if (idsArray.includes(request.id) && request !== requestQueue.current[0]) request.onRemoved?.()
+        })
         const updatedRequestQueue = [...requestQueue.current].filter(({ id }) => {
             return !idsArray.includes(id)
         })
@@ -113,8 +118,11 @@ const HttpQueueContextProvider: FunctionalComponent<HttpQueueContextProviderProp
 
     //Remove all request from queue
     const removeAllRequests = () => {
+        // the one being sent ends through its onFail
+        const waiting = requestQueue.current.slice(isBusy.current ? 1 : 0)
         if (currentRequest.current) currentRequest.current.abort()
         requestQueue.current = []
+        waiting.forEach((request) => request.onRemoved?.())
         currentRequest.current = null
     }
 
@@ -134,12 +142,18 @@ const HttpQueueContextProvider: FunctionalComponent<HttpQueueContextProviderProp
         isBusy.current = true
         const { url, params, onSuccess, onFail, onProgress } = request
         let is401Error = false
+        const isUpload = params.body != undefined
+        if (isUpload) getWebSocketService()?.setUploading(true)
         try {
-            currentRequest.current = httpAdapter(url, params, onProgress || ((_percent: number) => {}))
+            currentRequest.current = httpAdapter(url, params, (percent: number) => {
+                getWebSocketService()?.noteAnswer()
+                onProgress?.(percent)
+            })
             if (params.echo) {
                 processData("echo", params.echo)
             }
             const response = await currentRequest.current.response
+            getWebSocketService()?.noteAnswer()
             onSuccess(response)
             counterNoAnswer = 0
         } catch (e: any) {
@@ -156,10 +170,8 @@ const HttpQueueContextProvider: FunctionalComponent<HttpQueueContextProviderProp
                     counterNoAnswer++
                     console.log("Connection lost ?", counterNoAnswer)
                     if (counterNoAnswer > MaxNoAnswerNb) {
-                        const ws = getWebSocketService()
-                        if (ws) {
-                            ws.disconnect("connectionlost")
-                        }
+                        counterNoAnswer = 0
+                        getWebSocketService()?.reportLost()
                     }
                 }
             }
@@ -167,6 +179,7 @@ const HttpQueueContextProvider: FunctionalComponent<HttpQueueContextProviderProp
                 onFail(e.message) //to-check
             }
         } finally {
+            if (isUpload) getWebSocketService()?.setUploading(false)
             //check if need to remove or not
             if (!is401Error) {
                 removeRequestDone(request)

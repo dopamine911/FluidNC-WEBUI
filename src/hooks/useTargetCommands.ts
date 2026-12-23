@@ -30,7 +30,8 @@ const useTargetCommands = () => {
     const { toasts } = useToastsContext()
 
     const failToast = (error: string) => {
-        toasts.addToast({ content: error, type: "error" })
+        // the connection lost screen says it already
+        if (!getWebSocketService()?.isLost()) toasts.addToast({ content: error, type: "error" })
         console.log(error)
     }
 
