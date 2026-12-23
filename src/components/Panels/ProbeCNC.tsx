@@ -21,10 +21,6 @@ import type { FunctionalComponent, TargetedMouseEvent } from "preact"
 import { useState } from "preact/hooks"
 import { T } from "../Translations"
 import {
-    panelClass,
-    panelHeaderClass,
-    panelTitleClass,
-    panelControlsClass,
     panelBodyClass,
     statusCtrlsClass,
     extraControlClass,
@@ -41,7 +37,8 @@ import {
 import { Underline } from "preact-feather"
 import { useUiContextFn, useSettingsContext } from "../../contexts"
 import { useTargetContext, variablesList } from "../../targets"
-import { ButtonImg, Field, FullScreenButton, CloseButton, ContainerHelper } from "../Controls"
+import { ButtonImg, Field } from "../Controls"
+import { PanelCard } from "./Card"
 import { checkDependencies } from "../Helpers"
 import { useTargetCommands } from "../../hooks"
 
@@ -450,20 +447,7 @@ const ProbePanel: FunctionalComponent = () => {
     ]
 
     return (
-        <div class={`${panelClass} panel-dashboard`} id={id}>
-            <ContainerHelper id={id} />
-            <div class={panelHeaderClass}>
-                <span class={panelTitleClass}>
-                    <Underline />
-                    <strong class="truncate">{T("CN37")}</strong>
-                </span>
-                <span class={panelControlsClass}>
-                    <span class="h-full">
-                        <FullScreenButton elementId={id} />
-                        <CloseButton elementId={id} hideOnFullScreen={true} />
-                    </span>
-                </span>
-            </div>
+        <PanelCard id={id} icon={<Underline />} title={T("CN37")}>
             <div class={panelBodyClass}>
                 <ProbeControls />
                 {probe_controls.map((block) => {
@@ -513,7 +497,7 @@ const ProbePanel: FunctionalComponent = () => {
                     )
                 })}
             </div>
-        </div>
+        </PanelCard>
     )
 }
 

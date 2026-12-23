@@ -20,10 +20,6 @@ import { Fragment } from "preact"
 import type { FunctionalComponent, VNode, TargetedMouseEvent } from "preact"
 import { T } from "../Translations"
 import {
-    panelClass,
-    panelHeaderClass,
-    panelTitleClass,
-    panelControlsClass,
     panelBodyClass,
     statusCtrlsClass,
     extraControlClass,
@@ -39,7 +35,8 @@ import {
 } from "./classes"
 import { useUiContextFn } from "../../contexts"
 import { useTargetContext, variablesList } from "../../targets"
-import { ButtonImg, Button, FullScreenButton, CloseButton, ContainerHelper } from "../Controls"
+import { ButtonImg, Button } from "../Controls"
+import { PanelCard } from "./Card"
 import { useTargetCommands } from "../../hooks"
 import { Layers, Unlock, RefreshCcw, Moon, Play, Pause } from "preact-feather"
 
@@ -181,20 +178,7 @@ const StatusPanel: FunctionalComponent = () => {
     ]
 
     return (
-        <div class={`${panelClass} panel-dashboard`} id={id}>
-            <ContainerHelper id={id} />
-            <div class={panelHeaderClass}>
-                <span class={panelTitleClass}>
-                    <Layers />
-                    <strong class="truncate">{T("CN34")}</strong>
-                </span>
-                <span class={panelControlsClass}>
-                    <span class="h-full">
-                        <FullScreenButton elementId={id} />
-                        <CloseButton elementId={id} hideOnFullScreen={true} />
-                    </span>
-                </span>
-            </div>
+        <PanelCard id={id} icon={<Layers />} title={T("CN34")}>
             <div class={panelBodyClass}>
                 <StatusControls />
                 {pinsStates && Object.keys(pinsStates).length > 0 && (
@@ -314,7 +298,7 @@ const StatusPanel: FunctionalComponent = () => {
                     )
                 })}
             </div>
-        </div>
+        </PanelCard>
     )
 }
 

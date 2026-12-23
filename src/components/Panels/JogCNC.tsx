@@ -17,13 +17,13 @@ Jog.tsx - ESP3D WebUI component file
 */
 
 import { Fragment } from "preact"
-import { Move, Home, ChevronDown, Edit3, StopCircle, MoreHorizontal } from "preact-feather"
+import { Move, Home, MoreVertical, Edit3, StopCircle, MoreHorizontal } from "preact-feather"
 import { useTargetCommands } from "../../hooks"
 import { useUiContextFn, useModalsContext } from "../../contexts"
 import { T } from "../Translations"
-import { panelClass, panelHeaderClass, panelTitleClass, panelControlsClass } from "./classes"
+import { PanelCard } from "./Card"
 import { menuListClass, menuItemClass } from "../Controls/menu"
-import { Button, ButtonImg, FullScreenButton, CloseButton, ContainerHelper } from "../Controls"
+import { Button, ButtonImg } from "../Controls"
 import { useEffect, useState } from "preact/hooks"
 import { showModal } from "../Modal"
 import { useTargetContext } from "../../targets"
@@ -382,59 +382,50 @@ const JogPanel = () => {
     })
 
     return (
-        <div class={`${panelClass} panel-dashboard`} id={id}>
-            <ContainerHelper id={id} />
-            <div class={panelHeaderClass}>
-                <span class={panelTitleClass}>
-                    <Move />
-                    <strong class="truncate">{T("S66")}</strong>
-                </span>
-                <span class={panelControlsClass}>
-                    <span class="h-full">
-                        <div class="dropdown dropdown-end">
-                            {/* "dropdown-toggle" is a hook for disableNode (Helpers/components.tsx) */}
-                            <span class="dropdown-toggle btn btn-xs btn-ghost m-1" tabIndex={0}>
-                                <ChevronDown size={"0.8rem" as any} />
-                            </span>
-
-                            <ul tabIndex={0} class={menuListClass}>
-                                {feedList.map((letter) => {
-                                    let help
-                                    let condition = false
-                                    if (letter.length == 2) {
-                                        help = T("CN2")
-                                        condition =
-                                            (useUiContextFn.getValue("showx") && (positions.x || positions.wx)) ||
-                                            (useUiContextFn.getValue("showy") && (positions.y || positions.wy))
-                                    } else {
-                                        help = T("CN3").replace("$", letter)
-                                        condition =
-                                            (positions[letter.toLowerCase()] ||
-                                                positions[`w${letter.toLowerCase()}`]) &&
-                                            useUiContextFn.getValue(`show${letter.toLowerCase()}`)
-                                    }
-                                    if (condition)
-                                        return (
-                                            <li key={letter}>
-                                                <div
-                                                    class={menuItemClass}
-                                                    onClick={(_e: any) => {
-                                                        useUiContextFn.haptic()
-                                                        setFeedrate(letter)
-                                                    }}>
-                                                    <span class="truncate">{help}</span>
-                                                </div>
-                                            </li>
-                                        )
-                                    return null
-                                })}
-                            </ul>
-                        </div>
-                        <FullScreenButton elementId={id} />
-                        <CloseButton elementId={id} hideOnFullScreen={true} />
+        <PanelCard
+            id={id}
+            icon={<Move />}
+            title={T("S66")}
+            controls={
+                <div class="dropdown dropdown-end">
+                    {/* "dropdown-toggle" is a hook for disableNode (Helpers/components.tsx) */}
+                    <span class="dropdown-toggle btn btn-xs btn-ghost btn-square m-1" tabIndex={0} aria-label="Menu">
+                        <MoreVertical size={"0.8rem" as any} />
                     </span>
-                </span>
-            </div>
+
+                    <ul tabIndex={0} class={menuListClass}>
+                        {feedList.map((letter) => {
+                            let help
+                            let condition = false
+                            if (letter.length == 2) {
+                                help = T("CN2")
+                                condition =
+                                    (useUiContextFn.getValue("showx") && (positions.x || positions.wx)) ||
+                                    (useUiContextFn.getValue("showy") && (positions.y || positions.wy))
+                            } else {
+                                help = T("CN3").replace("$", letter)
+                                condition =
+                                    (positions[letter.toLowerCase()] || positions[`w${letter.toLowerCase()}`]) &&
+                                    useUiContextFn.getValue(`show${letter.toLowerCase()}`)
+                            }
+                            if (condition)
+                                return (
+                                    <li key={letter}>
+                                        <div
+                                            class={menuItemClass}
+                                            onClick={(_e: any) => {
+                                                useUiContextFn.haptic()
+                                                setFeedrate(letter)
+                                            }}>
+                                            <span class="truncate">{help}</span>
+                                        </div>
+                                    </li>
+                                )
+                            return null
+                        })}
+                    </ul>
+                </div>
+            }>
             <div class="m-1 flex flex-col justify-evenly items-center w-full h-full">
                 <PositionsControls onWPosClick={showMoveToDialog} />
                 <div class="m-1">
@@ -783,7 +774,7 @@ const JogPanel = () => {
                     </div>
                 )}
             </div>
-        </div>
+        </PanelCard>
     )
 }
 

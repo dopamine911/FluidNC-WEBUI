@@ -1,5 +1,5 @@
 import type { ComponentChildren, TargetedMouseEvent } from "preact"
-import { ChevronDown } from "preact-feather"
+import { MoreVertical } from "preact-feather"
 import { useUiContextFn } from "../../contexts"
 import { menuListClass, menuItemClass, menuDividerClass } from "../Controls/menu"
 
@@ -20,8 +20,8 @@ const Menu = ({ items }: { items: MenuItem[] }) => {
                 useUiContextFn.haptic()
             }}>
             {/* "dropdown-toggle" is a hook for disableNode (Helpers/components.tsx) */}
-            <span class="dropdown-toggle btn btn-xs btn-ghost m-1" tabIndex={0}>
-                <ChevronDown style={{ width: "0.8rem", height: "0.8rem" }} />
+            <span class="dropdown-toggle btn btn-xs btn-ghost btn-square m-1" tabIndex={0} aria-label="Menu">
+                <MoreVertical style={{ width: "0.8rem", height: "0.8rem" }} />
             </span>
             {/* tabIndex: clicking an item keeps focus in the dropdown, so it stays open (as spectre's did on hover) */}
             <ul tabIndex={0} class={menuListClass}>

@@ -21,10 +21,6 @@ import type { FunctionalComponent, JSX, TargetedMouseEvent } from "preact"
 import { useState } from "preact/hooks"
 import { T } from "../Translations"
 import {
-    panelClass,
-    panelHeaderClass,
-    panelTitleClass,
-    panelControlsClass,
     panelBodyClass,
     statusCtrlsClass,
     extraControlClass,
@@ -39,7 +35,8 @@ import {
 import { Target, Zap, Wind, CloudDrizzle } from "preact-feather"
 import { useUiContextFn, useSettingsContext, useToastsContext } from "../../contexts"
 import { useTargetContext, eventsList } from "../../targets"
-import { ButtonImg, Field, FullScreenButton, CloseButton, ContainerHelper } from "../Controls"
+import { ButtonImg, Field } from "../Controls"
+import { PanelCard } from "./Card"
 import { checkDependencies } from "../Helpers"
 import { useTargetCommands } from "../../hooks"
 
@@ -266,20 +263,7 @@ const SpindlePanel: FunctionalComponent = () => {
     }
 
     return (
-        <div class={`${panelClass} panel-dashboard`} id={id}>
-            <ContainerHelper id={id} />
-            <div class={panelHeaderClass}>
-                <span class={panelTitleClass}>
-                    <Target />
-                    <strong class="truncate">{T("CN36")}</strong>
-                </span>
-                <span class={panelControlsClass}>
-                    <span class="h-full">
-                        <FullScreenButton elementId={id} />
-                        <CloseButton elementId={id} hideOnFullScreen={true} />
-                    </span>
-                </span>
-            </div>
+        <PanelCard id={id} icon={<Target />} title={T("CN36")}>
             <div class={panelBodyClass}>
                 <SpindleControls />
                 {buttons_list.map((item) => {
@@ -384,7 +368,7 @@ const SpindlePanel: FunctionalComponent = () => {
                     )
                 })}
             </div>
-        </div>
+        </PanelCard>
     )
 }
 

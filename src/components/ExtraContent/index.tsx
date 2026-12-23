@@ -22,9 +22,9 @@ import { useEffect, useCallback, useState } from "preact/hooks"
 import { elementsCache } from "../../areas/elementsCache"
 import { ExtraContentItem } from "./extraContentItem"
 import { eventBus } from "../../hooks/eventBus"
-import { ButtonImg, FullScreenButton, CloseButton } from "../Controls"
+import { ButtonImg, FullScreenButton } from "../Controls"
 import { T } from "../Translations"
-import { panelClass, panelHeaderClass, panelTitleClass, panelControlsClass } from "../Panels/classes"
+import { PanelCard, isPanelCollapsed } from "../Panels/Card"
 import { RefreshCcw } from "preact-feather"
 import { iconsFeather } from "../Images"
 import { iconsTarget } from "../../targets"
@@ -57,7 +57,8 @@ const ExtraContent = ({
     console.log(`Extra Content ${id}`)
 
     const updateContentPosition = () => {
-        if (!useUiContextFn.panels.isVisible(id) && target == "panel") {
+        // a collapsed panel has no body to place the content over (#49)
+        if ((!useUiContextFn.panels.isVisible(id) || isPanelCollapsed(id)) && target == "panel") {
             return
         }
         const container = document.getElementById(target_id)
@@ -140,19 +141,14 @@ const ExtraContent = ({
         updateContentPosition()
     }
 
-    const PanelRenderControls = () => (
-        <span class="h-full">
-            <ButtonImg
-                xs
-                m1
-                nomin="yes"
-                icon={<RefreshCcw style={{ width: "0.8rem", height: "0.8rem" }} />}
-                onclick={handleRefresh}
-            />
-            <FullScreenButton elementId={extra_content_id} />
-            <CloseButton elementId={id} hideOnFullScreen={true} />
-        </span>
-    )
+    // the extension's frame is not inside the panel: it is placed over the body, so hide it while collapsed
+    const handleCollapse = (collapsed: boolean) => {
+        if (collapsed) {
+            eventBus.emit("updateState", { id: extra_content_id, isVisible: false, from: "extraContent(collapse)" })
+        } else {
+            requestAnimationFrame(updateContentPosition)
+        }
+    }
 
     const PageRenderControls = () => (
         <div class="m-2 h-10 text-center">
@@ -181,19 +177,28 @@ const ExtraContent = ({
         const displayIcon = (icon && iconsList[icon]) || ""
         return (
             <Fragment>
-                {/* panel-dashboard: observed by the ResizeObserver above */}
-                <div class={`${panelClass} panel-dashboard h-auto min-h-[550px]`} id={id}>
-                    <div class={panelHeaderClass}>
-                        <span class={panelTitleClass}>
-                            {displayIcon}
-                            <strong class="truncate">{T(label)}</strong>
-                        </span>
-                        <span class={panelControlsClass}>{PanelRenderControls()}</span>
-                    </div>
+                {/* PanelCard carries panel-dashboard: observed by the ResizeObserver above */}
+                <PanelCard
+                    id={id}
+                    icon={displayIcon}
+                    title={T(label)}
+                    fullScreenId={extra_content_id}
+                    expandedClass="h-auto min-h-[550px]"
+                    containerHelper={false}
+                    onCollapse={handleCollapse}
+                    controls={
+                        <ButtonImg
+                            xs
+                            m1
+                            nomin="yes"
+                            icon={<RefreshCcw style={{ width: "0.8rem", height: "0.8rem" }} />}
+                            onclick={handleRefresh}
+                        />
+                    }>
                     <div class="flex flex-col flex-auto m-0 p-0 z-auto overflow-hidden" id={target_id}>
                         {/* content should fit this container */}
                     </div>
-                </div>
+                </PanelCard>
             </Fragment>
         )
     }

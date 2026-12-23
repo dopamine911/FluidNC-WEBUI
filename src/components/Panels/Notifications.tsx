@@ -20,10 +20,9 @@ import type { TargetedEvent } from "preact"
 import type { FunctionalComponent } from "preact"
 import { useEffect, useRef, useState } from "preact/hooks"
 import { T } from "../Translations"
-import { panelClass, panelHeaderClass, panelTitleClass, panelControlsClass } from "./classes"
+import { PanelCard } from "./Card"
 import { outputClass } from "./Terminal"
 import { MessageSquare, AlertCircle, CheckCircle, Circle, PauseCircle, Eye } from "preact-feather"
-import { FullScreenButton, CloseButton, ContainerHelper } from "../Controls"
 import { useUiContext, useUiContextFn, useToastsContext } from "../../contexts"
 import type { Notification } from "../../contexts/ToastsContext"
 import { Menu as PanelMenu } from "./"
@@ -98,21 +97,7 @@ const NotificationsPanel: FunctionalComponent = () => {
     console.log("Notifications panel")
 
     return (
-        <div class={`${panelClass} panel-dashboard`} id={id}>
-            <ContainerHelper id={id} />
-            <div class={panelHeaderClass}>
-                <span class={panelTitleClass}>
-                    <MessageSquare />
-                    <strong class="truncate">{T("notification")}</strong>
-                </span>
-                <span class={panelControlsClass}>
-                    <span class="h-full">
-                        <PanelMenu items={menu} />
-                        <FullScreenButton elementId={id} />
-                        <CloseButton elementId={id} hideOnFullScreen={true} />
-                    </span>
-                </span>
-            </div>
+        <PanelCard id={id} icon={<MessageSquare />} title={T("notification")} controls={<PanelMenu items={menu} />}>
             <div class="m-1" />
             <div
                 ref={notificationsOutput}
@@ -168,7 +153,7 @@ const NotificationsPanel: FunctionalComponent = () => {
                     })}
                 <div ref={messagesEndRef} />
             </div>
-        </div>
+        </PanelCard>
     )
 }
 

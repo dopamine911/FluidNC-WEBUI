@@ -20,10 +20,6 @@ import { Fragment } from "preact"
 import type { FunctionalComponent, TargetedMouseEvent } from "preact"
 import { T } from "../Translations"
 import {
-    panelClass,
-    panelHeaderClass,
-    panelTitleClass,
-    panelControlsClass,
     panelBodyClass,
     statusCtrlsClass,
     extraControlClass,
@@ -38,7 +34,8 @@ import {
 import { Repeat } from "preact-feather"
 import { useUiContextFn } from "../../contexts"
 import { useTargetContext } from "../../targets"
-import { ButtonImg, FullScreenButton, CloseButton, ContainerHelper } from "../Controls"
+import { ButtonImg } from "../Controls"
+import { PanelCard } from "./Card"
 import { useTargetCommands } from "../../hooks"
 
 /*
@@ -178,20 +175,7 @@ const OverridesPanel: FunctionalComponent = () => {
     ]
 
     return (
-        <div class={`${panelClass} panel-dashboard`} id={id}>
-            <ContainerHelper id={id} />
-            <div class={panelHeaderClass}>
-                <span class={panelTitleClass}>
-                    <Repeat />
-                    <strong class="truncate">{T("CN65")}</strong>
-                </span>
-                <span class={panelControlsClass}>
-                    <span class="h-full">
-                        <FullScreenButton elementId={id} />
-                        <CloseButton elementId={id} hideOnFullScreen={true} />
-                    </span>
-                </span>
-            </div>
+        <PanelCard id={id} icon={<Repeat />} title={T("CN65")}>
             <div class={panelBodyClass}>
                 <OverridesControls />
                 {buttons_list.map((item) => {
@@ -228,7 +212,7 @@ const OverridesPanel: FunctionalComponent = () => {
                     )
                 })}
             </div>
-        </div>
+        </PanelCard>
     )
 }
 
