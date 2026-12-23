@@ -17,8 +17,9 @@
  Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 */
 import type { VNode } from "preact"
-import { createContext } from "preact"
-import { useRef, useContext, useState, useMemo } from "preact/hooks"
+import { Fragment } from "preact"
+import { useRef } from "preact/hooks"
+import { signal, type Signal } from "@preact/signals"
 import { dispatchToExtensions, beautifyJSONString, isBusyState } from "../../../components/Helpers"
 import { useDatasContext, useSettingsContextFn } from "../../../contexts"
 import { processor } from "./processor"
@@ -56,8 +57,79 @@ const lastPins: Record<string, any> = {}
  * Local const
  *
  */
-const TargetContext = createContext<any>("TargetContext")
-const useTargetContext = () => useContext(TargetContext)
+// The machine's state. One page talks to one machine, so these live outside the components
+const positions = signal<Record<string, any>>({ x: "?", y: "?", z: "?" })
+const status = signal<{ state: string; [key: string]: any }>({ state: "?" })
+const overrides = signal<Record<string, any>>({})
+const pinsStates = signal<Record<string, any>>({})
+const states = signal<Record<string, any>>({})
+// actual feed and spindle speed from the status report's FS; states.feed_rate and states.spindle_speed
+// are also set from [GC:], which has the programmed ones
+const liveSpeeds = signal<{ feed?: string; spindle?: string }>({})
+const streamStatus = signal<Record<string, any>>({})
+const job = signal<Job | null | undefined>(undefined)
+const message = signal<string | undefined>(undefined)
+const alarmCode = signal(0)
+const errorCode = signal(0)
+const gcodeParameters = signal<Record<string, any>>({})
+const grblVersion = signal<Record<string, any>>({})
+const grblSettings = signal<Record<string, any>>({})
+
+// Status reports repeat mostly the same values: with the old object kept, nothing is redrawn for them. An object
+// that is changed in place later must be passed as a copy, or its changes go unnoticed
+const update = <T,>(target: Signal<T>, value: T): void => {
+    if (JSON.stringify(value) != JSON.stringify(target.peek())) target.value = value
+}
+
+// Reading a property while a component renders subscribes that component to it, and to nothing else:
+// "const { status } = useTargetContext()" is redrawn when the status changes, not when the position does
+const machine = {
+    get positions() {
+        return positions.value
+    },
+    get status() {
+        return status.value
+    },
+    get overrides() {
+        return overrides.value
+    },
+    get pinsStates() {
+        return pinsStates.value
+    },
+    get states() {
+        return states.value
+    },
+    get liveSpeeds() {
+        return liveSpeeds.value
+    },
+    get streamStatus() {
+        return streamStatus.value
+    },
+    get job() {
+        return job.value
+    },
+    get message() {
+        return message.value
+    },
+    get alarmCode() {
+        return alarmCode.value
+    },
+    get errorCode() {
+        return errorCode.value
+    },
+    get gcodeParameters() {
+        return gcodeParameters.value
+    },
+    get grblVersion() {
+        return grblVersion.value
+    },
+    get grblSettings() {
+        return grblSettings.value
+    },
+    processData: (type: string, data: string, noecho?: boolean): void =>
+        useTargetContextFn.processData(type, data, noecho),
+}
+const useTargetContext = () => machine
 const useTargetContextFn: Record<string, any> = {}
 
 useTargetContextFn.isStaId = (subsectionId: string, label: string, _fieldData: any) => {
@@ -70,26 +142,6 @@ interface TargetContextProviderProps {
 }
 
 const TargetContextProvider = ({ children }: TargetContextProviderProps) => {
-    const [positions, setPositions] = useState<Record<string, any>>({
-        x: "?",
-        y: "?",
-        z: "?",
-    })
-    const [status, setStatus] = useState<Record<string, any>>({ state: "?" })
-    const [overrides, setOverrides] = useState({})
-    const [pinsStates, setPinStates] = useState(lastPins)
-    const [states, setStates] = useState({})
-    // actual feed and spindle speed from the status report's FS; states.feed_rate and states.spindle_speed
-    // are also set from [GC:], which has the programmed ones
-    const [liveSpeeds, setLiveSpeeds] = useState<{ feed?: string; spindle?: string }>({})
-    const [streamStatus, setStreamStatus] = useState({})
-    const [job, setJob] = useState<Job | null | undefined>()
-    const [message, setMessage] = useState<string | undefined>()
-    const [alarmCode, setAlarmCode] = useState(0)
-    const [errorCode, setErrorCode] = useState(0)
-    const [gcodeParameters, setGcodeParameters] = useState({})
-    const [grblVersion, setGrblVersion] = useState<Record<string, any>>({})
-    const [grblSettings, setGrblSettings] = useState<Record<string, any>>({})
     const gcodeParametersRef = useRef({})
     const { terminal } = useDatasContext()
     const dataBuffer = useRef({
@@ -107,8 +159,9 @@ const TargetContextProvider = ({ children }: TargetContextProviderProps) => {
         //status
         if (type == "core" && data == "ESP800") {
             if (useSettingsContextFn.getValue("Axisletters")) {
-                if (positions.x == "?") {
-                    setPositions(
+                if (positions.peek().x == "?") {
+                    update(
+                        positions,
                         useSettingsContextFn
                             .getValue("Axisletters")
                             .split("")
@@ -138,9 +191,9 @@ const TargetContextProvider = ({ children }: TargetContextProviderProps) => {
                         }
                     })
                 }
-                setPinStates(lastPins)
+                update(pinsStates, { ...lastPins })
                 if (response.positions) {
-                    setPositions(response.positions)
+                    update(positions, response.positions)
                     const names = ["x", "y", "z", "a", "b", "c", "wx", "wy", "wz", "wa", "wb", "wc"]
                     names.forEach((element) => {
                         let name = `#pos_${element}#`
@@ -151,7 +204,7 @@ const TargetContextProvider = ({ children }: TargetContextProviderProps) => {
                     })
                 }
                 if (response.status) {
-                    setStatus(response.status)
+                    update(status, response.status)
                     if (response.status.state == "Door") eventsList.emit("door", data)
                     if ((lastStatus as any).current !== response.status) {
                         ;(lastStatus as any).current = response.status
@@ -160,15 +213,15 @@ const TargetContextProvider = ({ children }: TargetContextProviderProps) => {
                             response.status.state == "Idle" ||
                             response.status.state == "Sleep"
                         ))
-                            setMessage("")
+                            message.value = ""
                         if (!(response.status.state == "Alarm" || response.status.state == "Error")) {
-                            setAlarmCode(0)
-                            setErrorCode(0)
+                            alarmCode.value = 0
+                            errorCode.value = 0
                         }
                     }
                 }
                 if (response.ov) {
-                    setOverrides(response.ov)
+                    update(overrides, response.ov)
                 }
                 if (response.f) {
                     //Update state accordingly
@@ -181,14 +234,13 @@ const TargetContextProvider = ({ children }: TargetContextProviderProps) => {
                         (lastStates as any).current.spindle_speed = {
                             value: response.rpm.value,
                         }
-                    setStates((lastStates as any).current)
+                    update(states, { ...(lastStates as any).current })
                     if (response.f.value != undefined)
-                        setLiveSpeeds({ feed: response.f.value, spindle: response.rpm.value })
+                        update(liveSpeeds, { feed: response.f.value, spindle: response.rpm.value })
                 }
                 if (response.sd) {
-                    setStreamStatus(response.sd)
-                    const now = Date.now()
-                    setJob((prev) => updateJob(prev, response.sd, response.status.state, now))
+                    update(streamStatus, response.sd)
+                    job.value = updateJob(job.peek(), response.sd, response.status.state, Date.now())
                 }
                 //more to set+
                 //....
@@ -196,32 +248,32 @@ const TargetContextProvider = ({ children }: TargetContextProviderProps) => {
             //ALARM
             if (isAlarm(data)) {
                 const response = getAlarm(data)
-                setAlarmCode(response as number)
-                setErrorCode(0)
-                setMessage("")
-                setStatus({ state: "Alarm" })
+                alarmCode.value = response as number
+                errorCode.value = 0
+                message.value = ""
+                update(status, { state: "Alarm" })
                 eventsList.emit("alarm", data)
             }
 
             //error
             if (isError(data)) {
                 const response = getError(data)
-                setErrorCode(response as number)
-                setAlarmCode(0)
-                setMessage("")
-                setStatus({ state: "Error" })
+                errorCode.value = response as number
+                alarmCode.value = 0
+                message.value = ""
+                update(status, { state: "Error" })
                 eventsList.emit("error", data)
             }
             //prefiltering
             if (data[0] === "[") {
                 if (isStates(data)) {
                     ;(lastStates as any).current = getStates(data)
-                    setStates((lastStates as any).current)
+                    update(states, { ...(lastStates as any).current })
                 }
 
                 if (isMessage(data)) {
                     const response = getMessage(data)
-                    setMessage(response as string)
+                    message.value = response as string
                 }
                 if (isGcodeParameter(data)) {
                     const response = getGcodeParameter(data)
@@ -250,31 +302,30 @@ const TargetContextProvider = ({ children }: TargetContextProviderProps) => {
                                 })
                             })
                         }
-                        setGcodeParameters(gcodeParametersRef.current)
+                        gcodeParameters.value = { ...gcodeParametersRef.current }
                         if (response.code == "PRB") eventsList.emit("probe", response.success)
                     }
                 }
                 if (isVersion(data)) {
                     const response = getVersion(data)
-                    if (response) setGrblVersion(response)
+                    if (response) grblVersion.value = response
                 }
                 if (isOptions(data)) {
                     const response = getOptions(data)
-                    if (response) setGrblSettings(response)
+                    if (response) grblSettings.value = response
                 }
             }
             if (isReset(data)) {
                 eventsList.emit("reset", data)
                 // a reset aborts the job; without this the next one could be taken for a file it called (#89)
-                setJob((prev) => prev && null)
+                job.value = job.peek() && null
             }
         }
         if (type === "response") {
             //check if the response is a command answer
             if (data[0] === "{") {
                 if (isStreamingStatus(data)) {
-                    const status = getStreamingStatus(data)
-                    setStreamStatus(status)
+                    update(streamStatus, getStreamingStatus(data))
                 }
             }
         }
@@ -326,46 +377,10 @@ const TargetContextProvider = ({ children }: TargetContextProviderProps) => {
 
     useTargetContextFn.processData = processData
     // a job reports Idle while it dwells
-    useTargetContextFn.isIdle = () => status.state == "Idle" && !job
-    useTargetContextFn.isBusy = () => isBusyState(status.state) || Boolean(job)
+    useTargetContextFn.isIdle = () => status.peek().state == "Idle" && !job.peek()
+    useTargetContextFn.isBusy = () => isBusyState(status.peek().state) || Boolean(job.peek())
 
-    const store = useMemo(
-        () => ({
-            positions,
-            streamStatus,
-            job,
-            status,
-            states,
-            liveSpeeds,
-            pinsStates,
-            message,
-            alarmCode,
-            errorCode,
-            overrides,
-            gcodeParameters,
-            grblVersion,
-            grblSettings,
-            processData,
-        }),
-        [
-            positions,
-            streamStatus,
-            job,
-            status,
-            states,
-            liveSpeeds,
-            pinsStates,
-            message,
-            alarmCode,
-            errorCode,
-            overrides,
-            gcodeParameters,
-            grblVersion,
-            grblSettings,
-        ]
-    )
-
-    return <TargetContext.Provider value={store}>{children}</TargetContext.Provider>
+    return <Fragment>{children}</Fragment>
 }
 
 export { TargetContextProvider, useTargetContext, useTargetContextFn }
