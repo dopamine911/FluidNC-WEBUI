@@ -16,9 +16,10 @@ import { T } from "../../../../components/Translations"
 import { showConfirmationModal } from "../../../../components/Modal"
 import { useTargetContext } from "../../.."
 
-// square icons below 601 px (sm), wider icons from 601 px, icon + label from 841 px (md)
+// square icons below 601 px (sm), wider icons from 601 px, icon + label where the top bar itself has 940 px:
+// the docked sidebar takes a part of the window
 const barButtonClass = "btn btn-sm sm:btn-md btn-square sm:w-auto sm:px-3 gap-2"
-const labelClass = "hidden md:inline"
+const labelClass = "hidden @min-[940px]:inline"
 
 const QuickButtonsBar = () => {
     const { targetCommands } = useTargetCommands()

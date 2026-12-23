@@ -14,6 +14,16 @@ test("a file without macros leaves the macros as they are", () => {
     expect(saved(formatPreferences(result.preferences))).toEqual({ ...saved(createSettings()), theme: "nord" })
 })
 
+test("a file saved with the old Notifications panel imports without an error and without the panel", () => {
+    const settings = formatPreferences({
+        panels: [{ id: "panelsorder", type: "list", value: [{ id: "Status", name: "status" }] }],
+    })
+    const panelsorder = ["Jog", "Notifications", "Status"].map((id) => ({ id, name: id.toLowerCase() }))
+    const result = importPreferencesSection(settings, { shownotificationspanel: true, panelsorder })
+    expect(result.hasErrors).toBe(false)
+    expect(saved(formatPreferences(result.preferences)).panelsorder.map(({ id }: any) => id)).toEqual(["Jog", "Status"])
+})
+
 test("a file with macros replaces them", () => {
     const macros = [{ id: "m2", name: "Probe", action: "G38.2 Z-5", group: "", color: "", when: "" }]
     const result = importPreferencesSection(createSettings(), { macros })

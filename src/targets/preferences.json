@@ -198,28 +198,6 @@
                 "depend": [{ "id": "showjogpanel", "value": true }]
             }
         ],
-        "notification": [
-            {
-                "id": "shownotificationspanel",
-                "type": "boolean",
-                "label": "S63",
-                "value": true
-            },
-            {
-                "id": "opennotificationsonstart",
-                "type": "boolean",
-                "label": "S93",
-                "value": false,
-                "depend": [{ "id": "shownotificationspanel", "value": true }]
-            },
-            {
-                "id": "notifautoscroll",
-                "type": "boolean",
-                "label": "S77",
-                "value": true,
-                "depend": [{ "id": "shownotificationspanel", "value": true }]
-            }
-        ],
         "macros": [
             {
                 "id": "showmacrospanel",

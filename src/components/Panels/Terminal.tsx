@@ -58,7 +58,7 @@ import { Menu as PanelMenu } from "./"
 const outputBoxClass =
     "relative flex flex-col flex-auto p-[5px] overflow-x-hidden overflow-y-scroll border border-base-300 rounded-sm text-sm whitespace-pre-wrap break-all select-text"
 // in a card: fixed 300px high
-export const outputClass = `${outputBoxClass} h-[300px] min-h-[300px] m-1 mt-0`
+const outputClass = `${outputBoxClass} h-[300px] min-h-[300px] m-1 mt-0`
 // one output line
 const lineClass = "my-0 mx-[5px] whitespace-pre-wrap break-all"
 // colour of a line (or of its tag) by message type

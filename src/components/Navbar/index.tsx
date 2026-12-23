@@ -19,7 +19,9 @@
  Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 
  TopBar: menu button, logo (→ About), Upload and run (#55), the target's safety buttons (QuickButtonsBar,
- #47), machine state, fullscreen, log out; shown on every page.
+ #47), machine state, notifications (#57), theme, fullscreen, log out; shown on every page. What does not fit
+ a narrower bar is at the bottom of the sidebar: fullscreen, and on phones the theme. The widths with @ are the
+ bar's own, not the window's: the docked sidebar takes a part of the window.
  Sidebar: Dashboard, Files, Terminal, Settings and the extra pages, with icons and labels; on large screens it can be
  narrowed to icons only (labels then show as tooltips). The drawer itself is in src/areas/menu.tsx.
 */
@@ -35,6 +37,7 @@ import { useHttpQueue } from "../../hooks"
 import { espHttpURL, isDarkPage, stateBadgeClass, toggleThemeOverride } from "../Helpers"
 import { showConfirmationModal } from "../Modal"
 import { UploadAndRun } from "./UploadAndRun"
+import { NotificationsButton } from "./NotificationsButton"
 import {
     HardDrive,
     Server,
@@ -120,6 +123,37 @@ const ThemeSwitch = ({ class: extraClass = "" }: { class?: string }) => {
     )
 }
 
+const FullscreenSwitch = ({ class: extraClass = "" }: { class?: string }) => {
+    const [isFullscreen, setIsFullscreen] = useState(!!document.fullscreenElement)
+    useEffect(() => {
+        const onChange = () => setIsFullscreen(!!document.fullscreenElement)
+        document.addEventListener("fullscreenchange", onChange)
+        return () => document.removeEventListener("fullscreenchange", onChange)
+    }, [])
+    if (isIOS()) return null
+    const toggle = () => {
+        useUiContextFn.haptic()
+        if (!document.fullscreenElement) {
+            document.documentElement.requestFullscreen().catch((err) => {
+                console.log(`Error attempting to enable fullscreen: ${err.message}`)
+            })
+        } else {
+            document.exitFullscreen()
+        }
+    }
+    const label = T(isFullscreen ? "S230" : "S229")
+    return (
+        <button
+            type="button"
+            class={`${iconButtonClass} ${extraClass}`}
+            onClick={toggle}
+            aria-label={label}
+            title={label}>
+            {isFullscreen ? <Minimize /> : <Maximize />}
+        </button>
+    )
+}
+
 // ghost button with an icon; small below 481 px (xs) so the bar fits 320 px, label from 601 px (sm)
 const barButtonClass = "btn btn-ghost btn-square btn-sm xs:btn-md sm:w-auto sm:px-3 gap-2"
 // icon-only ghost button, small below 481 px
@@ -135,18 +169,12 @@ const TopBar = ({ onMenu }: TopBarProps) => {
     const { createNewRequest } = useHttpQueue()
     const webSocketService = useWebSocketService()
     const { status } = useTargetContext() as unknown as { status: { state?: string } }
-    const [isFullscreen, setIsFullscreen] = useState(!!document.fullscreenElement)
 
     useEffect(() => {
         // a phone keyboard resizes the visual viewport; scroll back so the bar does not leave the screen
         const onViewportResize = () => window.scrollTo(0, 0)
         window.visualViewport?.addEventListener("resize", onViewportResize)
-        const onFullscreenChange = () => setIsFullscreen(!!document.fullscreenElement)
-        document.addEventListener("fullscreenchange", onFullscreenChange)
-        return () => {
-            window.visualViewport?.removeEventListener("resize", onViewportResize)
-            document.removeEventListener("fullscreenchange", onFullscreenChange)
-        }
+        return () => window.visualViewport?.removeEventListener("resize", onViewportResize)
     }, [])
 
     const disconnectNow = () => {
@@ -173,21 +201,10 @@ const TopBar = ({ onMenu }: TopBarProps) => {
         })
     }
 
-    const toggleFullscreen = () => {
-        useUiContextFn.haptic()
-        if (!document.fullscreenElement) {
-            document.documentElement.requestFullscreen().catch((err) => {
-                console.log(`Error attempting to enable fullscreen: ${err.message}`)
-            })
-        } else {
-            document.exitFullscreen()
-        }
-    }
-
     return (
         // Below 481 px (xs): smaller buttons and logo, tighter gaps, no state badge (the button colours and
         // the alarm banner still show the state), so the bar fits a 320 px screen
-        <header class="navbar min-h-12 gap-0.5 xs:gap-1 px-1 xs:px-2 py-0 bg-base-200 border-b border-base-300">
+        <header class="@container navbar min-h-12 gap-0.5 xs:gap-1 px-1 xs:px-2 py-0 bg-base-200 border-b border-base-300">
             <div class="navbar-start w-auto gap-0.5 xs:gap-1">
                 <button type="button" class={iconButtonClass} aria-label={T("S226")} onClick={onMenu}>
                     <MenuIcon />
@@ -200,8 +217,8 @@ const TopBar = ({ onMenu }: TopBarProps) => {
                 </Link>
             </div>
             <div class="navbar-end gap-0.5 xs:gap-1 w-auto grow">
-                {/* the bar has no room for it below about 1120 px; the Files page can do the same */}
-                <UploadAndRun class={`${barButtonClass} hidden min-[1121px]:inline-flex`} />
+                {/* where there is no room for it, the Files page can do the same */}
+                <UploadAndRun class={`${barButtonClass} hidden @min-[1070px]:inline-flex`} />
                 <QuickButtonsBar />
                 {status?.state && (
                     <span
@@ -209,22 +226,14 @@ const TopBar = ({ onMenu }: TopBarProps) => {
                         {T(status.state)}
                     </span>
                 )}
-                {/* below 481 px it is in the sidebar, so the bar fits a 320 px screen */}
+                <NotificationsButton class={iconButtonClass} />
+                {/* below these widths they are in the sidebar, so the bar fits a 320 px screen */}
                 <ThemeSwitch class="hidden xs:inline-flex" />
-                {!isIOS() && (
-                    <button
-                        type="button"
-                        class={iconButtonClass}
-                        onClick={toggleFullscreen}
-                        aria-label={T(isFullscreen ? "S230" : "S229")}
-                        title={T(isFullscreen ? "S230" : "S229")}>
-                        {isFullscreen ? <Minimize /> : <Maximize />}
-                    </button>
-                )}
+                <FullscreenSwitch class="hidden @min-[940px]:inline-flex" />
                 {connectionSettings.current.Authentication != "Disabled" && (
-                    <button type="button" class={barButtonClass} onClick={onDisconnect}>
+                    <button type="button" class={iconButtonClass} title={T("S151")} onClick={onDisconnect}>
                         <LogOut />
-                        <span class="hidden sm:inline">{T("S151")}</span>
+                        <span class="sr-only">{T("S151")}</span>
                     </button>
                 )}
             </div>
@@ -287,9 +296,11 @@ const Sidebar = ({ docked, onNavigate, onToggleWidth }: SidebarProps) => {
                 {extraPages.length > 0 && <li class="hidden is-drawer-close:block border-t border-base-300 my-1" />}
                 {extraPages.map(renderLink)}
             </ul>
-            {/* phones: the top bar has no room for the light/dark switch */}
-            <div class="xs:hidden p-2 border-t border-base-300">
-                <ThemeSwitch />
+            {/* what the top bar has no room for; from 1170 px it has 940 px inside, next to the wide sidebar */}
+            <div
+                class={`flex justify-center gap-1 p-2 border-t border-base-300 ${isIOS() ? "xs:hidden" : "min-[1170px]:hidden"}`}>
+                <ThemeSwitch class="xs:hidden" />
+                <FullscreenSwitch />
             </div>
             {docked && (
                 <div class="p-2 border-t border-base-300">
