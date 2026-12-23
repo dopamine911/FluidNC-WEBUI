@@ -1,7 +1,7 @@
 import type { FunctionalComponent, ComponentChildren } from "preact"
 import { createContext } from "preact"
 import { useContext, useState, useCallback, useMemo } from "preact/hooks"
-import { generateUID, disableUI } from "../components/Helpers"
+import { generateUID } from "../components/Helpers"
 
 // Type definitions
 interface Modal {
@@ -52,7 +52,6 @@ const ModalsContextProvider: FunctionalComponent<ModalsContextProviderProps> = (
         (modalIndex: number) => {
             const newModalList = modals.filter((modal, index) => index !== modalIndex)
             setModal(newModalList)
-            if (newModalList.length == 0) disableUI(false)
         },
         [modals]
     )

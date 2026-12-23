@@ -22,7 +22,6 @@ import { applyTheme, knownTheme, clearThemeOverride, isDarkPage, toggleThemeOver
 import { stateBadgeClass, stateFillClass } from "./machineState"
 import {
     createComponent,
-    disableNode,
     disableUI,
     generateUID,
     columnClass,
@@ -60,7 +59,6 @@ export {
     replaceVariables,
     compareStrings,
     createComponent,
-    disableNode,
     disableUI,
     dispatchToExtensions,
     invalidateIframeCache,

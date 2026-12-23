@@ -116,7 +116,8 @@ const keyboardEventHandlerDown = (e: KeyboardEvent): void => {
         keyTracker.lastkey = keyval
 
         const element = document.getElementById(cmdMatch)
-        if (element) {
+        // inert: behind an open dialog
+        if (element && !element.closest("[inert]")) {
             element.click()
         }
     }
@@ -400,9 +401,8 @@ const Dashboard: FunctionalComponent = (): JSX.Element => {
             <div class="flex m-2">
                 {panels.list.length > 0 && (
                     <div class="dropdown">
-                        {/* "dropdown-toggle" is a hook for disableNode (Helpers/components.tsx) */}
                         <span
-                            class="dropdown-toggle btn tooltip tooltip-right m-1"
+                            class="btn tooltip tooltip-right m-1"
                             tabIndex={0}
                             style="z-index: 1000"
                             data-tip={T("S187")}

@@ -25,7 +25,7 @@ import { createComponent } from "../Helpers"
 // daisyUI button (#31). Spacing modifiers keep spectre's px (m-1 4px, m-2 8px, m-05 1px).
 // Tooltips are daisyUI's: the text comes from the data-tip attribute.
 const modifiers = {
-    // hook: disableNode (Helpers/components.tsx) skips nodes with this class
+    // hook: disableUI (Helpers/components.tsx) skips nodes with this class
     donotdisable: "do-not-disable",
     // a button in a field's daisyUI join (Input, Terminal)
     group: "join-item",
