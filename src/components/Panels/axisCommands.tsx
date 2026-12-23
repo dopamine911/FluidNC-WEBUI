@@ -10,6 +10,7 @@ import { Move } from "preact-feather"
 import { useTargetCommands } from "../../hooks"
 import { useUiContextFn, useModalsContext } from "../../contexts"
 import { useTargetContext } from "../../targets"
+import { isBusyState } from "../Helpers"
 import { showModal } from "../Modal"
 import { T } from "../Translations"
 
@@ -29,9 +30,6 @@ const press = (e: TargetedMouseEvent<HTMLElement>, action: () => void) => {
     action()
 }
 
-// moving, or stopped in the middle of a move
-const busyStates = ["Run", "Jog", "Home", "Hold", "Door", "Tool"]
-
 // Jog feed rates changed in the Jog panel, until the page reloads. Keys: XY, Z, A, B, C, U, V, W
 const currentFeedRate: Record<string, string> = {}
 const setFeedRate = (key: string, value: string) => {
@@ -45,7 +43,7 @@ const feedRate = (key: string) => currentFeedRate[key] ?? useUiContextFn.getValu
 const useMachineLocks = () => {
     const { status, job } = useTargetContext()
     // Homing waits until the machine is still. A job reports Idle while it dwells, hence the check for one
-    const busy = Boolean(job) || busyStates.includes(status.state)
+    const busy = Boolean(job) || isBusyState(status.state)
     // Zero and "move to": FluidNC also rejects G10 and $J in Alarm (error:9, error:8). Home stays: homing is
     // a way out of an alarm
     const locked = busy || status.state == "Alarm"

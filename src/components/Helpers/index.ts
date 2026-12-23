@@ -19,7 +19,7 @@
 import { espHttpURL, uiBase, uiURL, deviceURL, getCookie, isLimitedEnvironment } from "./http"
 import { getBrowserTime } from "./time"
 import { applyTheme, knownTheme, clearThemeOverride, isDarkPage, toggleThemeOverride } from "./theme"
-import { stateBadgeClass, stateFillClass } from "./machineState"
+import { isBusyState, stateBadgeClass, stateFillClass } from "./machineState"
 import {
     createComponent,
     disableUI,
@@ -77,6 +77,7 @@ export {
     clearThemeOverride,
     isDarkPage,
     toggleThemeOverride,
+    isBusyState,
     stateBadgeClass,
     stateFillClass,
     columnClass,

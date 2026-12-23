@@ -5,7 +5,7 @@
  an alarm. So the new content is first stored under another name and read back, and then renamed onto the
  configuration file, which LittleFS does in one step: at every moment there is a complete file.
 */
-import { espHttpURL, parseFilesList, uiURL } from "../../components/Helpers"
+import { espHttpURL, generateUID, parseFilesList, uiURL } from "../../components/Helpers"
 import { useHttpQueue, useUploadFile } from "../../hooks"
 import type { HttpRequestParams } from "../../hooks/useHttpQueue"
 
@@ -63,6 +63,13 @@ const useConfigFile = () => {
     const fileNames = async (): Promise<string[]> =>
         parseFilesList(await request(espHttpURL("files", { path: "/" })), false).files.map((file) => file.name)
 
+    const remove = (name: string): Promise<string> =>
+        request(espHttpURL("files", { path: "/", action: "delete", filename: name }))
+
+    // null when there is no such file
+    const readIfStored = async (name: string): Promise<string | null> =>
+        (await fileNames()).includes(name) ? read(name) : null
+
     const load = async (): Promise<ConfigFile> => {
         const answer = await request(uiURL("command", { plain: "$Config/Filename" }))
         const name = /^\$Config\/Filename=\/?(.*?)\s*$/im.exec(answer)?.[1]
@@ -81,16 +88,31 @@ const useConfigFile = () => {
     // file: as it was loaded
     const save = async (file: ConfigFile, content: string): Promise<ConfigFile> => {
         const { name } = file
-        const current = (await fileNames()).includes(name) ? await read(name) : null
+        const current = await readIfStored(name)
         if (current !== file.content) throw new Error("S311")
-        const newName = `${name}.new`
-        await store(newName, content)
-        if (current !== null) await store(backupName(name), current)
-        const { failed, status } = parseFilesList(
-            await request(espHttpURL("files", { path: "/", action: "rename", filename: newName, newname: name })),
-            false
-        )
-        if (failed) throw new Error(status)
+        // Left behind when a page was closed during a save. If another browser is saving right now, its rename
+        // fails and it says so
+        const newNames = `${name}.new-`
+        for (const leftover of (await fileNames()).filter((other) => other.startsWith(newNames))) await remove(leftover)
+        // a name of its own: another browser may save at the same time
+        const newName = `${newNames}${generateUID()}`
+        try {
+            await store(newName, content)
+            if (current !== null) await store(backupName(name), current)
+            // Once more, right before the rename. FluidNC has no "replace only if unchanged", so another save
+            // between these two requests is still overwritten; that page notices only if its last check comes later
+            if ((await readIfStored(name)) !== current) throw new Error("S311")
+            const { failed, status } = parseFilesList(
+                await request(espHttpURL("files", { path: "/", action: "rename", filename: newName, newname: name })),
+                false
+            )
+            if (failed) throw new Error(status)
+            if ((await readIfStored(name)) !== content) throw new Error("S311")
+        } catch (error) {
+            // The first error counts; the file may not even exist
+            await remove(newName).catch(() => {})
+            throw error
+        }
         return { name, content, hasBackup: file.hasBackup || current !== null }
     }
 

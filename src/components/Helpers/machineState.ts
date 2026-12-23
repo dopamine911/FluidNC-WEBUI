@@ -34,7 +34,10 @@ const fillClass: Record<StateColour, string> = {
     neutral: "bg-neutral! text-neutral-content!",
 }
 
+// moving, or stopped in the middle of a move
+const isBusyState = (state?: string): boolean => ["Run", "Jog", "Home", "Hold", "Door", "Tool"].includes(state ?? "")
+
 const stateBadgeClass = (state: string): string => badgeClass[stateColour(state)]
 const stateFillClass = (state: string): string => fillClass[stateColour(state)]
 
-export { stateBadgeClass, stateFillClass }
+export { isBusyState, stateBadgeClass, stateFillClass }

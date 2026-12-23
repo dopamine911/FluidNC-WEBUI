@@ -430,5 +430,6 @@
     "S317": "FluidNC reads this file only when it starts. With an error in it the machine starts in an alarm, and $SS in the terminal shows the reason: then load the backup here, save and restart again. If the board is connected by Ethernet, a wrong file can cut that connection; WiFi and USB still work.",
     "S318": "not saved",
     "S319": "FluidNC cannot read this file. Correct the lines listed under the editor.",
-    "S320": "Open a file from this computer in the editor"
+    "S320": "Open a file from this computer in the editor",
+    "S321": "Not restarted: the machine moves or a job runs"
 }
