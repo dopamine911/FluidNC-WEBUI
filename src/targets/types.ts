@@ -18,6 +18,8 @@
  Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 */
 
+import type { Job } from "./CNC/FluidNC/jobProgress"
+
 // Type definitions for Target Context
 export interface TargetContextFn {
     isStaId: (subsectionId: string, label: string, fieldData: any) => boolean
@@ -43,6 +45,8 @@ export interface StreamStatus {
 }
 
 export interface TargetContextValue {
+    // the running job; null = none, undefined = no status report yet
+    job: Job | null | undefined
     positions: Positions
     status: Status
     message?: string | null

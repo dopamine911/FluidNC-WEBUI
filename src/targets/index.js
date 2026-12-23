@@ -38,6 +38,8 @@ import {
     WebUILogo,
     QuickButtonsBar,
     AlarmBanner,
+    JobStrip,
+    JobCard,
     BackgroundContainer,
 } from "./CNC/FluidNC"
 
@@ -80,5 +82,7 @@ export {
     WebUILogo,
     QuickButtonsBar,
     AlarmBanner,
+    JobStrip,
+    JobCard,
     BackgroundContainer,
 }

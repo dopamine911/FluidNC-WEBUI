@@ -22,6 +22,7 @@ import { useRef, useContext, useState, useMemo } from "preact/hooks"
 import { dispatchToExtensions, beautifyJSONString } from "../../../components/Helpers"
 import { useDatasContext, useSettingsContextFn } from "../../../contexts"
 import { processor } from "./processor"
+import { updateJob, type Job } from "./jobProgress"
 import { isVerboseOnly } from "./stream"
 import { eventsList, variablesList } from "."
 import {
@@ -82,6 +83,7 @@ const TargetContextProvider = ({ children }: TargetContextProviderProps) => {
     // are also set from [GC:], which has the programmed ones
     const [liveSpeeds, setLiveSpeeds] = useState<{ feed?: string; spindle?: string }>({})
     const [streamStatus, setStreamStatus] = useState({})
+    const [job, setJob] = useState<Job | null | undefined>()
     const [message, setMessage] = useState<string | undefined>()
     const [alarmCode, setAlarmCode] = useState(0)
     const [errorCode, setErrorCode] = useState(0)
@@ -184,6 +186,8 @@ const TargetContextProvider = ({ children }: TargetContextProviderProps) => {
                 }
                 if (response.sd) {
                     setStreamStatus(response.sd)
+                    const now = Date.now()
+                    setJob((prev) => updateJob(prev, response.sd, response.status.state, now))
                 }
                 //more to set+
                 //....
@@ -362,6 +366,7 @@ const TargetContextProvider = ({ children }: TargetContextProviderProps) => {
         () => ({
             positions,
             streamStatus,
+            job,
             status,
             states,
             liveSpeeds,
@@ -378,6 +383,7 @@ const TargetContextProvider = ({ children }: TargetContextProviderProps) => {
         [
             positions,
             streamStatus,
+            job,
             status,
             states,
             liveSpeeds,
