@@ -1,5 +1,5 @@
 /*
-files.types.ts - Shared types for Files panel and FilesTab
+files.types.ts - Shared types for the Files card and page
 
 Copyright (c) 2025 Mike Melancon. All rights reserved.
 
@@ -17,8 +17,6 @@ You should have received a copy of the GNU Lesser General Public
 License along with This code; if not, write to the Free Software
 Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 */
-
-import type { ComponentChildren, TargetedMouseEvent } from "preact"
 
 // File entry in the file system
 export type FileEntry = {
@@ -78,16 +76,6 @@ export interface FilesModule {
     supported: readonly SupportedFileType[]
 }
 
-// Panel menu item configuration
-export interface PanelMenuItem {
-    divider?: boolean
-    label?: ComponentChildren
-    icon?: ComponentChildren
-    onClick?: (e: TargetedMouseEvent<HTMLElement>) => void
-    displayToggle?: () => ComponentChildren
-    disabled?: boolean
-}
-
 // File list structure returned from API
 export interface FilesList {
     files: FileEntry[]
@@ -96,8 +84,11 @@ export interface FilesList {
     used: string
     occupation: string
     status: string
+    // the action before this list did not work; status says why
+    failed: boolean
 }
 
-// Sort options for FilesTab
-export type SortField = "name" | "size" | "date"
-export type SortOrder = "asc" | "desc"
+export interface FileSort {
+    by?: "name" | "size" | "datetime"
+    descending: boolean
+}

@@ -17,9 +17,8 @@
  License along with This code; if not, write to the Free Software
  Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 */
-import { compareStrings } from "./strings"
-
-import type { FileEntry } from "../../types/files.types"
+import { compareStrings, formatStatus } from "./strings"
+import type { FileEntry, FilesList, FileSort } from "../../types/files.types"
 //sort files alphabeticaly then folders alphabeticaly
 const sortedFilesList = (filesList: FileEntry[] | undefined, alphabeticaly?: boolean): FileEntry[] => {
     //console.log('Sorting files list', alphabeticaly)
@@ -39,44 +38,33 @@ const sortedFilesList = (filesList: FileEntry[] | undefined, alphabeticaly?: boo
     return filesList
 }
 
-//Filter array of flat FS file list based on path
-const filterResultFiles = (files: FileEntry[], path: string): FileEntry[] => {
-    const folderList: string[] = []
-    return files.reduce((acc: FileEntry[], element) => {
-        if (path == "/") {
-            if (element.name.indexOf("/") == -1) acc.push(element)
-            else {
-                //it is directory
-                const name = element.name.substring(element.name[0] == "/" ? 1 : 0, element.name.indexOf("/", 1))
-                if (!folderList.includes(name)) {
-                    folderList.push(name)
-                    acc.push({ name, size: -1 })
-                }
-            }
-        } else {
-            //it is sub file
-            const p = path.substring(1)
-            const name = element.name.substring(element.name[0] == "/" ? 1 : 0)
-            if (name.startsWith(`${p}/`)) {
-                let newpath = name.substring(p.length + 1)
-                //it is file or subfile ?
-                if (newpath.indexOf("/") == -1 && newpath.length > 0) {
-                    //file
-                    acc.push({ name: newpath, size: element.size })
-                } else {
-                    //subdir
-                    const foldername = newpath.substring(0, newpath.indexOf("/"))
-                    if (!folderList.includes(foldername) && foldername.length > 0) {
-                        folderList.push(foldername)
-                        acc.push({ name: foldername, size: -1 })
-                    }
-                }
-            }
-        }
-
-        return acc
-    }, [])
+// The controller's answer to every file request. Sizes come as text ("119872", "-1" for a folder), and "files"
+// is missing when there is no SD card. failed: the answer is "200 OK" even if the action did not work.
+const parseFilesList = (answer: string, sorted: boolean): FilesList => {
+    const list = JSON.parse(answer)
+    const entries: FileEntry[] = (list.files ?? []).map((file: any) => ({ ...file, size: Number(file.size) }))
+    const status = String(list.status ?? "")
+    return {
+        ...list,
+        files: sorted ? sortedFilesList(entries) : entries,
+        status: formatStatus(status),
+        failed: /^(cannot |missing |upload failed)/i.test(status),
+    }
 }
 
-export { sortedFilesList, filterResultFiles }
+// Sorted by a column, folders first; no column = as the controller sent them
+const sortFiles = (files: FileEntry[], { by, descending }: FileSort): FileEntry[] => {
+    if (!by) return files
+    const names = (a: FileEntry, b: FileEntry) => a.name.localeCompare(b.name, undefined, { numeric: true })
+    const compare = {
+        name: names,
+        size: (a: FileEntry, b: FileEntry) => a.size - b.size || names(a, b),
+        datetime: (a: FileEntry, b: FileEntry) => (a.datetime ?? "").localeCompare(b.datetime ?? "") || names(a, b),
+    }[by]
+    return [...files].sort(
+        (a, b) => Number(b.size == -1) - Number(a.size == -1) || (descending ? compare(b, a) : compare(a, b))
+    )
+}
+
+export { sortedFilesList, parseFilesList, sortFiles }
 export type { FileEntry }

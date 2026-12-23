@@ -89,8 +89,9 @@ function replaceVariables(
 
 //Format status
 const formatStatus = (status: string): string => {
-    if (status.toUpperCase().indexOf("OK") != -1) return "S126"
-    if (status.toUpperCase().indexOf("ERROR") != -1) return "S22"
+    // the whole text: other answers contain a file name ("Cannot delete book.nc")
+    if (status.toUpperCase() == "OK") return "S126"
+    if (status.toUpperCase() == "ERROR") return "S22"
     return status
 }
 

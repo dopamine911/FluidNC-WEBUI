@@ -90,9 +90,10 @@ const HttpQueueContextProvider: FunctionalComponent<HttpQueueContextProviderProp
         if (!isBusy.current) executeHttpCall()
     }
 
-    //Remove finished request from queue
-    const removeRequestDone = () => {
-        requestQueue.current = [...requestQueue.current].slice(1)
+    // Remove finished request from queue. Not simply the first one: after an abort the finished request is no
+    // longer in the queue, and the first one is still waiting to be sent
+    const removeRequestDone = (request: HttpRequest) => {
+        requestQueue.current = requestQueue.current.filter((other) => other !== request)
         currentRequest.current = null
     }
 
@@ -168,7 +169,7 @@ const HttpQueueContextProvider: FunctionalComponent<HttpQueueContextProviderProp
         } finally {
             //check if need to remove or not
             if (!is401Error) {
-                removeRequestDone()
+                removeRequestDone(request)
                 if (requestQueue.current.length > 0) {
                     executeHttpCall()
                 } else {

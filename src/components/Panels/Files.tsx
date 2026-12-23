@@ -1,5 +1,5 @@
 /*
-Files.js - ESP3D WebUI component file
+ Files.js - ESP3D WebUI component file
 
  Copyright (c) 2021 Luc LEBOSSE. All rights reserved.
 
@@ -16,354 +16,328 @@ Files.js - ESP3D WebUI component file
  Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 */
 
+/*
+ The dashboard card and the Files page (src/pages/files) show the same view (#55): drives, folder path, a table
+ that sorts by its headers, and a menu per file. Files can be dropped on it to upload them.
+*/
+import type { ComponentChildren, FunctionalComponent, TargetedMouseEvent } from "preact"
 import { Fragment } from "preact"
-import type { FunctionalComponent, TargetedMouseEvent } from "preact"
 import { useEffect, useRef, useState } from "preact/hooks"
+import {
+    ArrowDown,
+    ArrowUp,
+    Download,
+    Edit3,
+    File as FileIcon,
+    Folder,
+    FolderPlus,
+    HardDrive,
+    MoreVertical,
+    Play,
+    RefreshCcw,
+    Trash2,
+    Upload,
+} from "preact-feather"
+import { fileSizeString, fileTypes, isFolder, joinPath, useFilesManager } from "../../hooks/useFilesManager"
+import type { FileEntry, FileSort } from "../../types/files.types"
 import { T } from "../Translations"
+import { sortFiles } from "../Helpers"
+import { menuItemClass } from "../Controls/menu"
+import { Loading } from "../Controls"
 import { PanelCard } from "./Card"
-import { useFilesManager, fileSizeString, getCurrentPath, setFileRef } from "../../hooks/useFilesManager"
-import type { FileEntry, PanelMenuItem } from "../../types/files.types"
-import { FilesTab } from "../../pages/tablet/FilesTab"
-import { Loading, ButtonImg } from "../Controls"
-import { useUiContextFn, useModalsContext } from "../../contexts"
-import { showConfirmationModal } from "../Modal"
-import { HardDrive, Upload, RefreshCcw, FolderPlus, CornerRightUp, XCircle } from "preact-feather"
-import { files } from "../../targets"
-import { Folder, File, Trash2, Play } from "preact-feather"
-import { Menu as PanelMenu } from "./"
-import { eventBus } from "../../hooks/eventBus"
+import { press } from "./axisCommands"
 
-const FilesPanel: FunctionalComponent = () => {
-    const id = "filesPanel"
-    const [state, actions] = useFilesManager()
-    const [menu, setMenu] = useState<PanelMenuItem[] | null>(null)
-    const fileref = useRef<HTMLInputElement | null>(null)
-    const dropRef = useRef<HTMLDivElement | null>(null)
-    const { modals } = useModalsContext()
-    const [isFullScreen, setIsFullScreen] = useState<boolean>(false)
+const iconSize = "1rem" as any
+const menuWidth = 176
 
-    // Register the file input ref with the hook and update multiple attribute when filesystem changes
+interface OpenMenu {
+    entry: FileEntry
+    left: number
+    top: number
+}
+
+const FilesView: FunctionalComponent = () => {
+    const manager = useFilesManager()
+    const { drives, fs, path, list, isLoading, runLocked, inJob } = manager
+    const [sort, setSort] = useState<FileSort>({ descending: false })
+    const [isDropTarget, setIsDropTarget] = useState(false)
+    const [menu, setMenu] = useState<OpenMenu | undefined>()
+    const menuRef = useRef<HTMLUListElement | null>(null)
+    const input = useRef<HTMLInputElement | null>(null)
+
+    // popover: above everything and not cut off by the scrolling list; the browser closes it on Escape or a
+    // click elsewhere
     useEffect(() => {
-        setFileRef(fileref.current)
-        if (fileref.current && state.fileSystem) {
-            fileref.current.multiple = files.capability(state.fileSystem, "UploadMultiple")
-        }
-    }, [state.fileSystem])
+        if (!menu) return
+        menuRef.current?.showPopover?.()
+        menuRef.current?.querySelector<HTMLElement>("button:enabled")?.focus()
+    }, [menu])
 
-    useEffect(() => {
-        const listenerId = eventBus.on(
-            "updateState",
-            (data: any) => {
-                if (data.id === "filesPanel") {
-                    setIsFullScreen(data.isFullScreen)
-                }
-            },
-            "filesPanel-fullscreen"
-        )
-
-        return () => {
-            eventBus.off("updateState", listenerId)
-        }
-    }, [])
-
-    useEffect(() => {
-        const newMenu = () => {
-            const isError = state.filesList?.status === T("S22") || state.filesList?.status === T("S110")
-            const rawMenuItems = [
-                {
-                    capability: "CreateDir",
-                    label: T("S90"),
-                    icon: (
-                        <span>
-                            <FolderPlus style={{ width: "0.8rem", height: "0.8rem" }} />
-                        </span>
-                    ),
-                    onClick: actions.showCreateDirModal,
-                    disabled: isError,
-                },
-                {
-                    capability: "Upload",
-                    label: T("S89"),
-                    displayToggle: () => (
-                        <span>
-                            <Upload style={{ width: "0.8rem", height: "0.8rem" }} />
-                        </span>
-                    ),
-                    onClick: actions.openFileUploadBrowser,
-                    disabled: isError,
-                },
-                { divider: true },
-                {
-                    label: T("S50"),
-                    onClick: actions.onRefresh,
-                    icon: (
-                        <span>
-                            <RefreshCcw style={{ width: "0.8rem", height: "0.8rem" }} />
-                        </span>
-                    ),
-                },
-            ]
-            const capabilities = ["CreateDir", "Upload"].filter((cap) => files.capability(state.fileSystem, cap))
-
-            return rawMenuItems.filter((item) => {
-                if (item.capability) return capabilities.includes(item.capability)
-                if (item.divider && capabilities.length <= 0) return false
-                return true
+    const openMenu = (e: TargetedMouseEvent<HTMLElement>, entry: FileEntry) => {
+        const { left, right, top, bottom } = e.currentTarget.getBoundingClientRect()
+        const height = isFolder(entry) ? 100 : 180
+        press(e, () =>
+            setMenu({
+                entry,
+                left: Math.max(4, Math.min(left, right - menuWidth, window.innerWidth - menuWidth - 4)),
+                top: bottom + height > window.innerHeight ? Math.max(4, top - height) : bottom,
             })
-        }
-        setMenu(newMenu())
-    }, [state.fileSystem, state.filesList?.status])
-
-    // Render compact panel view
-    const renderCompactView = () => {
-        const currentPath = getCurrentPath()
-
-        return (
-            <PanelCard
-                id={id}
-                class="has-[.tablet-files-container]:border-0! has-[.tablet-files-container]:m-0! has-[.tablet-files-container]:p-0! has-[.tablet-files-container]:bg-base-100! has-[.tablet-files-container]:shadow-none!"
-                hideHeader={isFullScreen}
-                icon={<HardDrive />}
-                title={T("S65")}
-                controls={state.fileSystem != "" && !state.isLoading && <PanelMenu items={menu || []} />}>
-                {!isFullScreen && (
-                    <Fragment>
-                        <input type="file" ref={fileref} class="hidden" onChange={(e) => actions.filesSelected(e)} />
-                        <div class="flex items-center m-2">
-                            <div>
-                                <select
-                                    class="select w-auto"
-                                    onChange={(e) => actions.onSelectFS(e)}
-                                    value={state.fileSystem}>
-                                    {files.supported.map((element: any) => {
-                                        if (element.depend)
-                                            if (element.depend())
-                                                return (
-                                                    <option key={element.value} value={element.value}>
-                                                        {T(element.name)}
-                                                    </option>
-                                                )
-                                        return null
-                                    })}
-                                </select>
-                            </div>
-                            <div class="m-1">{state.filePath ? state.filePath : ""}</div>
-                        </div>
-
-                        <div
-                            ref={dropRef}
-                            class="m-1 h-full p-[5px] border border-base-300 rounded-[4px] overflow-x-hidden overflow-y-scroll [&.drop-zone--over]:rounded-[10px] [&.drop-zone--over]:overflow-hidden! [&.drop-zone--over]:[background-image:linear-gradient(90deg,blue_50%,transparent_50%),linear-gradient(90deg,blue_50%,transparent_50%),linear-gradient(0deg,blue_50%,transparent_50%),linear-gradient(0deg,blue_50%,transparent_50%)] [&.drop-zone--over]:[background-position:0_0] [&.drop-zone--over]:[background-size:15px_4px,15px_4px,4px_15px,4px_15px] [&.drop-zone--over]:[background-repeat:repeat-x,repeat-x,repeat-y,repeat-y] [&.drop-zone--over]:[animation:border-dance_4s_infinite_linear]"
-                            onDragOver={(e) => {
-                                dropRef.current?.classList.add("drop-zone--over")
-                                e.preventDefault()
-                            }}
-                            onDragLeave={(e) => {
-                                dropRef.current?.classList.remove("drop-zone--over")
-                                e.preventDefault()
-                            }}
-                            onDragEnd={(e) => {
-                                dropRef.current?.classList.remove("drop-zone--over")
-                                e.preventDefault()
-                            }}
-                            onDrop={(e) => {
-                                dropRef.current?.classList.remove("drop-zone--over")
-                                const dt = e.dataTransfer as DataTransfer
-                                if (dt && dt.files.length) {
-                                    const length = dt.items.length
-                                    if (!fileref.current || (!fileref.current.multiple && length > 1)) {
-                                        e.preventDefault()
-                                        return
-                                    }
-                                }
-
-                                if (fileref.current)
-                                    (fileref.current as unknown as { files: FileList }).files = dt.files
-
-                                actions.filesSelected(e as unknown as Event)
-                                e.preventDefault()
-                            }}>
-                            {state.isLoading && state.fileSystem != "" && (
-                                <Fragment>
-                                    <div style="text-align:center">
-                                        <Loading class="m-2" />
-
-                                        <ButtonImg
-                                            donotdisable
-                                            icon={<XCircle />}
-                                            label={T("S28")}
-                                            btooltip
-                                            data-tip={T("S28")}
-                                            onClick={actions.onCancel}
-                                        />
-                                    </div>
-                                </Fragment>
-                            )}
-
-                            {!state.isLoading && state.fileSystem != "" && state.filesList && (
-                                <Fragment>
-                                    {currentPath[state.fileSystem] != "/" && (
-                                        <div
-                                            class="flex flex-wrap justify-between items-center leading-[44px] hover:rounded-[4px] hover:bg-base-200 hover:text-primary"
-                                            onClick={(e: TargetedMouseEvent<HTMLDivElement>) => {
-                                                useUiContextFn.haptic()
-                                                const path = currentPath[state.fileSystem] ?? "/"
-                                                const newpath = path.substring(0, path.lastIndexOf("/"))
-
-                                                currentPath[state.fileSystem] = newpath.length == 0 ? "/" : newpath
-                                                actions.onRefresh(e, false)
-                                            }}>
-                                            <div class="flex flex-nowrap justify-start items-center h-10 cursor-pointer [&_label]:cursor-pointer active:text-primary active:font-bold">
-                                                <CornerRightUp />
-                                                <label class="text-[28px]">...</label>
-                                            </div>
-                                        </div>
-                                    )}
-                                    {state.filesList.files.map((line: FileEntry) => {
-                                        return (
-                                            <div
-                                                class="flex flex-wrap justify-between items-center leading-[44px] hover:rounded-[4px] hover:bg-base-200 hover:text-primary"
-                                                key={line.name}>
-                                                <div
-                                                    class={`flex flex-nowrap justify-start items-center [&_label]:align-top [&_label]:ml-[5px] ${
-                                                        files.capability(state.fileSystem, "Download") ||
-                                                        line.size == -1
-                                                            ? "cursor-pointer [&_label]:cursor-pointer active:text-primary active:font-bold"
-                                                            : ""
-                                                    }`}
-                                                    onClick={(e: TargetedMouseEvent<HTMLDivElement>) => {
-                                                        useUiContextFn.haptic()
-                                                        actions.ElementClicked(e as unknown as Event, line)
-                                                    }}>
-                                                    {line.size == -1 ? <Folder /> : <File />}
-                                                    <label>{line.name}</label>
-                                                </div>
-                                                <div class="flex grow flex-nowrap justify-end items-center">
-                                                    {line.size != -1 && (
-                                                        <Fragment>
-                                                            <div>{fileSizeString(line.size)}</div>
-                                                            {files.capability(
-                                                                state.fileSystem,
-                                                                "Process",
-                                                                currentPath[state.fileSystem],
-                                                                line.name
-                                                            ) && (
-                                                                <ButtonImg
-                                                                    m1
-                                                                    ltooltip
-                                                                    data-tip={T("S74")}
-                                                                    icon={<Play />}
-                                                                    onClick={(
-                                                                        e: TargetedMouseEvent<HTMLButtonElement>
-                                                                    ) => {
-                                                                        e.currentTarget.blur()
-                                                                        useUiContextFn.haptic()
-                                                                        const cmd = files.command(
-                                                                            state.fileSystem,
-                                                                            "play",
-                                                                            currentPath[state.fileSystem],
-                                                                            line.name
-                                                                        )
-                                                                        actions.sendSerialCmd(cmd.cmd)
-                                                                    }}
-                                                                />
-                                                            )}
-                                                            {!files.capability(
-                                                                state.fileSystem,
-                                                                "Process",
-                                                                currentPath[state.fileSystem],
-                                                                line.name
-                                                            ) && <div style="width:2rem" />}
-                                                        </Fragment>
-                                                    )}
-                                                    {files.capability(
-                                                        state.fileSystem,
-                                                        line.size == -1 ? "DeleteDir" : "DeleteFile",
-                                                        currentPath[state.fileSystem],
-                                                        line.name
-                                                    ) && (
-                                                        <ButtonImg
-                                                            m1
-                                                            ltooltip
-                                                            data-tip={line.size == -1 ? T("S101") : T("S100")}
-                                                            icon={<Trash2 />}
-                                                            onClick={(e: TargetedMouseEvent<HTMLButtonElement>) => {
-                                                                useUiContextFn.haptic()
-                                                                e.currentTarget.blur()
-                                                                const content = (
-                                                                    <Fragment>
-                                                                        <div>
-                                                                            {line.size == -1 ? T("S101") : T("S100")}:
-                                                                        </div>
-                                                                        <div style="text-align:center">
-                                                                            <li>{line.name}</li>
-                                                                        </div>
-                                                                    </Fragment>
-                                                                )
-                                                                showConfirmationModal({
-                                                                    modals,
-                                                                    title: T("S26"),
-                                                                    content,
-                                                                    button1: {
-                                                                        cb: () => {
-                                                                            actions.deleteCommand(line)
-                                                                        },
-                                                                        text: T("S27"),
-                                                                    },
-                                                                    button2: {
-                                                                        text: T("S28"),
-                                                                    },
-                                                                })
-                                                            }}
-                                                        />
-                                                    )}
-                                                </div>
-                                            </div>
-                                        )
-                                    })}
-                                </Fragment>
-                            )}
-                        </div>
-                        <div class="text-primary py-1 px-4">
-                            {!state.isLoading && state.filesList && state.filesList.occupation && (
-                                <div class="flex flex-wrap justify-between items-center">
-                                    <div class="flex flex-nowrap justify-start items-center">
-                                        {T("S98")}:{state.filesList.total}
-                                    </div>
-                                    <div class="m-1">-</div>
-                                    <div class="flex flex-nowrap justify-start items-center m-2">
-                                        {T("S99")}:{state.filesList.used}
-                                    </div>
-                                    <div class="flex flex-nowrap justify-start items-center mobile:hidden m-1">
-                                        <div
-                                            class="flex flex-nowrap w-full h-1 rounded-[4px] bg-base-200"
-                                            style="width:4rem">
-                                            <div
-                                                class="block relative shrink-0 w-0 h-full bg-primary text-primary-content text-center text-sm leading-4 first:rounded-l-[4px] last:rounded-r-[4px] last:shrink"
-                                                role="progressbar"
-                                                style={`width:${state.filesList.occupation}%`}
-                                                aria-valuenow={Number(state.filesList.occupation)}
-                                                aria-valuemin={0}
-                                                aria-valuemax={100}></div>
-                                        </div>
-
-                                        <span class="m-1">{state.filesList.occupation}%</span>
-                                    </div>
-                                </div>
-                            )}
-                            {!state.isLoading && state.filesList && state.filesList.status && (
-                                <div>{T(state.filesList.status)}</div>
-                            )}
-                        </div>
-                    </Fragment>
-                )}
-
-                {isFullScreen && <FilesTab></FilesTab>}
-            </PanelCard>
         )
     }
 
-    return renderCompactView()
+    const menuItems = menu
+        ? [
+              ...(manager.canRun(menu.entry)
+                  ? [{ label: "S74", icon: <Play size={iconSize} />, action: manager.askRun, disabled: runLocked }]
+                  : []),
+              ...(isFolder(menu.entry)
+                  ? []
+                  : [{ label: "S268", icon: <Download size={iconSize} />, action: manager.download, disabled: false }]),
+              { label: "S256", icon: <Edit3 size={iconSize} />, action: manager.askRename, disabled: inJob },
+              {
+                  label: isFolder(menu.entry) ? "S101" : "S100",
+                  icon: <Trash2 size={iconSize} />,
+                  action: manager.askDelete,
+                  disabled: inJob,
+              },
+          ]
+        : []
+
+    const entries = sortFiles(list?.files ?? [], sort)
+    // FluidNC sends no dates
+    const hasDates = entries.some(({ datetime }) => datetime)
+    const columns: { by: NonNullable<FileSort["by"]>; label: string; class: string }[] = [
+        { by: "name", label: "S265", class: "w-full" },
+        { by: "size", label: "S266", class: "text-right" },
+        ...(hasDates ? [{ by: "datetime" as const, label: "S267", class: "hidden sm:table-cell" }] : []),
+    ]
+    const folders = path.split("/").filter(Boolean)
+    const noCard = list?.status == "No SD card"
+
+    const toolButton = (label: string, icon: ComponentChildren, action: () => void, disabled = false) => (
+        <button
+            type="button"
+            class="btn btn-sm btn-square"
+            title={T(label)}
+            aria-label={T(label)}
+            disabled={disabled || isLoading}
+            onClick={(e) => press(e, action)}>
+            {icon}
+        </button>
+    )
+
+    if (fs == "") return null
+    return (
+        <Fragment>
+            <div class="flex flex-wrap shrink-0 items-center gap-2 m-2">
+                {drives.length > 1 && (
+                    <div class="join">
+                        {drives.map(({ value, name }) => (
+                            <button
+                                key={value}
+                                type="button"
+                                class={`btn btn-sm join-item ${fs == value ? "btn-primary" : ""}`}
+                                aria-pressed={fs == value}
+                                disabled={isLoading}
+                                onClick={(e) => press(e, () => manager.selectDrive(value))}>
+                                {T(name)}
+                            </button>
+                        ))}
+                    </div>
+                )}
+                <div class="flex flex-1 flex-wrap items-center min-w-0">
+                    {["/", ...folders].map((name, depth) => (
+                        <Fragment key={depth}>
+                            {depth > 1 && <span class="opacity-60">/</span>}
+                            <button
+                                type="button"
+                                class="btn btn-ghost btn-sm px-1 max-w-full"
+                                disabled={isLoading}
+                                onClick={(e) =>
+                                    press(e, () => manager.openFolder(`/${folders.slice(0, depth).join("/")}`))
+                                }>
+                                <span class="truncate">{name}</span>
+                            </button>
+                        </Fragment>
+                    ))}
+                </div>
+                <div class="flex gap-1">
+                    {toolButton("S89", <Upload size={iconSize} />, () => input.current?.click(), noCard)}
+                    {toolButton("S90", <FolderPlus size={iconSize} />, manager.askNewFolder, noCard)}
+                    {toolButton("S50", <RefreshCcw size={iconSize} />, manager.refresh)}
+                </div>
+                <input
+                    ref={input}
+                    type="file"
+                    multiple
+                    class="hidden"
+                    accept={fileTypes(fs)}
+                    onChange={(e) => {
+                        manager.askUpload(Array.from(e.currentTarget.files ?? []))
+                        // so that the same file can be picked again
+                        e.currentTarget.value = ""
+                    }}
+                />
+            </div>
+            <div
+                class={`flex-auto min-h-40 mx-2 overflow-x-hidden overflow-y-auto border rounded-sm ${
+                    isDropTarget ? "border-primary bg-primary/10" : "border-base-300"
+                }`}
+                onDragOver={(e) => {
+                    e.preventDefault()
+                    setIsDropTarget(true)
+                }}
+                onDragLeave={(e) => {
+                    if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setIsDropTarget(false)
+                }}
+                onDrop={(e) => {
+                    e.preventDefault()
+                    setIsDropTarget(false)
+                    if (!isLoading && !noCard) manager.askUpload(Array.from(e.dataTransfer?.files ?? []))
+                }}>
+                {isLoading ? (
+                    <div class="flex flex-col items-center gap-2 p-4">
+                        <Loading />
+                        <button type="button" class="btn btn-sm" onClick={manager.cancel}>
+                            {T("S28")}
+                        </button>
+                    </div>
+                ) : (
+                    list && (
+                        <table class="table table-sm">
+                            <thead>
+                                <tr>
+                                    {columns.map(({ by, label, class: columnClass }) => (
+                                        <th
+                                            key={by}
+                                            class={`p-1 ${columnClass}`}
+                                            aria-sort={
+                                                sort.by != by ? "none" : sort.descending ? "descending" : "ascending"
+                                            }>
+                                            <button
+                                                type="button"
+                                                class="btn btn-ghost btn-xs px-1"
+                                                onClick={(e) =>
+                                                    press(e, () =>
+                                                        setSort({ by, descending: sort.by == by && !sort.descending })
+                                                    )
+                                                }>
+                                                {T(label)}
+                                                {sort.by == by &&
+                                                    (sort.descending ? <ArrowDown size={12} /> : <ArrowUp size={12} />)}
+                                            </button>
+                                        </th>
+                                    ))}
+                                    <th class="p-1" />
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {entries.map((entry) => (
+                                    <tr key={entry.name} class="hover:bg-base-200">
+                                        {/* max-w-0 + w-full: takes the space that is left and shortens long names */}
+                                        <td class="p-1 w-full max-w-0">
+                                            <button
+                                                type="button"
+                                                class="flex items-center gap-2 w-full min-h-8 text-left cursor-pointer"
+                                                title={entry.name}
+                                                onClick={(e) =>
+                                                    isFolder(entry)
+                                                        ? press(e, () => manager.openFolder(joinPath(path, entry.name)))
+                                                        : openMenu(e, entry)
+                                                }>
+                                                <span class="shrink-0">
+                                                    {isFolder(entry) ? (
+                                                        <Folder size={iconSize} />
+                                                    ) : (
+                                                        <FileIcon size={iconSize} />
+                                                    )}
+                                                </span>
+                                                <span class="truncate">{entry.name}</span>
+                                            </button>
+                                        </td>
+                                        <td class="p-1 text-right whitespace-nowrap tabular-nums">
+                                            {fileSizeString(entry.size)}
+                                        </td>
+                                        {hasDates && (
+                                            <td class="p-1 hidden sm:table-cell whitespace-nowrap">
+                                                {entry.datetime?.slice(0, 16).replace("T", " ")}
+                                            </td>
+                                        )}
+                                        <td class="p-1">
+                                            <span class="flex justify-end gap-1">
+                                                {manager.canRun(entry) && (
+                                                    <button
+                                                        type="button"
+                                                        class="btn btn-sm btn-square"
+                                                        title={T("S74")}
+                                                        aria-label={`${T("S74")} ${entry.name}`}
+                                                        disabled={runLocked}
+                                                        onClick={(e) => press(e, () => manager.askRun(entry))}>
+                                                        <Play size={iconSize} />
+                                                    </button>
+                                                )}
+                                                <button
+                                                    type="button"
+                                                    class="btn btn-sm btn-square"
+                                                    title={T("S269")}
+                                                    aria-label={`${T("S269")} ${entry.name}`}
+                                                    onClick={(e) => openMenu(e, entry)}>
+                                                    <MoreVertical size={iconSize} />
+                                                </button>
+                                            </span>
+                                        </td>
+                                    </tr>
+                                ))}
+                            </tbody>
+                        </table>
+                    )
+                )}
+            </div>
+            <div class="flex flex-wrap shrink-0 justify-between gap-x-4 mx-3 my-1 text-sm opacity-70">
+                {list?.occupation && (
+                    <span>
+                        {T("S99")}: {list.used} / {list.total} ({list.occupation}%)
+                    </span>
+                )}
+                {list?.status && <span class="break-all">{T(list.status)}</span>}
+            </div>
+            {menu && (
+                <ul
+                    ref={menuRef}
+                    popover="auto"
+                    class="inset-auto m-0 p-2 list-none bg-base-100 text-base-content border border-base-300 rounded-box shadow-sm"
+                    style={{ left: menu.left, top: menu.top, width: menuWidth }}
+                    onToggle={(e) => {
+                        if (e.newState == "closed") setMenu(undefined)
+                    }}>
+                    {menuItems.map(({ label, icon, action, disabled }) => (
+                        <li key={label}>
+                            <button
+                                type="button"
+                                class={`${menuItemClass} w-full text-left disabled:opacity-50 disabled:cursor-not-allowed`}
+                                disabled={disabled}
+                                onClick={(e) =>
+                                    press(e, () => {
+                                        setMenu(undefined)
+                                        action(menu.entry)
+                                    })
+                                }>
+                                {T(label)}
+                                {icon}
+                            </button>
+                        </li>
+                    ))}
+                </ul>
+            )}
+        </Fragment>
+    )
 }
+
+const FilesPanel: FunctionalComponent = () => (
+    <PanelCard id="filesPanel" icon={<HardDrive />} title={T("S65")}>
+        <FilesView />
+    </PanelCard>
+)
 
 const FilesPanelElement = {
     id: "filesPanel",
@@ -375,4 +349,4 @@ const FilesPanelElement = {
     settingid: "files",
 }
 
-export { FilesPanel, FilesPanelElement }
+export { FilesPanel, FilesPanelElement, FilesView }

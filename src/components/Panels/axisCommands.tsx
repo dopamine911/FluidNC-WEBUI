@@ -41,11 +41,9 @@ const setFeedRate = (key: string, value: string) => {
 // The feed rate for a key: the one set in the Jog panel, else the preference (xyfeedrate, zfeedrate…)
 const feedRate = (key: string) => currentFeedRate[key] ?? useUiContextFn.getValue(`${key.toLowerCase()}feedrate`)
 
-const useAxisCommands = () => {
-    const { modals } = useModalsContext()
-    const { positions, status, job } = useTargetContext()
-    const { targetCommands } = useTargetCommands()
-
+// What has to wait, by machine state and job; also used by the file manager (hooks/useFilesManager.tsx)
+const useMachineLocks = () => {
+    const { status, job } = useTargetContext()
     // Homing waits until the machine is still. A job reports Idle while it dwells, hence the check for one
     const busy = Boolean(job) || busyStates.includes(status.state)
     // Zero and "move to": FluidNC also rejects G10 and $J in Alarm (error:9, error:8). Home stays: homing is
@@ -53,6 +51,14 @@ const useAxisCommands = () => {
     const locked = busy || status.state == "Alarm"
     // Jogs can be queued while jogging, but not when the jog comes from a job ($J= in a file or macro)
     const jogLocked = Boolean(job) || (locked && status.state != "Jog")
+    return { inJob: Boolean(job), busy, locked, jogLocked }
+}
+
+const useAxisCommands = () => {
+    const { modals } = useModalsContext()
+    const { positions } = useTargetContext()
+    const { targetCommands } = useTargetCommands()
+    const { busy, locked, jogLocked } = useMachineLocks()
 
     // axis: a letter, or "" for all axes
     const home = (axis: string) => {
@@ -108,4 +114,4 @@ const useAxisCommands = () => {
     return { home, zero, showMoveToDialog, busy, locked, jogLocked }
 }
 
-export { feedRate, press, setFeedRate, shownAxes, useAxisCommands }
+export { feedRate, press, setFeedRate, shownAxes, useAxisCommands, useMachineLocks }

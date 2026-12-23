@@ -17,34 +17,16 @@
  License along with This code; if not, write to the Free Software
  Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 */
-import { sortedFilesList, formatStatus, filterResultFiles } from "../../../components/Helpers"
+import { parseFilesList } from "../../../components/Helpers"
 import { canProcessFile } from "../../helpers"
 import { useUiContextFn } from "../../../contexts"
-import type { CmdCommand, UrlCommand } from "../../../types/files.types"
+import type { CmdCommand, FilesList, UrlCommand } from "../../../types/files.types"
 
 const capabilities = {
     Process: (path: string, filename: string): boolean => {
         return canProcessFile(filename)
     },
     UseFilters: (): boolean => true,
-    Upload: (): boolean => {
-        return true
-    },
-    UploadMultiple: (): boolean => {
-        return true
-    },
-    Download: (): boolean => {
-        return true
-    },
-    DeleteFile: (): boolean => {
-        return true
-    },
-    DeleteDir: (): boolean => {
-        return true
-    },
-    CreateDir: (): boolean => {
-        return true
-    },
 }
 
 const commands = {
@@ -69,19 +51,13 @@ const commands = {
             args: { path },
         }
     },
-    formatResult: (resultTxT: string): any => {
-        const res = JSON.parse(resultTxT)
-        if (useUiContextFn.getValue("sort_sd_files")) {
-            res.files = sortedFilesList(res.files)
+    formatResult: (answer: string): FilesList => parseFilesList(answer, useUiContextFn.getValue("sort_sd_files")),
+    rename: (path: string, filename: string, newname: string): UrlCommand => {
+        return {
+            type: "url",
+            url: "upload",
+            args: { path, action: "rename", filename, newname },
         }
-        res.status = formatStatus(res.status)
-        return res
-    },
-    filterResult: (data: any, path: string): any => {
-        const res: any = {}
-        res.files = sortedFilesList(filterResultFiles(data.files, path))
-        res.status = formatStatus(data.status)
-        return res
     },
     deletedir: (path: string, filename: string): UrlCommand => {
         return {

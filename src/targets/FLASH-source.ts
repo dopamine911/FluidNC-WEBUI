@@ -17,19 +17,13 @@
  License along with This code; if not, write to the Free Software
  Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 */
-import { sortedFilesList, formatStatus } from "../components/Helpers"
+import { parseFilesList } from "../components/Helpers"
 import { useSettingsContextFn, useUiContextFn } from "../contexts"
-import type { UrlCommand } from "../types/files.types"
+import type { FilesList, UrlCommand } from "../types/files.types"
 
 const capabilities = {
     Process: (): boolean => false,
     UseFilters: (): boolean => false,
-    Upload: (): boolean => true,
-    UploadMultiple: (): boolean => true,
-    Download: (): boolean => true,
-    DeleteFile: (): boolean => true,
-    DeleteDir: (): boolean => true,
-    CreateDir: (): boolean => true,
 }
 
 const commands = {
@@ -48,13 +42,13 @@ const commands = {
             args: { path: upath },
         }
     },
-    formatResult: (resultTxT: string): any => {
-        const res = JSON.parse(resultTxT)
-        if (useUiContextFn.getValue("sort_flashfs_files")) {
-            res.files = sortedFilesList(res.files)
+    formatResult: (answer: string): FilesList => parseFilesList(answer, useUiContextFn.getValue("sort_flashfs_files")),
+    rename: (path: string, filename: string, newname: string): UrlCommand => {
+        return {
+            type: "url",
+            url: "files",
+            args: { path, action: "rename", filename, newname },
         }
-        res.status = formatStatus(res.status)
-        return res
     },
     deletedir: (path: string, filename: string): UrlCommand => {
         return {

@@ -3,7 +3,7 @@
 // WebSocket: port 8090, because the WebUI opens its WebSocket on the page port + 2.
 // Files uploaded to the fake flash and SD card land in server/CNC/FluidNC/Flash and SD.
 // `npm run dev:sim` (vite.config.mts, mode "sim") leaves this out and proxies to a real machine instead.
-import { mkdirSync, readdirSync, rmSync, statSync, unlinkSync, writeFileSync } from "node:fs"
+import { mkdirSync, readdirSync, renameSync, rmSync, statSync, unlinkSync, writeFileSync } from "node:fs"
 import { join, normalize, resolve, sep } from "node:path"
 import { styleText } from "node:util"
 import { Hono, type Context } from "hono"
@@ -56,7 +56,8 @@ function filesList(mypath: string, drive: Drive): string {
     })
 }
 
-// /files (flash) and /upload (SD): list, delete, deletedir, createdir, and multipart uploads in field "myfiles".
+// /files (flash) and /upload (SD): list, delete, deletedir, createdir, rename, and multipart uploads in field
+// "myfiles".
 const fileRoute = (drive: Drive) => async (c: Context) => {
     const action = c.req.query("action")
     let mypath = c.req.query("path")
@@ -74,6 +75,11 @@ const fileRoute = (drive: Drive) => async (c: Context) => {
     } else if (action === "createdir") {
         mkdirSync(filepath)
         console.log(`[server]new directory ${filepath}`)
+    } else if (action === "rename") {
+        const newpath = resolve(base, `./${mypath ?? ""}`, c.req.query("newname") ?? "")
+        if (!inside(newpath)) return c.text("bad path", 400)
+        console.log(`[server]rename ${filepath} to ${newpath}`)
+        renameSync(filepath, newpath)
     }
     const body = c.req.method === "POST" ? await c.req.parseBody({ all: true }) : {}
     if (mypath === undefined) {
