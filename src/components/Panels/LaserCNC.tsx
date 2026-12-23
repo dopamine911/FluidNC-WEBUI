@@ -38,13 +38,14 @@ import { useTargetContext, variablesList, eventsList } from "../../targets"
 import { ButtonImg, Field } from "../Controls"
 import { PanelCard } from "./Card"
 import { useMachineLocks } from "./axisCommands"
+import { isFieldValid } from "./probing"
 import { useTargetCommands } from "../../hooks"
 
 /*
  * Local const
  *
  */
-type NumberValue = { current: number; valid?: boolean }
+type NumberValue = { current: number }
 const laserPercentage = {} as Partial<NumberValue>
 const lasertestduration = {} as Partial<NumberValue>
 const laserMaxPower = {} as Partial<NumberValue>
@@ -102,10 +103,14 @@ type LaserInputElement = {
     min?: number
     max?: number
     variableName?: string
-    value: { current: string | number; valid?: boolean }
+    value: { current: string | number }
 }
 
-const LaserInputField: FunctionalComponent<{ element: LaserInputElement }> = ({ element }) => {
+// onChange: the panel has to know, it owns the Test button
+const LaserInputField: FunctionalComponent<{ element: LaserInputElement; onChange: () => void }> = ({
+    element,
+    onChange,
+}) => {
     //we won't handle modified state just handle error
     //too many user cases where changing value to show button is not suitable
     const [validation, setvalidation] = useState({
@@ -114,21 +119,8 @@ const LaserInputField: FunctionalComponent<{ element: LaserInputElement }> = ({ 
         modified: false,
     })
 
-    const generateValidation = () => {
-        let validation = {
-            message: null,
-            valid: true,
-            modified: false,
-        }
-        if (Number(element.value.current) < Number(element.min) || String(element.value.current).length === 0) {
-            //No error message to keep all control aligned
-            //may be have a better way ?
-            // validation.message = T("S42");
-            validation.valid = false
-        }
-        element.value.valid = validation.valid
-        return validation
-    }
+    //No error message to keep all control aligned
+    const generateValidation = () => ({ message: null, valid: isFieldValid(element), modified: false })
 
     return (
         <Field
@@ -146,6 +138,7 @@ const LaserInputField: FunctionalComponent<{ element: LaserInputElement }> = ({ 
                 }
                 const validationObj = generateValidation()
                 setvalidation(validationObj)
+                onChange()
                 if (validationObj.valid && element.variableName) {
                     variablesList.addCommand({
                         name: element.variableName,
@@ -162,6 +155,8 @@ const LaserPanel: FunctionalComponent = () => {
     const { states } = useTargetContext() as { states: StatesMap }
     const { targetCommands } = useTargetCommands()
     const { busy } = useMachineLocks()
+    const [, setUpdates] = useState(0)
+    const update = (): void => setUpdates((count) => count + 1)
     const id = "laserPanel"
 
     if (typeof laserPercentage.current === "undefined") {
@@ -174,9 +169,10 @@ const LaserPanel: FunctionalComponent = () => {
         laserMaxPower.current = useUiContextFn.getValue("lasermax")
     }
 
-    const hasError = (): boolean => {
-        return !(!!laserPercentage.valid && !!lasertestduration.valid && !!laserMaxPower.valid)
-    }
+    const hasError = (): boolean =>
+        !laser_controls.every(({ controls }) =>
+            controls.every(({ elements }) => (elements as LaserInputElement[]).every(isFieldValid))
+        )
 
     const laser_controls = [
         {
@@ -321,7 +317,13 @@ const LaserPanel: FunctionalComponent = () => {
                                                         />
                                                     )
                                                 } else {
-                                                    return <LaserInputField key={element.id} element={element} />
+                                                    return (
+                                                        <LaserInputField
+                                                            key={element.id}
+                                                            element={element}
+                                                            onChange={update}
+                                                        />
+                                                    )
                                                 }
                                             })}
                                         </div>
