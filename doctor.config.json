@@ -1,0 +1,21 @@
+{
+    // React Doctor (npm run doctor): advice about effects, state, accessibility and performance.
+    "$schema": "https://react.doctor/schema/config.json",
+    // Nothing leaves the computer: no score service, no share link, no dependency lookup at Socket.dev.
+    // Crash reports are switched off by --no-telemetry in the npm script.
+    "noScore": true,
+    "share": false,
+    "supplyChain": { "enabled": false },
+    // Advice only, also in CI
+    "blocking": "none",
+    "rules": {
+        // React only: Preact takes "class" and the other HTML names, and styles as text
+        "react-doctor/no-unknown-property": "off",
+        "react-doctor/style-prop-object": "off",
+        // "vp check" already reports these
+        "react-doctor/exhaustive-deps": "off"
+    },
+    "ignore": {
+        "files": ["config/**", "server/**", "extensions/**", "extensions_samples/**", "tools/**", "Memo/**"]
+    }
+}
