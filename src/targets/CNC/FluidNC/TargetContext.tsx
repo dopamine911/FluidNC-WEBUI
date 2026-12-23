@@ -265,6 +265,8 @@ const TargetContextProvider = ({ children }: TargetContextProviderProps) => {
             }
             if (isReset(data)) {
                 eventsList.emit("reset", data)
+                // a reset aborts the job; without this the next one could be taken for a file it called (#89)
+                setJob((prev) => prev && null)
             }
         }
         if (type === "response") {

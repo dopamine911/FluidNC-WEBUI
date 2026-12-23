@@ -114,7 +114,7 @@ const ContentContainer: FunctionalComponent = () => {
                     break
                 }
                 case "query": {
-                    let cmd: string | undefined = undefined
+                    const { url, args } = eventMsg.data
                     const queryCallbacks = {
                         onSuccess: (result: string) => {
                             if (!eventMsg.data.noDispatch)
@@ -143,51 +143,10 @@ const ContentContainer: FunctionalComponent = () => {
                         },
                     }
 
-                    if (eventMsg.data.url == "command" && !eventMsg.data.arg) {
-                        console.log("Command")
-                        console.log(eventMsg.data)
-                        targetCommands(eventMsg.data.args.cmd, undefined, undefined, queryCallbacks)
-                    } else {
-                        // This does not fit into the targetCommands paradigm because
-                        // either eventMsg.data.url is not "command" or eventMsg.data.args
-                        // is not empty
-                        createNewRequest(
-                            deviceURL(eventMsg.data.url, eventMsg.data.args),
-                            { method: "GET" },
-                            queryCallbacks
-                        )
-                    }
-                    createNewRequest(
-                        deviceURL(eventMsg.data.url, eventMsg.data.args),
-                        { method: "GET", echo: cmd },
-                        {
-                            onSuccess: (result: string) => {
-                                if (!eventMsg.data.noDispatch)
-                                    dispatchToExtensions(
-                                        "query",
-                                        {
-                                            status: "success",
-                                            response: result,
-                                            initiator: eventMsg.data,
-                                        },
-                                        eventMsg.data.id
-                                    )
-                            },
-                            onFail: (error: string) => {
-                                console.log(error)
-                                if (!eventMsg.data.noDispatch)
-                                    dispatchToExtensions(
-                                        "query",
-                                        {
-                                            status: "error",
-                                            error: error,
-                                            initiator: eventMsg.data,
-                                        },
-                                        eventMsg.data.id
-                                    )
-                            },
-                        }
-                    )
+                    // one request only: a command sent twice moves the machine twice (#86)
+                    if (url == "command" && typeof args?.cmd == "string")
+                        targetCommands(args.cmd, undefined, undefined, queryCallbacks)
+                    else createNewRequest(deviceURL(url, args), { method: "GET" }, queryCallbacks)
                     break
                 }
                 case "upload": {

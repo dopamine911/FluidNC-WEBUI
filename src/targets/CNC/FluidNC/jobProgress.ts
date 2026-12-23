@@ -6,6 +6,7 @@
  those come from the browser's clock. What the reports do during one job:
  - after the last line the SD field disappears while the last moves run: the job stays until then
  - a macro or file called from the file reports its own name and percent: the job keeps its own
+ - a reset aborts the job without a word about it: TargetContext clears the job when FluidNC greets again
  - an O-code loop (repeat, while, do) jumps back in the file: the percent stays at the highest one, and
    there is no estimate, because the position no longer says how much is left
 
