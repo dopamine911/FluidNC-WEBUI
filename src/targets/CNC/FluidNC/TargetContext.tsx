@@ -23,7 +23,7 @@ import { dispatchToExtensions, beautifyJSONString } from "../../../components/He
 import { useDatasContext, useSettingsContextFn } from "../../../contexts"
 import { processor } from "./processor"
 import { updateJob, type Job } from "./jobProgress"
-import { isVerboseOnly } from "./stream"
+import { isVerboseOnly, lineKind } from "./stream"
 import { eventsList, variablesList } from "."
 import {
     isOk,
@@ -276,6 +276,10 @@ const TargetContextProvider = ({ children }: TargetContextProviderProps) => {
         }
         //etc...
     }
+    // content: what the terminal shows, if not the data itself
+    const addLine = (type: string, data: string, content = data) =>
+        terminal.add({ type, content, isverboseOnly: isVerboseOnly(type, data), kind: lineKind(data) })
+
     const processData = (type: string, data: string, noecho = false) => {
         if (data.length > 0) {
             if (type == "stream") {
@@ -285,32 +289,11 @@ const TargetContextProvider = ({ children }: TargetContextProviderProps) => {
                 data.split("").forEach((element) => {
                     if (element == "\n" || element == "\r") {
                         if ((dataBuffer.current as any)[type].length > 0) {
-                            const isverboseOnly = isVerboseOnly(type, (dataBuffer.current as any)[type])
-                            dispatchInternally(type, (dataBuffer.current as any)[type])
+                            const line: string = (dataBuffer.current as any)[type]
+                            dispatchInternally(type, line)
                             //format the output if needed
-                            if ((dataBuffer.current as any)[type].startsWith("{")) {
-                                const newbuffer = beautifyJSONString((dataBuffer.current as any)[type])
-                                if (newbuffer == "error")
-                                    terminal.add({
-                                        type,
-                                        content: (dataBuffer.current as any)[type],
-                                        isverboseOnly,
-                                    })
-                                else {
-                                    terminal.add({
-                                        type,
-                                        content: newbuffer,
-                                        isverboseOnly,
-                                    })
-                                }
-                            } else {
-                                //if not json
-                                terminal.add({
-                                    type,
-                                    content: (dataBuffer.current as any)[type],
-                                    isverboseOnly,
-                                })
-                            }
+                            const formatted = line.startsWith("{") ? beautifyJSONString(line) : "error"
+                            addLine(type, line, formatted == "error" ? line : formatted)
 
                             ;(dataBuffer.current as any)[type] = ""
                         }
@@ -322,38 +305,15 @@ const TargetContextProvider = ({ children }: TargetContextProviderProps) => {
                 //ignore such answer unless need to check response
                 //this response is to workaround some response lost when no response
                 if (data.startsWith("ESP3D says:")) return
-                const isverboseOnly = isVerboseOnly(type, data)
                 dispatchInternally(type, data)
                 //format the output if needed
                 if (data.startsWith("{")) {
                     const newbuffer = beautifyJSONString(data)
-                    if (newbuffer == "error")
-                        terminal.add({
-                            type,
-                            content: data,
-                            isverboseOnly,
-                        })
-                    else {
-                        if (!noecho)
-                            terminal.add({
-                                type,
-                                content: newbuffer,
-                                isverboseOnly,
-                            })
-                    }
-                } else {
-                    if (!noecho)
-                        terminal.add({
-                            type,
-                            content: data,
-                            isverboseOnly,
-                        })
-                }
+                    if (newbuffer == "error") addLine(type, data)
+                    else if (!noecho) addLine(type, data, newbuffer)
+                } else if (!noecho) addLine(type, data)
             } else {
-                if (type != "core") {
-                    const isverboseOnly = isVerboseOnly(type, data)
-                    terminal.add({ type, content: data, isverboseOnly })
-                }
+                if (type != "core") addLine(type, data)
                 dispatchInternally(type, data)
             }
             dispatchToExtensions(type, data)

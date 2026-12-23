@@ -31,4 +31,12 @@ const isVerboseOnly = (type: string, data: string): boolean => {
     else return false
 }
 
-export { isVerboseOnly }
+// Lines the terminal can hide on their own (#54): "ok" answers, and status reports with the "?" that asks for one
+const lineKind = (data: string): "ok" | "status" | undefined => {
+    const line = data.trim()
+    if (line == "ok") return "ok"
+    if (line == "?" || line.startsWith("<")) return "status"
+    return undefined
+}
+
+export { isVerboseOnly, lineKind }

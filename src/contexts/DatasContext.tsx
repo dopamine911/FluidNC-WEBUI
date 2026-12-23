@@ -19,17 +19,15 @@
 import type { FunctionalComponent } from "preact"
 import { createContext } from "preact"
 import { useRef, useContext, useState, useCallback, useMemo } from "preact/hooks"
-import { limitArr, useStoredState } from "../components/Helpers"
+import { limitArr, trimLines, useStoredState } from "../components/Helpers"
+import type { ConsoleLine } from "../components/Helpers"
 
 // Type definitions
-interface TerminalElement {
-    isverboseOnly?: boolean
-    [key: string]: any
-}
+type TerminalElement = Omit<ConsoleLine, "id">
 
 interface Terminal {
     input: { current: any }
-    content: TerminalElement[]
+    content: ConsoleLine[]
     add: (element: TerminalElement) => void
     clear: () => void
     inputHistory: string[]
@@ -66,48 +64,21 @@ const DatasContextProvider: FunctionalComponent<DatasContextProviderProps> = ({ 
     const isAutoScrollPaused = useRef<boolean | undefined>(undefined)
     const isVerbose = useRef<boolean | undefined>(undefined)
     const maxTerminalMessages = useRef<number | undefined>(undefined)
-    const terminalBuffer = useRef<TerminalElement[]>([])
-    const terminalBufferQuiet = useRef<TerminalElement[]>([])
-    const [terminalContent, setTerminalContent] = useState<TerminalElement[]>([])
+    const terminalBuffer = useRef<ConsoleLine[]>([])
+    const nextLineId = useRef<number>(0)
+    const [terminalContent, setTerminalContent] = useState<ConsoleLine[]>([])
     const [terminalInputHistory, setTerminalInputHistory] = useStoredState<string[]>("terminalInputHistory", [])
     const terminalInput = useRef<any>()
 
     const clearTerminal = useCallback(() => {
         terminalBuffer.current = []
-        terminalBufferQuiet.current = []
         setTerminalContent([])
     }, [])
 
     const addTerminalContent = useCallback((element: TerminalElement) => {
-        //console.log(element)
-        //console.log(
-        //    'isVerbose',
-        //    terminalBuffer.current.length,
-        //    'Quiet',
-        //    terminalBufferQuiet.current.length
-        //)
-        const maxMessages = maxTerminalMessages.current || 1000
-        const trimThreshold = Math.floor(maxMessages * 1.2) // Allow 20% overflow before trimming
-
-        terminalBuffer.current.push(element)
-
-        if (terminalBuffer.current.length > trimThreshold) {
-            const removeCount = terminalBuffer.current.length - maxMessages
-            terminalBuffer.current.splice(0, removeCount)
-        }
-
-        if (!element.isverboseOnly) {
-            //console.log("quiet command", element)
-            terminalBufferQuiet.current.push(element)
-
-            if (terminalBufferQuiet.current.length > trimThreshold) {
-                const removeCount = terminalBufferQuiet.current.length - maxMessages
-                terminalBufferQuiet.current.splice(0, removeCount)
-            }
-        }
-
-        if (isVerbose.current) setTerminalContent([...terminalBuffer.current])
-        else setTerminalContent([...terminalBufferQuiet.current])
+        const line = { ...element, id: nextLineId.current++ }
+        terminalBuffer.current = trimLines([...terminalBuffer.current, line], line, maxTerminalMessages.current || 1000)
+        setTerminalContent(terminalBuffer.current)
     }, [])
 
     const addTerminalInputHistory = useCallback(

@@ -51,6 +51,7 @@ import {
 } from "./html"
 import { sortedFilesList, filterResultFiles } from "./filters"
 import { useStoredState } from "./storedState"
+import { completeCommand, matches, parseCommands, searchPattern, splitMatches, trimLines } from "./console"
 
 export {
     beautifyJSONString,
@@ -98,6 +99,12 @@ export {
     isFloat,
     BitsArray,
     useStoredState,
+    completeCommand,
+    matches,
+    parseCommands,
+    searchPattern,
+    splitMatches,
+    trimLines,
 }
 
 // Re-export types
@@ -106,3 +113,4 @@ export type { Variable } from "./strings"
 export type { BitsArrayType, HasId } from "./arrays"
 export type { IframeCache, MessageData } from "./html"
 export type { FileEntry } from "./filters"
+export type { CommandInfo, ConsoleLine } from "./console"
