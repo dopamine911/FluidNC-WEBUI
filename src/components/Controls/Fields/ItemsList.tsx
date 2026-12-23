@@ -229,7 +229,6 @@ const ItemControl: FunctionalComponent<ItemControlProps> = ({
                                 style={colorStyle}
                                 label={labelBtn}
                                 icon={controlIcon}
-                                width="100px"
                                 onClick={(e: TargetedMouseEvent<HTMLButtonElement>) => {
                                     useUiContextFn.haptic()
                                     e.currentTarget.blur()

@@ -30,6 +30,11 @@ const fieldGroupLabelClass = "m-1 text-base text-primary"
 const fieldGroupContentClass = "flex flex-col w-full max-w-full -mt-5 pl-2.5 pb-2.5"
 const statesButtonsContainerClass = "flex flex-wrap justify-around items-center w-[95%] px-1"
 
+// a Settings tab: the list scrolls, the buttons under it stay in view (#91). On a very low screen the list keeps
+// 10rem and the page scrolls as well
+const settingsTabClass = "flex flex-col flex-1 min-h-0"
+const settingsListClass = "flex-1 min-h-40 overflow-y-auto"
+
 // pin state badge (Status, Probe): outer ring + inner disc; the light theme has no secondary colour, so
 // inactive: primary at 30% (the WebUI's old #b1ccdc pale blue)
 const pinBadgeClass = (active?: boolean) =>
@@ -56,6 +61,8 @@ export {
     fieldGroupLabelClass,
     fieldGroupContentClass,
     statesButtonsContainerClass,
+    settingsTabClass,
+    settingsListClass,
     pinBadgeClass,
     pinBadgeLabelClass,
 }

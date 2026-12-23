@@ -33,6 +33,8 @@ interface SettingsObject {
 
 interface InterfaceSettings extends SettingsObject {
     settings?: any
+    // an imported file changed them: they can be saved, though no field was edited (#87)
+    isImported?: boolean
 }
 
 interface ConnectionSettings extends SettingsObject {

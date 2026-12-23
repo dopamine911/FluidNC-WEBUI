@@ -25,10 +25,17 @@ import { ButtonImg, Loading } from "../../components/Controls"
 import { useHttpQueue, useSettings } from "../../hooks"
 import { espHttpURL, uiBase, uiURL, checkDependencies, knownTheme, clearThemeOverride } from "../../components/Helpers"
 import { T } from "../../components/Translations"
-import { panelClass, panelHeaderClass, panelTitleClass, panelBodyClass } from "../../components/Panels/classes"
+import {
+    panelClass,
+    panelHeaderClass,
+    panelTitleClass,
+    panelBodyClass,
+    settingsTabClass,
+    settingsListClass,
+} from "../../components/Panels/classes"
 import { RefreshCcw, Save, ExternalLink, Flag, Download } from "preact-feather"
 import { Field, FieldGroup } from "../../components/Controls"
-import type { ExportPreferences, InterfaceSettingsData } from "./exportHelper"
+import type { InterfaceSettingsData } from "./exportHelper"
 import { exportPreferences, exportPreferencesSection } from "./exportHelper"
 import type { ImportPreferencesResult } from "./importHelper"
 import { importPreferencesSection, formatPreferences } from "./importHelper"
@@ -349,10 +356,14 @@ const InterfaceTab = () => {
 
     function checkSaveStatus(): boolean {
         const stringified = JSON.stringify(interfaceSettings.current.settings)
-        const hasmodified = stringified.includes('"hasmodified":true')
+        const hasmodified = interfaceSettings.current.isImported || stringified.includes('"hasmodified":true')
         const haserrors = stringified.includes('"haserror":true')
         return !haserrors && hasmodified
     }
+
+    // what Save would write
+    const settingsToSave = (): string =>
+        JSON.stringify(exportPreferences(interfaceSettings.current as InterfaceSettingsData, false), null, " ")
 
     const getInterface = () => {
         useUiContextFn.haptic()
@@ -372,6 +383,8 @@ const InterfaceTab = () => {
                         throw new Error("File result is not a string")
                     }
                     const importData = JSON.parse(result)
+                    const before = settingsToSave()
+                    const hadChanges = JSON.stringify(interfaceSettings.current.settings).includes('"hasmodified":true')
                     // An old theme pack value becomes "default" (System): see Helpers/theme.ts
                     if (importData.settings && "theme" in importData.settings)
                         importData.settings.theme = knownTheme(importData.settings.theme)
@@ -388,6 +401,8 @@ const InterfaceTab = () => {
                         interfaceSettings.current.extensions = importData.extensions
                     }
                     formatPreferences(interfaceSettings.current.settings)
+                    // formatting also marks earlier edits as unchanged
+                    if (hadChanges || settingsToSave() != before) interfaceSettings.current.isImported = true
                     //console.log("Imported")
                     //console.log(interfaceSettings.current)
                     if (importResult.hasErrors) {
@@ -407,14 +422,11 @@ const InterfaceTab = () => {
     }
 
     const SaveSettings = () => {
-        const settings_to_save: ExportPreferences = exportPreferences(
-            interfaceSettings.current as InterfaceSettingsData,
-            false
-        )
-        const preferencestosave = JSON.stringify(settings_to_save, null, " ")
-        // a newly chosen Theme replaces this browser's top-bar light/dark choice (#48)
-        const theme = useUiContextFn.getElement("theme", interfaceSettings.current.settings)
-        const themeChanged = theme && theme.value != theme.initial
+        const preferencestosave = settingsToSave()
+        // a newly chosen Theme replaces this browser's top-bar light/dark choice (#48). Compared with the theme
+        // the page was loaded with: an import also sets the field's initial value (#90)
+        const themeChanged =
+            useUiContextFn.getValue("theme", interfaceSettings.current.settings) != useUiContextFn.getValue("theme")
         const saveCallbacks = {
             onSuccess: (_result: string) => {
                 if (themeChanged) clearThemeOverride()
@@ -461,8 +473,8 @@ const InterfaceTab = () => {
     }
     //console.log(JSON.stringify(interfaceSettings.current, null, 2))
     return (
-        <div>
-            <div id="interface" style="max-height: calc(100dvh - 170px); overflow-y: scroll;">
+        <div class={settingsTabClass}>
+            <div id="interface" class={settingsListClass}>
                 <input ref={inputFile} type="file" class="hidden" accept=".json" onChange={fileSelected} />
                 <h4 class="hidden mobile:block">{T("S17")}</h4>
                 <div class="m-2" />
@@ -545,8 +557,7 @@ const InterfaceTab = () => {
                     </Fragment>
                 )}
             </div>
-            <div style="text-align: center">
-                <br />
+            <div class="shrink-0 pt-2 text-center">
                 <ButtonImg
                     m2
                     label={T("S50")}

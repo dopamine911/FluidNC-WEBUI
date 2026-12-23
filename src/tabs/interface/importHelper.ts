@@ -246,13 +246,13 @@ function formatItem(savedData: RawItemData, index: number = -1, origineId: strin
  * @param {string} origineId - The origin ID.
  * @returns {Array} - The formatted items list.
  */
-function formatItemsList(itemsList: RawItemData[], origineId: string): FormattedItem[] {
-    const formatedItems: FormattedItem[] = []
-    itemsList.forEach((element, index) => {
-        formatedItems.push(formatItem(element, index, origineId))
-    })
-    return formatedItems
+function formatItemsList(itemsList: (RawItemData | FormattedItem)[], origineId: string): FormattedItem[] {
+    // a list that an imported file does not contain is formatted already
+    return itemsList.map((item, index) => (isFormatted(item) ? item : formatItem(item, index, origineId)))
 }
+
+// A raw item's own "value" (keymap: "jog") is never an array; a formatted item's is the array of its fields
+const isFormatted = (item: RawItemData | FormattedItem): item is FormattedItem => Array.isArray(item.value)
 
 /**
  * Formats the preferences section to add inital value when missing
