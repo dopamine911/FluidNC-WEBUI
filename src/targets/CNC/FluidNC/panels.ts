@@ -21,7 +21,6 @@ import { FilesPanelElement } from "../../../components/Panels/Files"
 import { MacrosPanelElement } from "../../../components/Panels/Macros"
 import { TerminalPanelElement } from "../../../components/Panels/Terminal"
 import { JogPanelElement } from "../../../components/Panels/JogCNC"
-import { NotificationsPanelElement } from "../../../components/Panels/Notifications"
 import { StatusPanelElement } from "../../../components/Panels/StatusCNC"
 import { ProbePanelElement } from "../../../components/Panels/ProbeCNC"
 import { LaserPanelElement } from "../../../components/Panels/LaserCNC"
@@ -33,7 +32,6 @@ const defaultPanelsList = [
     TerminalPanelElement,
     MacrosPanelElement,
     JogPanelElement,
-    NotificationsPanelElement,
     StatusPanelElement,
     ProbePanelElement,
     LaserPanelElement,

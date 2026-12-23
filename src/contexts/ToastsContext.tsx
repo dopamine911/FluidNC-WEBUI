@@ -1,6 +1,6 @@
 import type { FunctionalComponent, ComponentChildren, JSX } from "preact"
 import { createContext } from "preact"
-import { useContext, useState, useRef, useCallback, useMemo } from "preact/hooks"
+import { useContext, useState, useCallback, useMemo } from "preact/hooks"
 import { generateUID, removeEntriesByIDs } from "../components/Helpers"
 
 export type ToastType = "error" | "warning" | "success" | "notification"
@@ -26,11 +26,13 @@ interface ToastsContextValue {
         addToast: (toast: Omit<Toast, "id">) => void
         removeToast: (ids: string[]) => void
     }
+    // every toast, oldest first, at most the last maxNotifications
     notifications: {
         list: Notification[]
+        unread: number
+        hasUnreadError: boolean
+        markRead: () => void
         clear: () => void
-        isAutoScroll: { current: boolean }
-        isAutoScrollPaused: { current: boolean }
     }
 }
 
@@ -61,15 +63,13 @@ const useToastsContext = () => {
 
 const useToastsContextFn: ToastsContextFn = {} as ToastsContextFn
 
+const maxNotifications = 100
+const nothingUnread = { count: 0, hasError: false }
+
 const ToastsContextProvider: FunctionalComponent<ToastsContextProviderProps> = ({ children }) => {
     const [toasts, setToasts] = useState<Toast[]>([])
-    const isNotificationsAutoScroll = useRef<boolean>(true)
-    const isNotificationsAutoScrollPaused = useRef<boolean>(false)
     const [notifications, setNotifications] = useState<Notification[]>([])
-    const toastsRef = useRef<Toast[]>(toasts)
-    toastsRef.current = toasts
-    const notificationsRef = useRef<Notification[]>(notifications)
-    notificationsRef.current = notifications
+    const [unread, setUnread] = useState(nothingUnread)
 
     const addToast = useCallback((newToast: Omit<Toast, "id">) => {
         const id = generateUID()
@@ -79,18 +79,21 @@ const ToastsContextProvider: FunctionalComponent<ToastsContextProviderProps> = (
             .toString()
             .padStart(2, "0")}:${now.getSeconds().toString().padStart(2, "0")}`
 
-        setToasts([...toastsRef.current, { ...newToast, id }])
-        setNotifications([...notificationsRef.current, { ...newToast, id, time }])
+        // from the previous state: two toasts can come before the next render
+        setToasts((prev) => [...prev, { ...newToast, id }])
+        setNotifications((prev) => [...prev, { ...newToast, id, time }].slice(-maxNotifications))
+        setUnread(({ count, hasError }) => ({ count: count + 1, hasError: hasError || newToast.type == "error" }))
     }, [])
+
+    const markRead = useCallback(() => setUnread(nothingUnread), [])
 
     const clearNotifications = useCallback(() => {
         setNotifications([])
+        setUnread(nothingUnread)
     }, [])
 
     const removeToast = useCallback((uids: string[]) => {
-        const remainingIds = removeEntriesByIDs(toastsRef.current, uids)
-        toastsRef.current = remainingIds
-        setToasts([...remainingIds])
+        setToasts((prev) => [...removeEntriesByIDs(prev, uids)])
     }, [])
 
     useToastsContextFn.toasts = { addToast, removeToast, toastList: toasts }
@@ -100,12 +103,13 @@ const ToastsContextProvider: FunctionalComponent<ToastsContextProviderProps> = (
             toasts: { toastList: toasts, addToast, removeToast },
             notifications: {
                 list: notifications,
+                unread: unread.count,
+                hasUnreadError: unread.hasError,
+                markRead,
                 clear: clearNotifications,
-                isAutoScroll: isNotificationsAutoScroll,
-                isAutoScrollPaused: isNotificationsAutoScrollPaused,
             },
         }),
-        [toasts, notifications, addToast, removeToast, clearNotifications]
+        [toasts, notifications, unread, addToast, removeToast, markRead, clearNotifications]
     )
 
     return <ToastsContext.Provider value={store}>{children}</ToastsContext.Provider>

@@ -278,6 +278,10 @@ function formatPreferences(section: PreferencesSection): PreferencesSection {
     return section
 }
 
+// Settings of the Notifications panel, now the bell in the top bar (#57). Files saved before still have them
+const removedSettings = ["shownotificationspanel", "opennotificationsonstart", "notifautoscroll"]
+const removedPanels = ["Notifications"]
+
 /**
  * Imports preferences into the current preferences data.
  * @param {Object} currentPreferencesData - The current preferences data section.
@@ -314,8 +318,13 @@ function importPreferencesSection(
 
     if (importedPreferences) {
         for (let key in importedPreferences) {
+            if (removedSettings.includes(key)) continue
             if (Object.prototype.hasOwnProperty.call(importedPreferences, key)) {
-                if (!updateElement(key, importedPreferences[key])) {
+                const value =
+                    key == "panelsorder"
+                        ? importedPreferences[key].filter(({ id }: RawItemData) => !removedPanels.includes(id))
+                        : importedPreferences[key]
+                if (!updateElement(key, value)) {
                     hasErrors = true
                     console.log("Error with ", key)
                 }
