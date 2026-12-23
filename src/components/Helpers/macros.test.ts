@@ -1,12 +1,10 @@
 import { describe, expect, test } from "vite-plus/test"
-import { isRealtime, parseConfigMacros, splitCommands } from "./macros"
-import { replaceVariables } from "./strings"
+import { parseConfigMacros, runsAtOnce } from "./macros"
 import realCommandsTable from "../../targets/CNC/FluidNC/realCommandsTable"
 import { formatPreferences } from "../../tabs/interface/importHelper"
 
 describe("only commands FluidNC handles at once may run during a job", () => {
-    const atOnce = (action: string) =>
-        isRealtime(splitCommands(action).map((command) => replaceVariables(realCommandsTable, command)))
+    const atOnce = (action: string) => runsAtOnce(action, realCommandsTable)
 
     // #T-FLOODCOOLANT# is \xA0, which trim() takes for a space
     test.each(realCommandsTable.map(({ name }) => name))("%s", (name) => {
