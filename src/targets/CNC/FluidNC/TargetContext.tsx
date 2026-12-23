@@ -152,6 +152,7 @@ const TargetContextProvider = ({ children }: TargetContextProviderProps) => {
                 }
                 if (response.status) {
                     setStatus(response.status)
+                    if (response.status.state == "Door") eventsList.emit("door", data)
                     if ((lastStatus as any).current !== response.status) {
                         ;(lastStatus as any).current = response.status
                         if (!(

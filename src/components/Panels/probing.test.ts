@@ -34,6 +34,7 @@ describe("the zero may only be set after a reported touch", () => {
         ["error", "error:20"],
         ["alarm", "ALARM:5"],
         ["reset", "Grbl 4.1"],
+        ["door", undefined],
         ["probe", false],
         ["probe", undefined],
     ])("%s %s is a failure, also when a touch is reported after it", (event, data) => {

@@ -33,7 +33,8 @@ interface ProbeEvents {
     off: (event: string, fn: (data?: unknown) => void) => void
 }
 
-const failEvents = ["error", "alarm", "reset"]
+// door: Quick Stop. After Resume the probe move goes on, but a touch must not set the zero by itself any more
+const failEvents = ["error", "alarm", "reset", "door"]
 
 // Calls onEnd once: true only for a reported touch, false for anything else, also for no answer at all.
 // Returns a function that ends the wait as failed.
