@@ -37,7 +37,8 @@ const ModalContainer: FunctionalComponent = () => {
     // after every render, as the page behind may have changed too
     useEffect(() => disableUI(modals.modalList.length > 0))
     return (
-        // z-index above the top bar #menu and the sidebar (z-index 10000, src/areas/menu.tsx) so both stay under the backdrop
+        // z-index above the sidebar and the bar at the bottom (z-index 10000, src/areas/menu.tsx), so they are under the
+        // backdrop. The top bar with Quick Stop is not (Controls/Modal.tsx)
         // do-not-disable: with a card in full screen the dialogs are inside #main
         <div class="do-not-disable z-[100000]">
             {modals.modalList &&
