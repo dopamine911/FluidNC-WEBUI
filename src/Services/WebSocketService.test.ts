@@ -204,6 +204,13 @@ describe("a lost connection", () => {
         expect((await next).response).toEqual(["ok"])
     })
 
+    test("a command sent without a connection fails, instead of looking like one without an answer", async () => {
+        const { service } = await connected()
+        FakeSocket.last().close()
+        await expect(service.send(new Command("$Hostname=x"))).rejects.toThrow("Connection lost")
+        expect(FakeSocket.last().sent).not.toContain("$Hostname=x\n")
+    })
+
     test("queued commands are dropped, so none of them runs later", async () => {
         const { abortRequests } = await connected()
         expect(abortRequests).not.toHaveBeenCalled()

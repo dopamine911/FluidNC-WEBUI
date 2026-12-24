@@ -432,12 +432,10 @@ export class WebSocketService {
     }
 
     /**
-     * Sends a command and waits for response
+     * Sends a command and waits for response. Throws without a connection: an empty response would look like an answer
      */
     async send<T extends Command>(command: T, timeoutMs: number = 0): Promise<T> {
-        if (!this.wsAdapter.isOpen()) {
-            return command
-        }
+        if (!this.wsAdapter.isOpen()) throw new Error("Connection lost")
 
         if (command.debugSend) {
             console.log(`sending ${command.getCommand()}`)

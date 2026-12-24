@@ -117,9 +117,8 @@ const useTerminalOptions = () => {
         { label: "S249", checked: stored.hideStatus, toggle: () => change({ hideStatus: !stored.hideStatus }) },
         {
             label: "S77",
-            checked: isAutoScroll,
-            paused: isPaused,
-            // while paused: go on scrolling
+            // while paused nothing scrolls: no tick, and the first click goes on scrolling
+            checked: isAutoScroll && !isPaused,
             toggle: () => {
                 if (!isPaused) {
                     terminal.isAutoScroll.current = !isAutoScroll
