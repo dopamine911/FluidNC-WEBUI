@@ -27,6 +27,7 @@ const supportedFileSystems: SupportedFileType[] = [
     {
         value: "FLASH",
         name: "S137",
+        sortSetting: "sort_flashfs_files",
         depend: () => {
             return useUiContextFn.getValue("flashfs") && useSettingsContextFn.getValue("FlashFileSystem") != "none"
         },
@@ -35,6 +36,7 @@ const supportedFileSystems: SupportedFileType[] = [
         value: "DIRECTSD",
         name: "S190",
         longName: "S138",
+        sortSetting: "sort_sd_files",
         depend: () => {
             return useUiContextFn.getValue("directsd") && useSettingsContextFn.getValue("SDConnection") != "none"
         },

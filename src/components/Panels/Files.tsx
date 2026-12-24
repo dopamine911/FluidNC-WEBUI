@@ -39,7 +39,7 @@ import {
     UpIcon,
     UploadIcon,
 } from "../Icons"
-import { fileSizeString, fileTypes, isFolder, joinPath, useFilesManager } from "../../hooks/useFilesManager"
+import { driveName, fileSizeString, fileTypes, isFolder, joinPath, useFilesManager } from "../../hooks/useFilesManager"
 import type { FileEntry, FileSort } from "../../types/files.types"
 import { T } from "../Translations"
 import { buttonStateClass, sortFiles } from "../Helpers"
@@ -63,9 +63,11 @@ interface OpenMenu {
 // page: the Files page, with a title, names on the buttons and sorting; otherwise the dashboard's card
 const FilesView: FunctionalComponent<{ page?: boolean }> = ({ page = false }) => {
     const manager = useFilesManager()
-    const { drives, fs, path, list, isLoading, runLocked, inJob } = manager
+    const { drives, fs, path, list, isSortedByName, isLoading, runLocked, inJob } = manager
     const { job } = useTargetContext()
-    const [sort, setSort] = useState<FileSort>({ descending: false })
+    const [chosenSort, setSort] = useState<FileSort | undefined>()
+    // until a column is chosen as the "Sort files" setting says; the arrow in the header tells which one it is
+    const sort: FileSort = chosenSort ?? { by: isSortedByName ? "name" : undefined, descending: false }
     const [isDropTarget, setIsDropTarget] = useState(false)
     const [menu, setMenu] = useState<OpenMenu | undefined>()
     const menuRef = useRef<HTMLUListElement | null>(null)
@@ -112,6 +114,7 @@ const FilesView: FunctionalComponent<{ page?: boolean }> = ({ page = false }) =>
                   icon: <DeleteIcon size={iconSize} />,
                   action: manager.askDelete,
                   disabled: inJob,
+                  isDestructive: true,
               },
           ]
         : []
@@ -389,7 +392,7 @@ const FilesView: FunctionalComponent<{ page?: boolean }> = ({ page = false }) =>
                         {!noChanges && (
                             <div class="flex max-sm:hidden shrink-0 items-center justify-center gap-2 m-3 p-4 border border-dashed border-base-content/30 rounded-box text-sm">
                                 <UploadIcon size={iconSize} />
-                                {T("S362")}
+                                {T("S362").replace("$", driveName(fs))}
                             </div>
                         )}
                         {footer}
@@ -418,11 +421,11 @@ const FilesView: FunctionalComponent<{ page?: boolean }> = ({ page = false }) =>
                     onToggle={(e) => {
                         if (e.newState == "closed") setMenu(undefined)
                     }}>
-                    {menuItems.map(({ label, icon, action, disabled }) => (
+                    {menuItems.map(({ label, icon, action, disabled, isDestructive }) => (
                         <li key={label}>
                             <button
                                 type="button"
-                                class={`${menuItemClass} w-full text-left disabled:opacity-50 disabled:cursor-not-allowed`}
+                                class={`${menuItemClass} w-full text-left disabled:opacity-50 disabled:cursor-not-allowed ${isDestructive ? "text-error" : ""}`}
                                 disabled={disabled}
                                 onClick={(e) =>
                                     press(e, () => {
@@ -442,7 +445,7 @@ const FilesView: FunctionalComponent<{ page?: boolean }> = ({ page = false }) =>
 }
 
 const FilesPanel: FunctionalComponent = () => (
-    <PanelCard id="filesPanel" class={panelListClass} icon={<FilesIcon />} title={T("S65")}>
+    <PanelCard id="filesPanel" class={panelListClass} icon={<FilesIcon />} title={T("S65")} fillsFullScreen>
         <FilesView />
     </PanelCard>
 )

@@ -11,6 +11,8 @@ import { topCard } from "./layout"
 
 interface CardListProps {
     cards: { id: string; name: string; icon: ComponentChildren }[]
+    // a card was switched on
+    onOpen: () => void
     onEditLayout: () => void
     onShortcuts: () => void
     class?: string
@@ -20,7 +22,13 @@ const iconSize = "1rem" as any
 const listId = "cardList"
 const linkClass = "btn btn-ghost btn-block justify-start gap-3 px-2"
 
-const CardList: FunctionalComponent<CardListProps> = ({ cards, onEditLayout, onShortcuts, class: extraClass = "" }) => {
+const CardList: FunctionalComponent<CardListProps> = ({
+    cards,
+    onOpen,
+    onEditLayout,
+    onShortcuts,
+    class: extraClass = "",
+}) => {
     const { panels } = useUiContext()
     const [top, setTop] = useState(0)
     const list = useRef<HTMLDivElement>(null)
@@ -71,7 +79,10 @@ const CardList: FunctionalComponent<CardListProps> = ({ cards, onEditLayout, onS
                             onChange={() => {
                                 useUiContextFn.haptic()
                                 if (isShown(id)) panels.hide(id)
-                                else panels.show(id)
+                                else {
+                                    panels.show(id)
+                                    onOpen()
+                                }
                             }}
                         />
                     </label>

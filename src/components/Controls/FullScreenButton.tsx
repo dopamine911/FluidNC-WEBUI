@@ -19,15 +19,19 @@ import type { FunctionalComponent } from "preact"
 import { ExitFullScreenIcon, FullScreenIcon } from "../Icons"
 import { useUiContextFn } from "../../contexts"
 import { useFullScreen } from "./useFullScreen"
+import { T } from "../Translations"
 import { ButtonImg } from "."
 
 const iconStyle = { width: "1rem", height: "1rem" }
 
 const FullScreenButton: FunctionalComponent<{ elementId: string }> = ({ elementId }) => {
     const { isFullScreen, toggle } = useFullScreen(elementId)
+    const label = T(isFullScreen ? "S349" : "S348")
     return (
         <ButtonImg
             id="btn-screen"
+            title={label}
+            aria-label={label}
             m1
             icon={isFullScreen ? <ExitFullScreenIcon style={iconStyle} /> : <FullScreenIcon style={iconStyle} />}
             onclick={() => {

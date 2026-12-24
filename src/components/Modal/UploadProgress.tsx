@@ -1,9 +1,9 @@
 /*
- UploadProgress.tsx - content of the upload dialog: the file being sent with its progress, and all files with their
- state when there is more than one
+ UploadProgress.tsx - the upload dialog. Title: how far it is and to which drive. Content: the file being sent with its
+ progress, and all files with their state when there is more than one
 */
 import type { FunctionalComponent } from "preact"
-import { useEffect, useState } from "preact/hooks"
+import type { Signal } from "@preact/signals"
 import { DoneIcon, UploadIcon, WaitingIcon } from "../Icons"
 import { T } from "../Translations"
 
@@ -15,15 +15,32 @@ interface UploadState {
 
 interface UploadProgressProps {
     names: string[]
-    // gets the function that shows a new state: the dialog keeps the content it was opened with
-    connect: (show: (state: UploadState) => void) => void
+    // a signal: the dialog keeps the title and the content it was opened with
+    state: Signal<UploadState>
+}
+
+interface UploadTitleProps {
+    // number of files
+    count: number
+    drive: string
+    state: Signal<UploadState>
 }
 
 const iconSize = 18
 
-const UploadProgress: FunctionalComponent<UploadProgressProps> = ({ names, connect }) => {
-    const [{ index: current, percent }, setState] = useState<UploadState>({ index: 0, percent: 0 })
-    useEffect(() => connect(setState), [connect])
+const UploadTitle: FunctionalComponent<UploadTitleProps> = ({ count, drive, state }) => (
+    <span>
+        {count == 1
+            ? T("S384").replace("$", drive)
+            : T("S383")
+                  .replace("$1", String(state.value.index + 1))
+                  .replace("$2", String(count))
+                  .replace("$3", drive)}
+    </span>
+)
+
+const UploadProgress: FunctionalComponent<UploadProgressProps> = ({ names, state }) => {
+    const { index: current, percent } = state.value
     const name = names[current] ?? ""
     const shownPercent = `${Math.floor(percent)}%`
     return (
@@ -64,5 +81,5 @@ const UploadProgress: FunctionalComponent<UploadProgressProps> = ({ names, conne
     )
 }
 
-export { UploadProgress }
+export { UploadProgress, UploadTitle }
 export type { UploadState }

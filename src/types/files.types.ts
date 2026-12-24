@@ -56,6 +56,8 @@ export interface SupportedFileType {
     name: string
     // where there is room for more than the name on a button
     longName?: string
+    /** Preference that sorts the list of this drive by name */
+    sortSetting: string
     depend: () => boolean
 }
 

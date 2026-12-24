@@ -64,6 +64,11 @@ const ExtraContent = ({
         const container = document.getElementById(target_id)
         if (container) {
             const { top, left, width, height } = container.getBoundingClientRect()
+            // no size: another card is shown in full screen and this one is hidden behind it
+            if (target == "panel" && (width == 0 || height == 0)) {
+                eventBus.emit("updateState", { id: extra_content_id, isVisible: false, from: "extraContent(hidden)" })
+                return
+            }
             eventBus.emit("updateState", {
                 id: extra_content_id,
                 position: { top, left, width, height },
@@ -160,6 +165,8 @@ const ExtraContent = ({
             <ButtonImg
                 m1
                 nomin="yes"
+                title={T("S50")}
+                aria-label={T("S50")}
                 icon={<RefreshIcon style={{ width: "0.8rem", height: "0.8rem" }} />}
                 onclick={handleRefresh}
             />
@@ -187,16 +194,17 @@ const ExtraContent = ({
                     id={id}
                     icon={displayIcon}
                     title={T(label)}
-                    fullScreenId={extra_content_id}
+                    fillsFullScreen
                     class="max-h-[600px]"
                     expandedClass="h-auto min-h-[550px]"
-                    containerHelper={false}
                     onCollapse={handleCollapse}
                     controls={
                         <ButtonImg
                             xs
                             m1
                             nomin="yes"
+                            title={T("S50")}
+                            aria-label={T("S50")}
                             icon={<RefreshIcon style={{ width: "0.8rem", height: "0.8rem" }} />}
                             onclick={handleRefresh}
                         />

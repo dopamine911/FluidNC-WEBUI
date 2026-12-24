@@ -29,7 +29,7 @@
 import type { ComponentChildren } from "preact"
 import { useState, useEffect } from "preact/hooks"
 import { iconsFeather } from "../Images"
-import { iconsTarget, AppLogo, useTargetContext, QuickButtonsBar } from "../../targets"
+import { iconsTarget, AppLogo, Name, useTargetContext, QuickButtonsBar } from "../../targets"
 import { Link } from "../Router"
 import { T } from "../Translations"
 import { useSettingsContext, useUiContext, useModalsContext, useUiContextFn } from "../../contexts"
@@ -200,6 +200,8 @@ const LogOutButton = ({ class: extraClass = "", onOpen }: { class?: string; onOp
 
 const TopBar = () => {
     const { status } = useTargetContext() as unknown as { status: { state?: string } }
+    // the logo has no text of its own
+    const aboutLabel = T("S12").replace("%s", Name)
 
     useEffect(() => {
         // a phone keyboard resizes the visual viewport; scroll back so the bar does not leave the screen
@@ -217,6 +219,8 @@ const TopBar = () => {
                 <Link
                     className="flex shrink-0 items-center px-1 no-underline [&_svg]:h-6 xs:[&_svg]:h-[30px]"
                     href="/about"
+                    title={aboutLabel}
+                    aria-label={aboutLabel}
                     onClick={() => useUiContextFn.haptic()}>
                     <AppLogo bgcolor="var(--color-base-200)" />
                 </Link>

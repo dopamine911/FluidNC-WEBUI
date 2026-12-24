@@ -24,6 +24,7 @@ Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 */
 import { Fragment } from "preact"
 import { useEffect, useRef, useState } from "preact/hooks"
+import { signal } from "@preact/signals"
 import { T } from "../components/Translations"
 import { useHttpFn } from "./useHttpQueue"
 import { useTargetCommands } from "./useTargetCommands"
@@ -32,7 +33,8 @@ import { espHttpURL, getBrowserTime } from "../components/Helpers"
 import { useUiContextFn, useModalsContext, useToastsContext } from "../contexts"
 import { showModal, showConfirmationModal, showProgressModal } from "../components/Modal"
 import Progress from "../components/Controls/Progress"
-import { UploadProgress } from "../components/Modal/UploadProgress"
+import { AlertIcon } from "../components/Icons"
+import { UploadProgress, UploadTitle } from "../components/Modal/UploadProgress"
 import type { UploadState } from "../components/Modal/UploadProgress"
 import { RunFileButtons, RunFileDetails } from "../components/Panels/RunFileWindow"
 import { useMachineLocks } from "../components/Panels/axisCommands"
@@ -43,6 +45,15 @@ import type { FileEntry, FilesList } from "../types/files.types"
 let currentFS = ""
 const currentPath: Record<string, string> = {}
 const listCache: Record<string, FilesList> = {}
+
+const nameFieldId = "newName"
+const errorIconSize = "1rem" as any
+
+// "SD Card" instead of "SD", for sentences
+const driveName = (fs: string): string => {
+    const drive = files.supported.find(({ value }) => value == fs)
+    return T(drive?.longName ?? drive?.name ?? "")
+}
 
 const isFolder = (entry: FileEntry): boolean => entry.size == -1
 
@@ -115,7 +126,7 @@ const useFileActions = () => {
         const [first] = chosen
         if (!first) return
         const cmd = files.command(fs, "upload", path)
-        let show: (state: UploadState) => void = () => {}
+        const state = signal<UploadState>({ index: 0, percent: 0 })
         let ended = false
         const end = (list?: FilesList) => {
             if (ended) return
@@ -126,7 +137,7 @@ const useFileActions = () => {
 
         showProgressModal({
             modals,
-            title: T("S32"),
+            title: <UploadTitle count={chosen.length} drive={driveName(fs)} state={state} />,
             button1: {
                 cb: () => {
                     removeAllRequests()
@@ -134,14 +145,7 @@ const useFileActions = () => {
                 },
                 text: T("S365"),
             },
-            content: (
-                <UploadProgress
-                    names={chosen.map(({ name }) => name)}
-                    connect={(showState) => {
-                        show = showState
-                    }}
-                />
-            ),
+            content: <UploadProgress names={chosen.map(({ name }) => name)} state={state} />,
         })
 
         // one request per file; the queue sends them one after the other
@@ -165,7 +169,7 @@ const useFileActions = () => {
                             showError(`${file.name}: ${T(list.status)}`)
                             end()
                         } else if (index == chosen.length - 1) end(list)
-                        else show({ index: index + 1, percent: 0 })
+                        else state.value = { index: index + 1, percent: 0 }
                     },
                     onFail: (error: string) => {
                         if (ended) return
@@ -173,7 +177,9 @@ const useFileActions = () => {
                         showError(error)
                         end()
                     },
-                    onProgress: (percent: number) => show({ index, percent }),
+                    onProgress: (percent: number) => {
+                        state.value = { index, percent }
+                    },
                 }
             )
         })
@@ -310,19 +316,12 @@ const useFilesManager = () => {
 
     const askRun = (entry: FileEntry): void => {
         const id = "runFile"
-        const drive = drives.find(({ value }) => value == fs)
         if (modals.getModalIndex(id) != -1) return
         const close = () => modals.removeModal(modals.getModalIndex(id))
         modals.addModal({
             id,
             title: T("S259"),
-            content: (
-                <RunFileDetails
-                    name={entry.name}
-                    size={fileSizeString(entry.size)}
-                    drive={T(drive?.longName ?? drive?.name ?? "")}
-                />
-            ),
+            content: <RunFileDetails name={entry.name} size={fileSizeString(entry.size)} drive={driveName(fs)} />,
             footer: (
                 <RunFileButtons
                     onCancel={close}
@@ -336,20 +335,18 @@ const useFilesManager = () => {
     }
 
     const askDelete = (entry: FileEntry): void =>
-        showConfirmationModal({
+        showModal({
             modals,
-            title: T("S26"),
-            content: (
-                <Fragment>
-                    <div>{T(isFolder(entry) ? "S101" : "S100")}:</div>
-                    <NameList names={[entry.name]} />
-                </Fragment>
-            ),
+            title: `${T("S37")} ${entry.name}?`,
+            id: "deleteFile",
+            // FluidNC deletes a folder with all that is in it
+            content: isFolder(entry) ? `${T("S385")} ${T("S382")}` : T("S382"),
             button1: {
                 cb: () => {
                     if (!isBlockedByJob()) request(isFolder(entry) ? "deletedir" : "delete", path, entry.name)
                 },
-                text: T("S27"),
+                text: T("S37"),
+                isDestructive: true,
             },
             button2: { text: T("S28") },
         })
@@ -374,10 +371,13 @@ const useFilesManager = () => {
             },
             content: (
                 <Fragment>
-                    <div>{label}</div>
+                    <label for={nameFieldId} class="block mb-1 text-sm">
+                        {label}
+                    </label>
                     <input
+                        id={nameFieldId}
                         type="text"
-                        class="input w-full"
+                        class="input w-full font-mono"
                         value={start}
                         onInput={(e) => {
                             name = e.currentTarget.value.trim()
@@ -385,10 +385,17 @@ const useFilesManager = () => {
                             if (apply) apply.disabled = !isValid() || isUsed()
                             const used = document.getElementById("nameUsed")
                             if (used) used.hidden = !isUsed()
+                            // only while it shows: a screen reader reads a description even if it is hidden
+                            if (isUsed()) e.currentTarget.setAttribute("aria-describedby", "nameUsed")
+                            else e.currentTarget.removeAttribute("aria-describedby")
                         }}
                     />
-                    <div id="nameUsed" class="text-error" hidden>
-                        {T("S258")}
+                    {/* not flex itself: that would show it in spite of "hidden" */}
+                    <div id="nameUsed" class="mt-1 text-sm text-error" hidden>
+                        <span class="flex items-center gap-1.5">
+                            <AlertIcon class="shrink-0" size={errorIconSize} />
+                            {T("S258")}
+                        </span>
                     </div>
                 </Fragment>
             ),
@@ -444,6 +451,8 @@ const useFilesManager = () => {
         fs,
         path,
         list,
+        // the list comes in the order of the names, not as the controller sent it
+        isSortedByName: Boolean(useUiContextFn.getValue(drives.find(({ value }) => value == fs)?.sortSetting ?? "")),
         isLoading,
         runLocked,
         inJob,
@@ -462,4 +471,4 @@ const useFilesManager = () => {
     }
 }
 
-export { fileSizeString, fileTypes, isFolder, joinPath, useFileActions, useFilesManager }
+export { driveName, fileSizeString, fileTypes, isFolder, joinPath, useFileActions, useFilesManager }
