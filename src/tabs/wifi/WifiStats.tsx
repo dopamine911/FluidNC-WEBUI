@@ -21,7 +21,7 @@
 import type { FunctionalComponent, TargetedMouseEvent } from "preact"
 import { Fragment } from "preact"
 import { ButtonImg } from "../../components/Controls"
-import { RefreshCw } from "preact-feather"
+import { RefreshIcon } from "../../components/Icons"
 import { useUiContextFn } from "../../contexts"
 import { T } from "../../components/Translations"
 
@@ -59,7 +59,7 @@ const WifiStats: FunctionalComponent<WifiStatsProps> = ({ stats, onRefresh }) =>
                                             tooltip
                                             className="px-2"
                                             data-tip={T("S23")}
-                                            icon={<RefreshCw />}
+                                            icon={<RefreshIcon />}
                                             onClick={(e: TargetedMouseEvent<HTMLButtonElement>) => {
                                                 useUiContextFn.haptic()
                                                 e.currentTarget.blur()

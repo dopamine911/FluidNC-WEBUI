@@ -127,7 +127,26 @@ export default defineConfig(({ mode }) => ({
             "react/exhaustive-deps": "warn",
             "prefer-arrow-callback": "warn",
             "prefer-spread": "warn",
+
+            // Icons have names of our own, so that one can be swapped in one place
+            "no-restricted-imports": [
+                "error",
+                {
+                    patterns: [
+                        {
+                            group: ["preact-feather", "preact-feather/*", "@tabler/*"],
+                            message: "Import icons from src/components/Icons.ts, and add new ones there.",
+                        },
+                    ],
+                },
+            ],
         },
+        overrides: [
+            {
+                files: ["src/components/Icons.ts", "src/components/Images/icons.tsx"],
+                rules: { "no-restricted-imports": "off" },
+            },
+        ],
         options: { typeAware: true, typeCheck: true },
     },
     plugins: lazyPlugins(() => [

@@ -34,7 +34,7 @@ import {
     settingsListClass,
 } from "../../components/Panels/classes"
 import { useUiContext, useModalsContext, useToastsContext, useSettingsContext, useUiContextFn } from "../../contexts"
-import { RefreshCcw, Power, Save, ExternalLink, Flag, Download } from "preact-feather"
+import { ChangedIcon, ExportIcon, ImportIcon, PowerIcon, RefreshIcon, SaveIcon } from "../../components/Icons"
 import { showConfirmationModal, showProgressModal } from "../../components/Modal"
 import { Field } from "../../components/Controls"
 import { formatStructure } from "./formatHelper"
@@ -320,7 +320,7 @@ const FeaturesTab = () => {
      */
     const generateValidation = (fieldData: ValidationFieldData): ValidationResult | null => {
         let validation: ValidationResult = {
-            message: <Flag style={{ width: "1rem", height: "1rem" }} />,
+            message: <ChangedIcon style={{ width: "1rem", height: "1rem" }} />,
             valid: true,
             modified: true,
         }
@@ -499,7 +499,7 @@ const FeaturesTab = () => {
                             label={T("S50")}
                             tooltip
                             data-tip={T("S23")}
-                            icon={<RefreshCcw />}
+                            icon={<RefreshIcon />}
                             onClick={() => {
                                 useUiContextFn.haptic()
                                 getFeatures()
@@ -513,7 +513,7 @@ const FeaturesTab = () => {
                                 label={T("S54")}
                                 tooltip
                                 data-tip={T("S55")}
-                                icon={<Download />}
+                                icon={<ImportIcon />}
                                 onClick={(e: TargetedMouseEvent<HTMLButtonElement>) => {
                                     useUiContextFn.haptic()
                                     e.currentTarget.blur()
@@ -528,7 +528,7 @@ const FeaturesTab = () => {
                                 label={T("S52")}
                                 tooltip
                                 data-tip={T("S53")}
-                                icon={<ExternalLink />}
+                                icon={<ExportIcon />}
                                 onClick={(e: TargetedMouseEvent<HTMLButtonElement>) => {
                                     useUiContextFn.haptic()
                                     e.currentTarget.blur()
@@ -541,7 +541,7 @@ const FeaturesTab = () => {
                                     tooltip
                                     data-tip={T("S62")}
                                     label={T("S61")}
-                                    icon={<Save />}
+                                    icon={<SaveIcon />}
                                     onClick={(e: TargetedMouseEvent<HTMLButtonElement>) => {
                                         useUiContextFn.haptic()
                                         e.currentTarget.blur()
@@ -555,7 +555,7 @@ const FeaturesTab = () => {
                                 tooltip
                                 data-tip={T("S59")}
                                 label={T("S58")}
-                                icon={<Power />}
+                                icon={<PowerIcon />}
                                 onClick={(e: TargetedMouseEvent<HTMLButtonElement>) => {
                                     useUiContextFn.haptic()
                                     e.currentTarget.blur()

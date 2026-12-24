@@ -130,6 +130,8 @@ import {
     Zap,
 } from "preact-feather"
 
+// The icons to choose from for macros, extra pages and extensions. preferences.json keeps the names, so none may go or
+// change; what is behind a name may. All other icons are in ../Icons.ts
 const iconsFeather: Record<string, VNode<any> | null> = {
     None: null,
     Activity: <Activity />,

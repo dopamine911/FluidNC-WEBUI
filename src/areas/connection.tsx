@@ -22,7 +22,7 @@ import { useRef } from "preact/hooks"
 import { useUiContext, useSettingsContext, useUiContextFn } from "../contexts"
 import { Loading } from "../components/Controls"
 import { AppLogo } from "../targets"
-import { Minus, HardDrive, Frown, AlertTriangle, Slash } from "preact-feather"
+import { BoardIcon, DisconnectedIcon, LineIcon, NoConnectionIcon, WarningIcon } from "../components/Icons"
 import { T } from "../components/Translations"
 import { uiURL } from "../components/Helpers"
 import { restartdelay } from "../targets"
@@ -68,7 +68,7 @@ const ConnectionContainer: FunctionalComponent = () => {
             case "error":
                 useUiContextFn.beepError()
                 contentTitle = T("S1") //"Connection error"
-                contentIcon = <Frown style={{ width: "50px", height: "50px" }} />
+                contentIcon = <NoConnectionIcon style={{ width: "50px", height: "50px" }} />
                 contentSubtitle = T("S5") //"Cannot connect with board"
                 if (connection.connectionState.extraMsg) contentSubtitle += `: ${connection.connectionState.extraMsg}`
                 document.title = `${
@@ -86,7 +86,7 @@ const ConnectionContainer: FunctionalComponent = () => {
             case "sessiontimeout":
                 useUiContextFn.beepError()
                 contentTitle = T("S1") //"Connection error"
-                contentIcon = <AlertTriangle style={{ width: "50px", height: "50px" }} />
+                contentIcon = <WarningIcon style={{ width: "50px", height: "50px" }} />
                 contentSubtitle = T("S173")
                 document.title = `${
                     connectionSettings.current && connectionSettings.current.HostName
@@ -103,7 +103,7 @@ const ConnectionContainer: FunctionalComponent = () => {
             case "already connected":
                 useUiContextFn.beep()
                 contentTitle = T("S9")
-                contentIcon = <Slash style={{ width: "50px", height: "50px" }} />
+                contentIcon = <DisconnectedIcon style={{ width: "50px", height: "50px" }} />
                 contentSubtitle = T("S3")
                 document.title = `${
                     connectionSettings.current && connectionSettings.current.HostName
@@ -170,10 +170,10 @@ const ConnectionContainer: FunctionalComponent = () => {
                     <div class="mb-4">
                         <div class="block mx-auto">
                             <AppLogo />
-                            <Minus style={{ width: "50px", height: "50px" }} class="mobile:hidden" />
+                            <LineIcon style={{ width: "50px", height: "50px" }} class="mobile:hidden" />
                             {contentIcon}
-                            <Minus style={{ width: "50px", height: "50px" }} class="mobile:hidden" />
-                            <HardDrive style={{ width: "50px", height: "50px" }} />
+                            <LineIcon style={{ width: "50px", height: "50px" }} class="mobile:hidden" />
+                            <BoardIcon style={{ width: "50px", height: "50px" }} />
                         </div>
                     </div>
                     <div class="my-2 mx-auto text-xl font-medium">{contentTitle}</div>

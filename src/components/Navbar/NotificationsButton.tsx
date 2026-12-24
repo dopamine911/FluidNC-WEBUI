@@ -4,7 +4,7 @@
 */
 import type { FunctionalComponent } from "preact"
 import { useEffect, useState } from "preact/hooks"
-import { AlertCircle, AlertTriangle, Bell, CheckCircle, MessageSquare } from "preact-feather"
+import { AlertIcon, CheckedIcon, MessageIcon, NotificationsIcon, WarningIcon } from "../Icons"
 import { useToastsContext, useUiContextFn } from "../../contexts"
 import type { ToastType } from "../../contexts/ToastsContext"
 import { T } from "../Translations"
@@ -12,11 +12,11 @@ import { T } from "../Translations"
 const listId = "notificationsList"
 const iconSize = "1rem" as any
 
-const looks: Record<ToastType, { icon: typeof Bell; colour: string }> = {
-    error: { icon: AlertCircle, colour: "text-error" },
-    warning: { icon: AlertTriangle, colour: "text-warning" },
-    success: { icon: CheckCircle, colour: "text-success" },
-    notification: { icon: MessageSquare, colour: "text-primary" },
+const looks: Record<ToastType, { icon: typeof NotificationsIcon; colour: string }> = {
+    error: { icon: AlertIcon, colour: "text-error" },
+    warning: { icon: WarningIcon, colour: "text-warning" },
+    success: { icon: CheckedIcon, colour: "text-success" },
+    notification: { icon: MessageIcon, colour: "text-primary" },
 }
 
 const NotificationsButton: FunctionalComponent<{ class: string }> = ({ class: buttonClass }) => {
@@ -51,7 +51,7 @@ const NotificationsButton: FunctionalComponent<{ class: string }> = ({ class: bu
                 // the browser opens and closes the list, also on Escape or a click elsewhere
                 popovertarget={listId}
                 onClick={() => useUiContextFn.haptic()}>
-                <Bell />
+                <NotificationsIcon />
             </button>
             {unread > 0 && (
                 <span

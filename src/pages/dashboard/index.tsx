@@ -28,7 +28,7 @@ import { useUiContext, useUiContextFn, useModalsContext, useSettingsContext, use
 import { useSavePreferences } from "../../hooks"
 import { T } from "../../components/Translations"
 import { menuListClass, menuItemClass, menuDividerClass } from "../../components/Controls/menu"
-import { List, CheckCircle, Circle, HelpCircle, Layout as LayoutIcon } from "preact-feather"
+import { CheckedIcon, LayoutIcon, ListIcon, QuestionIcon, UncheckedIcon } from "../../components/Icons"
 import { iconsFeather } from "../../components/Images"
 import { defaultPanelsList, iconsTarget } from "../../targets"
 import { ExtraPanelElement } from "../../components/Panels/ExtraPanel"
@@ -284,7 +284,7 @@ const Dashboard: FunctionalComponent = (): JSX.Element => {
             button1: {
                 text: T("S24"),
             },
-            icon: <HelpCircle />,
+            icon: <QuestionIcon />,
             // tbody: daisyUI's row lines select "tbody tr"
             content: (
                 <table class="table">
@@ -423,7 +423,7 @@ const Dashboard: FunctionalComponent = (): JSX.Element => {
                             onClick={() => {
                                 useUiContextFn.haptic()
                             }}>
-                            <List size={headerIconSize} />
+                            <ListIcon size={headerIconSize} />
                             {T("S187")}
                         </span>
                         {/* tabIndex: clicking an item keeps focus in the dropdown, so it stays open */}
@@ -443,13 +443,13 @@ const Dashboard: FunctionalComponent = (): JSX.Element => {
                                         }
                                     }}>
                                     <span class="truncate">{T("S215")}</span>
-                                    {isKeyboardEnabled ? <CheckCircle size={13} /> : <Circle size={13} />}
+                                    {isKeyboardEnabled ? <CheckedIcon size={13} /> : <UncheckedIcon size={13} />}
                                 </div>
                             </li>
                             <li>
                                 <div class={menuItemClass} onClick={showKeyboarHelp}>
                                     <span class="truncate">{T("S216")}</span>
-                                    <HelpCircle size={13} />
+                                    <QuestionIcon size={13} />
                                 </div>
                             </li>
                             <li class={menuDividerClass}></li>

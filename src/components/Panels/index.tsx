@@ -1,5 +1,5 @@
 import type { ComponentChildren, TargetedMouseEvent } from "preact"
-import { MoreVertical } from "preact-feather"
+import { MoreIcon } from "../Icons"
 import { useUiContextFn } from "../../contexts"
 import { T } from "../Translations"
 import { menuListClass, menuItemClass, menuDividerClass } from "../Controls/menu"
@@ -21,7 +21,7 @@ const Menu = ({ items }: { items: MenuItem[] }) => {
                 useUiContextFn.haptic()
             }}>
             <span class="btn btn-sm btn-ghost btn-square" tabIndex={0} aria-label={T("S226")}>
-                <MoreVertical style={{ width: "1rem", height: "1rem" }} />
+                <MoreIcon style={{ width: "1rem", height: "1rem" }} />
             </span>
             {/* tabIndex: clicking an item keeps focus in the dropdown, so it stays open (as spectre's did on hover) */}
             <ul tabIndex={0} class={menuListClass}>

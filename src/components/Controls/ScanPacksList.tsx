@@ -23,7 +23,7 @@ import { useHttpQueue } from "../../hooks"
 import { espHttpURL, tableClass } from "../../components/Helpers"
 import { useUiContextFn, useSettingsContextFn, useModalsContext, useToastsContext } from "../../contexts"
 import { T, getLanguageName } from "./../Translations"
-import { CheckCircle } from "preact-feather"
+import { CheckedIcon } from "../Icons"
 
 interface ScanPacksListProps {
     id: string
@@ -93,7 +93,7 @@ const ScanPacksList = ({ id, setValue, refreshfn }: ScanPacksListProps) => {
                                     m2
                                     ltooltip
                                     data-tip={T("S179")}
-                                    icon={<CheckCircle />}
+                                    icon={<CheckedIcon />}
                                     onClick={() => {
                                         useUiContextFn.haptic()
                                         setValue("default")
@@ -117,7 +117,7 @@ const ScanPacksList = ({ id, setValue, refreshfn }: ScanPacksListProps) => {
                                                 m2
                                                 ltooltip
                                                 data-tip={T("S179")}
-                                                icon={<CheckCircle />}
+                                                icon={<CheckedIcon />}
                                                 onClick={() => {
                                                     useUiContextFn.haptic()
                                                     setValue(e.name.replace(".gz", ""))

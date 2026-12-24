@@ -3,7 +3,7 @@
 */
 import type { FunctionalComponent } from "preact"
 import { useState } from "preact/hooks"
-import { Sliders, Terminal, Trash2 } from "preact-feather"
+import { DeleteIcon, OptionsIcon, TerminalIcon } from "../../components/Icons"
 import { useUiContextFn } from "../../contexts"
 import { T } from "../../components/Translations"
 import { TerminalView, useTerminalOptions } from "../../components/Panels/Terminal"
@@ -18,7 +18,7 @@ const TerminalPage: FunctionalComponent = () => {
         <div id="terminalPage" class="flex flex-col h-[calc(100%-0.5rem)] p-2">
             <div class="flex flex-wrap items-center gap-x-4 gap-y-1 mx-2">
                 <h1 class="flex items-center gap-2 m-0 text-lg font-semibold mobile:flex-1">
-                    <Terminal />
+                    <TerminalIcon />
                     {T("S75")}
                 </h1>
                 <button
@@ -31,7 +31,7 @@ const TerminalPage: FunctionalComponent = () => {
                         useUiContextFn.haptic()
                         setShowsTools(!showsTools)
                     }}>
-                    <Sliders size={"1rem" as any} />
+                    <OptionsIcon size={"1rem" as any} />
                 </button>
                 <button
                     type="button"
@@ -39,7 +39,7 @@ const TerminalPage: FunctionalComponent = () => {
                     title={T("S79")}
                     aria-label={T("S79")}
                     onClick={options.clear}>
-                    <Trash2 size={"1rem" as any} />
+                    <DeleteIcon size={"1rem" as any} />
                 </button>
                 {options.toggles.map(({ label, checked, toggle }) => (
                     <label

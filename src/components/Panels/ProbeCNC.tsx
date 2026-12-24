@@ -18,7 +18,7 @@ ProbeCNC.js - ESP3D WebUI component file
 
 import type { FunctionalComponent } from "preact"
 import { useEffect, useState } from "preact/hooks"
-import { Underline } from "preact-feather"
+import { ProbeIcon } from "../Icons"
 import { T } from "../Translations"
 import { useUiContextFn, useSettingsContext, useToastsContext } from "../../contexts"
 import { useTargetContext, eventsList } from "../../targets"
@@ -129,7 +129,7 @@ const ProbePanel: FunctionalComponent = () => {
     const isTouching = Boolean(pinsStates?.P)
 
     return (
-        <PanelCard id="ProbePanel" icon={<Underline />} title={T("CN37")}>
+        <PanelCard id="ProbePanel" icon={<ProbeIcon />} title={T("CN37")}>
             <div class="flex flex-col gap-3 p-3">
                 <div class="grid grid-cols-2 gap-x-3 gap-y-2">
                     <SelectField
@@ -173,7 +173,7 @@ const ProbePanel: FunctionalComponent = () => {
                         // sent now it would wait for the job's end (#97)
                         disabled={locked || lastProbe.isRunning || hasError()}
                         onClick={(e) => press(e, probe)}>
-                        <Underline size={"1rem" as any} />
+                        <ProbeIcon size={"1rem" as any} />
                         {T("CN37")}
                     </button>
                 </div>

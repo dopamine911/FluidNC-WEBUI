@@ -27,7 +27,7 @@ import { useToastsContext, useUiContext, useUiContextFn } from "../../../context
 import { Target } from "./index"
 import { formatFileSizeToString } from "../../../components/Helpers"
 import { Field, Loading, ButtonImg, CenterLeft } from "../../../components/Controls"
-import { RefreshCcw, XCircle, Send, Flag } from "preact-feather"
+import { CancelIcon, ChangedIcon, RefreshIcon, SendIcon } from "../../../components/Icons"
 import { settingsTabClass, settingsListClass } from "../../../components/Panels/classes"
 import { CMD } from "./CMD-source"
 
@@ -63,7 +63,7 @@ const MachineSettingField: FunctionalComponent<MachineSettingFieldProps> = ({
     const button = (
         <ButtonImg
             group
-            icon={<Send />}
+            icon={<SendIcon />}
             label={T("S81")}
             tooltip
             data-tip={T("S82")}
@@ -149,7 +149,7 @@ const MachineSettings = () => {
 
     const generateValidation = (fieldData: MachineSettingElement) => {
         const validation: { message: any; valid: boolean; modified: boolean } = {
-            message: <Flag style={{ width: "1rem", height: "1rem" }} />,
+            message: <ChangedIcon style={{ width: "1rem", height: "1rem" }} />,
             valid: true,
             modified: true,
         }
@@ -220,7 +220,7 @@ const MachineSettings = () => {
                     <ButtonImg
                         m2
                         donotdisable
-                        icon={<XCircle />}
+                        icon={<CancelIcon />}
                         label={T("S28")}
                         tooltip
                         data-tip={T("S28")}
@@ -229,7 +229,7 @@ const MachineSettings = () => {
                 ) : (
                     <ButtonImg
                         m2
-                        icon={<RefreshCcw />}
+                        icon={<RefreshIcon />}
                         label={T("S50")}
                         tooltip
                         data-tip={T("S23")}

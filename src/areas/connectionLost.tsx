@@ -8,7 +8,7 @@
 */
 import type { ComponentChildren, FunctionalComponent } from "preact"
 import { useEffect } from "preact/hooks"
-import { AlertCircle, RefreshCcw } from "preact-feather"
+import { AlertIcon, RefreshIcon } from "../components/Icons"
 import { useSettingsContext, useUiContextFn } from "../contexts"
 import { useTargetContext, AppLogo } from "../targets"
 import { isKnownStill } from "../targets/CNC/FluidNC/liveState"
@@ -60,7 +60,7 @@ const ConnectionLost: FunctionalComponent<{ attempt: number }> = ({ attempt }) =
                         <p class="m-0">{T("S338")}</p>
                     ) : (
                         <div role="alert" class="alert alert-error items-start">
-                            <AlertCircle class="shrink-0" />
+                            <AlertIcon class="shrink-0" />
                             <div>
                                 <strong class="block text-lg">{T("S333")}</strong>
                                 {T("S334")}
@@ -98,7 +98,7 @@ const ConnectionLost: FunctionalComponent<{ attempt: number }> = ({ attempt }) =
                             type="button"
                             class="btn gap-2"
                             onClick={(e) => press(e, () => getWebSocketService()?.connect())}>
-                            <RefreshCcw size={"1rem" as any} />
+                            <RefreshIcon size={"1rem" as any} />
                             {T("S337")}
                         </button>
                     </div>

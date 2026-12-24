@@ -24,20 +24,20 @@ import type { ComponentChildren, FunctionalComponent, TargetedMouseEvent } from 
 import { Fragment } from "preact"
 import { useEffect, useRef, useState } from "preact/hooks"
 import {
-    ArrowDown,
-    ArrowUp,
-    Download,
-    Edit3,
-    File as FileIcon,
-    Folder,
-    FolderPlus,
-    HardDrive,
-    MoreVertical,
-    Play,
-    RefreshCcw,
-    Trash2,
-    Upload,
-} from "preact-feather"
+    DeleteIcon,
+    DownIcon,
+    DownloadIcon,
+    EditIcon,
+    FileIcon,
+    FilesIcon,
+    FolderIcon,
+    MoreIcon,
+    NewFolderIcon,
+    RefreshIcon,
+    RunIcon,
+    UpIcon,
+    UploadIcon,
+} from "../Icons"
 import { fileSizeString, fileTypes, isFolder, joinPath, useFilesManager } from "../../hooks/useFilesManager"
 import type { FileEntry, FileSort } from "../../types/files.types"
 import { T } from "../Translations"
@@ -92,15 +92,22 @@ const FilesView: FunctionalComponent = () => {
     const menuItems = menu
         ? [
               ...(manager.canRun(menu.entry)
-                  ? [{ label: "S74", icon: <Play size={iconSize} />, action: manager.askRun, disabled: runLocked }]
+                  ? [{ label: "S74", icon: <RunIcon size={iconSize} />, action: manager.askRun, disabled: runLocked }]
                   : []),
               ...(isFolder(menu.entry)
                   ? []
-                  : [{ label: "S268", icon: <Download size={iconSize} />, action: manager.download, disabled: false }]),
-              { label: "S256", icon: <Edit3 size={iconSize} />, action: manager.askRename, disabled: inJob },
+                  : [
+                        {
+                            label: "S268",
+                            icon: <DownloadIcon size={iconSize} />,
+                            action: manager.download,
+                            disabled: false,
+                        },
+                    ]),
+              { label: "S256", icon: <EditIcon size={iconSize} />, action: manager.askRename, disabled: inJob },
               {
                   label: isFolder(menu.entry) ? "S101" : "S100",
-                  icon: <Trash2 size={iconSize} />,
+                  icon: <DeleteIcon size={iconSize} />,
                   action: manager.askDelete,
                   disabled: inJob,
               },
@@ -167,9 +174,9 @@ const FilesView: FunctionalComponent = () => {
                     ))}
                 </div>
                 <div class="flex gap-1">
-                    {toolButton("S89", <Upload size={iconSize} />, () => input.current?.click(), noChanges)}
-                    {toolButton("S90", <FolderPlus size={iconSize} />, manager.askNewFolder, noChanges)}
-                    {toolButton("S50", <RefreshCcw size={iconSize} />, manager.refresh)}
+                    {toolButton("S89", <UploadIcon size={iconSize} />, () => input.current?.click(), noChanges)}
+                    {toolButton("S90", <NewFolderIcon size={iconSize} />, manager.askNewFolder, noChanges)}
+                    {toolButton("S50", <RefreshIcon size={iconSize} />, manager.refresh)}
                 </div>
                 <input
                     ref={input}
@@ -229,7 +236,7 @@ const FilesView: FunctionalComponent = () => {
                                                 }>
                                                 {T(label)}
                                                 {sort.by == by &&
-                                                    (sort.descending ? <ArrowDown size={12} /> : <ArrowUp size={12} />)}
+                                                    (sort.descending ? <DownIcon size={12} /> : <UpIcon size={12} />)}
                                             </button>
                                         </th>
                                     ))}
@@ -252,7 +259,7 @@ const FilesView: FunctionalComponent = () => {
                                                 }>
                                                 <span class="shrink-0">
                                                     {isFolder(entry) ? (
-                                                        <Folder size={iconSize} />
+                                                        <FolderIcon size={iconSize} />
                                                     ) : (
                                                         <FileIcon size={iconSize} />
                                                     )}
@@ -285,7 +292,7 @@ const FilesView: FunctionalComponent = () => {
                                                         aria-label={`${T("S74")} ${entry.name}`}
                                                         disabled={runLocked}
                                                         onClick={(e) => press(e, () => manager.askRun(entry))}>
-                                                        <Play size={iconSize} />
+                                                        <RunIcon size={iconSize} />
                                                     </button>
                                                 )}
                                                 <button
@@ -294,7 +301,7 @@ const FilesView: FunctionalComponent = () => {
                                                     title={T("S269")}
                                                     aria-label={`${T("S269")} ${entry.name}`}
                                                     onClick={(e) => openMenu(e, entry)}>
-                                                    <MoreVertical size={iconSize} />
+                                                    <MoreIcon size={iconSize} />
                                                 </button>
                                             </span>
                                         </td>
@@ -346,7 +353,7 @@ const FilesView: FunctionalComponent = () => {
 }
 
 const FilesPanel: FunctionalComponent = () => (
-    <PanelCard id="filesPanel" class={panelListClass} icon={<HardDrive />} title={T("S65")}>
+    <PanelCard id="filesPanel" class={panelListClass} icon={<FilesIcon />} title={T("S65")}>
         <FilesView />
     </PanelCard>
 )

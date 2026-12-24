@@ -5,7 +5,7 @@
 */
 import type { ComponentChildren, FunctionalComponent } from "preact"
 import { useState } from "preact/hooks"
-import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, Menu, RotateCcw, Save } from "preact-feather"
+import { DownIcon, DragIcon, LeftIcon, RightIcon, SaveIcon, UndoIcon, UpIcon } from "../../components/Icons"
 import { useUiContextFn } from "../../contexts"
 import { T } from "../../components/Translations"
 import { useMachineLocks } from "../../components/Panels/axisCommands"
@@ -77,12 +77,12 @@ const LayoutEditor: FunctionalComponent<LayoutEditorProps> = ({
         const first = columns[column]?.[0] == topCard ? 1 : 0
         const last = (columns[column]?.length ?? 0) - 1
         const moves = [
-            { label: "S292", icon: <ArrowUp size={iconSize} />, to: [column, index - 1], off: index <= first },
-            { label: "S293", icon: <ArrowDown size={iconSize} />, to: [column, index + 2], off: index == last },
-            { label: "S294", icon: <ArrowLeft size={iconSize} />, to: [column - 1, index], off: column == 0 },
+            { label: "S292", icon: <UpIcon size={iconSize} />, to: [column, index - 1], off: index <= first },
+            { label: "S293", icon: <DownIcon size={iconSize} />, to: [column, index + 2], off: index == last },
+            { label: "S294", icon: <LeftIcon size={iconSize} />, to: [column - 1, index], off: column == 0 },
             {
                 label: "S295",
-                icon: <ArrowRight size={iconSize} />,
+                icon: <RightIcon size={iconSize} />,
                 to: [column + 1, index],
                 off: column == columns.length - 1,
             },
@@ -101,7 +101,7 @@ const LayoutEditor: FunctionalComponent<LayoutEditorProps> = ({
                 onDragEnd={() => setDragged(undefined)}
                 onDragOver={allowDrop}
                 onDrop={(e) => drop(e, column, index)}>
-                {!isFixed && <Menu class="shrink-0 opacity-50" size={iconSize} aria-hidden="true" />}
+                {!isFixed && <DragIcon class="shrink-0 opacity-50" size={iconSize} aria-hidden="true" />}
                 {title(id, true)}
                 {isFixed ? (
                     <span class="text-sm opacity-70">{T("S296")}</span>
@@ -136,14 +136,14 @@ const LayoutEditor: FunctionalComponent<LayoutEditorProps> = ({
                     {busy && <div class="text-sm text-error">{T("S297")}</div>}
                 </div>
                 <button type="button" class="btn" onClick={click(onReset)}>
-                    <RotateCcw />
+                    <UndoIcon />
                     {T("S291")}
                 </button>
                 <button type="button" class="btn" onClick={click(onCancel)}>
                     {T("S28")}
                 </button>
                 <button type="button" class="btn btn-primary" disabled={busy || isSaving} onClick={click(onSave)}>
-                    <Save />
+                    <SaveIcon />
                     {T("S61")}
                 </button>
             </div>

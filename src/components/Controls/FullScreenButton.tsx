@@ -17,7 +17,7 @@
 */
 import type { FunctionalComponent, TargetedMouseEvent } from "preact"
 import { useState, useRef } from "preact/hooks"
-import { Maximize, Minimize } from "preact-feather"
+import { ExitFullScreenIcon, FullScreenIcon } from "../Icons"
 import { useUiContextFn } from "../../contexts"
 import { ButtonImg } from "."
 import { eventBus } from "../../hooks/eventBus"
@@ -95,9 +95,9 @@ const FullScreenButton: FunctionalComponent<FullScreenButtonProps> = ({
 
     const commonProps = {
         icon: isFullScreenMode ? (
-            <Minimize style={{ width: "1rem", height: "1rem" }} />
+            <ExitFullScreenIcon style={{ width: "1rem", height: "1rem" }} />
         ) : (
-            <Maximize style={{ width: "1rem", height: "1rem" }} />
+            <FullScreenIcon style={{ width: "1rem", height: "1rem" }} />
         ),
     }
 
