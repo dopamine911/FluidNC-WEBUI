@@ -188,6 +188,7 @@ const ExtraContent = ({
                     icon={displayIcon}
                     title={T(label)}
                     fullScreenId={extra_content_id}
+                    class="max-h-[600px]"
                     expandedClass="h-auto min-h-[550px]"
                     containerHelper={false}
                     onCollapse={handleCollapse}

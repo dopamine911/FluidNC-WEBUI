@@ -23,7 +23,7 @@ import { processor } from "./processor"
 import { gcode_parser_modes } from "./gcode_parser_modes"
 import { defaultPanelsList } from "./panels"
 import { MachineSettings, machineSettings } from "./MachineSettings"
-import { QuickButtonsBar, AlarmBanner, JobStrip, JobCard, BackgroundContainer } from "./Controls"
+import { QuickButtonsBar, AlarmBanner, WaitBanner, JobStrip, JobCard, BackgroundContainer } from "./Controls"
 import { TargetContextProvider, useTargetContext, useTargetContextFn } from "./TargetContext"
 import realCommandsTable from "./realCommandsTable"
 import variablesTable from "./variablesTable"
@@ -104,6 +104,7 @@ export {
     WebUILogo,
     QuickButtonsBar,
     AlarmBanner,
+    WaitBanner,
     JobStrip,
     JobCard,
     BackgroundContainer,

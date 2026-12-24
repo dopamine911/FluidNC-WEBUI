@@ -17,7 +17,7 @@
  License along with This code; if not, write to the Free Software
  Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 */
-import { QuickButtonsBar, AlarmBanner } from "./QuickButtonsBar"
+import { QuickButtonsBar, AlarmBanner, WaitBanner } from "./QuickButtonsBar"
 import { JobStrip, JobCard } from "./JobProgress"
 import { BackgroundContainer } from "./BackgroundContainer"
-export { QuickButtonsBar, AlarmBanner, JobStrip, JobCard, BackgroundContainer }
+export { QuickButtonsBar, AlarmBanner, WaitBanner, JobStrip, JobCard, BackgroundContainer }

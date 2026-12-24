@@ -28,6 +28,7 @@ import {
     toggleThemeOverride,
 } from "./theme"
 import { isBusyState, stateBadgeClass, stateFillClass } from "./machineState"
+import { buttonStateClass } from "./buttonState"
 import {
     createComponent,
     disableUI,
@@ -120,6 +121,7 @@ export {
     searchPattern,
     splitMatches,
     trimLines,
+    buttonStateClass,
 }
 
 // Re-export types
@@ -130,3 +132,4 @@ export type { IframeCache, MessageData } from "./html"
 export type { FileEntry } from "./filters"
 export type { CommandInfo, ConsoleLine } from "./console"
 export type { ConfigMacro } from "./macros"
+export type { ButtonState } from "./buttonState"

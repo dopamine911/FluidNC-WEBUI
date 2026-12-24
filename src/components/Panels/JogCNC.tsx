@@ -26,7 +26,7 @@ Jog.tsx - ESP3D WebUI component file
 */
 import type { FunctionalComponent } from "preact"
 import { Fragment } from "preact"
-import { Move, Home, Edit3, StopCircle } from "preact-feather"
+import { ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Move, Home, Edit3, StopCircle } from "preact-feather"
 import { useTargetCommands } from "../../hooks"
 import { useUiContext, useUiContextFn, useModalsContext } from "../../contexts"
 import { T } from "../Translations"
@@ -38,6 +38,18 @@ import { useTargetContext } from "../../targets"
 import { feedRate, press, setFeedRate, shownAxes, useAxisCommands } from "./axisCommands"
 
 type AxisGroup = "XY" | "Z"
+
+// 56 px high, for a finger or a glove
+const padButtonClass = "btn w-full h-14 px-0 flex-col gap-0"
+const iconSize = "1rem" as any
+const arrows: Record<string, FunctionalComponent<any>> = {
+    "X-": ChevronLeft,
+    "X+": ChevronRight,
+    "Y-": ChevronDown,
+    "Y+": ChevronUp,
+    "Z-": ChevronDown,
+    "Z+": ChevronUp,
+}
 
 const distances: Record<AxisGroup, { setting: string; idPrefix: string; values: string[] }> = {
     XY: { setting: "jogdistancedefault", idPrefix: "move_xy_", values: ["0.1", "1", "10", "50", "100"] },
@@ -54,7 +66,7 @@ const jogDistance = (group: AxisGroup): string =>
 const JogPanel: FunctionalComponent = () => {
     const { panels } = useUiContext()
     const { modals } = useModalsContext()
-    const { positions, job } = useTargetContext()
+    const { positions, job, status } = useTargetContext()
     const { targetCommands } = useTargetCommands()
     const { home, zero, busy, locked, jogLocked } = useAxisCommands()
     // the choices live outside the component, so they survive closing the panel
@@ -129,15 +141,17 @@ const JogPanel: FunctionalComponent = () => {
         // an axis that is not shown leaves its place in the pad empty
         if (!axes.includes(axis)) return <span />
         const name = `${axis}${direction}`
+        const Arrow = arrows[name]
         return (
             <button
                 type="button"
                 id={id}
-                class="btn btn-lg btn-square text-base"
+                class={`${padButtonClass} text-base`}
                 title={`${T("S66")} ${name}`}
                 aria-label={`${T("S66")} ${name}`}
                 disabled={jogLocked}
                 onClick={(e) => press(e, () => jog(axis, direction))}>
+                {Arrow && <Arrow size={iconSize} />}
                 {name}
             </button>
         )
@@ -148,97 +162,105 @@ const JogPanel: FunctionalComponent = () => {
         return (
             <button
                 type="button"
-                class="btn btn-sm px-2 tabular-nums"
+                class="btn btn-ghost px-2 tabular-nums"
                 title={title}
                 aria-label={title}
                 onClick={(e) => press(e, () => askFeedRate(key))}>
-                {feedRate(key)}
+                {feedRate(key)} <span class="text-xs font-normal opacity-80">{T("CN1")}</span>
             </button>
         )
     }
 
     return (
         <PanelCard id="jogPanel" icon={<Move />} title={T("S66")}>
-            <div class="flex flex-col items-center gap-3 p-2">
+            <div class="flex flex-col gap-3 p-3">
                 {/* never in both cards: the shortcuts find the buttons by id */}
                 {!panels.visibles.some(({ id }) => id == "statusPanel") && (
                     <div class="w-full">
                         <AxisRows />
                     </div>
                 )}
-                <div class="flex justify-center gap-6">
-                    <div class="grid grid-cols-3 gap-1">
-                        <span />
-                        {jogButton("Y", "+")}
-                        <span />
-                        {jogButton("X", "-")}
-                        {/* The firmware ignores jog cancel unless it is jogging, so this must not look like a
-                            stop while a job runs */}
-                        <button
-                            type="button"
-                            id="btnStop"
-                            class="btn btn-lg btn-square btn-error"
-                            title={T("btnStop")}
-                            aria-label={T("btnStop")}
-                            disabled={jogLocked}
-                            onClick={(e) => press(e, () => targetCommands(useUiContextFn.getValue("jogstopcmd"), ";"))}>
-                            <StopCircle />
-                        </button>
-                        {jogButton("X", "+")}
-                        <span />
-                        {jogButton("Y", "-")}
-                        <span />
-                    </div>
-                    {axes.includes("Z") && (
-                        <div class="flex flex-col justify-between">
+                {job ? (
+                    // the pad could do nothing, and on a phone it would push the overrides off the screen
+                    <p class="m-0 text-center text-sm">{T("S247")}</p>
+                ) : (
+                    <Fragment>
+                        <div class="grid grid-cols-[1fr_1fr_1fr_0.75rem_1fr] gap-1.5 w-full max-w-96 mx-auto">
+                            <span />
+                            {jogButton("Y", "+")}
+                            <span />
+                            <span />
                             {jogButton("Z", "+")}
+                            {jogButton("X", "-")}
+                            <button
+                                type="button"
+                                id="btnStop"
+                                // solid only while there is a jog to stop
+                                class={`${padButtonClass} btn-error ${status.state == "Jog" ? "" : "btn-soft"}`}
+                                title={T("btnStop")}
+                                aria-label={T("btnStop")}
+                                disabled={jogLocked}
+                                onClick={(e) =>
+                                    press(e, () => targetCommands(useUiContextFn.getValue("jogstopcmd"), ";"))
+                                }>
+                                <StopCircle size={iconSize} />
+                                {T("CN23")}
+                            </button>
+                            {jogButton("X", "+")}
+                            <span />
+                            <span />
+                            <span />
+                            {jogButton("Y", "-")}
+                            <span />
+                            <span />
                             {jogButton("Z", "-")}
                         </div>
-                    )}
-                </div>
-                {job && <div class="text-center text-sm opacity-70">{T("S247")}</div>}
-                <div class="grid grid-cols-[auto_auto_auto] items-center gap-x-2 gap-y-1">
-                    <span />
-                    <span class="text-center text-xs opacity-60">mm</span>
-                    <span class="text-center text-xs opacity-60">{T("CN1")}</span>
-                    {groups.map((group) => {
-                        const { idPrefix, values } = distances[group]
-                        return (
-                            <Fragment key={group}>
-                                <strong class="text-primary">{group}</strong>
-                                <div class="join" role="radiogroup" aria-label={`${T("CN18")} ${group}`}>
-                                    {values.map((value) => (
-                                        <input
-                                            key={value}
-                                            type="radio"
-                                            class="join-item btn btn-sm px-2"
-                                            id={`${idPrefix}${value.replace(".", "_")}`}
-                                            name={`select_distance_${group.toLowerCase()}`}
-                                            value={value}
-                                            aria-label={value}
-                                            checked={jogDistance(group) == value}
-                                            onClick={(e) =>
-                                                press(e, () => {
-                                                    chosenDistance[group] = value
-                                                    redraw()
-                                                })
-                                            }
-                                        />
-                                    ))}
-                                </div>
-                                {feedButton(group)}
-                            </Fragment>
-                        )
-                    })}
-                </div>
-                {rotaryAxis && (
-                    <div class="flex flex-wrap items-center justify-center gap-1">
+                        <div class="grid grid-cols-[auto_1fr_auto] items-center gap-x-2 gap-y-1.5">
+                            <span />
+                            <span class="text-xs opacity-80">
+                                {T("CN18")}, {T("CN96")}
+                            </span>
+                            <span class="text-xs text-end pe-2 opacity-80">{T("CN60")}</span>
+                            {groups.map((group) => {
+                                const { idPrefix, values } = distances[group]
+                                return (
+                                    <Fragment key={group}>
+                                        <strong class="text-primary">{group}</strong>
+                                        <div class="join" role="radiogroup" aria-label={`${T("CN18")} ${group}`}>
+                                            {values.map((value) => (
+                                                <input
+                                                    key={value}
+                                                    type="radio"
+                                                    class="join-item btn flex-1 min-w-0 px-0 tabular-nums"
+                                                    id={`${idPrefix}${value.replace(".", "_")}`}
+                                                    name={`select_distance_${group.toLowerCase()}`}
+                                                    value={value}
+                                                    aria-label={value}
+                                                    checked={jogDistance(group) == value}
+                                                    onClick={(e) =>
+                                                        press(e, () => {
+                                                            chosenDistance[group] = value
+                                                            redraw()
+                                                        })
+                                                    }
+                                                />
+                                            ))}
+                                        </div>
+                                        {feedButton(group)}
+                                    </Fragment>
+                                )
+                            })}
+                        </div>
+                    </Fragment>
+                )}
+                {rotaryAxis && !job && (
+                    <div class="flex flex-wrap items-center justify-center gap-1 [&_.h-14]:w-14">
                         {/* targets of the "next / previous rotary axis" shortcuts */}
                         <div class="hidden" id="btnaxisSel+" onClick={() => stepRotaryAxis(1)} />
                         <div class="hidden" id="btnaxisSel-" onClick={() => stepRotaryAxis(-1)} />
                         <select
                             id="selectAxisList"
-                            class="select select-sm w-auto"
+                            class="select w-auto"
                             aria-label={T("CN8")}
                             value={rotaryAxis}
                             onChange={(e) => selectRotaryAxis(e.currentTarget.value)}>
@@ -254,7 +276,7 @@ const JogPanel: FunctionalComponent = () => {
                             <button
                                 type="button"
                                 id="btnHaxis"
-                                class="btn btn-sm btn-square"
+                                class="btn btn-square"
                                 title={`${T("CN10")} ${rotaryAxis}`}
                                 aria-label={`${T("CN10")} ${rotaryAxis}`}
                                 disabled={busy}
@@ -265,7 +287,7 @@ const JogPanel: FunctionalComponent = () => {
                         <button
                             type="button"
                             id="btnZaxis"
-                            class="btn btn-sm btn-square"
+                            class="btn btn-square"
                             title={`${T("CN19")} ${rotaryAxis}`}
                             aria-label={`${T("CN19")} ${rotaryAxis}`}
                             disabled={locked}

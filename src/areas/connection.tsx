@@ -26,6 +26,7 @@ import { Minus, HardDrive, Frown, AlertTriangle, Slash } from "preact-feather"
 import { T } from "../components/Translations"
 import { uiURL } from "../components/Helpers"
 import { restartdelay } from "../targets"
+import { ConnectionLost } from "./connectionLost"
 
 /*
  * Local const
@@ -40,6 +41,9 @@ const ConnectionContainer: FunctionalComponent = () => {
     let contentTitle: string | undefined
     let contentAction: any
     let intervalTimer = 0
+
+    if (connection.connectionState.page == "connectionlost" && !connection.connectionState.connected)
+        return <ConnectionLost attempt={connection.connectionState.attempt ?? 1} />
 
     if (!connection.connectionState.connected || connection.connectionState.updating) {
         const refreshTimer = () => {
@@ -80,12 +84,10 @@ const ConnectionContainer: FunctionalComponent = () => {
                 break
             //Session timeout
             case "sessiontimeout":
-            //Error connection lost
-            case "connectionlost":
                 useUiContextFn.beepError()
                 contentTitle = T("S1") //"Connection error"
                 contentIcon = <AlertTriangle style={{ width: "50px", height: "50px" }} />
-                contentSubtitle = connection.connectionState.page == "connectionlost" ? T("S10") : T("S173") //"Connection with board is lost"
+                contentSubtitle = T("S173")
                 document.title = `${
                     connectionSettings.current && connectionSettings.current.HostName
                         ? connectionSettings.current.HostName

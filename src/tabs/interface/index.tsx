@@ -487,7 +487,7 @@ const InterfaceTab = () => {
                                     if (Object.values(section).every((field: any) => field.hide)) return null
                                     return (
                                         <Fragment key={sectionId}>
-                                            <div class={`${panelClass} select-none`}>
+                                            <div class={`${panelClass} m-[5px] max-h-[600px] select-none`}>
                                                 <div class={panelHeaderClass}>
                                                     <span class={panelTitleClass}>
                                                         <strong class="truncate">{T(sectionId)}</strong>

@@ -30,6 +30,7 @@ import {
     isOk,
     isStatus,
     getStatus,
+    isFullReport,
     isStates,
     getStates,
     isMessage,
@@ -48,6 +49,7 @@ import {
     isStreamingStatus,
     getStreamingStatus,
 } from "./filters"
+import { getAccessories, getOperatorMessage, isQuestion, keepOperatorMessage, type Accessories } from "./liveState"
 
 const lastStatus: Record<string, any> = {}
 const lastStates: Record<string, any> = {}
@@ -69,6 +71,12 @@ const liveSpeeds = signal<{ feed?: string; spindle?: string }>({})
 const streamStatus = signal<Record<string, any>>({})
 const job = signal<Job | null | undefined>(undefined)
 const message = signal<string | undefined>(undefined)
+// when the last status report came (ms)
+const lastReportAt = signal<number | undefined>(undefined)
+// when the last command that may start something was sent (ms)
+const lastCommandAt = signal<number | undefined>(undefined)
+const accessories = signal<Accessories | undefined>(undefined)
+const operatorMessage = signal<string | undefined>(undefined)
 const alarmCode = signal(0)
 const errorCode = signal(0)
 const gcodeParameters = signal<Record<string, any>>({})
@@ -111,6 +119,18 @@ const machine = {
     get message() {
         return message.value
     },
+    get lastReportAt() {
+        return lastReportAt.value
+    },
+    get lastCommandAt() {
+        return lastCommandAt.value
+    },
+    get accessories() {
+        return accessories.value
+    },
+    get operatorMessage() {
+        return operatorMessage.value
+    },
     get alarmCode() {
         return alarmCode.value
     },
@@ -126,7 +146,7 @@ const machine = {
     get grblSettings() {
         return grblSettings.value
     },
-    processData: (type: string, data: string, noecho?: boolean): void =>
+    processData: (type: string, data: string, noecho?: boolean): boolean =>
         useTargetContextFn.processData(type, data, noecho),
 }
 const useTargetContext = () => machine
@@ -142,6 +162,7 @@ interface TargetContextProviderProps {
 }
 
 const TargetContextProvider = ({ children }: TargetContextProviderProps) => {
+    const lastState = useRef<string | undefined>(undefined)
     const gcodeParametersRef = useRef({})
     const { terminal } = useDatasContext()
     const dataBuffer = useRef({
@@ -152,7 +173,9 @@ const TargetContextProvider = ({ children }: TargetContextProviderProps) => {
         echo: "",
     })
 
-    const dispatchInternally = (type: string, data: string) => {
+    // Returns true if the data was a complete status report
+    const dispatchInternally = (type: string, data: string): boolean => {
+        let isReport = false
         //files
         processor.handle(type, data)
         //sensors
@@ -203,6 +226,7 @@ const TargetContextProvider = ({ children }: TargetContextProviderProps) => {
                         })
                     })
                 }
+                lastReportAt.value = Date.now()
                 if (response.status) {
                     update(status, response.status)
                     if (response.status.state == "Door") eventsList.emit("door", data)
@@ -223,6 +247,16 @@ const TargetContextProvider = ({ children }: TargetContextProviderProps) => {
                 if (response.ov) {
                     update(overrides, response.ov)
                 }
+                const running = getAccessories(response)
+                if (running) update(accessories, running)
+                const { state } = response.status
+                operatorMessage.value = keepOperatorMessage(
+                    operatorMessage.peek(),
+                    lastState.current,
+                    state,
+                    Boolean(response.sd.name)
+                )
+                lastState.current = state
                 if (response.f) {
                     //Update state accordingly
                     if (!(lastStates as any).current) (lastStates as any).current = {}
@@ -244,6 +278,7 @@ const TargetContextProvider = ({ children }: TargetContextProviderProps) => {
                 }
                 //more to set+
                 //....
+                isReport = isFullReport(data)
             }
             //ALARM
             if (isAlarm(data)) {
@@ -274,6 +309,8 @@ const TargetContextProvider = ({ children }: TargetContextProviderProps) => {
                 if (isMessage(data)) {
                     const response = getMessage(data)
                     message.value = response as string
+                    const text = getOperatorMessage(response as string)
+                    if (text) operatorMessage.value = text
                 }
                 if (isGcodeParameter(data)) {
                     const response = getGcodeParameter(data)
@@ -319,6 +356,7 @@ const TargetContextProvider = ({ children }: TargetContextProviderProps) => {
                 eventsList.emit("reset", data)
                 // a reset aborts the job; without this the next one could be taken for a file it called (#89)
                 job.value = job.peek() && null
+                operatorMessage.value = undefined
             }
         }
         if (type === "response") {
@@ -330,13 +368,17 @@ const TargetContextProvider = ({ children }: TargetContextProviderProps) => {
             }
         }
         //etc...
+        return isReport
     }
     // content: what the terminal shows, if not the data itself
     const addLine = (type: string, data: string, content = data) =>
         terminal.add({ type, content, isverboseOnly: isVerboseOnly(type, data), kind: lineKind(data) })
 
-    const processData = (type: string, data: string, noecho = false) => {
+    const processData = (type: string, data: string, noecho = false): boolean => {
+        let hasReport = false
         if (data.length > 0) {
+            // the queue echoes each command when it is sent
+            if (type == "echo" && !isQuestion(data)) lastCommandAt.value = Date.now()
             if (type == "stream") {
                 //TODO
                 //need to handle \r \n and even not having some
@@ -345,7 +387,7 @@ const TargetContextProvider = ({ children }: TargetContextProviderProps) => {
                     if (element == "\n" || element == "\r") {
                         if ((dataBuffer.current as any)[type].length > 0) {
                             const line: string = (dataBuffer.current as any)[type]
-                            dispatchInternally(type, line)
+                            if (dispatchInternally(type, line)) hasReport = true
                             //format the output if needed
                             const formatted = line.startsWith("{") ? beautifyJSONString(line) : "error"
                             addLine(type, line, formatted == "error" ? line : formatted)
@@ -359,7 +401,7 @@ const TargetContextProvider = ({ children }: TargetContextProviderProps) => {
             } else if (type == "response") {
                 //ignore such answer unless need to check response
                 //this response is to workaround some response lost when no response
-                if (data.startsWith("ESP3D says:")) return
+                if (data.startsWith("ESP3D says:")) return false
                 dispatchInternally(type, data)
                 //format the output if needed
                 if (data.startsWith("{")) {
@@ -373,9 +415,13 @@ const TargetContextProvider = ({ children }: TargetContextProviderProps) => {
             }
             dispatchToExtensions(type, data)
         }
+        return hasReport
     }
 
     useTargetContextFn.processData = processData
+    useTargetContextFn.dropPartialLine = () => {
+        dataBuffer.current.stream = ""
+    }
     // a job reports Idle while it dwells
     useTargetContextFn.isIdle = () => status.peek().state == "Idle" && !job.peek()
     useTargetContextFn.isBusy = () => isBusyState(status.peek().state) || Boolean(job.peek())

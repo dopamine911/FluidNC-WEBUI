@@ -15,89 +15,94 @@ import { Home, MoreHorizontal } from "preact-feather"
 import { useUiContextFn } from "../../contexts"
 import { useTargetContext } from "../../targets"
 import { T } from "../Translations"
+import { buttonStateClass } from "../Helpers"
 import { press, shownAxes, useAxisCommands } from "./axisCommands"
-import { statusCtrlsClass, extraControlClass, extraControlHeaderClass, extraControlValueClass } from "./classes"
+import { panelTileClass } from "./classes"
 
 const AxisRows: FunctionalComponent = () => {
-    const { positions } = useTargetContext()
+    const { positions, status } = useTargetContext()
     const { home, zero, showMoveToDialog, busy, locked } = useAxisCommands()
     const axes = shownAxes(positions)
     if (axes.length == 0) return null
     const homeEach = useUiContextFn.getValue("homesingleaxis")
     return (
-        <div class="my-1 grid grid-cols-[auto_1fr_auto_auto] items-center gap-x-3 gap-y-1">
-            <span />
-            <span class="text-right text-xs opacity-60">WPos</span>
-            <span class="text-right text-xs opacity-60">MPos</span>
-            <span class="flex justify-end gap-1">
-                <button
-                    type="button"
-                    id="btnHAll"
-                    class="btn btn-xs px-1"
-                    title={T("CN21")}
-                    aria-label={T("CN21")}
-                    disabled={busy}
-                    onClick={(e) => press(e, () => home(""))}>
-                    <Home size={"1rem" as any} />
-                    <MoreHorizontal size={"1rem" as any} />
-                </button>
-                <button
-                    type="button"
-                    id="btnZAll"
-                    class="btn btn-xs px-1"
-                    title={T("CN20")}
-                    aria-label={T("CN20")}
-                    disabled={locked}
-                    onClick={(e) => press(e, () => zero(""))}>
-                    &Oslash;
-                    <MoreHorizontal size={"1rem" as any} />
-                </button>
-            </span>
-            {axes.map((letter) => {
-                const name = letter.toUpperCase()
-                const work = positions[`w${letter}`]
-                return (
-                    <Fragment key={letter}>
-                        <strong class="text-lg text-primary">{name}</strong>
-                        <button
-                            type="button"
-                            // disabled:text-base-content: disabled while moving, when the position matters most
-                            class="btn btn-ghost btn-sm justify-end px-1 font-mono text-xl font-semibold tabular-nums disabled:text-base-content"
-                            title={`${T("S237")} ${name}`}
-                            disabled={locked || work == undefined}
-                            onClick={(e) => press(e, () => showMoveToDialog(letter, work))}>
-                            {work ?? "–"}
-                        </button>
-                        <span class="text-right font-mono text-xs tabular-nums opacity-60">
-                            {positions[letter] ?? "–"}
-                        </span>
-                        <span class="flex justify-end gap-1">
-                            {homeEach && (
-                                <button
-                                    type="button"
-                                    id={`btnH${name}`}
-                                    class="btn btn-sm btn-square"
-                                    title={`${T("CN10")} ${name}`}
-                                    aria-label={`${T("CN10")} ${name}`}
-                                    disabled={busy}
-                                    onClick={(e) => press(e, () => home(name))}>
-                                    <Home size={"1rem" as any} />
-                                </button>
-                            )}
+        // the digits are read from the machine: as large as the card allows
+        <div class="@container">
+            <div class="grid grid-cols-[auto_1fr_auto_auto] items-center gap-x-2 gap-y-1">
+                <span />
+                <span class="text-right text-xs opacity-80">WPos</span>
+                <span class="text-right text-xs opacity-80">MPos</span>
+                <span class="flex justify-end gap-1">
+                    <button
+                        type="button"
+                        id="btnHAll"
+                        // the position may be lost: homing is the way out
+                        class={`btn btn-xs px-1 ${status.state == "Alarm" ? buttonStateClass.changed : ""}`}
+                        title={T("CN21")}
+                        aria-label={T("CN21")}
+                        disabled={busy}
+                        onClick={(e) => press(e, () => home(""))}>
+                        <Home size={"1rem" as any} />
+                        <MoreHorizontal size={"1rem" as any} />
+                    </button>
+                    <button
+                        type="button"
+                        id="btnZAll"
+                        class="btn btn-xs px-1"
+                        title={T("CN20")}
+                        aria-label={T("CN20")}
+                        disabled={locked}
+                        onClick={(e) => press(e, () => zero(""))}>
+                        &Oslash;
+                        <MoreHorizontal size={"1rem" as any} />
+                    </button>
+                </span>
+                {axes.map((letter) => {
+                    const name = letter.toUpperCase()
+                    const work = positions[`w${letter}`]
+                    return (
+                        <Fragment key={letter}>
+                            <strong class="text-2xl text-primary">{name}</strong>
                             <button
                                 type="button"
-                                id={`btnZ${name}`}
-                                class="btn btn-sm btn-square"
-                                title={`${T("CN19")} ${name}`}
-                                aria-label={`${T("CN19")} ${name}`}
-                                disabled={locked}
-                                onClick={(e) => press(e, () => zero(name))}>
-                                &Oslash;
+                                // disabled:text-base-content: disabled while moving, when the position matters most
+                                class="btn btn-ghost justify-end px-1 font-mono text-2xl @min-[340px]:text-3xl font-semibold tabular-nums disabled:text-base-content"
+                                title={`${T("S237")} ${name}`}
+                                disabled={locked || work == undefined}
+                                onClick={(e) => press(e, () => showMoveToDialog(letter, work))}>
+                                {work ?? "–"}
                             </button>
-                        </span>
-                    </Fragment>
-                )
-            })}
+                            <span class="text-right font-mono text-xs tabular-nums opacity-80">
+                                {positions[letter] ?? "–"}
+                            </span>
+                            <span class="flex justify-end gap-1">
+                                {homeEach && (
+                                    <button
+                                        type="button"
+                                        id={`btnH${name}`}
+                                        class="btn btn-square"
+                                        title={`${T("CN10")} ${name}`}
+                                        aria-label={`${T("CN10")} ${name}`}
+                                        disabled={busy}
+                                        onClick={(e) => press(e, () => home(name))}>
+                                        <Home size={"1rem" as any} />
+                                    </button>
+                                )}
+                                <button
+                                    type="button"
+                                    id={`btnZ${name}`}
+                                    class="btn btn-square"
+                                    title={`${T("CN19")} ${name}`}
+                                    aria-label={`${T("CN19")} ${name}`}
+                                    disabled={locked}
+                                    onClick={(e) => press(e, () => zero(name))}>
+                                    &Oslash;
+                                </button>
+                            </span>
+                        </Fragment>
+                    )
+                })}
+            </div>
         </div>
     )
 }
@@ -105,19 +110,23 @@ const AxisRows: FunctionalComponent = () => {
 const LiveValues: FunctionalComponent = () => {
     const { liveSpeeds, overrides } = useTargetContext()
     const values = [
-        { label: "CN9", tip: "CN68", value: liveSpeeds.feed, override: overrides.feed },
-        { label: "CN64", tip: "CN67", value: liveSpeeds.spindle, override: overrides.spindle },
-        { label: "CN63", tip: "CN69", value: undefined, override: overrides.rapid },
-    ].filter(({ value, override }) => value != undefined || override != undefined)
+        { label: "CN9", tip: "CN68", unit: "CN1", value: liveSpeeds.feed, override: overrides.feed },
+        { label: "CN64", tip: "CN67", unit: "CN62", value: liveSpeeds.spindle, override: overrides.spindle },
+    ].filter(({ value }) => value != undefined)
     if (values.length == 0) return null
     return (
-        <div class={statusCtrlsClass}>
-            {values.map(({ label, tip, value, override }) => (
-                <div key={label} class={extraControlClass}>
-                    <div class={extraControlHeaderClass}>{T(label)}</div>
-                    <div class={`${extraControlValueClass} tabular-nums`}>
-                        {value != undefined && <div class="text-lg font-semibold">{value}</div>}
-                        {override != undefined && <div title={T(tip)}>{override}%</div>}
+        <div class="grid grid-cols-2 gap-2">
+            {values.map(({ label, tip, unit, value, override }) => (
+                <div key={label} class={panelTileClass}>
+                    <div class="flex justify-between gap-2 text-xs">
+                        <span class="opacity-80">{T(label)}</span>
+                        {/* only what is not normal; every override is in the Overrides card */}
+                        {override != undefined && Number(override) != 100 && (
+                            <strong title={T(tip)}>{override}%</strong>
+                        )}
+                    </div>
+                    <div class="text-xl font-semibold tabular-nums">
+                        {value} <span class="text-xs font-normal opacity-80">{T(unit)}</span>
                     </div>
                 </div>
             ))}
@@ -139,15 +148,15 @@ const PinLights: FunctionalComponent = () => {
     for (const pin of Object.keys(pins))
         if (!lights.some((light) => light.pin == pin)) lights.push({ pin, label: pin, on: "bg-warning" })
     return (
-        <div role="group" aria-label={T("CN92")} class="my-2 flex flex-wrap justify-center gap-x-3 gap-y-1 text-sm">
+        <div role="group" aria-label={T("CN92")} class="grid grid-cols-3 gap-x-2 gap-y-1 text-sm">
             {lights.map(({ pin, label, on }) => (
                 <span
                     key={pin}
                     data-pin={pin}
-                    class={`flex items-center gap-1 ${pins[pin] ? "font-bold" : ""}`}
+                    class={`flex items-center gap-1.5 min-w-0 ${pins[pin] ? "font-bold" : ""}`}
                     title={`${label}: ${T(pins[pin] ? "S241" : "S242")}`}>
                     <span
-                        class={`size-3 rounded-full border border-base-content/30 ${pins[pin] ? on : "bg-base-300"}`}
+                        class={`shrink-0 size-3 rounded-full border border-base-content/30 ${pins[pin] ? on : "bg-base-300"}`}
                     />
                     {label}
                 </span>

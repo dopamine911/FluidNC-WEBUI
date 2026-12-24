@@ -2,7 +2,8 @@ import { useEffect, useRef } from "preact/hooks"
 import { WebSocketService } from "../Services/WebSocketService"
 import { WebSocketAdapter } from "../Services/WebSocketAdapter"
 import { useUiContext, useToastsContext, useModalsContext, useHttpQueueContext, useSettingsContext } from "../contexts"
-import { useTargetContext } from "../targets"
+import { useTargetContext, useTargetContextFn } from "../targets"
+import { T } from "../components/Translations"
 import { dispatchToExtensions, uiBase } from "../components/Helpers"
 
 let webSocketServiceInstance: WebSocketService | undefined
@@ -43,12 +44,20 @@ export function useWebSocketService(): WebSocketService {
             const wsAdapter = new WebSocketAdapter(wsUrl)
             webSocketServiceInstance = new WebSocketService(wsAdapter)
 
+            // FluidNC keeps one connection per session cookie, so per browser: a new tab closes the old tab's socket,
+            // and does not say why. Without this message two tabs would take the connection from each other forever
+            const otherTabs = new BroadcastChannel(`webui-connection${uiBase}`)
+            otherTabs.onmessage = () => webSocketServiceInstance?.disconnect("already connected")
+
             // Set up service context for dependency injection
             // This allows the service to access app-level contexts (connectionSettings, dialogs, activity, modals, extensions, uiSettings)
             webSocketServiceInstance.setServiceContext({
                 dialogs,
                 activity,
                 modalsCleared: () => modals.clearModals(),
+                abortRequests: () => removeAllRequests(T("S10")),
+                announceTakeover: () => otherTabs.postMessage("connected"),
+                dropPartialLine: () => useTargetContextFn.dropPartialLine(),
                 extensionsNotify: (type, data, targetId) => dispatchToExtensions(type, data, targetId),
                 uiSettings: uisettings,
             })
@@ -65,9 +74,7 @@ export function useWebSocketService(): WebSocketService {
             })
 
             // Set up data routing
-            webSocketServiceInstance.addDataListener((type, data) => {
-                processData(type, data)
-            })
+            webSocketServiceInstance.addDataListener((type, data) => processData(type, data))
 
             // Set up ping listener for session timeout warning
             webSocketServiceInstance.addPingListener((timeRemaining, _maxTime) => {
@@ -85,6 +92,10 @@ export function useWebSocketService(): WebSocketService {
             webSocketServiceInstance.setErrorHandler((_errorCode, _errorMessage) => {
                 removeAllRequests()
             })
+
+            // Here and not in a component of its own: it has to run after the service exists. Without it there are no
+            // pings, and nobody notices a lost connection
+            if (connectionSettings.current.WebCommunication) webSocketServiceInstance.connect()
         }
 
         serviceRef.current = webSocketServiceInstance

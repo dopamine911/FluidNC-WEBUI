@@ -24,7 +24,7 @@ Macros.js - ESP3D WebUI component file
 import type { FunctionalComponent, ComponentChildren } from "preact"
 import { useEffect, useState } from "preact/hooks"
 import { T } from "../Translations"
-import { panelBodyClass } from "./classes"
+import { panelBodyClass, panelListClass } from "./classes"
 import { PanelCard } from "./Card"
 import { Cast } from "preact-feather"
 import { useUiContext } from "../../contexts"
@@ -164,7 +164,7 @@ const MacrosPanel: FunctionalComponent = () => {
         })
 
     return (
-        <PanelCard id="macrosPanel" icon={<Cast />} title={T("macros")}>
+        <PanelCard id="macrosPanel" class={panelListClass} icon={<Cast />} title={T("macros")}>
             <div class={`${panelBodyClass} gap-3 py-3`}>
                 {groups.map(({ name, buttons }) => (
                     <div key={name} role="group" aria-label={name || T("macros")}>

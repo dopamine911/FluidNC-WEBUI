@@ -19,11 +19,14 @@
 */
 
 import type { Job } from "./CNC/FluidNC/jobProgress"
+import type { Accessories } from "./CNC/FluidNC/liveState"
 
 // Type definitions for Target Context
 export interface TargetContextFn {
     isStaId: (subsectionId: string, label: string, fieldData: any) => boolean
-    processData: (type: string, data: any) => void
+    // true if the data completed a status report
+    processData: (type: string, data: any) => boolean
+    dropPartialLine: () => void
     isIdle: () => boolean
     isBusy: () => boolean
     [key: string]: any
@@ -52,6 +55,14 @@ export interface TargetContextValue {
     positions: Positions
     status: Status
     message?: string | null
+    // what really runs; undefined until the first report that says so
+    accessories?: Accessories
+    // the program's (MSG, ...) text while the machine waits for the operator
+    operatorMessage?: string
+    // when the last status report came (ms)
+    lastReportAt?: number
+    // when the last command that may start something was sent (ms)
+    lastCommandAt?: number
     alarmCode: number
     errorCode: number
     streamStatus: StreamStatus

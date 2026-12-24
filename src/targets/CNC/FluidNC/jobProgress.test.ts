@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vite-plus/test"
-import { formatDuration, remainingMs, updateJob, type Job } from "./jobProgress"
+import { formatDuration, isJobFile, remainingMs, updateJob, type Job } from "./jobProgress"
 
 const at = (percent: number) => ({ processed: String(percent), name: "/sd/parts/plate.nc" })
 type Report = [seconds: number, sd: object, state?: string]
@@ -12,6 +12,19 @@ const joined = (...reports: Report[]) =>
 // the page was already open, with no job running
 const run = (...reports: Report[]) => joined([0, {}, "Idle"], ...reports)
 const left = (job: Job | null | undefined) => (job ? remainingMs(job) : "no job")
+
+describe("isJobFile", () => {
+    test("compares the whole path, not only the name", () => {
+        const job = joined([0, at(40)])
+        expect(isJobFile(job, "/parts/plate.nc")).toBe(true)
+        expect(isJobFile(job, "/plate.nc")).toBe(false)
+        expect(isJobFile(null, "/parts/plate.nc")).toBe(false)
+    })
+
+    test("a path without a drive or slash is in the top folder", () => {
+        expect(isJobFile(joined([0, { processed: "1", name: "plate.nc" }]), "/plate.nc")).toBe(true)
+    })
+})
 
 describe("updateJob", () => {
     test("no job without an SD field", () => {

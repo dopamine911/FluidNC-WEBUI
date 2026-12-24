@@ -5,28 +5,22 @@
 
 export type DataListener = (data: string) => void
 export type BinaryDataListener = (data: ArrayBuffer) => void
-export type ErrorListener = (error: Event) => void
 
 export class WebSocketAdapter {
     private ws: WebSocket
     private dataListeners: DataListener[] = []
     private binaryDataListeners: BinaryDataListener[] = []
-    private errorListeners: ErrorListener[] = []
-    private isOpenFlag: boolean = false
 
-    constructor(url: string) {
-        this.ws = new WebSocket(url, "webui-v3")
-        this.ws.binaryType = "arraybuffer"
-        this.setupEventListeners()
+    constructor(private readonly url: string) {
+        this.ws = this.createSocket()
     }
 
-    private setupEventListeners() {
-        this.ws.onopen = () => {
-            this.isOpenFlag = true
-            console.log("WebSocket connected")
-        }
+    private createSocket(): WebSocket {
+        const ws = new WebSocket(this.url, "webui-v3")
+        ws.binaryType = "arraybuffer"
+        ws.onopen = () => console.log("WebSocket connected")
 
-        this.ws.onmessage = (event) => {
+        ws.onmessage = (event) => {
             // Handle binary data
             if (event.data instanceof ArrayBuffer) {
                 this.notifyBinaryListeners(event.data)
@@ -37,38 +31,50 @@ export class WebSocketAdapter {
             }
         }
 
-        this.ws.onerror = (error) => {
-            console.error("WebSocket error:", error)
-            this.notifyErrorListeners(error)
-        }
+        // "close" always follows, and that is what counts as a failure
+        ws.onerror = (error) => console.error("WebSocket error:", error)
 
-        this.ws.onclose = () => {
-            this.isOpenFlag = false
-            console.log("WebSocket disconnected")
-        }
+        ws.onclose = () => console.log("WebSocket disconnected")
+        return ws
     }
 
     isOpen(): boolean {
-        return this.isOpenFlag && this.ws.readyState === WebSocket.OPEN
+        return this.ws.readyState === WebSocket.OPEN
     }
 
     /**
-     * Opens the WebSocket connection
-     * For WebSocket, this is essentially immediate after construction
+     * Waits for the connection. A browser's socket cannot be opened again: a closed one is replaced by a new one.
+     * Without a network the browser itself would wait for up to minutes, hence the limit
      */
-    async open(): Promise<void> {
+    async open(timeoutMs: number = 8000): Promise<void> {
+        if (this.ws.readyState === WebSocket.CLOSED || this.ws.readyState === WebSocket.CLOSING)
+            this.ws = this.createSocket()
+        const ws = this.ws
+        if (ws.readyState === WebSocket.OPEN) return
         return new Promise((resolve, reject) => {
-            const checkOpen = () => {
-                if (this.isOpen()) {
-                    resolve()
-                } else if (this.ws.readyState === WebSocket.CLOSED) {
-                    reject(new Error("WebSocket failed to connect"))
-                } else {
-                    setTimeout(checkOpen, 100)
-                }
-            }
-            checkOpen()
+            const timer = setTimeout(() => {
+                this.drop()
+                reject(new Error("WebSocket connection timeout"))
+            }, timeoutMs)
+            ws.addEventListener("open", () => {
+                clearTimeout(timer)
+                resolve()
+            })
+            ws.addEventListener("close", () => {
+                clearTimeout(timer)
+                reject(new Error("WebSocket failed to connect"))
+            })
         })
+    }
+
+    /**
+     * Gives up a connection that no longer answers, without waiting for the other side to close it. What still
+     * arrives on it is ignored
+     */
+    drop(): void {
+        this.ws.onmessage = null
+        this.ws.onerror = null
+        this.ws.close()
     }
 
     /**
@@ -166,59 +172,9 @@ export class WebSocketAdapter {
     }
 
     /**
-     * Adds an error listener
-     */
-    addErrorListener(listener: ErrorListener): () => void {
-        this.errorListeners.push(listener)
-
-        // Return unregister function
-        return () => {
-            this.errorListeners = this.errorListeners.filter((l) => l !== listener)
-        }
-    }
-
-    /**
-     * Notifies all error listeners
-     */
-    private notifyErrorListeners(error: Event): void {
-        this.errorListeners.forEach((listener) => {
-            try {
-                listener(error)
-            } catch (err) {
-                console.error("Error in error listener:", err)
-            }
-        })
-    }
-
-    /**
      * Gets the native WebSocket (for advanced usage)
      */
     getNativeWebSocket(): WebSocket {
         return this.ws
-    }
-
-    /**
-     * Waits for the WebSocket to be open
-     */
-    async waitForConnection(timeoutMs: number = 5000): Promise<void> {
-        return new Promise((resolve, reject) => {
-            const timeout = setTimeout(() => {
-                reject(new Error("WebSocket connection timeout"))
-            }, timeoutMs)
-
-            const checkConnection = () => {
-                if (this.isOpen()) {
-                    clearTimeout(timeout)
-                    resolve()
-                } else if (this.ws.readyState === WebSocket.CLOSED) {
-                    clearTimeout(timeout)
-                    reject(new Error("WebSocket connection failed"))
-                } else {
-                    setTimeout(checkConnection, 50)
-                }
-            }
-
-            checkConnection()
-        })
     }
 }
