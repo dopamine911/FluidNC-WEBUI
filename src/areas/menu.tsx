@@ -52,6 +52,11 @@ const Menu: FunctionalComponent<{ children: ComponentChildren }> = ({ children }
         return () => document.removeEventListener("keydown", onKey)
     }, [overlayOpen])
 
+    // a phone turned on its side: else the sidebar would lie over the page, and Quick Stop, when it is turned back
+    useEffect(() => {
+        if (docked) setOverlayOpen(false)
+    }, [docked])
+
     // docked: checked = wide (labels shown); not docked: checked = sidebar open over the page
     const open = docked ? wide && isLarge : overlayOpen
     const setOpen = (value: boolean) => (docked ? setWide(value) : setOverlayOpen(value))

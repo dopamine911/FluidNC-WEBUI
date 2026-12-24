@@ -215,8 +215,8 @@ const TopBar = ({ onMenu }: TopBarProps) => {
     }, [])
 
     return (
-        // Below 380 px: smaller buttons, no state badge (the button colours and the alarm banner still show the
-        // state), so the bar fits a 320 px screen
+        // Below 380 px: smaller buttons, below 360 px no state badge (the button colours and the alarm banner still show
+        // the state), so the bar fits a 320 px screen
         <header class="@container navbar min-h-12 gap-0.5 xs:gap-1 px-1 xs:px-2 py-0 bg-base-200 border-b border-base-300">
             <div class="navbar-start w-auto shrink-0 gap-0.5 xs:gap-1">
                 {onMenu && (
@@ -238,8 +238,8 @@ const TopBar = ({ onMenu }: TopBarProps) => {
                 {/* the state gives way, not the buttons: a long word would push Quick Stop off the screen */}
                 {status?.state && (
                     <span
-                        class={`badge badge-sm sm:badge-md font-semibold max-[379px]:hidden max-sm:order-first max-sm:me-auto ${stateBadgeClass(status.state)}`}>
-                        {T(status.state)}
+                        class={`badge badge-sm sm:badge-md font-semibold shrink min-w-0 max-[359px]:hidden max-sm:order-first max-sm:me-auto ${stateBadgeClass(status.state)}`}>
+                        <span class="truncate">{T(status.state)}</span>
                     </span>
                 )}
                 <div class="max-sm:-order-1">
