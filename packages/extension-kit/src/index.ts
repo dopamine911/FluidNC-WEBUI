@@ -1,12 +1,12 @@
 /*
  extension-kit - how an extension talks to the WebUI
 
- An extension is a page in a frame. It asks the WebUI with messages (extensions_samples/API.md) and gets the answers the
+ An extension is a page in a frame. It asks the WebUI with messages (docs/extensions/messages.md) and gets the answers the
  same way. startExtension() does what every extension needs: it loads the icons and the saved settings, and saves
  settings that were changed in the settings dialog.
 */
 
-// One field of the settings dialog, or a group of them. More types and options are in API.md
+// One field of the settings dialog, or a group of them. More types and options are in messages.md
 interface SettingsField {
     id: string
     type: "number" | "text" | "boolean" | "group"

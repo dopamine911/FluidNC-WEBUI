@@ -13,8 +13,7 @@
       xmin: xmin
     };
 
-    const contentTxt = JSON.stringify(settings);
-    sendMessage({ type: 'extensionsData', target: 'webui', id: extensionName, content: contentTxt });
+    sendMessage({ type: 'extensionsData', target: 'webui', id: extensionName, content: settings });
   }
 
   function processMessage(eventMsg) {

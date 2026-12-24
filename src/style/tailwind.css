@@ -10,8 +10,9 @@
  */
 @layer theme, base, components, utilities;
 
-/* The extension guide names classes as examples; it must not add them to the CSS */
-@source not "../../extensions_samples/API.md";
+/* The documentation names classes as examples; it must not add them to the CSS. The samples in docs/extensions/samples
+   do: they are pages that use the classes */
+@source not "../../**/*.md";
 
 @import "tailwindcss/theme.css" layer(theme);
 @import "tailwindcss/preflight.css" layer(base);
