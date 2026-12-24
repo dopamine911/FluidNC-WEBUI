@@ -160,7 +160,8 @@ const barButtonClass = "btn btn-ghost sm:px-3 gap-2"
 // icon-only ghost button; on phones 44 px for a finger, less below 380 px so the bar fits 320 px
 const iconButtonClass = "btn btn-ghost btn-square max-sm:size-11 max-[379px]:size-9"
 
-const LogOutButton = ({ class: extraClass = "" }: { class?: string }) => {
+// onOpen: the question is about to open. The sidebar closes then: open over the page it would cover Quick Stop
+const LogOutButton = ({ class: extraClass = "", onOpen }: { class?: string; onOpen?: () => void }) => {
     const { connectionSettings } = useSettingsContext()
     const { modals } = useModalsContext()
     const { createNewRequest } = useHttpQueue()
@@ -182,6 +183,7 @@ const LogOutButton = ({ class: extraClass = "" }: { class?: string }) => {
 
     const onDisconnect = () => {
         useUiContextFn.haptic()
+        onOpen?.()
         showConfirmationModal({
             modals,
             title: T("S26"),
@@ -316,7 +318,7 @@ const Sidebar = ({ onNavigate, onToggleWidth }: SidebarProps) => {
                 class={`flex justify-center gap-1 p-2 border-t border-base-300 ${isIOS() ? "sm:hidden" : "min-[1170px]:hidden"}`}>
                 <ThemeSwitch class="sm:hidden" />
                 <FullscreenSwitch />
-                <LogOutButton class="sm:hidden" />
+                <LogOutButton class="sm:hidden" onOpen={onNavigate} />
             </div>
             {onToggleWidth && (
                 <div class="p-2 border-t border-base-300">
