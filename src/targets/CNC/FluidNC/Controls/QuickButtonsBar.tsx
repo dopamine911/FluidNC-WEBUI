@@ -88,6 +88,7 @@ const QuickButtonsBar: FunctionalComponent = ({ children }) => {
                 <button
                     type="button"
                     class={`${barButtonClass} ${holdLook}`}
+                    id="btnHold"
                     title={T("Hold")}
                     aria-label={T("Hold")}
                     disabled={!canHold}
@@ -98,6 +99,7 @@ const QuickButtonsBar: FunctionalComponent = ({ children }) => {
                 <button
                     type="button"
                     class={`${barButtonClass} ${isResumable ? "btn-success" : ""}`}
+                    id="btnResume"
                     title={T("CN61")}
                     aria-label={T("CN61")}
                     disabled={!isResumable}

@@ -27,6 +27,7 @@ import { showModal } from "../../Modal"
 import { useUiContextFn, useSettingsContext, useModalsContext } from "../../../contexts"
 import { generateDependIds, checkDependencies, columnClass } from "../../Helpers"
 import type { DependencyCondition } from "../../../types/dependencies.types"
+import { combinationOf } from "../../Shortcuts/keyPress"
 import { controlState } from "./state"
 
 interface RevealProps {
@@ -141,15 +142,7 @@ const Input: FunctionalComponent<InputProps> = ({
     const onKeyPress = (e: TargetedKeyboardEvent<HTMLInputElement>) => {
         if (!shortkey) return
         e.preventDefault()
-        let v = ""
-        let k = ""
-        if (!(e.key == "Control" || e.key == "Alt" || e.key == "Shift" || e.key == "Meta")) k = e.key.toUpperCase()
-
-        if (e.ctrlKey) v += "Control+"
-        if (e.altKey) v += "Alt+"
-        if (e.shiftKey) v += "Shift+"
-        if (e.metaKey) v += "Meta+"
-        e.currentTarget.value = v + k
+        e.currentTarget.value = combinationOf(e)
         if (setValue) {
             setValue(e.currentTarget.value)
         }
@@ -198,6 +191,8 @@ const Input: FunctionalComponent<InputProps> = ({
                     placeholder=""
                     {...rest}
                     onInput={onInput}
+                    // no shortcut runs while one is chosen here (Shortcuts/index.tsx)
+                    data-records-keys=""
                     onKeyDown={onKeyPress}
                 />
                 <ClearText setValue={setValue} />

@@ -21,16 +21,18 @@ interface ShortcutGroup {
     rows: ShortcutRow[]
 }
 
-const quickStopId = "btnEStop"
+// the most important one first
+const stopAndResumeIds = ["btnEStop", "btnEStopTyping", "btnHold", "btnResume", "btnStop"]
 
 const groupOf = (id: string): string => {
-    if ([quickStopId, "btnStop"].includes(id)) return "S355"
+    if (stopAndResumeIds.includes(id)) return "S355"
+    if (id.endsWith("Link") || id == "btnShortcuts") return "S380"
     if (/^btn[HZ]/.test(id)) return "S356"
     if (/^btn([+-]|distSel|axisSel)/.test(id)) return "S66"
     return "S357"
 }
 
-const groupOrder = ["S355", "S66", "S356", "S357"]
+const groupOrder = ["S355", "S66", "S356", "S380", "S357"]
 
 // Shown as one line
 const relatedShortcuts: { ids: string[]; name: string }[] = [
@@ -51,6 +53,8 @@ const keyNames: Record<string, string> = {
     ARROWDOWN: "↓",
     PAGEUP: "PgUp",
     PAGEDOWN: "PgDn",
+    SPACE: "Space",
+    // stored so before it had a name
     " ": "Space",
 }
 const keysOf = (combination: string): string[] => {
@@ -82,8 +86,8 @@ const toRows = (shortcuts: Shortcut[]): ShortcutRow[] =>
 const groupShortcuts = (shortcuts: Shortcut[], hasRotaryAxis: boolean): ShortcutGroup[] => {
     const usable = shortcuts
         .filter((shortcut) => shortcut.key && (hasRotaryAxis || !isForRotaryAxis(shortcut)))
-        // the most important one first
-        .sort((a, b) => Number(b.id == quickStopId) - Number(a.id == quickStopId))
+        // the others are in one group each and keep their order
+        .sort((a, b) => stopAndResumeIds.indexOf(a.id) - stopAndResumeIds.indexOf(b.id))
     return groupOrder
         .map((title) => ({ title, rows: toRows(usable.filter(({ id }) => groupOf(id) == title)) }))
         .filter(({ rows }) => rows.length > 0)

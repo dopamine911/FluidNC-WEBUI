@@ -651,6 +651,46 @@
                         "id": "btnEStop",
                         "name": "btnEStop",
                         "key": "Delete"
+                    },
+                    {
+                        "id": "btnEStopTyping",
+                        "name": "btnEStopTyping",
+                        "key": "Control+Shift+Space"
+                    },
+                    {
+                        "id": "btnHold",
+                        "name": "btnHold",
+                        "key": "Space"
+                    },
+                    {
+                        "id": "btnResume",
+                        "name": "btnResume",
+                        "key": "Shift+Enter"
+                    },
+                    {
+                        "id": "dashboardLink",
+                        "name": "dashboardLink",
+                        "key": "D"
+                    },
+                    {
+                        "id": "filesLink",
+                        "name": "filesLink",
+                        "key": "F"
+                    },
+                    {
+                        "id": "terminalLink",
+                        "name": "terminalLink",
+                        "key": "T"
+                    },
+                    {
+                        "id": "settingsLink",
+                        "name": "settingsLink",
+                        "key": "S"
+                    },
+                    {
+                        "id": "btnShortcuts",
+                        "name": "btnShortcuts",
+                        "key": "?"
                     }
                 ]
             }

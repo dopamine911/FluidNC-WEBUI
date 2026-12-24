@@ -42,6 +42,7 @@ import { GetSettingsCommand } from "../../Services/Commands/GetSettingsCommand"
 import { Command } from "../../Services/Commands/Command"
 import { useTargetCommands } from "../../hooks"
 import { decodeSettingValue, encodeSettingValue } from "./settingValue"
+import { form, withEdit, withoutEdits } from "./unsavedEdits"
 
 export type SystemStats = {
     version?: string
@@ -135,14 +136,19 @@ const accessPointFields: WifiField[] = [
 const allFields = [...machineFields, ...stationFields, ...stationAddressFields, ...accessPointFields]
 
 const WifiTab = () => {
-    const [isLoading, setIsLoading] = useState<boolean>(false)
+    const [isLoading, setIsLoading] = useState<boolean>(true)
     const [isSaving, setIsSaving] = useState<boolean>(false)
     const { targetCommands } = useTargetCommands()
     const controllerService = getWebSocketService()
     const { toasts } = useToastsContext()
-    // as FluidNC has them, and as they are in the form
+    // as FluidNC has them
     const [originalSettings, setOriginalSettings] = useState<Settings>({})
-    const [values, setValues] = useState<Settings>({})
+    const [edits, setEditsState] = useState<Settings>(form.edits)
+    const setEdits = (next: Settings): void => {
+        form.edits = next
+        setEditsState(next)
+    }
+    const values: Settings = { ...originalSettings, ...edits }
     const [wifiStats, setWifiStats] = useState<SystemStats>({})
 
     const changed = allFields.filter(({ name }) => (values[name] ?? "") !== (originalSettings[name] ?? ""))
@@ -153,14 +159,15 @@ const WifiTab = () => {
         return data?.find((field: any) => field.id.replace(": ", "") === param)?.value
     }
 
-    const loadSettings = async () => {
+    // done: the edits that are saved or given up
+    const loadSettings = async (done: Settings = {}) => {
         setIsLoading(true)
         try {
             const command = await controllerService?.send(new GetSettingsCommand())
             const settings = { ...command?.getSettings() }
             for (const { name } of allFields) settings[name] = decodeSettingValue(settings[name] ?? "")
             setOriginalSettings(settings)
-            setValues(settings)
+            setEdits(withoutEdits(form.edits, done))
         } catch (error) {
             console.error("Failed to load WiFi settings:", error)
         } finally {
@@ -208,7 +215,7 @@ const WifiTab = () => {
         )
     }
 
-    const saveSettings = async () => {
+    const sendChanges = async () => {
         setIsSaving(true)
         const refused: string[] = []
         try {
@@ -219,7 +226,7 @@ const WifiTab = () => {
                 if (!response.some((line) => line.startsWith("ok"))) refused.push(command)
             }
             // what FluidNC really has now
-            await loadSettings()
+            await loadSettings(edits)
         } catch (error) {
             console.error("Failed to save settings:", error)
             toasts.addToast({ content: String(error), type: "error" })
@@ -229,8 +236,18 @@ const WifiTab = () => {
         if (refused.length > 0) toasts.addToast({ content: `${T("S346")}: ${refused.join(", ")}`, type: "error" })
     }
 
+    const saveSettings = (): void => {
+        form.saving = sendChanges().finally(() => {
+            form.saving = null
+        })
+    }
+
     useEffect(() => {
-        loadSettings()
+        const open = async () => {
+            await form.saving
+            await loadSettings()
+        }
+        open()
         getWifiStats()
     }, [])
 
@@ -242,7 +259,7 @@ const WifiTab = () => {
             disabled: isSaving,
             // null: only asks for the state again
             setValue: (next: string | number | null) => {
-                if (next !== null) setValues((current) => ({ ...current, [name]: String(next) }))
+                if (next !== null) setEdits(withEdit(form.edits, originalSettings, name, String(next)))
             },
         }
         return (
@@ -270,7 +287,7 @@ const WifiTab = () => {
                         icon={<RefreshIcon size={iconSize} />}
                         disabled={isSaving}
                         onClick={askFirst("S50", () => {
-                            loadSettings()
+                            loadSettings(form.edits)
                             getWifiStats()
                         })}
                     />
@@ -282,7 +299,7 @@ const WifiTab = () => {
                     <SettingsBar
                         count={changed.length}
                         disabled={isSaving}
-                        onUndo={() => setValues(originalSettings)}
+                        onUndo={() => setEdits({})}
                         onSave={saveSettings}
                     />
                 )

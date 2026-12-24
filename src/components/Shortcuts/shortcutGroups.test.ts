@@ -35,3 +35,15 @@ test("shortcuts for the rotary axis are listed only for a machine that has one",
     expect(groupShortcuts(shortcuts, false)).toEqual([])
     expect(groupShortcuts(shortcuts, true).map(({ rows }) => rows.length)).toEqual([2, 1])
 })
+
+test("stopping, holding and resuming are together, Quick Stop first; the pages have a group of their own", () => {
+    const shortcuts = ["btnStop", "btnEStop", "btnResume", "filesLink", "btnShortcuts", "btnHold", "btnEStopTyping"]
+    const groups = groupShortcuts(
+        shortcuts.map((id) => shortcut(id)),
+        false
+    )
+    expect(groups.map(({ title, rows }) => [title, rows.map(({ id }) => id)])).toEqual([
+        ["S355", ["btnEStop", "btnEStopTyping", "btnHold", "btnResume", "btnStop"]],
+        ["S380", ["filesLink", "btnShortcuts"]],
+    ])
+})

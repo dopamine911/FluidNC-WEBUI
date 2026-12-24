@@ -18,13 +18,12 @@
  Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 */
 /*
- Dashboard page: the cards in columns (layout.ts), the menu to open and close them, the layout editor (#50) and
- the keyboard shortcuts.
+ Dashboard page: the cards in columns (layout.ts), the menu to open and close them, and the layout editor (#50).
 */
 import type { FunctionalComponent, JSX } from "preact"
 import { Fragment } from "preact"
 import { useEffect, useState, useRef } from "preact/hooks"
-import { useUiContext, useUiContextFn, useModalsContext, useSettingsContext, useToastsContext } from "../../contexts"
+import { useUiContext, useUiContextFn, useSettingsContext, useToastsContext } from "../../contexts"
 import type { Panel } from "../../contexts"
 import { useSavePreferences } from "../../hooks"
 import { T } from "../../components/Translations"
@@ -35,98 +34,16 @@ import { ExtraPanelElement } from "../../components/Panels/ExtraPanel"
 import { exportPreferencesSection } from "../../tabs/interface/exportHelper"
 import { CardList } from "./CardList"
 import { LayoutEditor } from "./LayoutEditor"
-import { ShortcutsWindow } from "./ShortcutsWindow"
+import { useShowShortcuts } from "../../components/Shortcuts"
 import type { CardName } from "./LayoutEditor"
 import { columnCount, defaultLayout, openColumns, resolveLayout } from "./layout"
 import type { Layout, SavedLayouts } from "./layout"
 
-interface KeyTracker {
-    keybListenerCounter: number
-    keyState: number
-    lastcall: Date
-    lastkey: string
-}
-
-const keyTracker: KeyTracker = {
-    keybListenerCounter: 0,
-    keyState: 0,
-    lastcall: new Date(),
-    lastkey: "",
-}
-
-//Need to put outside of Dashboard object to be sure add/remove alsways use same address
-const keyboardEventHandlerUp = (_e: KeyboardEvent): void => {
-    keyTracker.keyState = 0
-}
-
-const keyboardEventHandlerDown = (e: KeyboardEvent): void => {
-    // Bail if User is actively typing text.  We don't want to disrupt them entering gcode.
-    if (
-        document.activeElement &&
-        document.activeElement.tagName == "INPUT" &&
-        ((document.activeElement as HTMLInputElement).type == "text" ||
-            (document.activeElement as HTMLInputElement).type == "number")
-    ) {
-        return
-    }
-
-    let keyval = ""
-    if (e.ctrlKey) keyval += "Control+"
-    if (e.altKey) keyval += "Alt+"
-    if (e.shiftKey) keyval += "Shift+"
-    if (e.metaKey) keyval += "Meta+"
-    if (!(e.key == "Control" || e.key == "Alt" || e.key == "Shift" || e.key == "Meta")) keyval += e.key.toUpperCase()
-    let cmdMatch: string | null = null
-    const keysRefs: string[] = ["keymap", "macros"]
-    keysRefs.forEach((list: string) => {
-        const keyMapObj = useUiContextFn.getValue(list)
-        if (keyMapObj) {
-            keyMapObj.forEach((element: any) => {
-                element.value.forEach((sub: any) => {
-                    if (
-                        sub.name == "key" &&
-                        sub.value &&
-                        sub.value.length > 0 &&
-                        sub.value?.toUpperCase() == keyval?.toUpperCase() &&
-                        document.getElementById(element.id)
-                    ) {
-                        cmdMatch = element.id
-                    }
-                })
-            })
-        }
-    })
-
-    //console.log("KeyMap override match, key = " + e.key + ", cmd= " + cmdMatch)
-
-    if (cmdMatch) {
-        e.preventDefault()
-        const autorepeat = useUiContextFn.getValue("enableautorepeat")
-        if (keyTracker.keyState == 1 && !autorepeat) {
-            return
-        }
-        keyTracker.keyState = 1
-        const delay = useUiContextFn.getValue("autorepeatdelay")
-        if (delay && autorepeat && keyTracker.lastkey == keyval) {
-            let t = new Date()
-            if (t.getTime() - keyTracker.lastcall.getTime() < delay) {
-                return
-            }
-            keyTracker.lastcall = new Date()
-        }
-        keyTracker.lastkey = keyval
-
-        const element = document.getElementById(cmdMatch)
-        // inert: behind an open dialog
-        if (element && !element.closest("[inert]")) {
-            element.click()
-        }
-    }
-}
-let intialisationDone = false
 // Number of columns the open cards were last chosen for. Like the open cards it outlives this page: the window
 // can change while another page is shown
 let openedForCount: number | undefined
+// A layout that is being edited: another page may be opened by a single key
+let keptDraft: Layout | "default" | undefined
 
 const headerIconSize = "1rem" as any
 
@@ -148,14 +65,18 @@ const useColumnCount = (isMobileView: boolean) => {
 const Dashboard: FunctionalComponent = (): JSX.Element => {
     console.log("Dashboard")
     const iconsList: Record<string, any> = { ...iconsTarget, ...iconsFeather }
-    const { panels, uisettings, shortcuts } = useUiContext()
-    const { modals } = useModalsContext()
+    const { panels, uisettings } = useUiContext()
+    const showShortcuts = useShowShortcuts()
     const { toasts } = useToastsContext()
     const { interfaceSettings } = useSettingsContext()
     const savePreferences = useSavePreferences()
     const { element, count } = useColumnCount(uisettings.getValue("mobileview"))
     // while editing; "default": the saved layout is dropped on Save
-    const [draft, setDraft] = useState<Layout | "default" | undefined>()
+    const [draft, setDraftState] = useState(keptDraft)
+    const setDraft = (next: Layout | "default" | undefined): void => {
+        keptDraft = next
+        setDraftState(next)
+    }
     const [isSaving, setIsSaving] = useState(false)
 
     // the cards that are switched on in the settings, in the order of the old "panelsorder" setting
@@ -210,83 +131,6 @@ const Dashboard: FunctionalComponent = (): JSX.Element => {
         setDraft(undefined)
         if (isSaved) openCardsOf(layout)
     }, [count])
-
-    const showShortcuts = (): void => {
-        const id = "keyboardhelp"
-        if (modals.getModalIndex(id) != -1) return
-        const close = () => modals.removeModal(modals.getModalIndex(id))
-        modals.addModal({
-            id,
-            title: T("S352"),
-            isWide: true,
-            content: <ShortcutsWindow isEnabled={shortcuts.enabled} onToggle={setShortcutsEnabled} />,
-            footer: (
-                <div class="flex justify-between gap-2 w-full">
-                    <a class="btn btn-ghost no-underline text-base-content" href="#/settings/interface" onClick={close}>
-                        {T("S354")}
-                    </a>
-                    <button
-                        type="button"
-                        class="btn"
-                        onClick={() => {
-                            useUiContextFn.haptic()
-                            close()
-                        }}>
-                        {T("S24")}
-                    </button>
-                </div>
-            ),
-        })
-    }
-
-    //Add keyboard listener
-    const AddKeyboardListener = (): void => {
-        if (keyTracker.keybListenerCounter == 0) {
-            window.addEventListener("keydown", keyboardEventHandlerDown as EventListener, true)
-            window.addEventListener("keyup", keyboardEventHandlerUp as EventListener, true)
-            keyTracker.keybListenerCounter++
-        }
-    }
-
-    //Remove keyboard listener
-    const RemoveKeyboardListener = (): void => {
-        if (keyTracker.keybListenerCounter != 0) {
-            window.removeEventListener("keydown", keyboardEventHandlerDown as EventListener, true)
-            window.removeEventListener("keyup", keyboardEventHandlerUp as EventListener, true)
-            keyTracker.keybListenerCounter--
-        }
-    }
-
-    const setShortcutsEnabled = (isEnabled: boolean): void => {
-        shortcuts.enable(isEnabled)
-        if (isEnabled) AddKeyboardListener()
-        else RemoveKeyboardListener()
-    }
-
-    useEffect(() => {
-        if (!intialisationDone) {
-            //console.log("Init")
-            intialisationDone = true
-            //console.log(uisettings.getValue("enableshortcuts"))
-            shortcuts.enable(uisettings.getValue("enableshortcuts"))
-        } else {
-            //console.log("Init Done")
-        }
-        return () => {
-            //console.log("Unmount dashboard")
-        }
-    }, [])
-
-    useEffect(() => {
-        if (shortcuts.enabled) {
-            AddKeyboardListener()
-        }
-        return () => {
-            if (shortcuts.enabled) {
-                RemoveKeyboardListener()
-            }
-        }
-    }, [shortcuts.enabled])
 
     useEffect(() => {
         if (!panels.initDone && panels.list.length != 0) {
