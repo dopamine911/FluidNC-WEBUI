@@ -1,5 +1,6 @@
 /*
- useFullScreen.ts - shows an element in full screen, for the menu of a dashboard card and the button of an extra page
+ useFullScreen.ts - shows an element in the browser's full screen, for the button of an extra page. Cards of the dashboard do
+ not use it: it covers Quick Stop (Panels/dashboardActions.ts)
 */
 import { useEffect, useState } from "preact/hooks"
 import { eventBus } from "../../hooks/eventBus"

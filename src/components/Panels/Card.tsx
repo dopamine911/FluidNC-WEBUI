@@ -2,25 +2,24 @@
  Card.tsx - dashboard card (#49)
 
  One header for every dashboard panel and extension panel: icon, title, the panel's own controls (refresh…), a menu
- with the panel's own actions, full screen and hide, and the collapse chevron.
+ with the panel's own actions, full screen, hide and the layout editor, and the collapse chevron.
 
  Collapsed state: per panel id in localStorage (useStoredState, key "panelCollapsed_<id>"), so it is kept
  per browser and no click writes to the controller's flash. While collapsed the body stays mounted but
- hidden (terminal output, inputs and timers keep their state). Fullscreen on a collapsed card expands it
+ hidden (terminal output, inputs and timers keep their state). Full screen on a collapsed card expands it
  first, so the body, the panel's controls and an extension's frame all show.
 */
 import type { ComponentChildren, FunctionalComponent } from "preact"
-import { CollapseIcon, ExitFullScreenIcon, ExpandIcon, FullScreenIcon, HideIcon } from "../Icons"
+import { CollapseIcon, ExitFullScreenIcon, ExpandIcon, FullScreenIcon, HideIcon, LayoutIcon } from "../Icons"
 import { elementsCache } from "../../areas/elementsCache"
 import { useUiContext, useUiContextFn } from "../../contexts"
 import { eventBus } from "../../hooks/eventBus"
 import { useStoredState } from "../Helpers"
 import { T } from "../Translations"
-import { ContainerHelper } from "../Controls"
 import { PopoverMenu } from "../Controls/PopoverMenu"
 import type { PopoverMenuItem } from "../Controls/PopoverMenu"
-import { useFullScreen } from "../Controls/useFullScreen"
 import { panelClass, panelHeaderClass, panelTitleClass, panelControlsClass } from "./classes"
+import { useDashboardActions } from "./dashboardActions"
 
 const headerIconSize = "1rem" as any
 
@@ -47,16 +46,14 @@ interface PanelCardProps {
     startsCollapsed?: boolean
     // the card cannot be hidden
     isFixed?: boolean
-    // element that full screen enlarges; the card itself unless the content lives elsewhere
-    fullScreenId?: string
+    // in full screen the card takes the height that is left: its content scrolls or fits any size
+    fillsFullScreen?: boolean
     // extra classes for the card
     class?: string
     // classes for the card that apply only while expanded (e.g. a minimum height)
     expandedClass?: string
-    // no header (the Files panel in fullscreen shows its own toolbar); the body is then always shown
+    // no header; the body is then always shown
     hideHeader?: boolean
-    // modals and toasts of the card when it is fullscreen; extension panels have none
-    containerHelper?: boolean
     onCollapse?: (collapsed: boolean) => void
     children: ComponentChildren
 }
@@ -69,11 +66,10 @@ const PanelCard: FunctionalComponent<PanelCardProps> = ({
     menu = [],
     startsCollapsed = false,
     isFixed = false,
-    fullScreenId = id,
+    fillsFullScreen = false,
     class: extraClass = "",
     expandedClass = "",
     hideHeader = false,
-    containerHelper = true,
     onCollapse,
     children,
 }) => {
@@ -87,7 +83,8 @@ const PanelCard: FunctionalComponent<PanelCardProps> = ({
         setCollapsedState(!collapsed)
     }
     const showBody = !collapsed || hideHeader
-    const { isFullScreen, toggle: toggleFullScreen } = useFullScreen(fullScreenId)
+    const dashboard = useDashboardActions()
+    const isFullScreen = dashboard?.fullCard == id
     const { panels } = useUiContext()
     const hide = () => {
         panels.hide(id)
@@ -100,27 +97,43 @@ const PanelCard: FunctionalComponent<PanelCardProps> = ({
     }
     // every card has these buttons: a screen reader has to say whose they are
     const labelOf = (key: string) => (typeof title == "string" ? `${title}: ${T(key)}` : T(key))
-    const cardMenu: PopoverMenuItem[] = [
-        {
-            label: T(isFullScreen ? "S349" : "S348"),
-            icon: isFullScreen ? (
-                <ExitFullScreenIcon size={headerIconSize} />
-            ) : (
-                <FullScreenIcon size={headerIconSize} />
-            ),
-            onClick: () => {
-                if (collapsed) setCollapsedState(false)
-                toggleFullScreen()
-            },
-        },
-        ...(isFixed || isFullScreen
-            ? []
-            : [{ label: T("S350"), icon: <HideIcon size={headerIconSize} />, onClick: hide }]),
-    ]
+    const cardMenu: PopoverMenuItem[] = []
+    if (dashboard)
+        cardMenu.push(
+            isFullScreen
+                ? {
+                      label: T("S349"),
+                      icon: <ExitFullScreenIcon size={headerIconSize} />,
+                      onClick: () => dashboard.showOnly(undefined),
+                  }
+                : {
+                      label: T("S348"),
+                      icon: <FullScreenIcon size={headerIconSize} />,
+                      onClick: () => {
+                          if (collapsed) setCollapsedState(false)
+                          dashboard.showOnly(id)
+                      },
+                  }
+        )
+    if (!isFixed && !isFullScreen)
+        cardMenu.push({ label: T("S350"), icon: <HideIcon size={headerIconSize} />, onClick: hide })
+    if (dashboard && !isFullScreen)
+        cardMenu.push({
+            label: T("S289"),
+            icon: <LayoutIcon size={headerIconSize} />,
+            onClick: dashboard.editLayout,
+        })
+    // shrink-0: a card that keeps its height is scrolled with the page, not inside
+    const fullScreenClass = !isFullScreen
+        ? ""
+        : fillsFullScreen
+          ? "fills-full-screen flex-1 max-h-none! min-h-60!"
+          : "shrink-0 max-h-none!"
     return (
         // panel-dashboard: ExtraContent observes .panel-dashboard sizes to place extension frames
-        <div class={`${panelClass} panel-dashboard ${extraClass} ${showBody ? expandedClass : ""}`} id={id}>
-            {containerHelper && <ContainerHelper id={id} />}
+        <div
+            class={`${panelClass} panel-dashboard ${extraClass} ${showBody ? expandedClass : ""} ${fullScreenClass}`}
+            id={id}>
             {!hideHeader && (
                 <div class={panelHeaderClass}>
                     <span class={panelTitleClass}>

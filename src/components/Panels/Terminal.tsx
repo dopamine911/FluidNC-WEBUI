@@ -46,7 +46,7 @@ import type { CommandInfo, ConsoleLine } from "../Helpers"
 const outputBoxClass =
     "relative flex flex-col flex-auto p-[5px] overflow-x-hidden overflow-y-scroll border border-base-300 rounded-sm text-sm whitespace-pre-wrap break-all select-text"
 // in a card: fixed 300px high
-const outputClass = `${outputBoxClass} h-[300px] min-h-[300px] m-2 mb-0 bg-base-200 border-0 rounded-field font-mono`
+const outputClass = `${outputBoxClass} h-[300px] in-[.fills-full-screen]:min-h-24 min-h-[300px] m-2 mb-0 bg-base-200 border-0 rounded-field font-mono`
 const pageOutputClass = `${outputBoxClass} min-h-0 p-3 border-0 font-mono`
 // one output line
 const lineClass = "my-0 mx-[5px] whitespace-pre-wrap break-all"
@@ -520,7 +520,7 @@ const TerminalPanel: FunctionalComponent = () => {
         { label: T("S79"), icon: <DeleteIcon size={"1rem" as any} />, onClick: options.clear },
     ]
     return (
-        <PanelCard id="terminalPanel" icon={<TerminalIcon />} title={T("S75")} menu={menu}>
+        <PanelCard id="terminalPanel" icon={<TerminalIcon />} title={T("S75")} menu={menu} fillsFullScreen>
             <TerminalView options={options} />
         </PanelCard>
     )

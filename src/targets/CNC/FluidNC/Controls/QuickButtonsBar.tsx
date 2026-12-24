@@ -194,7 +194,8 @@ const AlarmBanner = () => {
 // for its tool this way), or the door. A plain Hold needs none: Resume is lit in the top bar.
 const bannerIconSize = "1.2rem" as any
 // By the code of the Door state. 0: closed, waiting for Resume. 3 is closed and resuming: only "Door"
-const doorTitles: Record<string, string> = { "0": "S325", "1": "S379", "2": "S379" }
+const doorClosedCode = "0"
+const doorTitles: Record<string, string> = { [doorClosedCode]: "S325", "1": "S379", "2": "S379" }
 
 const WaitBanner = () => {
     const { targetCommands } = useTargetCommands()
@@ -212,7 +213,9 @@ const WaitBanner = () => {
         <div
             role="alert"
             class="do-not-disable alert alert-warning rounded-none py-2 px-3 flex flex-wrap items-center gap-x-3 gap-y-2">
-            {isDoor ? (
+            {isDoor && status.code == doorClosedCode ? (
+                <HoldIcon class="shrink-0" />
+            ) : isDoor ? (
                 <AlertIcon class="shrink-0" />
             ) : tool ? (
                 <ToolChangeIcon class="shrink-0" />

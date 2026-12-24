@@ -39,7 +39,7 @@ const ModalContainer: FunctionalComponent = () => {
     return (
         // z-index above the sidebar and the bar at the bottom (z-index 10000, src/areas/menu.tsx), so they are under the
         // backdrop. The top bar with Quick Stop is not (Controls/Modal.tsx)
-        // do-not-disable: with a card in full screen the dialogs are inside #main
+        // do-not-disable: with an extension page in full screen the dialogs are inside that page
         <div class="do-not-disable z-[100000]">
             {modals.modalList &&
                 modals.modalList.length > 0 &&

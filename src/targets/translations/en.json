@@ -455,7 +455,7 @@
     "S359": "Command sent to the machine; use ; to separate",
     "S360": "Insert a card, then read it again. Files on the board are under Flash.",
     "S361": "Read the card",
-    "S362": "Drop files here to upload them",
+    "S362": "Drop files here to upload them to $",
     "S363": "Done",
     "S364": "Waiting",
     "S365": "Cancel upload",
@@ -472,5 +472,8 @@
     "S376": "Zero X, Y or Z",
     "S377": "Column",
     "S378": "Every card is shown",
-    "S380": "Go to"
+    "S380": "Go to",
+    "S382": "This cannot be undone.",
+    "S383": "Uploading $1 of $2 to $3",
+    "S384": "Uploading to $"
 }

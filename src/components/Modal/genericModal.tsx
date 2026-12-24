@@ -45,7 +45,7 @@ const showModal = ({
             title: (
                 <span class="flex items-center gap-2 [&>svg]:shrink-0 [&>svg]:text-primary">
                     {icon}
-                    {title}
+                    <span class="min-w-0 wrap-anywhere">{title}</span>
                 </span>
             ),
             content: content,
@@ -58,7 +58,11 @@ const showModal = ({
                         </button>
                     )}
                     {button1 && (
-                        <button type="button" id={button1.id} class="btn btn-primary max-sm:h-11" onClick={defaultCb1}>
+                        <button
+                            type="button"
+                            id={button1.id}
+                            class={`btn ${button1.isDestructive ? "btn-error" : "btn-primary"} max-sm:h-11`}
+                            onClick={defaultCb1}>
                             {button1.text}
                         </button>
                     )}

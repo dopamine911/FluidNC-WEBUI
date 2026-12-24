@@ -236,11 +236,15 @@ const ConfigTab = () => {
                     <SettingsCard
                         class="flex flex-col flex-1 min-h-40 shrink!"
                         icon={<ConfigFileIcon size={iconSize} />}
-                        title={file.name}
+                        title={
+                            <Fragment>
+                                {file.name}
+                                <span class="badge badge-sm ms-2 font-normal mobile:hidden">{T("S137")}</span>
+                            </Fragment>
+                        }
                         controls={
                             <span class="flex items-center gap-2 text-sm">
                                 {file.content === null && <span class="text-error">{T("S315")}</span>}
-                                <span class="badge badge-sm mobile:hidden">{T("S137")}</span>
                                 <button
                                     type="button"
                                     class="btn btn-sm btn-ghost gap-2 mobile:h-11"

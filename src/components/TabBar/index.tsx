@@ -142,6 +142,9 @@ const TabBar = () => {
                                 }
                                 activeClassName={activeItemClass}
                                 href={href}
+                                // on phones only the open tab shows its name
+                                title={T(label)}
+                                aria-label={T(label)}
                                 onClick={(_e: TargetedMouseEvent<HTMLAnchorElement>) => {
                                     useUiContextFn.haptic()
                                 }}>

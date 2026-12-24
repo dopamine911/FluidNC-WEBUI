@@ -46,6 +46,8 @@ export interface ButtonConfig {
     cb?: () => void
     /** If true, don't close modal when button is clicked */
     noclose?: boolean
+    /** If true, the button is red: what it does cannot be taken back */
+    isDestructive?: boolean
 }
 
 /**
@@ -105,7 +107,7 @@ export interface ShowProgressModalParams {
     /** Modal manager instance */
     modals: ModalManager
     /** Modal title text */
-    title: string
+    title: ComponentChildren
     /** Button config (typically a cancel/close button) */
     button1: ProgressButton
     /** Modal body content (typically progress indicator) */

@@ -32,8 +32,9 @@ import { useUiContext, useUiContextFn, useModalsContext } from "../../contexts"
 import { T } from "../Translations"
 import { PanelCard } from "./Card"
 import { AxisRows } from "./Dro"
-import { useState } from "preact/hooks"
+import { useEffect, useRef, useState } from "preact/hooks"
 import { showModal } from "../Modal"
+import { buttonStateClass } from "../Helpers"
 import { useTargetContext } from "../../targets"
 import { feedRate, press, rotaryAxesOf, setFeedRate, shownAxes, useAxisCommands } from "./axisCommands"
 
@@ -56,6 +57,10 @@ const distances: Record<AxisGroup, { setting: string; idPrefix: string; values: 
     Z: { setting: "zjogdistancedefault", idPrefix: "move_z_", values: ["0.1", "1", "10", "25", "50"] },
 }
 
+const feedRateFieldId = "newFeedRate"
+// ms from the press to the first report of the move
+const longestStartDelay = 3000
+
 // Chosen in the panel, kept until the page reloads; before that the preferences apply
 const chosenDistance: Partial<Record<AxisGroup, string>> = {}
 let chosenRotaryAxis = ""
@@ -71,6 +76,15 @@ const JogPanel: FunctionalComponent = () => {
     const { home, zero, busy, locked, jogLocked } = useAxisCommands()
     // the choices live outside the component, so they survive closing the panel
     const [, setChanges] = useState(0)
+    // the button whose move is under way, such as "X+"
+    const [movingButton, setMovingButton] = useState("")
+    const pressedAt = useRef(0)
+    // Forgotten when the move ends. A jog that starts long after the last press comes from elsewhere: a pendant, the
+    // terminal or another page
+    useEffect(() => {
+        const isOwnMove = status.state == "Jog" && Date.now() - pressedAt.current < longestStartDelay
+        if (!isOwnMove) setMovingButton("")
+    }, [status.state])
     const redraw = () => setChanges((changes) => changes + 1)
 
     const axes = shownAxes(positions).map((letter) => letter.toUpperCase())
@@ -120,8 +134,11 @@ const JogPanel: FunctionalComponent = () => {
             id: "inputFeedrate",
             content: (
                 <Fragment>
-                    <div>{title}</div>
+                    <label for={feedRateFieldId} class="block mb-1 text-sm">
+                        {title}
+                    </label>
                     <input
+                        id={feedRateFieldId}
                         class="input w-full"
                         type="number"
                         step="0.1"
@@ -142,15 +159,22 @@ const JogPanel: FunctionalComponent = () => {
         if (!axes.includes(axis)) return <span />
         const name = `${axis}${direction}`
         const Arrow = arrows[name]
+        const isMoving = status.state == "Jog" && movingButton == name
         return (
             <button
                 type="button"
                 id={id}
-                class={`${padButtonClass} text-base`}
+                class={`${padButtonClass} text-base ${isMoving ? buttonStateClass.running : ""}`}
                 title={`${T("S66")} ${name}`}
                 aria-label={`${T("S66")} ${name}`}
                 disabled={jogLocked}
-                onClick={(e) => press(e, () => jog(axis, direction))}>
+                onClick={(e) =>
+                    press(e, () => {
+                        pressedAt.current = Date.now()
+                        setMovingButton(name)
+                        jog(axis, direction)
+                    })
+                }>
                 {Arrow && <Arrow size={iconSize} />}
                 {name}
             </button>

@@ -26,7 +26,7 @@ import { useEffect, useState } from "preact/hooks"
 import { T } from "../Translations"
 import { panelBodyClass, panelListClass } from "./classes"
 import { PanelCard } from "./Card"
-import { MacrosIcon } from "../Icons"
+import { ConfigFileIcon, MacrosIcon } from "../Icons"
 import { useUiContext } from "../../contexts"
 import { useHttpQueue, useTargetCommands } from "../../hooks"
 import { iconsFeather } from "../Images"
@@ -157,7 +157,7 @@ const MacrosPanel: FunctionalComponent = () => {
                 id: `configMacro${index}`,
                 label: `Macro ${index}`,
                 title: gcode,
-                icon: undefined,
+                icon: <ConfigFileIcon />,
                 dot: undefined,
                 enabled: !locked,
                 run: () => sendCommand(`$Macros/Run=${index}`),

@@ -21,15 +21,15 @@
  Dashboard page: the cards in columns (layout.ts), the menu to open and close them, and the layout editor (#50).
 */
 import type { FunctionalComponent, JSX } from "preact"
-import { Fragment } from "preact"
 import { useEffect, useState, useRef } from "preact/hooks"
 import { useUiContext, useUiContextFn, useSettingsContext, useToastsContext } from "../../contexts"
 import type { Panel } from "../../contexts"
 import { useSavePreferences } from "../../hooks"
 import { T } from "../../components/Translations"
-import { KeyboardIcon, LayoutIcon } from "../../components/Icons"
+import { ExitFullScreenIcon, KeyboardIcon, LayoutIcon } from "../../components/Icons"
 import { iconsFeather } from "../../components/Images"
 import { defaultPanelsList, iconsTarget } from "../../targets"
+import { DashboardActionsContext } from "../../components/Panels/dashboardActions"
 import { ExtraPanelElement } from "../../components/Panels/ExtraPanel"
 import { exportPreferencesSection } from "../../tabs/interface/exportHelper"
 import { CardList } from "./CardList"
@@ -78,6 +78,12 @@ const Dashboard: FunctionalComponent = (): JSX.Element => {
         setDraftState(next)
     }
     const [isSaving, setIsSaving] = useState(false)
+    const [chosenFullCard, setChosenFullCard] = useState<string | undefined>()
+    // closed meanwhile with the panels list: all cards again, not an empty page
+    const fullCard = panels.visibles.some(({ id }) => id == chosenFullCard) ? chosenFullCard : undefined
+    useEffect(() => {
+        if (!fullCard) setChosenFullCard(undefined)
+    }, [fullCard])
 
     // the cards that are switched on in the settings, in the order of the old "panelsorder" setting
     const order: string[] = uisettings.getValue("panelsorder").map(({ value }: any) => value[0].value)
@@ -92,6 +98,11 @@ const Dashboard: FunctionalComponent = (): JSX.Element => {
     const places = [...layout.columns.flat(), ...layout.hidden]
     const placeOf = (id: string): number => places.indexOf(id)
     const edited = draft == "default" ? defaultLayout(ids, closedOnStart, count) : draft
+
+    const editLayout = (): void => {
+        setChosenFullCard(undefined)
+        setDraft(layout)
+    }
 
     const openCardsOf = ({ hidden }: Layout): void => panels.setVisibles(cards.filter(({ id }) => !hidden.includes(id)))
 
@@ -194,7 +205,21 @@ const Dashboard: FunctionalComponent = (): JSX.Element => {
         )
 
     return (
-        <div id="dashboard" ref={element} class="flex flex-col">
+        <div id="dashboard" ref={element} class={`flex flex-col ${fullCard ? "h-[calc(100%-0.5rem)]" : ""}`}>
+            {fullCard && (
+                <div class="shrink-0 px-2 sm:px-3 pt-2 sm:pt-3">
+                    <button
+                        type="button"
+                        class="btn gap-2 mobile:h-11"
+                        onClick={() => {
+                            useUiContextFn.haptic()
+                            setChosenFullCard(undefined)
+                        }}>
+                        <ExitFullScreenIcon size={headerIconSize} />
+                        {T("S349")}
+                    </button>
+                </div>
+            )}
             {/* on phones below the cards, where it does not push the position and the jog buttons down. relative: else
                 the hidden heading is placed outside #main and the whole page can be scrolled away */}
             <div class="relative flex items-center gap-1 px-2 sm:px-3 pt-2 mobile:order-last mobile:pt-0 mobile:pb-2">
@@ -210,7 +235,7 @@ const Dashboard: FunctionalComponent = (): JSX.Element => {
                     <span class="hidden sm:inline">{T("S370")}</span>
                 </button>
                 <CardList
-                    class="btn-sm btn-ghost mobile:btn-block mobile:h-11 mobile:bg-base-200"
+                    class="btn-sm btn-ghost mobile:btn-block mobile:h-11 mobile:bg-base-200 mobile:border-base-content/20"
                     // as they are on the page: column by column
                     cards={[...cards]
                         .sort((a, b) => placeOf(a.id) - placeOf(b.id))
@@ -219,7 +244,7 @@ const Dashboard: FunctionalComponent = (): JSX.Element => {
                             name: T(String(name)) ?? id,
                             icon: iconOf(icon),
                         }))}
-                    onEditLayout={() => setDraft(layout)}
+                    onEditLayout={editLayout}
                     onShortcuts={showShortcuts}
                 />
                 <button
@@ -227,26 +252,32 @@ const Dashboard: FunctionalComponent = (): JSX.Element => {
                     class="btn btn-sm btn-ghost gap-2 mobile:hidden"
                     onClick={() => {
                         useUiContextFn.haptic()
-                        setDraft(layout)
+                        editLayout()
                     }}>
                     <LayoutIcon size={headerIconSize} />
                     {T("S289")}
                 </button>
             </div>
-            <div class="flex gap-3 p-2 sm:p-3">
-                {openColumns(
-                    layout,
-                    panels.visibles.map(({ id }) => id)
-                ).map((column, i) => (
-                    <div key={i} class="flex flex-col flex-1 min-w-0 gap-3">
-                        {column.map((id) => (
-                            <Fragment key={id}>
-                                {panels.visibles.find((panel) => panel.id == id)?.content as any}
-                            </Fragment>
-                        ))}
-                    </div>
-                ))}
-            </div>
+            <DashboardActionsContext.Provider value={{ fullCard, showOnly: setChosenFullCard, editLayout }}>
+                <div class={`flex gap-3 p-2 sm:p-3 ${fullCard ? "flex-1 min-h-0" : ""}`}>
+                    {openColumns(
+                        layout,
+                        panels.visibles.map(({ id }) => id)
+                    ).map((column, i) => (
+                        <div
+                            key={i}
+                            class={`${fullCard && !column.includes(fullCard) ? "hidden" : "flex"} flex-col flex-1 min-w-0 gap-3`}>
+                            {column.map((id) => (
+                                // The other cards are only hidden next to one in full screen: they keep their state, such
+                                // as the terminal's lines. (The "contents" utility is excluded in tailwind.css)
+                                <div key={id} class={fullCard && id != fullCard ? "hidden" : "[display:contents]"}>
+                                    {panels.visibles.find((panel) => panel.id == id)?.content as any}
+                                </div>
+                            ))}
+                        </div>
+                    ))}
+                </div>
+            </DashboardActionsContext.Provider>
         </div>
     )
 }
