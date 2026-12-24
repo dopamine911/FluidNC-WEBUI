@@ -83,9 +83,17 @@ without any CSS of its own:
 <button class="btn btn-primary m-1">Move</button>
 ```
 
-**Not every class is there.** The WebUI contains only the classes that its own files, `packages/` and the samples use.
-An extension that is built in `packages/` is covered, but the WebUI has to be built and installed again too. For all
-others: a class that has no effect is missing, so write that style yourself.
+**Not every class is there.** The WebUI contains only the classes that its own files, `packages/` and the samples use. If
+a class has no effect, it is missing. An extension in `packages/` can bring all it needs itself, with this first line in
+its `src/style.css`:
+
+```css
+@import "@fluidnc-webui/extension-kit/style.css";
+```
+
+Its build then adds the Tailwind and daisyUI classes that its own files use, and the colours still come from the WebUI's
+theme. The packed file grows by about 3 kB or more, so leave the line out if the WebUI's classes are enough. A plain
+page that is not built has to bring its own CSS.
 
 **Themes work by themselves.** The frame has the same `data-theme` as the WebUI, and it changes at once when the user
 changes the theme. Without `data-theme`, the theme follows the computer's light or dark setting. Use the theme's colours
@@ -99,9 +107,19 @@ in your own CSS as well:
 }
 ```
 
-Drawings on a canvas do not change by themselves: read the colour with
-`getComputedStyle(document.documentElement).getPropertyValue("--color-primary")`, and draw again when `data-theme`
-changes.
+Drawings on a canvas do not change by themselves. `onThemeChange()` of the kit says when to draw again:
+
+```ts
+import { onThemeChange, themeRgb } from "@fluidnc-webui/extension-kit"
+
+const draw = () => {
+    // 2D canvas: the CSS value as it is
+    ctx.fillStyle = getComputedStyle(canvas).getPropertyValue("--color-primary")
+    // WebGL: numbers from 0 to 1. The second colour is for a page without the WebUI's styles
+    gl.clearColor(...themeRgb("--color-base-100", "white"), 1)
+}
+onThemeChange(draw)
+```
 
 ## Extensions for the original WebUI
 

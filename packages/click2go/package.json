@@ -1,6 +1,6 @@
 {
     "name": "@fluidnc-webui/click2go",
-    "version": "1.0.3",
+    "version": "1.0.4",
     "private": true,
     "description": "Map of the work area: choose a spot and move there",
     "license": "LGPL",

@@ -11,7 +11,6 @@ const openGl = (canvas: HTMLCanvasElement): boolean => {
     const context = canvas.getContext("webgl")
     if (!context) return false
     gl = context
-    gl.clearColor(1, 1, 1, 1)
     gl.enable(gl.DEPTH_TEST)
     return true
 }

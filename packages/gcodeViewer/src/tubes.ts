@@ -23,7 +23,8 @@ const maxVertices = 1000000
 const sides = 8
 // mm
 const widths: Record<MoveType, number> = { extrude: 0.4, move: 0.1, retract: 0.1 }
-const colors: Record<MoveType, number[]> = { extrude: [0, 1, 1, 1], move: [0, 0, 1, 1], retract: [1, 0, 0, 1] }
+// not from the theme, or a large file would have to be loaded again after a change: readable on light and dark
+const colors: Record<MoveType, number[]> = { extrude: [0, 1, 1, 1], move: [0.3, 0.5, 1, 1], retract: [1, 0, 0, 1] }
 
 const createBatch = (): Batch => ({ vertices: [], colors: [], normals: [], layerStarts: [] })
 

@@ -1,4 +1,5 @@
 // Vite configuration of an extension (packages/): one packed page, dist/<name>.html.gz, to upload to the controller
+import tailwindcss from "@tailwindcss/vite"
 import { defineConfig, lazyPlugins } from "vite-plus"
 import { viteSingleFile } from "vite-plugin-singlefile"
 import { gzipHtml } from "./gzipHtml.mts"
@@ -7,7 +8,7 @@ import { gzipHtml } from "./gzipHtml.mts"
 const extensionConfig = (folder: string, name: string) =>
     defineConfig({
         root: folder,
-        plugins: lazyPlugins(() => [viteSingleFile(), gzipHtml(folder, `${name}.html.gz`)]),
+        plugins: lazyPlugins(() => [tailwindcss(), viteSingleFile(), gzipHtml(folder, `${name}.html.gz`)]),
         build: { outDir: "dist", emptyOutDir: true },
     })
 

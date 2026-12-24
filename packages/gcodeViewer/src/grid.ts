@@ -3,6 +3,7 @@
 
  In the drawing x is the machine's Y, y its Z and z its X; with "Invert X/Y" x is X and z is Y.
 */
+import { themeRgb } from "@fluidnc-webui/extension-kit"
 import { createBuffer, createProgram, gl, bindColors, bindPositions, selectProgram } from "./gl"
 import type { Matrix, Vector } from "./matrix"
 import { settings } from "./settings"
@@ -18,10 +19,11 @@ type Color = [number, number, number, number]
 
 const step = 10
 const axisThickness = 0.5
-const red: Color = [1, 0, 0, 1]
-const green: Color = [0, 1, 0, 1]
-const blue: Color = [0, 0, 1, 1]
-const grey: Color = [0.8, 0.8, 0.8, 1]
+// from the theme, set by createGrid()
+let red: Color
+let green: Color
+let blue: Color
+let grey: Color
 
 let program: WebGLProgram | null = null
 // each a set of lines
@@ -31,6 +33,16 @@ let axes: (Shape & { indices: WebGLBuffer; indexCount: number }) | null = null
 const createGridProgram = (): boolean => {
     program = createProgram(gridVertexShader, gridFragmentShader, ["grid_aVertexPosition", "grid_aVertexColor"])
     return program != null
+}
+
+const readColors = (): void => {
+    red = [...themeRgb("--color-error", "red"), 1]
+    green = [...themeRgb("--color-success", "green"), 1]
+    blue = [...themeRgb("--color-info", "blue"), 1]
+    // the text colour, a quarter of it
+    const [text, background] = [themeRgb("--color-base-content", "black"), themeRgb("--color-base-100", "white")]
+    const mix = (i: 0 | 1 | 2): number => background[i] + (text[i] - background[i]) / 4
+    grey = [mix(0), mix(1), mix(2), 1]
 }
 
 const createShape = (positions: number[], colorOf: (vertex: number) => Color): Shape => {
@@ -121,8 +133,9 @@ const createLabels = (side: number): Shape[] => {
     ]
 }
 
-// side: mm. Again after a change of the size or of the settings
+// side: mm. Again after a change of the size, the settings or the theme
 const createGrid = (side: number): void => {
+    readColors()
     lineShapes.forEach(deleteShape)
     if (axes) {
         deleteShape(axes)

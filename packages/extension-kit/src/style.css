@@ -1,0 +1,29 @@
+/*
+ style.css - all of Tailwind and daisyUI for an extension: its build adds the classes that its own files use
+
+ Only for an extension that needs classes the WebUI does not have. It has no themes of its own: the colours are
+ variables, which the WebUI's CSS sets.
+*/
+/* The WebUI adds its CSS after this one. "extension" comes last, so that its hidden, for example, does not win over a
+   md:block that only the extension has */
+@layer theme, base, components, utilities, extension;
+
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(extension);
+
+/* keep in step with src/style/tailwind.css of the WebUI */
+@theme {
+    --breakpoint-*: initial;
+    --breakpoint-xs: 481px;
+    --breakpoint-sm: 601px;
+    --breakpoint-md: 841px;
+    --breakpoint-lg: 961px;
+    --breakpoint-xl: 1281px;
+}
+
+@plugin "daisyui" {
+    themes: false;
+    /* the WebUI's CSS has them */
+    exclude: rootcolor, rootscrollgutter, rootscrolllock, scrollbar, svg;
+    logs: false;
+}
