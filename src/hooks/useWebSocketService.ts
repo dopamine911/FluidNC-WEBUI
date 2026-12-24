@@ -2,7 +2,7 @@ import { useEffect, useRef } from "preact/hooks"
 import { WebSocketService } from "../Services/WebSocketService"
 import { WebSocketAdapter } from "../Services/WebSocketAdapter"
 import { useUiContext, useToastsContext, useModalsContext, useHttpQueueContext, useSettingsContext } from "../contexts"
-import { useTargetContext } from "../targets"
+import { useTargetContext, useTargetContextFn } from "../targets"
 import { T } from "../components/Translations"
 import { dispatchToExtensions, uiBase } from "../components/Helpers"
 
@@ -57,6 +57,7 @@ export function useWebSocketService(): WebSocketService {
                 modalsCleared: () => modals.clearModals(),
                 abortRequests: () => removeAllRequests(T("S10")),
                 announceTakeover: () => otherTabs.postMessage("connected"),
+                dropPartialLine: () => useTargetContextFn.dropPartialLine(),
                 extensionsNotify: (type, data, targetId) => dispatchToExtensions(type, data, targetId),
                 uiSettings: uisettings,
             })
@@ -73,9 +74,7 @@ export function useWebSocketService(): WebSocketService {
             })
 
             // Set up data routing
-            webSocketServiceInstance.addDataListener((type, data) => {
-                processData(type, data)
-            })
+            webSocketServiceInstance.addDataListener((type, data) => processData(type, data))
 
             // Set up ping listener for session timeout warning
             webSocketServiceInstance.addPingListener((timeRemaining, _maxTime) => {

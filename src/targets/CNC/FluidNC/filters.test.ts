@@ -15,6 +15,7 @@ import {
     getVersion,
     isAlarm,
     isError,
+    isFullReport,
     isGcodeParameter,
     isMessage,
     isReset,
@@ -30,6 +31,18 @@ beforeEach(() => {
 afterEach(() => {
     // getStatus keeps the last work offset between calls, as the board only sends WCO now and then
     getStatus("<Idle|MPos:0.000,0.000,0.000|WCO:0.000,0.000,0.000>")
+})
+
+describe("isFullReport", () => {
+    it("takes a whole report only", () => {
+        expect(isFullReport("<Idle|MPos:1.000,2.000,3.000|FS:0,0>")).toBe(true)
+        expect(isFullReport("<Hold:0|WPos:1.000,2.000,3.000|FS:0,0>")).toBe(true)
+        // the end of a line, and two lines run together
+        expect(isFullReport("2.000,3.000|FS:0,0>")).toBe(false)
+        expect(isFullReport("<Idle|MPos:19.000,0.0<Run|MPos:25.000,0.000,0.000|FS:500,0>")).toBe(false)
+        // without a position
+        expect(isFullReport("<Run|FS:500,0>")).toBe(false)
+    })
 })
 
 describe("getStatus", () => {

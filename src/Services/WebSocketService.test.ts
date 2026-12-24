@@ -13,7 +13,7 @@ class FakeSocket extends EventTarget {
     binaryType = ""
     sent: string[] = []
     onopen: (() => void) | null = null
-    onmessage: ((event: { data: string }) => void) | null = null
+    onmessage: ((event: { data: string | ArrayBuffer }) => void) | null = null
     onerror: (() => void) | null = null
     onclose: (() => void) | null = null
     constructor() {
@@ -40,6 +40,10 @@ class FakeSocket extends EventTarget {
     receive(data: string) {
         this.onmessage?.({ data })
     }
+    // FluidNC sends what a serial port would show, status reports among it, as binary frames
+    receiveBinary(data: string) {
+        this.onmessage?.({ data: new TextEncoder().encode(data).buffer })
+    }
 }
 
 type State = { connected: boolean; page: string; attempt?: number }
@@ -52,6 +56,8 @@ const start = () => {
     service.setConnectionStateListener((state) => states.push(state))
     service.setServiceContext({ dialogs: { setShowKeepConnected: () => {} }, abortRequests })
     service.setNotificationHandler({ addToast: (toast) => toasts.push(toast), clearModals: () => {} })
+    // stands for the page's parser
+    service.addDataListener((type, data) => type == "stream" && data.endsWith(">\n"))
     return { service, states, toasts, abortRequests, last: () => states[states.length - 1] }
 }
 const connected = async () => {
@@ -93,7 +99,9 @@ describe("a lost connection", () => {
         // the page would show the state from before the loss, with Jog and Home enabled
         expect(service.isLost()).toBe(true)
         expect(FakeSocket.last().sent).toContain("?")
-        FakeSocket.last().receive("<Run|MPos:1.000,0.000,0.000|FS:500,0>\n")
+        FakeSocket.last().receiveBinary("[MSG:INFO: not a report]\n")
+        expect(service.isLost()).toBe(true)
+        FakeSocket.last().receiveBinary("<Run|MPos:1.000,0.000,0.000|FS:500,0>\n")
         expect(last()).toMatchObject({ connected: true })
         expect(service.isLost()).toBe(false)
     })
@@ -129,7 +137,7 @@ describe("a lost connection", () => {
         await seconds(2)
         FakeSocket.last().accept()
         await seconds(0)
-        FakeSocket.last().receive("<Idle|MPos:0.000,0.000,0.000|FS:0,0>\n")
+        FakeSocket.last().receiveBinary("<Idle|MPos:0.000,0.000,0.000|FS:0,0>\n")
         FakeSocket.last().close()
         expect(last()).toMatchObject({ connected: false, attempt: 1 })
         expect(toasts).toHaveLength(2)
@@ -146,7 +154,10 @@ describe("a lost connection", () => {
     test("the start of a line cut off by the loss is not put in front of the next line", async () => {
         const { service } = await connected()
         const lines: string[] = []
-        service.addDataListener((_type, line) => lines.push(line))
+        service.addDataListener((_type, line) => {
+            lines.push(line)
+            return false
+        })
         FakeSocket.last().receive("<Run|MPos:1.0")
         FakeSocket.last().close()
         await seconds(2)
@@ -154,6 +165,26 @@ describe("a lost connection", () => {
         await seconds(0)
         FakeSocket.last().receive("<Idle>\n")
         expect(lines).toEqual(["<Idle>"])
+    })
+
+    test("the page drops its own start of a line before anything arrives on the new socket", async () => {
+        const { service } = await connected()
+        const calls: string[] = []
+        service.setServiceContext({
+            dialogs: { setShowKeepConnected: () => {} },
+            dropPartialLine: () => calls.push("drop"),
+        })
+        service.addDataListener((_type, data) => {
+            calls.push(data)
+            return false
+        })
+        FakeSocket.last().receiveBinary("<Idle|MPos:19.0")
+        FakeSocket.last().close()
+        await seconds(2)
+        FakeSocket.last().accept()
+        await seconds(0)
+        FakeSocket.last().receiveBinary("<Run|MPos:25.000,0.000,0.000|FS:500,0>")
+        expect(calls).toEqual(["<Idle|MPos:19.0", "drop", "<Run|MPos:25.000,0.000,0.000|FS:500,0>"])
     })
 
     test("queued commands are dropped, so none of them runs later", async () => {

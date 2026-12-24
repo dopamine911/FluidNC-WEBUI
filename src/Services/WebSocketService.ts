@@ -40,12 +40,17 @@ export interface ServiceContext {
     abortRequests?: () => void
     // tells the browser's other tabs that this one has the connection now
     announceTakeover?: () => void
+    // a new socket is open: what a data listener kept of a line cut off by the loss must not be put in front of new data
+    dropPartialLine?: () => void
     modalsCleared?: () => void
     extensionsNotify?: (type: string, data: any, targetId?: string) => void
     uiSettings?: {
         getValue: (id: string) => any
     }
 }
+
+// Returns true if the data completed a status report and the page now shows it
+type DataListener = (type: string, data: string) => boolean
 
 export class WebSocketService {
     private wsAdapter: WebSocketAdapter
@@ -87,7 +92,7 @@ export class WebSocketService {
     private errorHandler: ((errorCode: string, errorMessage: string) => void) | undefined
 
     // Data routing (for core message processing)
-    private dataListeners: Array<(type: string, data: string) => void> = []
+    private dataListeners: DataListener[] = []
     private binaryDataListeners: Array<(data: string) => void> = []
 
     // Connection state listener (for UI updates)
@@ -145,6 +150,7 @@ export class WebSocketService {
         this.unansweredPings = 0
         // the rest of a line cut off by the loss will not come
         this.buffer = ""
+        this.serviceContext?.dropPartialLine?.()
         this._startPing()
         this.serviceContext?.announceTakeover?.()
         // After a loss the page waits for a status report, see _noteStatusReport()
@@ -221,7 +227,7 @@ export class WebSocketService {
     }
 
     /**
-     * A status report ends a loss, not the open socket and not the greeting: until then the page only knows the state
+     * A status report that the page has taken over ends a loss, not the open socket and not the greeting: until then the page only knows the state
      * from before the loss, and its Jog, Home and Zero would be enabled by it. The open socket alone says even less: a
      * server may accept and hang up at once, as FluidNC does when it has no memory left for another client
      */
@@ -385,9 +391,6 @@ export class WebSocketService {
         while (endLineIndex >= 0) {
             const line = this.buffer.substring(0, endLineIndex)
             this.buffer = this.buffer.substring(endLineIndex + 1)
-            // Only the end of the line: "currentID:3" and "PING:…" come without a line end and stand in front of it.
-            // The page has the report already: _handleBinaryData passes it on first
-            if (/<[a-z]+[:|][^<>]*>$/i.test(line)) this._noteStatusReport()
 
             // Check if this is a system message
             const [command] = this.commands
@@ -640,7 +643,7 @@ export class WebSocketService {
         try {
             const decodedString = new TextDecoder("utf-8").decode(data)
             // Route binary data to listeners as stream type
-            this._notifyDataListeners("stream", decodedString)
+            if (this._notifyDataListeners("stream", decodedString)) this._noteStatusReport()
             this.onData(decodedString)
         } catch (error) {
             console.error("Error decoding binary data:", error)
@@ -651,7 +654,7 @@ export class WebSocketService {
      * Adds a listener for core data routing
      * Called for non-command messages that should be processed by the UI
      */
-    addDataListener(listener: (type: string, data: string) => void): () => void {
+    addDataListener(listener: DataListener): () => void {
         this.dataListeners.push(listener)
         // Return unregister function
         return () => {
@@ -660,16 +663,18 @@ export class WebSocketService {
     }
 
     /**
-     * Notifies all data listeners
+     * Notifies all data listeners. True if one of them took over a complete status report
      */
-    private _notifyDataListeners(type: string, data: string): void {
+    private _notifyDataListeners(type: string, data: string): boolean {
+        let hasReport = false
         this.dataListeners.forEach((listener) => {
             try {
-                listener(type, data)
+                if (listener(type, data)) hasReport = true
             } catch (error) {
                 console.error("Error in data listener:", error)
             }
         })
+        return hasReport
     }
 
     /**
