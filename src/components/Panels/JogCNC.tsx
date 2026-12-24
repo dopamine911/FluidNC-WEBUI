@@ -26,7 +26,7 @@ Jog.tsx - ESP3D WebUI component file
 */
 import type { FunctionalComponent } from "preact"
 import { Fragment } from "preact"
-import { ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Move, Home, Edit3, StopCircle } from "preact-feather"
+import { EditIcon, HomeIcon, JogDownIcon, JogIcon, JogLeftIcon, JogRightIcon, JogUpIcon, StopIcon } from "../Icons"
 import { useTargetCommands } from "../../hooks"
 import { useUiContext, useUiContextFn, useModalsContext } from "../../contexts"
 import { T } from "../Translations"
@@ -43,12 +43,12 @@ type AxisGroup = "XY" | "Z"
 const padButtonClass = "btn w-full h-14 px-0 flex-col gap-0"
 const iconSize = "1rem" as any
 const arrows: Record<string, FunctionalComponent<any>> = {
-    "X-": ChevronLeft,
-    "X+": ChevronRight,
-    "Y-": ChevronDown,
-    "Y+": ChevronUp,
-    "Z-": ChevronDown,
-    "Z+": ChevronUp,
+    "X-": JogLeftIcon,
+    "X+": JogRightIcon,
+    "Y-": JogDownIcon,
+    "Y+": JogUpIcon,
+    "Z-": JogDownIcon,
+    "Z+": JogUpIcon,
 }
 
 const distances: Record<AxisGroup, { setting: string; idPrefix: string; values: string[] }> = {
@@ -116,7 +116,7 @@ const JogPanel: FunctionalComponent = () => {
                 text: T("S43"),
                 id: "applyFrBtn",
             },
-            icon: <Edit3 />,
+            icon: <EditIcon />,
             id: "inputFeedrate",
             content: (
                 <Fragment>
@@ -172,7 +172,7 @@ const JogPanel: FunctionalComponent = () => {
     }
 
     return (
-        <PanelCard id="jogPanel" icon={<Move />} title={T("S66")}>
+        <PanelCard id="jogPanel" icon={<JogIcon />} title={T("S66")}>
             <div class="flex flex-col gap-3 p-3">
                 {/* never in both cards: the shortcuts find the buttons by id */}
                 {!panels.visibles.some(({ id }) => id == "statusPanel") && (
@@ -203,7 +203,7 @@ const JogPanel: FunctionalComponent = () => {
                                 onClick={(e) =>
                                     press(e, () => targetCommands(useUiContextFn.getValue("jogstopcmd"), ";"))
                                 }>
-                                <StopCircle size={iconSize} />
+                                <StopIcon size={iconSize} />
                                 {T("CN23")}
                             </button>
                             {jogButton("X", "+")}
@@ -281,7 +281,7 @@ const JogPanel: FunctionalComponent = () => {
                                 aria-label={`${T("CN10")} ${rotaryAxis}`}
                                 disabled={busy}
                                 onClick={(e) => press(e, () => home(rotaryAxis))}>
-                                <Home size={"1rem" as any} />
+                                <HomeIcon size={"1rem" as any} />
                             </button>
                         )}
                         <button

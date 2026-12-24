@@ -22,7 +22,7 @@ import { espHttpURL, invalidateIframeCache } from "../Helpers"
 import { useHttpFn } from "../../hooks"
 import { ButtonImg, ContainerHelper } from "../Controls"
 import { T } from "../Translations"
-import { Play, Pause, Aperture } from "preact-feather"
+import { PauseIcon, PlayIcon, SnapshotIcon } from "../Icons"
 import { eventBus } from "../../hooks/eventBus"
 import { useUiContextFn } from "../../contexts"
 import { elementsCache } from "../../areas/elementsCache"
@@ -436,14 +436,14 @@ const ExtraContentItem = ({
         () => (
             <div class="m-2 h-10 text-center">
                 {(type === "camera" || type === "image") && (
-                    <ButtonImg m1 tooltip data-tip={T("S186")} icon={<Aperture />} onclick={captureImage} />
+                    <ButtonImg m1 tooltip data-tip={T("S186")} icon={<SnapshotIcon />} onclick={captureImage} />
                 )}
                 {Number(refreshtime) > 0 && (type === "camera" || type === "image") && (
                     <ButtonImg
                         m1
                         tooltip
                         data-tip={isPaused ? T("S185") : T("S184")}
-                        icon={isPaused ? <Play /> : <Pause />}
+                        icon={isPaused ? <PlayIcon /> : <PauseIcon />}
                         onclick={togglePause}
                     />
                 )}

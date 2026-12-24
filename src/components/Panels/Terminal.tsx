@@ -26,7 +26,7 @@ import { Fragment } from "preact"
 import { useEffect, useMemo, useRef, useState } from "preact/hooks"
 import { T } from "../Translations"
 import { PanelCard } from "./Card"
-import { Terminal, Send, CheckCircle, Circle, PauseCircle, ChevronUp, ChevronDown } from "preact-feather"
+import { CheckedIcon, NextIcon, PausedIcon, PreviousIcon, SendIcon, TerminalIcon, UncheckedIcon } from "../Icons"
 import { useUiContext, useDatasContext, useUiContextFn } from "../../contexts"
 import { useTargetContext, variablesList } from "../../targets"
 import { useHttpQueue, useTargetCommands } from "../../hooks"
@@ -248,8 +248,8 @@ const CommandLine: FunctionalComponent<{ atBottom: boolean }> = ({ atBottom }) =
             <div class="flex join m-2">
                 {/* a phone's keyboard has no arrow keys for the last commands */}
                 {[
-                    { label: "S164", icon: <ChevronUp />, step: 1 },
-                    { label: "S163", icon: <ChevronDown />, step: -1 },
+                    { label: "S164", icon: <PreviousIcon />, step: 1 },
+                    { label: "S163", icon: <NextIcon />, step: -1 },
                 ].map(({ label, icon, step }) => (
                     <button
                         key={label}
@@ -283,7 +283,7 @@ const CommandLine: FunctionalComponent<{ atBottom: boolean }> = ({ atBottom }) =
                     class="mobile:h-11"
                     data-tip={T("S82")}
                     label={T("S81")}
-                    icon={<Send />}
+                    icon={<SendIcon />}
                     onClick={onSend}
                 />
             </div>
@@ -429,8 +429,8 @@ const TerminalView: FunctionalComponent<TerminalViewProps> = ({ options, page = 
                             </span>
                         )}
                         {[
-                            { label: "S254", icon: <ChevronUp />, step: -1 },
-                            { label: "S255", icon: <ChevronDown />, step: 1 },
+                            { label: "S254", icon: <PreviousIcon />, step: -1 },
+                            { label: "S255", icon: <NextIcon />, step: 1 },
                         ].map(({ label, icon, step }) => (
                             <button
                                 key={label}
@@ -496,11 +496,11 @@ const TerminalPanel: FunctionalComponent = () => {
             displayToggle: () => (
                 <span class="align-middle mt-1">
                     {!checked ? (
-                        <Circle style={iconSize} />
+                        <UncheckedIcon style={iconSize} />
                     ) : paused ? (
-                        <PauseCircle style={iconSize} />
+                        <PausedIcon style={iconSize} />
                     ) : (
-                        <CheckCircle style={iconSize} />
+                        <CheckedIcon style={iconSize} />
                     )}
                 </span>
             ),
@@ -510,7 +510,11 @@ const TerminalPanel: FunctionalComponent = () => {
         { label: T("S79"), onClick: options.clear, icon: <span aria-hidden="true">✕</span> },
     ]
     return (
-        <PanelCard id="terminalPanel" icon={<Terminal />} title={T("Terminal")} controls={<PanelMenu items={menu} />}>
+        <PanelCard
+            id="terminalPanel"
+            icon={<TerminalIcon />}
+            title={T("Terminal")}
+            controls={<PanelMenu items={menu} />}>
             <TerminalView options={options} />
         </PanelCard>
     )

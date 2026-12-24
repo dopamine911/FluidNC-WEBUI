@@ -33,7 +33,7 @@ import {
     settingsTabClass,
     settingsListClass,
 } from "../../components/Panels/classes"
-import { RefreshCcw, Save, ExternalLink, Flag, Download } from "preact-feather"
+import { ChangedIcon, ExportIcon, ImportIcon, RefreshIcon, SaveIcon } from "../../components/Icons"
 import { Field, FieldGroup } from "../../components/Controls"
 import type { InterfaceSettingsData } from "./exportHelper"
 import { exportPreferences, exportPreferencesSection } from "./exportHelper"
@@ -88,7 +88,7 @@ const generateValidationGlobal = (
     checkSaveStatus?: () => boolean
 ): ValidationResult => {
     const validation: ValidationResult = {
-        message: <Flag style={{ width: "1rem", height: "1rem" }} />,
+        message: <ChangedIcon style={{ width: "1rem", height: "1rem" }} />,
         valid: true,
         modified: true,
     }
@@ -141,7 +141,7 @@ const generateValidationGlobal = (
             const stepMult = Math.round(fieldData.step * mult)
 
             if (valueMult % stepMult != 0) {
-                validation.message = <Flag style={{ width: "1rem", height: "1rem" }} color="red" />
+                validation.message = <ChangedIcon style={{ width: "1rem", height: "1rem" }} color="red" />
                 validation.valid = false
                 console.log("Error")
             }
@@ -563,7 +563,7 @@ const InterfaceTab = () => {
                     label={T("S50")}
                     tooltip
                     data-tip={T("S23")}
-                    icon={<RefreshCcw />}
+                    icon={<RefreshIcon />}
                     onClick={getInterface}
                 />
                 <ButtonImg
@@ -571,7 +571,7 @@ const InterfaceTab = () => {
                     label={T("S54")}
                     tooltip
                     data-tip={T("S55")}
-                    icon={<Download />}
+                    icon={<ImportIcon />}
                     onClick={(e: TargetedMouseEvent<HTMLButtonElement>) => {
                         useUiContextFn.haptic()
                         e.currentTarget.blur()
@@ -586,7 +586,7 @@ const InterfaceTab = () => {
                     label={T("S52")}
                     tooltip
                     data-tip={T("S53")}
-                    icon={<ExternalLink />}
+                    icon={<ExportIcon />}
                     onClick={(e: TargetedMouseEvent<HTMLButtonElement>) => {
                         useUiContextFn.haptic()
                         e.currentTarget.blur()
@@ -600,7 +600,7 @@ const InterfaceTab = () => {
                         tooltip
                         data-tip={T("S62")}
                         label={T("S61")}
-                        icon={<Save />}
+                        icon={<SaveIcon />}
                         onClick={(e: TargetedMouseEvent<HTMLButtonElement>) => {
                             useUiContextFn.haptic()
                             e.currentTarget.blur()

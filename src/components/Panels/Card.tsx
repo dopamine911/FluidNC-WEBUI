@@ -10,7 +10,7 @@
  first, so the body, the panel's controls and an extension's frame all show.
 */
 import type { ComponentChildren, FunctionalComponent } from "preact"
-import { ChevronDown, ChevronUp } from "preact-feather"
+import { CollapseIcon, ExpandIcon } from "../Icons"
 import { useUiContextFn } from "../../contexts"
 import { useStoredState } from "../Helpers"
 import { T } from "../Translations"
@@ -94,9 +94,9 @@ const PanelCard: FunctionalComponent<PanelCardProps> = ({
                                 aria-expanded={!collapsed}
                                 onClick={toggle}>
                                 {collapsed ? (
-                                    <ChevronDown size={headerIconSize} />
+                                    <ExpandIcon size={headerIconSize} />
                                 ) : (
-                                    <ChevronUp size={headerIconSize} />
+                                    <CollapseIcon size={headerIconSize} />
                                 )}
                             </button>
                             <FullScreenButton

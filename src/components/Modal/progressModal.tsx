@@ -15,7 +15,7 @@
  License along with This code; if not, write to the Free Software
  Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 */
-import { Info } from "preact-feather"
+import { InfoIcon } from "../Icons"
 import { useUiContextFn } from "../../contexts"
 import type { ShowProgressModalParams } from "../../types/modals.types"
 
@@ -32,7 +32,7 @@ const showProgressModal = ({ modals, title, button1, content }: ShowProgressModa
             id: id,
             title: (
                 <div class="text-primary leading-[24px] [&_label]:align-top [&_label]:ml-1">
-                    <Info />
+                    <InfoIcon />
                     <label>{title}</label>
                 </div>
             ),

@@ -17,7 +17,7 @@
 */
 
 import type { FunctionalComponent } from "preact"
-import { Layers, Moon } from "preact-feather"
+import { SleepIcon, StatusIcon } from "../Icons"
 import { T } from "../Translations"
 import { useTargetContext, variablesList, JobCard } from "../../targets"
 import { liveCodes, type Accessories } from "../../targets/CNC/FluidNC/liveState"
@@ -121,12 +121,12 @@ const StatusPanel: FunctionalComponent = () => {
             type="button"
             class="btn btn-sm btn-ghost gap-2"
             onClick={(e) => press(e, () => targetCommands("$SLP"))}>
-            <Moon size={"1rem" as any} />
+            <SleepIcon size={"1rem" as any} />
             {T("CN43")}
         </button>
     )
     return (
-        <PanelCard id="statusPanel" icon={<Layers />} title={T("CN34")} controls={sleepButton}>
+        <PanelCard id="statusPanel" icon={<StatusIcon />} title={T("CN34")} controls={sleepButton}>
             <div class="flex flex-col gap-3 p-3">
                 <MachineState />
                 <JobCard />

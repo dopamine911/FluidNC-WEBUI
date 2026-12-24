@@ -16,7 +16,7 @@
  Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 */
 import type { TargetedMouseEvent } from "preact"
-import { HelpCircle } from "preact-feather"
+import { QuestionIcon } from "../Icons"
 import { useUiContextFn } from "../../contexts"
 import type { ModalsContextValue } from "../../contexts/ModalsContext"
 import type { HttpQueueReturn } from "../../hooks/useHttpQueue"
@@ -57,7 +57,7 @@ const showKeepConnected = (
             id: id,
             title: (
                 <div class="text-primary leading-[24px] [&_label]:align-top [&_label]:ml-1">
-                    <HelpCircle />
+                    <QuestionIcon />
                     <label>{T("S145")}</label>
                 </div>
             ),

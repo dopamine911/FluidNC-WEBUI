@@ -5,7 +5,7 @@
 import type { TargetedKeyboardEvent, TargetedMouseEvent } from "preact"
 import { Fragment } from "preact"
 import { useEffect, useMemo, useRef, useState } from "preact/hooks"
-import { Download, Power, RefreshCcw, RotateCcw, Save } from "preact-feather"
+import { ImportIcon, PowerIcon, RefreshIcon, SaveIcon, UndoIcon } from "../../components/Icons"
 import { ButtonImg, Loading } from "../../components/Controls"
 import { showConfirmationModal } from "../../components/Modal"
 import { useMachineLocks } from "../../components/Panels/axisCommands"
@@ -228,7 +228,7 @@ const ConfigTab = () => {
                     label={T("S50")}
                     tooltip
                     data-tip={T("S23")}
-                    icon={<RefreshCcw />}
+                    icon={<RefreshIcon />}
                     disabled={busy || working}
                     onClick={press(askFirst("S50", refresh))}
                 />
@@ -239,7 +239,7 @@ const ConfigTab = () => {
                             label={T("S54")}
                             tooltip
                             data-tip={T("S320")}
-                            icon={<Download />}
+                            icon={<ImportIcon />}
                             disabled={working}
                             onClick={press(
                                 askFirst("S54", () => {
@@ -255,7 +255,7 @@ const ConfigTab = () => {
                                 label={T("S307")}
                                 tooltip
                                 data-tip={`${T("S308")} (${backupName(file.name)})`}
-                                icon={<RotateCcw />}
+                                icon={<UndoIcon />}
                                 disabled={busy || working}
                                 onClick={press(
                                     askFirst("S307", () => start(async () => setText(await loadBackup(file.name))))
@@ -267,7 +267,7 @@ const ConfigTab = () => {
                             label={T("S61")}
                             tooltip
                             data-tip={T(isRefused ? "S319" : "S61")}
-                            icon={<Save />}
+                            icon={<SaveIcon />}
                             disabled={busy || working || !isChanged || isRefused}
                             onClick={press(saveFile)}
                         />
@@ -276,7 +276,7 @@ const ConfigTab = () => {
                             label={T("S58")}
                             tooltip
                             data-tip={T("S59")}
-                            icon={<Power />}
+                            icon={<PowerIcon />}
                             disabled={busy || working}
                             onClick={press(askRestart)}
                         />

@@ -18,7 +18,7 @@
 
 import type { FunctionalComponent, TargetedMouseEvent } from "preact"
 import { useEffect, useState } from "preact/hooks"
-import { Search } from "preact-feather"
+import { SearchIcon } from "../../Icons"
 import { showModal } from "../../Modal"
 import { ScanPacksList } from "../ScanPacksList"
 import { useUiContextFn, useModalsContext } from "../../../contexts"
@@ -71,7 +71,7 @@ const PickUp: FunctionalComponent<PickUpProps> = ({ label: _label = "", id = "",
                             text: T("S50"),
                             noclose: true,
                         },
-                        icon: <Search />,
+                        icon: <SearchIcon />,
                         id: modalId,
                         content: (
                             <ScanPacksList

@@ -24,7 +24,7 @@ import { useToastsContext, useUiContextFn } from "../../contexts"
 import { ButtonImg, Loading } from "../../components/Controls"
 import Input from "../../components/Controls/Fields/Input"
 import Select from "../../components/Controls/Fields/Select"
-import { Save } from "preact-feather"
+import { SaveIcon } from "../../components/Icons"
 import { T } from "../../components/Translations"
 import { settingsTabClass, settingsListClass } from "../../components/Panels/classes"
 import WifiStats from "./WifiStats"
@@ -860,7 +860,7 @@ const WifiTab = () => {
                         tooltip
                         data-tip={T("S62")}
                         label={T("S61")}
-                        icon={<Save />}
+                        icon={<SaveIcon />}
                         disabled={isSaving}
                         onClick={(e: TargetedMouseEvent<HTMLButtonElement>) => {
                             useUiContextFn.haptic()

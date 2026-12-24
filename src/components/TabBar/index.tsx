@@ -23,7 +23,7 @@ import { Link } from "../Router"
 import { T } from "../Translations"
 import { AppLogo, WebUILogo, variablesList, Target } from "../../targets"
 import { useSettingsContext, useUiContext, useUiContextFn } from "../../contexts"
-import { FileText, Tool, Wifi } from "preact-feather"
+import { ConfigFileIcon, MachineIcon, WifiIcon } from "../Icons"
 
 interface NavItem {
     label: string
@@ -34,7 +34,7 @@ interface NavItem {
 const defaultLinks: NavItem[] = [
     {
         label: "Wifi",
-        icon: <Wifi height="24px" />,
+        icon: <WifiIcon height="24px" />,
         href: "/settings/wifi",
     },
     {
@@ -47,9 +47,9 @@ const defaultLinks: NavItem[] = [
         icon: <WebUILogo height="24px" />,
         href: "/settings/interface",
     },
-    { label: Target as string, icon: <Tool />, href: "/settings/machine" },
+    { label: Target as string, icon: <MachineIcon />, href: "/settings/machine" },
     // the name FluidNC users know it by; the editor shows the real one
-    { label: "config.yaml", icon: <FileText />, href: "/settings/config" },
+    { label: "config.yaml", icon: <ConfigFileIcon />, href: "/settings/config" },
 ]
 
 // Tabs above the section (the names under the icons when it is narrow), or a list to its left when the Settings page (its @container) is wide enough
