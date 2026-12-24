@@ -22,6 +22,7 @@ import type { FunctionalComponent } from "preact"
 
 import { useState, useEffect } from "preact/hooks"
 import { Router } from "../components/Router"
+import { Shortcuts } from "../components/Shortcuts"
 import { useUiContext } from "../contexts"
 import About from "../pages/about"
 import Dashboard from "../pages/dashboard"
@@ -109,6 +110,7 @@ const MainContainer: FunctionalComponent = () => {
     return (
         <div id="main" class="flex-auto overflow-y-auto h-full bg-base-300">
             <BackgroundContainer />
+            <Shortcuts />
             <Router routesList={routes} />
             <FooterContainer />
         </div>

@@ -448,7 +448,7 @@
     "S352": "Keyboard shortcuts",
     "S353": "A shortcut works only while its button does, and not while you type.",
     "S354": "Change keys",
-    "S355": "Stop",
+    "S355": "Stop and resume",
     "S356": "Home and zero",
     "S357": "Other",
     "S358": "All",
@@ -471,5 +471,6 @@
     "S375": "Home X, Y or Z",
     "S376": "Zero X, Y or Z",
     "S377": "Column",
-    "S378": "Every card is shown"
+    "S378": "Every card is shown",
+    "S380": "Go to"
 }

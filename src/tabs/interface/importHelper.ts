@@ -19,6 +19,8 @@ importHelper.ts - ESP3D WebUI helper file
  Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 */
 
+import { isSameCombination } from "../../components/Shortcuts/keyPress"
+
 // Item setting field
 interface ItemSettingField {
     id: string
@@ -283,6 +285,26 @@ function formatPreferences(section: PreferencesSection): PreferencesSection {
 const removedSettings = ["shownotificationspanel", "opennotificationsonstart", "notifautoscroll", "fixedpanels"]
 const removedPanels = ["Notifications"]
 
+// What a saved list is missing is added with its default key: a list replaces the default one, so shortcuts that are newer
+// than the file would be missing for good. Without a key if the user has given that key to something else
+function addNewShortcuts(
+    savedKeymap: RawItemData[],
+    defaultKeymap: (RawItemData | FormattedItem)[],
+    savedMacros: RawItemData[]
+): RawItemData[] {
+    const usedKeys = [...savedKeymap, ...savedMacros].map(({ key }) => String(key ?? ""))
+    const fieldOf = (item: RawItemData | FormattedItem, name: "name" | "key"): string =>
+        isFormatted(item) ? item.value.find((field) => field.name == name)?.value : item[name]
+    const newShortcuts = defaultKeymap
+        .filter(({ id }) => !savedKeymap.some((saved) => saved.id == id))
+        .map((item) => {
+            const key = fieldOf(item, "key")
+            const isFree = !usedKeys.some((used) => isSameCombination(used, key))
+            return { id: item.id, name: fieldOf(item, "name"), key: isFree ? key : "" }
+        })
+    return [...savedKeymap, ...newShortcuts]
+}
+
 /**
  * Imports preferences into the current preferences data.
  * @param {Object} currentPreferencesData - The current preferences data section.
@@ -321,10 +343,13 @@ function importPreferencesSection(
         for (let key in importedPreferences) {
             if (removedSettings.includes(key)) continue
             if (Object.prototype.hasOwnProperty.call(importedPreferences, key)) {
-                const value =
-                    key == "panelsorder"
-                        ? importedPreferences[key].filter(({ id }: RawItemData) => !removedPanels.includes(id))
-                        : importedPreferences[key]
+                let value = importedPreferences[key]
+                if (key == "panelsorder") value = value.filter(({ id }: RawItemData) => !removedPanels.includes(id))
+                if (key == "keymap") {
+                    const settings = Object.values(currentPreferences).flat()
+                    const defaultKeymap = settings.find(({ id }) => id == "keymap")?.value ?? []
+                    value = addNewShortcuts(value, defaultKeymap, importedPreferences.macros ?? [])
+                }
                 if (!updateElement(key, value)) {
                     hasErrors = true
                     console.log("Error with ", key)

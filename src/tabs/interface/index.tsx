@@ -38,6 +38,7 @@ import {
     clearThemeOverride,
 } from "../../components/Helpers"
 import { useAskFirst } from "../../components/Settings/useAskFirst"
+import { isSameCombination } from "../../components/Shortcuts/keyPress"
 import { T } from "../../components/Translations"
 import { SettingsBar, SettingsButton, SettingsCard, SettingsLayout, iconSize } from "../../components/Settings"
 import {
@@ -162,7 +163,7 @@ const generateValidationGlobal = (
                     keysmap.value.forEach((element: any) => {
                         element.value.forEach((sub: any) => {
                             // a new key is stored in capitals, the default ones are not ("ArrowLeft")
-                            const isSameKey = sub.value?.toUpperCase() == fieldData.value.toUpperCase()
+                            const isSameKey = isSameCombination(sub.value ?? "", fieldData.value)
                             if (sub.name == "key" && isSameKey && sub.id != fieldData.id) {
                                 counter++
                             }

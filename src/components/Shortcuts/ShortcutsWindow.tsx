@@ -3,13 +3,13 @@
 */
 import type { ComponentChildren, FunctionalComponent } from "preact"
 import { useState } from "preact/hooks"
-import { HomeIcon, JogIcon, ListIcon, QuickStopIcon } from "../../components/Icons"
-import { rotaryAxesOf } from "../../components/Panels/axisCommands"
-import { T } from "../../components/Translations"
+import { HomeIcon, JogIcon, ListIcon, MacrosIcon, QuickStopIcon } from "../Icons"
+import { rotaryAxesOf } from "../Panels/axisCommands"
+import { T } from "../Translations"
 import { useUiContextFn } from "../../contexts"
 import { useTargetContext } from "../../targets"
+import { readShortcuts } from "./readShortcuts"
 import { groupShortcuts } from "./shortcutGroups"
-import type { Shortcut } from "./shortcutGroups"
 
 const iconSize = "1.125rem" as any
 // by the title of the group
@@ -17,19 +17,9 @@ const groupIcons: Record<string, ComponentChildren> = {
     S355: <QuickStopIcon size={iconSize} />,
     S66: <JogIcon size={iconSize} />,
     S356: <HomeIcon size={iconSize} />,
-    S357: <ListIcon size={iconSize} />,
+    S380: <ListIcon size={iconSize} />,
+    S357: <MacrosIcon size={iconSize} />,
 }
-
-// keymap and macros: lists of settings, each with a name and a key
-const readShortcuts = (): Shortcut[] =>
-    ["keymap", "macros"].flatMap((list) =>
-        ((useUiContextFn.getValue(list) ?? []) as { id: string; value: { name: string; value: string }[] }[]).map(
-            ({ id, value }) => {
-                const valueOf = (name: string) => value.find((entry) => entry.name == name)?.value ?? ""
-                return { id, name: valueOf("name"), key: valueOf("key") }
-            }
-        )
-    )
 
 interface ShortcutsWindowProps {
     isEnabled: boolean
