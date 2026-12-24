@@ -1,0 +1,120 @@
+body,
+html {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;
+}
+
+.gcodeviewer_extension_container {
+    display: flex;
+    width: 100%;
+    height: 100%;
+    box-sizing: border-box;
+}
+
+.gcodeviewer_rendering {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+#glCanvas {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    border: 1px solid rgb(215, 215, 215);
+}
+
+.gcodeviewer-top-bar {
+    width: 100%;
+    padding: 10px;
+    display: flex;
+    justify-content: space-between;
+}
+
+.gcodeviewer_controls {
+    width: 250px;
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+}
+
+.canvas-container {
+    flex: 1;
+    position: relative;
+    overflow: hidden;
+}
+
+#progressBar {
+    width: 0%;
+    height: 30px;
+    background-color: #4c53af;
+    text-align: center;
+    line-height: 30px;
+    color: white;
+    margin: 5px 0;
+}
+
+.loader-container {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background-color: rgba(255, 255, 255, 0.8);
+    z-index: 1000;
+}
+
+@media (max-aspect-ratio: 1/1) {
+    .gcodeviewer_extension_container {
+        flex-direction: column;
+    }
+
+    .gcodeviewer_controls {
+        width: 100%;
+        height: auto;
+        max-height: 30%;
+    }
+}
+
+/* three columns, two where it is narrow: next to the drawing there is no room for six */
+.gcodeviewer_views {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(max(2.75rem, 30%), 1fr));
+    gap: 4px;
+    width: 100%;
+    padding: 4px 0;
+}
+
+.gcodeviewer_views .btn {
+    padding-inline: 0;
+}
+
+/* wider than high */
+@media (min-aspect-ratio: 1/1) {
+    .gcodeviewer_extension_container {
+        flex-direction: row;
+    }
+
+    .gcodeviewer_controls {
+        height: 100%;
+        max-width: 30%;
+    }
+}
+
+/* no space for a text line below the icon */
+li svg {
+    display: block;
+}

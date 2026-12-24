@@ -1,0 +1,17 @@
+<!doctype html>
+<!-- No styles for the btn and text classes here: the WebUI copies its own CSS into the frame -->
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <title>click2go</title>
+    </head>
+    <body>
+        <div id="machine-container">
+            <canvas id="machine-canvas"></canvas>
+            <button id="move-button" type="button" class="btn btn-primary" disabled>Move here</button>
+            <div id="move-message" class="text-sm text-center">Click the map to choose a spot</div>
+            <div class="button-container"></div>
+        </div>
+        <script type="module" src="/src/main.ts"></script>
+    </body>
+</html>

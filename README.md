@@ -65,6 +65,20 @@ Type-checks, then writes `dist/index.html.gz` (one gzipped file with all JS and 
 controller's flash filesystem). `npm run analyze` also writes `bundle-report-CNC-FluidNC.html`, a map of
 what takes space in the bundle.
 
+### Build the extensions
+
+```
+npm run build:extensions
+```
+
+Writes one page per extension: `packages/click2go/dist/click2go.html.gz` and
+`packages/gcodeViewer/dist/gcodeViewer.html.gz`. For one of them only, run `npm run build` in its folder. How to
+install one is in `extensions_samples/API.md`, "Install an extension in Web UI".
+
+Each is a package with an `index.html` and TypeScript files. `packages/extension-kit` has what they share: the messages
+to and from the WebUI. For a new extension, add a folder with a `package.json`, a `vite.config.mts`, an `index.html` and
+`src/main.ts` like those of click2go, then run `npm install`.
+
 # Chat
 
 ESP3D is now on discord https://discord.gg/Z4ujTwE

@@ -238,7 +238,7 @@
         overflow-y: auto !important;
     }
 
-    /* Classes extensions/click2go adds to its own buttons */
+    /* Classes packages/click2go adds to its own buttons */
     .feather-icon-container label {
         vertical-align: top;
         margin-left: 0.25rem;

@@ -63,10 +63,15 @@ jobs:
               run: sed -i "s/export const webUIversion = \"[^\"]*\"/export const webUIversion = \"$VERSION\"/" src/components/App/version.tsx
 
             - name: Build all files
-              run: npm run build
+              run: |
+                  npm run build
+                  npm run build:extensions
 
-            - name: Verify artifact
-              run: test -s dist/index.html.gz || (echo "::error::Artifact dist/index.html.gz is missing or empty" && exit 1)
+            - name: Verify artifacts
+              run: |
+                  for file in dist/index.html.gz packages/click2go/dist/click2go.html.gz packages/gcodeViewer/dist/gcodeViewer.html.gz; do
+                    test -s "$file" || { echo "::error::Artifact $file is missing or empty"; exit 1; }
+                  done
 
             - name: Configure git identity
               run: |
@@ -88,7 +93,7 @@ jobs:
               env:
                   GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
               run: |
-                  gh release create "v$VERSION" dist/index.html.gz \
+                  gh release create "v$VERSION" dist/index.html.gz packages/*/dist/*.html.gz \
                     --title "v$VERSION" \
                     --generate-notes \
                     --draft \

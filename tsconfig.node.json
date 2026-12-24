@@ -22,5 +22,5 @@
         "noUncheckedIndexedAccess": true,
         "noUncheckedSideEffectImports": true
     },
-    "include": ["vite.config.mts", "config"]
+    "include": ["vite.config.mts", "config", "packages/*/vite.config.mts"]
 }
