@@ -24,7 +24,7 @@ export default defineConfig(({ mode }) => ({
             "dist/**",
             "packages/*/dist/**",
             "server/**",
-            "extensions_samples/**",
+            "docs/**",
             "languages/**",
             "tools/**",
             "images/**",
@@ -43,7 +43,7 @@ export default defineConfig(({ mode }) => ({
         categories: { correctness: "off" },
         env: { browser: true, node: true, es2021: true },
         jsPlugins: [{ name: "vite-plus", specifier: "vite-plus/oxlint-plugin" }],
-        ignorePatterns: ["dist/**", "packages/*/dist/**", "server/**", "extensions_samples/**", "tools/**", "Memo/**"],
+        ignorePatterns: ["dist/**", "packages/*/dist/**", "server/**", "docs/**", "tools/**", "Memo/**"],
         rules: {
             "vite-plus/prefer-vite-plus-imports": "error",
 

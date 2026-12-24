@@ -18,7 +18,7 @@
               resultPanel.scrollTop = resultPanel.scrollHeight
             }
             if (line.status=="error"){
-              //TBD
+              document.getElementById("terminal").append("Error: " + line.error);
             }
           }
       }

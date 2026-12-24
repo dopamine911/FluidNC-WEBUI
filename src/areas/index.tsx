@@ -197,7 +197,7 @@ const ContentContainer: FunctionalComponent = () => {
                                         {
                                             status: "error",
                                             error,
-                                            finitiator: initiator,
+                                            initiator: initiator,
                                         },
                                         eventMsg.data.id
                                     )

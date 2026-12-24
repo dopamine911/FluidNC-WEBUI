@@ -16,6 +16,6 @@
         "react-doctor/exhaustive-deps": "off"
     },
     "ignore": {
-        "files": ["config/**", "server/**", "packages/**", "extensions_samples/**", "tools/**", "Memo/**"]
+        "files": ["config/**", "server/**", "packages/**", "docs/**", "tools/**", "Memo/**"]
     }
 }

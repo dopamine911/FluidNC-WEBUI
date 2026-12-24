@@ -12,7 +12,7 @@
               resultPanel.innerHTML = resultPanel.innerHTML + "<br>" + line.initiator.filename + " is uploaded<br><hr />";           
             }
             if (line.status=="error"){
-              //TBD
+              document.getElementById("output").append("Error: " + line.error);
             }
           }
       }

@@ -8,17 +8,16 @@
   }
 
   function processMessage(eventMsg) {
-	  console.log(eventMsg.data)
     if (!iconsLoaded) {
       if (eventMsg.data.type && eventMsg.data.id && iconsToLoad.includes(eventMsg.data.id)) {
         if (eventMsg.data.type === "icon") {
           const iconName = eventMsg.data.id;
           const iconSvg = eventMsg.data.content.response;
           loadedIcons[iconName] = iconSvg;
-          console.log(`Icône ${iconName} chargée:`, iconSvg);
+          console.log(`Icon ${iconName} loaded:`, iconSvg);
 
           if (Object.keys(loadedIcons).length === iconsToLoad.length) {
-            console.log("Toutes les icônes sont chargées !");
+            console.log("All icons are loaded");
             useLoadedIcons();
             iconsLoaded = true;
           }
@@ -42,8 +41,8 @@
 
   function handleButtonClick(event) {
     const clickedIcon = event.currentTarget.getAttribute("data-icon");
-    console.log(`Bouton cliqué avec l'icône : ${clickedIcon}`);
-    // Ajoutez ici le code pour gérer les actions spécifiques à chaque bouton
+    console.log(`Button with the icon ${clickedIcon} was pressed`);
+    // Here goes what each button does
   }
 
   function loadIcons() {

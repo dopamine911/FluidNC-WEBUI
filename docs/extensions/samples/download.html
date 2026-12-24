@@ -17,30 +17,21 @@
                     resultPanel.innerHTML += "<br>" + reader.result + "<hr>"
                 }
                 reader.readAsText(eventMsg.data.content.response);
-				//we ca also save it localy
-                if (window.navigator.msSaveOrOpenBlob)
-                // IE10+
-                window.navigator.msSaveOrOpenBlob(eventMsg.data.content.response, eventMsg.data.content.initiato.url);
-                else {
-                // Others
+                //we can also save it locally
                 const a = document.createElement("a");
                 const url = URL.createObjectURL(eventMsg.data.content.response);
                 a.href = url;
                 a.download = eventMsg.data.content.initiator.url;
-                a.onload = () => {
-                    URL.revokeObjectURL(a.href);
-                };
                 document.body.appendChild(a);
                 a.click();
                 setTimeout(function () {
                     document.body.removeChild(a);
                     window.URL.revokeObjectURL(url);
                 }, 0);
-                }
                       
             }
             if (line.status=="error"){
-              //TBD
+              document.getElementById("output").append("Error: " + line.error);
             }
           }
       }
