@@ -4,7 +4,7 @@
 import type { FunctionalComponent } from "preact"
 import { Fragment } from "preact"
 import { useRef } from "preact/hooks"
-import { UploadCloud } from "preact-feather"
+import { UploadAndRunIcon } from "../Icons"
 import { useUiContextFn } from "../../contexts"
 import { files } from "../../targets"
 import { fileTypes, useFileActions } from "../../hooks/useFilesManager"
@@ -30,7 +30,7 @@ const UploadAndRun: FunctionalComponent<{ class: string }> = ({ class: className
                     e.currentTarget.blur()
                     input.current?.click()
                 }}>
-                <UploadCloud />
+                <UploadAndRunIcon />
                 <span class="hidden xl:inline">{T("S260")}</span>
             </button>
             <input

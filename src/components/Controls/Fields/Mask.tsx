@@ -19,7 +19,7 @@
 
 import type { FunctionalComponent, JSX } from "preact"
 import { useEffect, useState } from "preact/hooks"
-import { Flag } from "preact-feather"
+import { ChangedIcon } from "../../Icons"
 import { useSettingsContext } from "../../../contexts"
 import type { BitsArrayType } from "../../Helpers"
 import { generateDependIds, checkDependencies, BitsArray } from "../../Helpers"
@@ -95,7 +95,7 @@ const MaskItem: FunctionalComponent<MaskItemProps> = ({
     const [validationState, setvalidation] = useState<ValidationResult | null>()
     const generateValidation = (fieldData: FieldData): ValidationResult | null => {
         let validation: ValidationResult = {
-            message: <Flag style={{ width: "1rem", height: "1rem" }} />,
+            message: <ChangedIcon style={{ width: "1rem", height: "1rem" }} />,
             valid: true,
             modified: true,
         }

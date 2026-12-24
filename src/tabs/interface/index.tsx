@@ -41,23 +41,23 @@ import { useAskFirst } from "../../components/Settings/useAskFirst"
 import { T } from "../../components/Translations"
 import { SettingsBar, SettingsButton, SettingsCard, SettingsLayout, iconSize } from "../../components/Settings"
 import {
-    Crosshair,
-    Download,
-    Flag,
-    HardDrive,
-    Image,
-    Layers,
-    List,
-    Move,
-    RefreshCcw,
-    Settings,
-    Sliders,
-    Sun,
-    Target,
-    Terminal,
-    Type,
-    Upload,
-} from "preact-feather"
+    ChangedIcon,
+    ExportIcon,
+    ExtraContentIcon,
+    FilesIcon,
+    ImportIcon,
+    JogIcon,
+    KeyboardIcon,
+    LaserIcon,
+    MacrosIcon,
+    OverridesIcon,
+    ProbeIcon,
+    RefreshIcon,
+    SettingsIcon,
+    SpindleIcon,
+    StatusIcon,
+    TerminalIcon,
+} from "../../components/Icons"
 import { Field, FieldGroup } from "../../components/Controls"
 import type { InterfaceSettingsData } from "./exportHelper"
 import { exportPreferences, exportPreferencesSection } from "./exportHelper"
@@ -66,19 +66,19 @@ import { importPreferencesSection, formatPreferences } from "./importHelper"
 import { countChanges, sectionElementId, sectionTitle, shownSections } from "./sections"
 
 const sectionIcons: Record<string, ComponentType<any>> = {
-    general: Settings,
-    keyboard: Type,
-    polling: RefreshCcw,
-    status: Layers,
-    terminal: Terminal,
-    files: HardDrive,
-    jog: Move,
-    probe: Crosshair,
-    spindle: Target,
-    laser: Sun,
-    overrides: Sliders,
-    macros: List,
-    extracontents: Image,
+    general: SettingsIcon,
+    keyboard: KeyboardIcon,
+    polling: RefreshIcon,
+    status: StatusIcon,
+    terminal: TerminalIcon,
+    files: FilesIcon,
+    jog: JogIcon,
+    probe: ProbeIcon,
+    spindle: SpindleIcon,
+    laser: LaserIcon,
+    overrides: OverridesIcon,
+    macros: MacrosIcon,
+    extracontents: ExtraContentIcon,
 }
 
 // Option for select fields
@@ -129,7 +129,7 @@ const generateValidationGlobal = (
     checkSaveStatus?: () => boolean
 ): ValidationResult => {
     const validation: ValidationResult = {
-        message: <Flag style={{ width: "1rem", height: "1rem" }} />,
+        message: <ChangedIcon style={{ width: "1rem", height: "1rem" }} />,
         valid: true,
         modified: true,
     }
@@ -184,7 +184,7 @@ const generateValidationGlobal = (
             const stepMult = Math.round(fieldData.step * mult)
 
             if (valueMult % stepMult != 0) {
-                validation.message = <Flag style={{ width: "1rem", height: "1rem" }} color="red" />
+                validation.message = <ChangedIcon style={{ width: "1rem", height: "1rem" }} color="red" />
                 validation.valid = false
                 console.log("Error")
             }
@@ -538,13 +538,13 @@ const InterfaceTab = () => {
                     <SettingsButton
                         label={T("S50")}
                         tip={T("S23")}
-                        icon={<RefreshCcw size={iconSize} />}
+                        icon={<RefreshIcon size={iconSize} />}
                         onClick={askFirst("S50", getInterface)}
                     />
                     <SettingsButton
                         label={T("S54")}
                         tip={T("S55")}
-                        icon={<Download size={iconSize} />}
+                        icon={<ImportIcon size={iconSize} />}
                         onClick={() => {
                             if (!inputFile.current) return
                             inputFile.current.value = ""
@@ -554,7 +554,7 @@ const InterfaceTab = () => {
                     <SettingsButton
                         label={T("S52")}
                         tip={T("S53")}
-                        icon={<Upload size={iconSize} />}
+                        icon={<ExportIcon size={iconSize} />}
                         onClick={() => exportPreferences(interfaceSettings.current as InterfaceSettingsData)}
                     />
                 </Fragment>

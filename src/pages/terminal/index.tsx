@@ -3,7 +3,7 @@
 */
 import type { FunctionalComponent } from "preact"
 import { useState } from "preact/hooks"
-import { Search, Trash2 } from "preact-feather"
+import { DeleteIcon, SearchIcon } from "../../components/Icons"
 import { useUiContextFn } from "../../contexts"
 import { T } from "../../components/Translations"
 import { pageCardClass, pageClass } from "../../components/Panels/classes"
@@ -26,7 +26,7 @@ const TerminalPage: FunctionalComponent = () => {
                     title={T("S79")}
                     aria-label={T("S79")}
                     onClick={options.clear}>
-                    <Trash2 size={iconSize} />
+                    <DeleteIcon size={iconSize} />
                     <span class="mobile:hidden">{T("S79")}</span>
                 </button>
             </div>
@@ -55,7 +55,7 @@ const TerminalPage: FunctionalComponent = () => {
                             useUiContextFn.haptic()
                             setShowsTools(!showsTools)
                         }}>
-                        <Search size={iconSize} />
+                        <SearchIcon size={iconSize} />
                         {T("S339")}
                     </button>
                 </div>

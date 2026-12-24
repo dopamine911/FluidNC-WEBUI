@@ -4,8 +4,7 @@
 */
 import type { ComponentChildren, FunctionalComponent, TargetedMouseEvent } from "preact"
 import { useRef, useState } from "preact/hooks"
-import { Edit2, List } from "preact-feather"
-import { KeyboardIcon } from "./KeyboardIcon"
+import { KeyboardIcon, LayoutIcon, ListIcon } from "../../components/Icons"
 import { useUiContext, useUiContextFn } from "../../contexts"
 import { T } from "../../components/Translations"
 import { topCard } from "./layout"
@@ -44,7 +43,7 @@ const CardList: FunctionalComponent<CardListProps> = ({ cards, onEditLayout, onS
                     useUiContextFn.haptic()
                     setTop(e.currentTarget.getBoundingClientRect().bottom + 4)
                 }}>
-                <List size={iconSize} />
+                <ListIcon size={iconSize} />
                 {T("S187")}
             </button>
             <div
@@ -79,11 +78,11 @@ const CardList: FunctionalComponent<CardListProps> = ({ cards, onEditLayout, onS
                 ))}
                 <div class="p-2 border-t border-base-300">
                     <button type="button" class={linkClass} onClick={leaveTo(onEditLayout)}>
-                        <Edit2 size={iconSize} />
+                        <LayoutIcon size={iconSize} />
                         {T("S289")}
                     </button>
                     <button type="button" class={`${linkClass} max-sm:hidden`} onClick={leaveTo(onShortcuts)}>
-                        <KeyboardIcon />
+                        <KeyboardIcon size={iconSize} />
                         {T("S352")}
                     </button>
                 </div>

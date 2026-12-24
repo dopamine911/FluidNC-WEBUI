@@ -26,7 +26,7 @@ import { T } from "../Translations"
 import { variablesList, Target } from "../../targets"
 import { useRouterContext, useSettingsContext, useUiContext, useUiContextFn } from "../../contexts"
 import { sectionElementId, sectionTitle, shownSections } from "../../tabs/interface/sections"
-import { Code, Layers, Server, Tool, Wifi } from "preact-feather"
+import { ConfigFileIcon, FeaturesIcon, InterfaceIcon, MachineIcon, WifiIcon } from "../Icons"
 
 interface NavItem {
     label: string
@@ -35,12 +35,12 @@ interface NavItem {
 }
 
 const defaultLinks: NavItem[] = [
-    { label: "WiFi", icon: <Wifi />, href: "/settings/wifi" },
-    { label: "S36", icon: <Layers />, href: "/settings/features" },
-    { label: "S17", icon: <Server />, href: "/settings/interface" },
-    { label: Target as string, icon: <Tool />, href: "/settings/machine" },
+    { label: "WiFi", icon: <WifiIcon />, href: "/settings/wifi" },
+    { label: "S36", icon: <FeaturesIcon />, href: "/settings/features" },
+    { label: "S17", icon: <InterfaceIcon />, href: "/settings/interface" },
+    { label: Target as string, icon: <MachineIcon />, href: "/settings/machine" },
     // the name FluidNC users know it by; the editor shows the real one
-    { label: "config.yaml", icon: <Code />, href: "/settings/config" },
+    { label: "config.yaml", icon: <ConfigFileIcon />, href: "/settings/config" },
 ]
 
 // Tabs above the section, or a list to its left when the Settings page (its @container) is wide enough. On phones only

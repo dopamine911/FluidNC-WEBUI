@@ -5,7 +5,7 @@
 import type { TargetedKeyboardEvent, TargetedMouseEvent } from "preact"
 import { Fragment } from "preact"
 import { useEffect, useMemo, useRef, useState } from "preact/hooks"
-import { AlertCircle, Clock, Code, Download, RefreshCcw, Upload } from "preact-feather"
+import { AlertIcon, BackupIcon, ConfigFileIcon, ExportIcon, ImportIcon, RefreshIcon } from "../../components/Icons"
 import { Loading } from "../../components/Controls"
 import { showConfirmationModal } from "../../components/Modal"
 import { useMachineLocks } from "../../components/Panels/axisCommands"
@@ -174,7 +174,7 @@ const ConfigTab = () => {
                     <SettingsButton
                         label={T("S50")}
                         tip={T("S23")}
-                        icon={<RefreshCcw size={iconSize} />}
+                        icon={<RefreshIcon size={iconSize} />}
                         disabled={busy || working}
                         onClick={askFirst("S50", refresh)}
                     />
@@ -182,7 +182,7 @@ const ConfigTab = () => {
                         <SettingsButton
                             label={T("S54")}
                             tip={T("S320")}
-                            icon={<Upload size={iconSize} />}
+                            icon={<ExportIcon size={iconSize} />}
                             disabled={working}
                             onClick={askFirst("S54", () => {
                                 if (!inputFile.current) return
@@ -195,7 +195,7 @@ const ConfigTab = () => {
                         <SettingsButton
                             label={T("S307")}
                             tip={`${T("S308")} (${backupName(file.name)})`}
-                            icon={<Clock size={iconSize} />}
+                            icon={<BackupIcon size={iconSize} />}
                             disabled={busy || working}
                             onClick={askFirst("S307", () => start(async () => setText(await loadBackup(file.name))))}
                         />
@@ -221,7 +221,7 @@ const ConfigTab = () => {
             {file && (
                 <Fragment>
                     <div class="alert alert-warning alert-soft flex flex-wrap shrink-0 gap-x-3 gap-y-2 py-2">
-                        <AlertCircle class="shrink-0" size={iconSize} />
+                        <AlertIcon class="shrink-0" size={iconSize} />
                         <span class="flex-1 basis-52">{T("S345")}</span>
                         <button
                             type="button"
@@ -229,13 +229,13 @@ const ConfigTab = () => {
                             title={T("S59")}
                             disabled={busy || working}
                             onClick={press(askRestart)}>
-                            <RefreshCcw size={iconSize} />
+                            <RefreshIcon size={iconSize} />
                             {T("S58")}
                         </button>
                     </div>
                     <SettingsCard
                         class="flex flex-col flex-1 min-h-40 shrink!"
-                        icon={<Code size={iconSize} />}
+                        icon={<ConfigFileIcon size={iconSize} />}
                         title={file.name}
                         controls={
                             <span class="flex items-center gap-2 text-sm">
@@ -245,7 +245,7 @@ const ConfigTab = () => {
                                     type="button"
                                     class="btn btn-sm btn-ghost gap-2 mobile:h-11"
                                     onClick={press(downloadFile)}>
-                                    <Download size={iconSize} />
+                                    <ImportIcon size={iconSize} />
                                     {T("S268")}
                                 </button>
                             </span>

@@ -40,19 +40,19 @@ import { showConfirmationModal } from "../Modal"
 import { UploadAndRun } from "./UploadAndRun"
 import { NotificationsButton } from "./NotificationsButton"
 import {
-    HardDrive,
-    Server,
-    Settings,
-    LogOut,
-    Maximize,
-    Minimize,
-    Menu as MenuIcon,
-    ChevronsLeft,
-    ChevronsRight,
-    Sun,
-    Moon,
-    Terminal,
-} from "preact-feather"
+    DarkThemeIcon,
+    DashboardIcon,
+    ExitFullScreenIcon,
+    FilesIcon,
+    FullScreenIcon,
+    LightThemeIcon,
+    LogOutIcon,
+    MenuIcon,
+    NarrowIcon,
+    SettingsIcon,
+    TerminalIcon,
+    WidenIcon,
+} from "../Icons"
 
 interface NavLinkItem {
     label: string
@@ -118,7 +118,7 @@ const ThemeSwitch = ({ class: extraClass = "" }: { class?: string }) => {
                 useUiContextFn.haptic()
                 toggleThemeOverride()
             }}>
-            {dark ? <Sun /> : <Moon />}
+            {dark ? <LightThemeIcon /> : <DarkThemeIcon />}
         </button>
     )
 }
@@ -149,7 +149,7 @@ const FullscreenSwitch = ({ class: extraClass = "" }: { class?: string }) => {
             onClick={toggle}
             aria-label={label}
             title={label}>
-            {isFullscreen ? <Minimize /> : <Maximize />}
+            {isFullscreen ? <ExitFullScreenIcon /> : <FullScreenIcon />}
         </button>
     )
 }
@@ -192,7 +192,7 @@ const LogOutButton = ({ class: extraClass = "", onOpen }: { class?: string; onOp
 
     return (
         <button type="button" class={`${iconButtonClass} ${extraClass}`} title={T("S151")} onClick={onDisconnect}>
-            <LogOut />
+            <LogOutIcon />
             <span class="sr-only">{T("S151")}</span>
         </button>
     )
@@ -250,12 +250,12 @@ interface SidebarProps {
 // the pages every WebUI has; without a target firmware only the settings
 const usePageLinks = (): NavLinkItem[] => {
     const { connectionSettings } = useSettingsContext()
-    const settings = { label: T("S14"), icon: <Settings />, href: "/settings", id: "settingsLink" }
+    const settings = { label: T("S14"), icon: <SettingsIcon />, href: "/settings", id: "settingsLink" }
     if (connectionSettings.current.FWTarget == 0) return [settings]
     return [
-        { label: T("S13"), icon: <Server />, href: "/dashboard", id: "dashboardLink" },
-        { label: T("S65"), icon: <HardDrive />, href: "/files", id: "filesLink" },
-        { label: T("S75"), icon: <Terminal />, href: "/terminal", id: "terminalLink" },
+        { label: T("S13"), icon: <DashboardIcon />, href: "/dashboard", id: "dashboardLink" },
+        { label: T("S65"), icon: <FilesIcon />, href: "/files", id: "filesLink" },
+        { label: T("S75"), icon: <TerminalIcon />, href: "/terminal", id: "terminalLink" },
         settings,
     ]
 }
@@ -312,8 +312,8 @@ const Sidebar = ({ onNavigate, onToggleWidth }: SidebarProps) => {
                         title={T("S231")}
                         aria-label={T("S231")}
                         onClick={onToggleWidth}>
-                        <ChevronsRight class="hidden is-drawer-close:block" />
-                        <ChevronsLeft class="is-drawer-close:hidden" />
+                        <WidenIcon class="hidden is-drawer-close:block" />
+                        <NarrowIcon class="is-drawer-close:hidden" />
                     </button>
                 </div>
             )}

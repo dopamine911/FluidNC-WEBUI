@@ -3,7 +3,7 @@
 */
 import type { ComponentChildren, FunctionalComponent } from "preact"
 import { useState } from "preact/hooks"
-import { AlertCircle, Home, List, Move } from "preact-feather"
+import { HomeIcon, JogIcon, ListIcon, QuickStopIcon } from "../../components/Icons"
 import { rotaryAxesOf } from "../../components/Panels/axisCommands"
 import { T } from "../../components/Translations"
 import { useUiContextFn } from "../../contexts"
@@ -14,10 +14,10 @@ import type { Shortcut } from "./shortcutGroups"
 const iconSize = "1.125rem" as any
 // by the title of the group
 const groupIcons: Record<string, ComponentChildren> = {
-    S355: <AlertCircle size={iconSize} />,
-    S66: <Move size={iconSize} />,
-    S356: <Home size={iconSize} />,
-    S357: <List size={iconSize} />,
+    S355: <QuickStopIcon size={iconSize} />,
+    S66: <JogIcon size={iconSize} />,
+    S356: <HomeIcon size={iconSize} />,
+    S357: <ListIcon size={iconSize} />,
 }
 
 // keymap and macros: lists of settings, each with a name and a key

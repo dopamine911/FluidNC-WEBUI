@@ -30,7 +30,7 @@ import {
 import { baseLangRessource, setCurrentLanguage, T } from "../components/Translations"
 import { defaultPreferences, useTargetContextFn, variablesList } from "../targets"
 import { importPreferencesSection, formatPreferences } from "../tabs/interface/importHelper"
-import { Info } from "preact-feather"
+import { InfoIcon } from "../components/Icons"
 import { showModal } from "../components/Modal"
 import { getWebSocketService } from "./useWebSocketService"
 
@@ -175,7 +175,7 @@ const useSettings = (): UseSettingsReturn => {
                     showModal({
                         modals,
                         title: T("S123"),
-                        icon: h(Info, {}),
+                        icon: h(InfoIcon, {}),
                         id: "notification",
                         content: h("div", {}, translatedParts[0], " ", linkElement, " ", translatedParts[1]),
                         hideclose: false,

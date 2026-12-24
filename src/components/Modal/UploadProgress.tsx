@@ -4,7 +4,7 @@
 */
 import type { FunctionalComponent } from "preact"
 import { useEffect, useState } from "preact/hooks"
-import { Check, Clock, Upload } from "preact-feather"
+import { DoneIcon, UploadIcon, WaitingIcon } from "../Icons"
 import { T } from "../Translations"
 
 interface UploadState {
@@ -46,11 +46,11 @@ const UploadProgress: FunctionalComponent<UploadProgressProps> = ({ names, conne
                     {names.map((file, index) => (
                         <li key={file} class="flex items-center gap-3 py-2 border-t border-base-300">
                             {index < current ? (
-                                <Check class="shrink-0 text-success" size={iconSize} />
+                                <DoneIcon class="shrink-0 text-success" size={iconSize} />
                             ) : index == current ? (
-                                <Upload class="shrink-0 text-primary" size={iconSize} />
+                                <UploadIcon class="shrink-0 text-primary" size={iconSize} />
                             ) : (
-                                <Clock class="shrink-0" size={iconSize} />
+                                <WaitingIcon class="shrink-0" size={iconSize} />
                             )}
                             <span class="flex-1 min-w-0 wrap-anywhere">{file}</span>
                             <span class="text-sm tabular-nums">

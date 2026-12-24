@@ -25,7 +25,7 @@ import { eventBus } from "../../hooks/eventBus"
 import { ButtonImg, FullScreenButton } from "../Controls"
 import { T } from "../Translations"
 import { PanelCard, isPanelCollapsed } from "../Panels/Card"
-import { RefreshCcw } from "preact-feather"
+import { RefreshIcon } from "../Icons"
 import { iconsFeather } from "../Images"
 import { iconsTarget } from "../../targets"
 import { useUiContextFn, useUiContext } from "../../contexts"
@@ -160,7 +160,7 @@ const ExtraContent = ({
             <ButtonImg
                 m1
                 nomin="yes"
-                icon={<RefreshCcw style={{ width: "0.8rem", height: "0.8rem" }} />}
+                icon={<RefreshIcon style={{ width: "0.8rem", height: "0.8rem" }} />}
                 onclick={handleRefresh}
             />
             <FullScreenButton elementId={extra_content_id} />
@@ -197,7 +197,7 @@ const ExtraContent = ({
                             xs
                             m1
                             nomin="yes"
-                            icon={<RefreshCcw style={{ width: "0.8rem", height: "0.8rem" }} />}
+                            icon={<RefreshIcon style={{ width: "0.8rem", height: "0.8rem" }} />}
                             onclick={handleRefresh}
                         />
                     }>

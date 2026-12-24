@@ -19,7 +19,7 @@
 */
 import { Fragment } from "preact"
 import { useState, useEffect } from "preact/hooks"
-import { Radio, RefreshCcw, Server, Wifi } from "preact-feather"
+import { AccessPointIcon, NetworkIcon, RefreshIcon, WifiIcon } from "../../components/Icons"
 import { useToastsContext } from "../../contexts"
 import { Loading } from "../../components/Controls"
 import Input from "../../components/Controls/Fields/Input"
@@ -267,7 +267,7 @@ const WifiTab = () => {
                     <SettingsButton
                         label={T("S50")}
                         tip={T("S23")}
-                        icon={<RefreshCcw size={iconSize} />}
+                        icon={<RefreshIcon size={iconSize} />}
                         disabled={isSaving}
                         onClick={askFirst("S50", () => {
                             loadSettings()
@@ -292,17 +292,17 @@ const WifiTab = () => {
             ) : (
                 <Fragment>
                     <WifiStats stats={wifiStats} />
-                    <SettingsCard title="Network" icon={<Server size={iconSize} />}>
+                    <SettingsCard title="Network" icon={<NetworkIcon size={iconSize} />}>
                         {machineFields.map(row)}
                     </SettingsCard>
                     {(wifiMode === "STA>AP" || wifiMode === "STA") && (
-                        <SettingsCard title="Client station" icon={<Wifi size={iconSize} />}>
+                        <SettingsCard title="Client station" icon={<WifiIcon size={iconSize} />}>
                             {stationFields.map(row)}
                             {values.stationIpMode === "Static" && stationAddressFields.map(row)}
                         </SettingsCard>
                     )}
                     {(wifiMode === "STA>AP" || wifiMode === "AP") && (
-                        <SettingsCard title="Access point" icon={<Radio size={iconSize} />}>
+                        <SettingsCard title="Access point" icon={<AccessPointIcon size={iconSize} />}>
                             {accessPointFields.map(row)}
                         </SettingsCard>
                     )}

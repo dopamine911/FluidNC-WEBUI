@@ -6,7 +6,7 @@
 */
 import type { TargetedMouseEvent } from "preact"
 import { Fragment } from "preact"
-import { Move } from "preact-feather"
+import { JogIcon } from "../Icons"
 import { useTargetCommands } from "../../hooks"
 import { useUiContextFn, useModalsContext } from "../../contexts"
 import { useTargetContext } from "../../targets"
@@ -91,7 +91,7 @@ const useAxisCommands = () => {
                 text: T("S43"),
                 id: "applyMoveToBtn",
             },
-            icon: <Move />,
+            icon: <JogIcon />,
             id: "inputMoveTo",
             content: (
                 <Fragment>

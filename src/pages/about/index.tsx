@@ -14,7 +14,7 @@ import {
     useSettingsContextFn,
 } from "../../contexts"
 import { Esp3dVersion, webUIversion } from "../../components/App/version"
-import { Github, RefreshCcw, UploadCloud, LifeBuoy, Info, BookOpen, Download } from "preact-feather"
+import { DownloadIcon, GithubIcon, HelpIcon, InfoIcon, ReadIcon, RefreshIcon, UpdateIcon } from "../../components/Icons"
 import { webUiUrl, fwUrl, Name, restartdelay } from "../../targets"
 import {
     showConfirmationModal,
@@ -55,7 +55,7 @@ const CustomEntry: FunctionalComponent = (): JSX.Element => {
                 if (helpUrl) (window as any).open(helpUrl, "_blank")
                 ;(e.target as HTMLElement).blur()
             }
-            HelpEntry = <ButtonImg mx2 icon={<LifeBuoy />} label={T("S72")} onClick={onClickHelp} />
+            HelpEntry = <ButtonImg mx2 icon={<HelpIcon />} label={T("S72")} onClick={onClickHelp} />
         }
         if (interfaceSettings.current?.custom?.information) {
             const infoUrl = interfaceSettings.current.custom.information
@@ -64,7 +64,7 @@ const CustomEntry: FunctionalComponent = (): JSX.Element => {
                 if (infoUrl) (window as any).open(infoUrl, "_blank")
                 ;(e.target as HTMLElement).blur()
             }
-            InfoEntry = <ButtonImg mx2 icon={<Info />} label={T("S123")} onClick={onClickInfo} />
+            InfoEntry = <ButtonImg mx2 icon={<InfoIcon />} label={T("S123")} onClick={onClickInfo} />
         }
         return (
             <li class="[&_label]:align-top [&_label]:ml-1">
@@ -79,7 +79,7 @@ const CustomEntry: FunctionalComponent = (): JSX.Element => {
         ;(e.target as HTMLElement).blur()
     }
     HelpEntry = (
-        <ButtonImg mx2 tooltip data-tip={T("S225")} icon={<BookOpen />} label="FluidNC Wiki" onClick={onClickHelp} />
+        <ButtonImg mx2 tooltip data-tip={T("S225")} icon={<ReadIcon />} label="FluidNC Wiki" onClick={onClickHelp} />
     )
     return (
         <li class="[&_label]:align-top [&_label]:ml-1">
@@ -216,7 +216,7 @@ const About: FunctionalComponent = (): JSX.Element => {
                                 class="btn btn-primary btn-lg btn-block"
                                 onClick={downloadFromGithub}
                                 disabled={availableFirmwareReleases.length === 0}>
-                                <Download size={18} class="mr-2" style="vertical-align: middle;" />
+                                <DownloadIcon size={18} class="mr-2" style="vertical-align: middle;" />
                                 Download from GitHub
                             </button>
                             <small class="block mt-1 text-center opacity-80">
@@ -228,7 +228,7 @@ const About: FunctionalComponent = (): JSX.Element => {
 
                         <div>
                             <button class="btn btn-primary btn-lg btn-block" onClick={uploadFromDisk}>
-                                <UploadCloud size={18} class="mr-2" style="vertical-align: middle;" />
+                                <UpdateIcon size={18} class="mr-2" style="vertical-align: middle;" />
                                 Upload File from Computer
                             </button>
                             <small class="block mt-1 text-center opacity-80">Select a .bin file you already have</small>
@@ -260,7 +260,7 @@ const About: FunctionalComponent = (): JSX.Element => {
                                         githubUrl: "https://github.com/bdring/FluidNC/releases",
                                     })
                                 }}>
-                                <BookOpen size={14} style="vertical-align: middle;" /> View Release Notes
+                                <ReadIcon size={14} style="vertical-align: middle;" /> View Release Notes
                             </a>
                         </div>
                     </div>
@@ -504,7 +504,7 @@ const About: FunctionalComponent = (): JSX.Element => {
                                     showDownloadModal()
                                 }}
                                 disabled={availableReleases.length === 0}>
-                                <Download size={18} class="mr-2" style="vertical-align: middle;" />
+                                <DownloadIcon size={18} class="mr-2" style="vertical-align: middle;" />
                                 Download from GitHub
                             </button>
                             <small class="block mt-1 text-center opacity-80">
@@ -526,7 +526,7 @@ const About: FunctionalComponent = (): JSX.Element => {
                                         inputFilesRef.current.click()
                                     }
                                 }}>
-                                <UploadCloud size={18} class="mr-2" style="vertical-align: middle;" />
+                                <UpdateIcon size={18} class="mr-2" style="vertical-align: middle;" />
                                 Upload File from Computer
                             </button>
                             <small class="block mt-1 text-center opacity-80">
@@ -543,7 +543,7 @@ const About: FunctionalComponent = (): JSX.Element => {
                                     useUiContextFn.haptic()
                                     showReleaseNotes()
                                 }}>
-                                <BookOpen size={14} style="vertical-align: middle;" /> View Release Notes
+                                <ReadIcon size={14} style="vertical-align: middle;" /> View Release Notes
                             </a>
                         </div>
                     </div>
@@ -840,14 +840,21 @@ const About: FunctionalComponent = (): JSX.Element => {
                                         latest={latestRelease.tag_name.replace("v", "")}
                                     />
                                 )}
-                                <ButtonImg sm mx2 tooltip data-tip={T("S20")} icon={<Github />} onClick={onWebUiGit} />
+                                <ButtonImg
+                                    sm
+                                    mx2
+                                    tooltip
+                                    data-tip={T("S20")}
+                                    icon={<GithubIcon />}
+                                    onClick={onWebUiGit}
+                                />
                                 {(isFlashFS || isSDFS) && (
                                     <ButtonImg
                                         sm
                                         mx2
                                         tooltip
                                         data-tip={T("S171")}
-                                        icon={<UploadCloud />}
+                                        icon={<UpdateIcon />}
                                         label={T("S25")}
                                         onClick={onWebUiUpdate}
                                     />
@@ -871,14 +878,14 @@ const About: FunctionalComponent = (): JSX.Element => {
                                         latest={latestFirmwareRelease.tag_name.replace(/^v/, "").split(/[-_]/)[0] ?? ""}
                                     />
                                 )}
-                                <ButtonImg sm mx2 tooltip data-tip={T("S20")} icon={<Github />} onClick={onFWGit} />
+                                <ButtonImg sm mx2 tooltip data-tip={T("S20")} icon={<GithubIcon />} onClick={onFWGit} />
                                 {connectionSettings.current.WebUpdate == "Enabled" && (
                                     <ButtonImg
                                         sm
                                         mx2
                                         tooltip
                                         data-tip={T("S172")}
-                                        icon={<UploadCloud />}
+                                        icon={<UpdateIcon />}
                                         label={T("S25")}
                                         onClick={onFWUpdate}
                                     />
@@ -904,7 +911,7 @@ const About: FunctionalComponent = (): JSX.Element => {
                     <hr />
                     <div style="text-align: center;">
                         <ButtonImg
-                            icon={<RefreshCcw />}
+                            icon={<RefreshIcon />}
                             label={T("S50")}
                             tooltip
                             data-tip={T("S23")}

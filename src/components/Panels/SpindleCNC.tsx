@@ -18,7 +18,7 @@ SpindleCNC.js - ESP3D WebUI component file
 
 import type { FunctionalComponent } from "preact"
 import { useState } from "preact/hooks"
-import { CloudDrizzle, Target, Wind, Zap } from "preact-feather"
+import { FloodIcon, MistIcon, SpindleIcon, SpindleStopIcon } from "../Icons"
 import { T } from "../Translations"
 import { useUiContextFn } from "../../contexts"
 import { useTargetContext, variablesList } from "../../targets"
@@ -77,10 +77,17 @@ const SpindlePanel: FunctionalComponent = () => {
     // them, so no button moves under a finger when the state changes
     const coolantStates = ["Idle", "Run", "Hold"]
     const toggles = [
-        { command: "#T-SPINDLESTOP#", icon: Zap, label: "CN36", tip: "CN81", states: ["Hold"], isShown: true },
+        {
+            command: "#T-SPINDLESTOP#",
+            icon: SpindleStopIcon,
+            label: "CN36",
+            tip: "CN81",
+            states: ["Hold"],
+            isShown: true,
+        },
         {
             command: "#T-FLOODCOOLANT#",
-            icon: Wind,
+            icon: FloodIcon,
             label: "S330",
             tip: "CN82",
             states: coolantStates,
@@ -88,7 +95,7 @@ const SpindlePanel: FunctionalComponent = () => {
         },
         {
             command: "#T-MISTCOOLANT#",
-            icon: CloudDrizzle,
+            icon: MistIcon,
             label: "S331",
             tip: "CN83",
             states: coolantStates,
@@ -117,7 +124,7 @@ const SpindlePanel: FunctionalComponent = () => {
     }
 
     return (
-        <PanelCard id="SpindlePanel" icon={<Target />} title={T("CN36")}>
+        <PanelCard id="SpindlePanel" icon={<SpindleIcon />} title={T("CN36")}>
             <div class="flex flex-col gap-2 p-3">
                 {inJob && <p class="m-0 text-sm">{T("S284")}</p>}
                 <div class={panelRowClass}>
@@ -181,7 +188,7 @@ const SpindlePanelElement = {
     id: "SpindlePanel",
     content: <SpindlePanel />,
     name: "CN36",
-    icon: "Target",
+    icon: <SpindleIcon />,
     show: "showspindlepanel",
     onstart: "openspindleonstart",
     settingid: "spindle",

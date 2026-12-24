@@ -25,15 +25,15 @@ import type { FunctionalComponent, JSX } from "preact"
 import { Fragment } from "preact"
 import { useEffect, useState, useRef } from "preact/hooks"
 import { useUiContext, useUiContextFn, useModalsContext, useSettingsContext, useToastsContext } from "../../contexts"
+import type { Panel } from "../../contexts"
 import { useSavePreferences } from "../../hooks"
 import { T } from "../../components/Translations"
-import { Edit2 } from "preact-feather"
+import { KeyboardIcon, LayoutIcon } from "../../components/Icons"
 import { iconsFeather } from "../../components/Images"
 import { defaultPanelsList, iconsTarget } from "../../targets"
 import { ExtraPanelElement } from "../../components/Panels/ExtraPanel"
 import { exportPreferencesSection } from "../../tabs/interface/exportHelper"
 import { CardList } from "./CardList"
-import { KeyboardIcon } from "./KeyboardIcon"
 import { LayoutEditor } from "./LayoutEditor"
 import { ShortcutsWindow } from "./ShortcutsWindow"
 import type { CardName } from "./LayoutEditor"
@@ -326,7 +326,8 @@ const Dashboard: FunctionalComponent = (): JSX.Element => {
         })
     }, [])
 
-    const iconOf = (icon: unknown) => iconsList[String(icon)] ?? ""
+    // the cards of extensions have the name of an icon, the others the icon itself
+    const iconOf = (icon: Panel["icon"]) => (typeof icon == "string" ? (iconsList[icon] ?? "") : icon)
 
     if (edited)
         return (
@@ -361,7 +362,7 @@ const Dashboard: FunctionalComponent = (): JSX.Element => {
                         useUiContextFn.haptic()
                         showShortcuts()
                     }}>
-                    <KeyboardIcon />
+                    <KeyboardIcon size={headerIconSize} />
                     <span class="hidden sm:inline">{T("S370")}</span>
                 </button>
                 <CardList
@@ -384,7 +385,7 @@ const Dashboard: FunctionalComponent = (): JSX.Element => {
                         useUiContextFn.haptic()
                         setDraft(layout)
                     }}>
-                    <Edit2 size={headerIconSize} />
+                    <LayoutIcon size={headerIconSize} />
                     {T("S289")}
                 </button>
             </div>

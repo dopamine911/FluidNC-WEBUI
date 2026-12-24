@@ -26,7 +26,7 @@ import { useEffect, useState } from "preact/hooks"
 import { T } from "../Translations"
 import { panelBodyClass, panelListClass } from "./classes"
 import { PanelCard } from "./Card"
-import { List } from "preact-feather"
+import { MacrosIcon } from "../Icons"
 import { useUiContext } from "../../contexts"
 import { useHttpQueue, useTargetCommands } from "../../hooks"
 import { iconsFeather } from "../Images"
@@ -165,7 +165,7 @@ const MacrosPanel: FunctionalComponent = () => {
         })
 
     return (
-        <PanelCard id="macrosPanel" class={panelListClass} icon={<List />} title={T("macros")}>
+        <PanelCard id="macrosPanel" class={panelListClass} icon={<MacrosIcon />} title={T("macros")}>
             <div class={`${panelBodyClass} gap-3 py-3`}>
                 {groups.map(({ name, buttons }) => (
                     <div key={name} role="group" aria-label={name || T("macros")}>
@@ -197,7 +197,7 @@ const MacrosPanelElement = {
     id: "macrosPanel",
     content: <MacrosPanel />,
     name: "macros",
-    icon: "List",
+    icon: <MacrosIcon />,
     show: "showmacrospanel",
     onstart: "openmacrosonstart",
     settingid: "macros",

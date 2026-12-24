@@ -27,7 +27,7 @@ import { T } from "../../components/Translations"
 import { getWebSocketService } from "../../hooks/useWebSocketService"
 import { SettingsBar, SettingsButton, SettingsCard, SettingsLayout, iconSize } from "../../components/Settings"
 import { useUiContext, useModalsContext, useToastsContext, useSettingsContext } from "../../contexts"
-import { RefreshCcw, Power, Flag, Download, Upload } from "preact-feather"
+import { ChangedIcon, ExportIcon, ImportIcon, PowerIcon, RefreshIcon } from "../../components/Icons"
 import { showConfirmationModal, showProgressModal } from "../../components/Modal"
 import { Field } from "../../components/Controls"
 import { formatStructure } from "./formatHelper"
@@ -304,7 +304,7 @@ const FeaturesTab = () => {
      */
     const generateValidation = (fieldData: ValidationFieldData): ValidationResult | null => {
         let validation: ValidationResult = {
-            message: <Flag style={{ width: "1rem", height: "1rem" }} />,
+            message: <ChangedIcon style={{ width: "1rem", height: "1rem" }} />,
             valid: true,
             modified: true,
         }
@@ -448,7 +448,7 @@ const FeaturesTab = () => {
                         <SettingsButton
                             label={T("S50")}
                             tip={T("S23")}
-                            icon={<RefreshCcw size={iconSize} />}
+                            icon={<RefreshIcon size={iconSize} />}
                             onClick={askFirst("S50", getFeatures)}
                         />
                         {hasFeatures && (
@@ -456,7 +456,7 @@ const FeaturesTab = () => {
                                 <SettingsButton
                                     label={T("S54")}
                                     tip={T("S55")}
-                                    icon={<Download size={iconSize} />}
+                                    icon={<ImportIcon size={iconSize} />}
                                     onClick={() => {
                                         if (!inputFile.current) return
                                         inputFile.current.value = ""
@@ -466,13 +466,13 @@ const FeaturesTab = () => {
                                 <SettingsButton
                                     label={T("S52")}
                                     tip={T("S53")}
-                                    icon={<Upload size={iconSize} />}
+                                    icon={<ExportIcon size={iconSize} />}
                                     onClick={() => exportFeatures(featuresSettings.current)}
                                 />
                                 <SettingsButton
                                     label={T("S58")}
                                     tip={T("S59")}
-                                    icon={<Power size={iconSize} />}
+                                    icon={<PowerIcon size={iconSize} />}
                                     onClick={askRestart}
                                 />
                             </Fragment>

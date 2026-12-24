@@ -10,7 +10,7 @@
  first, so the body, the panel's controls and an extension's frame all show.
 */
 import type { ComponentChildren, FunctionalComponent } from "preact"
-import { ChevronDown, ChevronUp, EyeOff, Maximize, Minimize } from "preact-feather"
+import { CollapseIcon, ExitFullScreenIcon, ExpandIcon, FullScreenIcon, HideIcon } from "../Icons"
 import { elementsCache } from "../../areas/elementsCache"
 import { useUiContext, useUiContextFn } from "../../contexts"
 import { eventBus } from "../../hooks/eventBus"
@@ -98,7 +98,11 @@ const PanelCard: FunctionalComponent<PanelCardProps> = ({
     const cardMenu: PopoverMenuItem[] = [
         {
             label: T(isFullScreen ? "S349" : "S348"),
-            icon: isFullScreen ? <Minimize size={headerIconSize} /> : <Maximize size={headerIconSize} />,
+            icon: isFullScreen ? (
+                <ExitFullScreenIcon size={headerIconSize} />
+            ) : (
+                <FullScreenIcon size={headerIconSize} />
+            ),
             onClick: () => {
                 if (collapsed) setCollapsedState(false)
                 toggleFullScreen()
@@ -106,7 +110,7 @@ const PanelCard: FunctionalComponent<PanelCardProps> = ({
         },
         ...(isFixed || isFullScreen
             ? []
-            : [{ label: T("S350"), icon: <EyeOff size={headerIconSize} />, onClick: hide }]),
+            : [{ label: T("S350"), icon: <HideIcon size={headerIconSize} />, onClick: hide }]),
     ]
     return (
         // panel-dashboard: ExtraContent observes .panel-dashboard sizes to place extension frames
@@ -130,9 +134,9 @@ const PanelCard: FunctionalComponent<PanelCardProps> = ({
                                 aria-expanded={!collapsed}
                                 onClick={toggle}>
                                 {collapsed ? (
-                                    <ChevronDown size={headerIconSize} />
+                                    <ExpandIcon size={headerIconSize} />
                                 ) : (
-                                    <ChevronUp size={headerIconSize} />
+                                    <CollapseIcon size={headerIconSize} />
                                 )}
                             </button>
                         </span>

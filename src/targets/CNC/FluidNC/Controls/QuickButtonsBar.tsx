@@ -10,7 +10,16 @@
 */
 import type { FunctionalComponent, TargetedMouseEvent } from "preact"
 import { Fragment } from "preact"
-import { AlertCircle, MessageSquare, Pause, Play, RefreshCcw, Tool, Unlock } from "preact-feather"
+import {
+    AlertIcon,
+    HoldIcon,
+    MessageIcon,
+    QuickStopIcon,
+    ResumeIcon,
+    SoftResetIcon,
+    ToolChangeIcon,
+    UnlockIcon,
+} from "../../../../components/Icons"
 import { useTargetCommands } from "../../../../hooks"
 import { useUiContextFn, useModalsContext } from "../../../../contexts"
 import { T } from "../../../../components/Translations"
@@ -83,7 +92,7 @@ const QuickButtonsBar: FunctionalComponent = ({ children }) => {
                     aria-label={T("Hold")}
                     disabled={!canHold}
                     onClick={(e) => send(e, "#FEEDHOLD#")}>
-                    <Pause />
+                    <HoldIcon />
                     <span class={labelClass}>{T("Hold")}</span>
                 </button>
                 <button
@@ -93,7 +102,7 @@ const QuickButtonsBar: FunctionalComponent = ({ children }) => {
                     aria-label={T("CN61")}
                     disabled={!isResumable}
                     onClick={(e) => send(e, "#CYCLESTART#")}>
-                    <Play />
+                    <ResumeIcon />
                     <span class={labelClass}>{T("CN61")}</span>
                 </button>
                 <Divider />
@@ -103,7 +112,7 @@ const QuickButtonsBar: FunctionalComponent = ({ children }) => {
                     title={T("CN41")}
                     aria-label={T("CN41")}
                     onClick={(e) => send(e, "#SOFTRESET#")}>
-                    <RefreshCcw />
+                    <SoftResetIcon />
                     <span class={labelClass}>{T("CN41")}</span>
                 </button>
                 {/* on phones only in the alarm banner, so the bar has room for large buttons */}
@@ -114,7 +123,7 @@ const QuickButtonsBar: FunctionalComponent = ({ children }) => {
                     aria-label={T("CN42")}
                     disabled={!inAlarm}
                     onClick={(e) => send(e, "$X")}>
-                    <Unlock />
+                    <UnlockIcon />
                     <span class={labelClass}>{T("CN42")}</span>
                 </button>
             </div>
@@ -129,7 +138,7 @@ const QuickButtonsBar: FunctionalComponent = ({ children }) => {
                     title={T("P15")}
                     aria-label={T("P15")}
                     onClick={quickStop}>
-                    <AlertCircle />
+                    <QuickStopIcon />
                     <span class={labelClass}>{T("P15")}</span>
                 </button>
             </div>
@@ -151,7 +160,7 @@ const AlarmBanner = () => {
         <div
             role="alert"
             class="do-not-disable alert alert-error rounded-none py-2 px-3 flex flex-wrap items-center gap-x-3 gap-y-2">
-            <AlertCircle class="shrink-0" />
+            <AlertIcon class="shrink-0" />
             <span class="flex-1 basis-[calc(100%-3rem)] sm:basis-60 min-w-0">
                 <strong>{T("Alarm")}</strong>
                 {alarmCode != 0 && (
@@ -162,8 +171,8 @@ const AlarmBanner = () => {
                 )}
             </span>
             {[
-                { cmd: "$X", icon: <Unlock />, label: T("CN42") },
-                { cmd: "#SOFTRESET#", icon: <RefreshCcw />, label: T("CN41") },
+                { cmd: "$X", icon: <UnlockIcon />, label: T("CN42") },
+                { cmd: "#SOFTRESET#", icon: <SoftResetIcon />, label: T("CN41") },
             ].map(({ cmd, icon, label }) => (
                 <button
                     key={cmd}
@@ -205,11 +214,11 @@ const WaitBanner = () => {
             role="alert"
             class="do-not-disable alert alert-warning rounded-none py-2 px-3 flex flex-wrap items-center gap-x-3 gap-y-2">
             {isDoor ? (
-                <AlertCircle class="shrink-0" />
+                <AlertIcon class="shrink-0" />
             ) : tool ? (
-                <Tool class="shrink-0" />
+                <ToolChangeIcon class="shrink-0" />
             ) : (
-                <MessageSquare class="shrink-0" />
+                <MessageIcon class="shrink-0" />
             )}
             <span class="flex-1 basis-[calc(100%-3rem)] sm:basis-60 min-w-0">
                 <strong class="text-lg wrap-anywhere">
@@ -235,7 +244,7 @@ const WaitBanner = () => {
                         e.currentTarget.blur()
                         targetCommands("#CYCLESTART#")
                     }}>
-                    <Play size={bannerIconSize} />
+                    <ResumeIcon size={bannerIconSize} />
                     {T("CN61")}
                 </button>
             )}

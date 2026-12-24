@@ -16,7 +16,7 @@
  Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 */
 import type { FunctionalComponent } from "preact"
-import { Maximize, Minimize } from "preact-feather"
+import { ExitFullScreenIcon, FullScreenIcon } from "../Icons"
 import { useUiContextFn } from "../../contexts"
 import { useFullScreen } from "./useFullScreen"
 import { ButtonImg } from "."
@@ -29,7 +29,7 @@ const FullScreenButton: FunctionalComponent<{ elementId: string }> = ({ elementI
         <ButtonImg
             id="btn-screen"
             m1
-            icon={isFullScreen ? <Minimize style={iconStyle} /> : <Maximize style={iconStyle} />}
+            icon={isFullScreen ? <ExitFullScreenIcon style={iconStyle} /> : <FullScreenIcon style={iconStyle} />}
             onclick={() => {
                 useUiContextFn.haptic()
                 toggle()

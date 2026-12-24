@@ -6,7 +6,7 @@
  through its id ("group-<id>") when they depend on another setting.
 */
 import type { ComponentChildren, FunctionalComponent, TargetedMouseEvent } from "preact"
-import { AlertCircle, Save } from "preact-feather"
+import { AlertIcon, SaveIcon } from "../Icons"
 import { useUiContextFn } from "../../contexts"
 import { T } from "../Translations"
 import { hintClass } from "../Controls/Fields/state"
@@ -199,7 +199,7 @@ const SettingsBar: FunctionalComponent<SettingsBarProps> = ({
                     onClick={() =>
                         document.querySelector("#settings .has-error")?.scrollIntoView({ block: "nearest" })
                     }>
-                    <AlertCircle size={iconSize} />
+                    <AlertIcon size={iconSize} />
                     {T("S344")}
                 </button>
             ) : (
@@ -228,7 +228,7 @@ const SettingsBar: FunctionalComponent<SettingsBarProps> = ({
                 useUiContextFn.haptic()
                 onSave()
             }}>
-            <Save size={iconSize} />
+            <SaveIcon size={iconSize} />
             {T("S61")}
         </button>
     </div>

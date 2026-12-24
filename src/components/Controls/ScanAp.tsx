@@ -24,7 +24,7 @@ import { useTargetCommands } from "../../hooks"
 import { useUiContextFn, useModalsContext, useToastsContext } from "../../contexts"
 import { T } from "./../Translations"
 import { tableClass } from "../Helpers"
-import { Lock, CheckCircle } from "preact-feather"
+import { CheckedIcon, ProtectedIcon } from "../Icons"
 
 interface AccessPoint {
     SSID: string
@@ -89,13 +89,13 @@ const ScanApList: FunctionalComponent<ScanApListProps> = ({ id, setValue, refres
                                 <tr key={e.SSID}>
                                     <td>{SSID}</td>
                                     <td>{e.SIGNAL}%</td>
-                                    <td>{e.IS_PROTECTED ? <Lock /> : ""}</td>
+                                    <td>{e.IS_PROTECTED ? <ProtectedIcon /> : ""}</td>
                                     <td>
                                         <ButtonImg
                                             m2
                                             ltooltip
                                             data-tip={T("S51")}
-                                            icon={<CheckCircle />}
+                                            icon={<CheckedIcon />}
                                             onClick={() => {
                                                 useUiContextFn.haptic()
                                                 setValue(SSID)

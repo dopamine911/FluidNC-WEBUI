@@ -31,6 +31,8 @@ declare global {
 // Type definitions
 interface Panel {
     id: string
+    // of an extension: a name from Images/icons.tsx
+    icon?: ComponentChildren
     settingid?: string
     [key: string]: unknown
 }

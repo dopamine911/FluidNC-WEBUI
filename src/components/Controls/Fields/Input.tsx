@@ -19,7 +19,7 @@
 
 import type { FunctionalComponent, TargetedMouseEvent, TargetedKeyboardEvent, TargetedEvent, JSX } from "preact"
 import { useRef, useState, useEffect } from "preact/hooks"
-import { Eye, EyeOff, Search, ChevronDown, HelpCircle, XCircle } from "preact-feather"
+import { ClearIcon, ExpandIcon, HideIcon, QuestionIcon, SearchIcon, ShowIcon } from "../../Icons"
 import { ButtonImg } from "../../Controls"
 import { ScanApList } from "../ScanAp"
 import { T } from "./../../Translations"
@@ -91,9 +91,9 @@ const Reveal: FunctionalComponent<RevealProps> = ({ applyTo }) => {
     return (
         <div class={iconClass} onClick={clickReveal}>
             {reveal ? (
-                <EyeOff style={{ width: "1rem", height: "1rem" }} />
+                <HideIcon style={{ width: "1rem", height: "1rem" }} />
             ) : (
-                <Eye style={{ width: "1rem", height: "1rem" }} />
+                <ShowIcon style={{ width: "1rem", height: "1rem" }} />
             )}
         </div>
     )
@@ -107,7 +107,7 @@ const ClearText: FunctionalComponent<ClearTextProps> = ({ setValue }) => {
     useEffect(() => {}, [])
     return (
         <div class={iconClass} onClick={clickClear}>
-            <XCircle style={{ width: "1rem", height: "1rem" }} />
+            <ClearIcon style={{ width: "1rem", height: "1rem" }} />
         </div>
     )
 }
@@ -245,7 +245,7 @@ const Input: FunctionalComponent<InputProps> = ({
                 {options.length > 0 && (
                     <ButtonImg
                         group
-                        icon={<ChevronDown />}
+                        icon={<ExpandIcon />}
                         data-tip={T(help)}
                         onClick={(e: TargetedMouseEvent<HTMLButtonElement>) => {
                             useUiContextFn.haptic()
@@ -255,7 +255,7 @@ const Input: FunctionalComponent<InputProps> = ({
                                 modals,
                                 title: T("S198"),
                                 button2: { text: T("S24") },
-                                icon: <HelpCircle />,
+                                icon: <QuestionIcon />,
                                 id: modalId,
                                 content: (
                                     <ul class="list-none">
@@ -301,7 +301,7 @@ const Input: FunctionalComponent<InputProps> = ({
                     group
                     ltooltip
                     data-tip={T("S40")}
-                    icon={<Search />}
+                    icon={<SearchIcon />}
                     onClick={(e: TargetedMouseEvent<HTMLButtonElement>) => {
                         useUiContextFn.haptic()
                         e.currentTarget.blur()
@@ -315,7 +315,7 @@ const Input: FunctionalComponent<InputProps> = ({
                                 text: T("S50"),
                                 noclose: true,
                             },
-                            icon: <Search />,
+                            icon: <SearchIcon />,
                             id: modalId,
                             content: (
                                 <ScanApList

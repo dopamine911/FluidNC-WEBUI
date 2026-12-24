@@ -19,7 +19,7 @@
 import { useUiContextFn } from "../../contexts"
 import type { GitHubRelease } from "../../types/github.types"
 import type { ModalManager } from "../../types/modals.types"
-import { BookOpen } from "preact-feather"
+import { ReadIcon } from "../Icons"
 
 interface ReleaseNotesModalParams {
     modals: ModalManager
@@ -178,7 +178,7 @@ const showReleaseNotesModal = ({ modals, releases, githubUrl }: ReleaseNotesModa
             id: "release-notes",
             title: (
                 <div class="flex items-center gap-2 [&>svg]:shrink-0 [&>svg]:text-primary">
-                    <BookOpen />
+                    <ReadIcon />
                     <label>Recent Releases</label>
                 </div>
             ),

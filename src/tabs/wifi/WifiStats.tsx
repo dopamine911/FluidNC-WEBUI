@@ -19,7 +19,7 @@
 */
 
 import type { FunctionalComponent } from "preact"
-import { Activity } from "preact-feather"
+import { ConnectionIcon } from "../../components/Icons"
 import { SettingsCard, iconSize } from "../../components/Settings"
 
 interface WiFiStatsData {
@@ -43,7 +43,7 @@ const WifiStats: FunctionalComponent<{ stats: WiFiStatsData }> = ({ stats }) => 
         { label: "Gateway", value: stats.gateway },
     ]
     return (
-        <SettingsCard title="Connection now" icon={<Activity size={iconSize} />}>
+        <SettingsCard title="Connection now" icon={<ConnectionIcon size={iconSize} />}>
             <dl class="grid grid-cols-1 sm:grid-cols-2 gap-x-8 m-0 px-4 py-2 border-t border-base-300">
                 {facts.map(({ label, value }) => (
                     <div key={label} class="flex justify-between gap-4 py-1">

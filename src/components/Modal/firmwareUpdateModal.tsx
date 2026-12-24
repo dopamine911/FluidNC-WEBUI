@@ -19,7 +19,7 @@
 import { useUiContextFn } from "../../contexts"
 import type { GitHubRelease } from "../../types/github.types"
 import type { ModalManager } from "../../types/modals.types"
-import { Download } from "preact-feather"
+import { DownloadIcon } from "../Icons"
 
 interface FirmwareUpdateModalParams {
     modals: ModalManager
@@ -169,7 +169,7 @@ const showFirmwareUpdateModal = ({
             id: "firmware-update",
             title: (
                 <div class="flex items-center gap-2 [&>svg]:shrink-0 [&>svg]:text-primary">
-                    <Download />
+                    <DownloadIcon />
                     <label>Download Firmware from GitHub</label>
                 </div>
             ),

@@ -11,7 +11,7 @@
 */
 import type { FunctionalComponent } from "preact"
 import { Fragment } from "preact"
-import { Home } from "preact-feather"
+import { HomeIcon } from "../Icons"
 import { useUiContextFn } from "../../contexts"
 import { useTargetContext } from "../../targets"
 import { T } from "../Translations"
@@ -50,7 +50,7 @@ const AxisRows: FunctionalComponent = () => {
                         aria-label={T("CN21")}
                         disabled={busy}
                         onClick={(e) => press(e, () => home(""))}>
-                        <Home size={12} />
+                        <HomeIcon size={12} />
                         {T("S358")}
                     </button>
                     <button
@@ -92,7 +92,7 @@ const AxisRows: FunctionalComponent = () => {
                                         aria-label={`${T("CN10")} ${name}`}
                                         disabled={busy}
                                         onClick={(e) => press(e, () => home(name))}>
-                                        <Home size={"1rem" as any} />
+                                        <HomeIcon size={"1rem" as any} />
                                     </button>
                                 )}
                                 <button

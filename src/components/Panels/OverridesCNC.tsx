@@ -17,7 +17,7 @@ SpindleCNC.js - ESP3D WebUI component file
 */
 
 import type { FunctionalComponent } from "preact"
-import { Repeat } from "preact-feather"
+import { OverridesIcon } from "../Icons"
 import { useTargetContext } from "../../targets"
 import { useTargetCommands } from "../../hooks"
 import { T } from "../Translations"
@@ -53,7 +53,7 @@ const OverridesPanel: FunctionalComponent = () => {
     const rapid = percentOf("rapid")
 
     return (
-        <PanelCard id="OverridesPanel" icon={<Repeat />} title={T("CN65")}>
+        <PanelCard id="OverridesPanel" icon={<OverridesIcon />} title={T("CN65")}>
             <div class="grid grid-cols-[auto_1fr] items-center gap-2 p-3">
                 {steppedOverrides.map(({ id, label, tip, command }) => {
                     const percent = percentOf(id)
@@ -110,7 +110,7 @@ const OverridesPanelElement = {
     id: "OverridesPanel",
     content: <OverridesPanel />,
     name: "CN65",
-    icon: "Repeat",
+    icon: <OverridesIcon />,
     show: "showoverridespanel",
     onstart: "openoverridesonstart",
     settingid: "overrides",

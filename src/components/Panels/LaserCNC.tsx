@@ -18,7 +18,7 @@ LaserCNC.js - ESP3D WebUI component file
 
 import type { FunctionalComponent } from "preact"
 import { useState } from "preact/hooks"
-import { Loader, Power, Sun } from "preact-feather"
+import { LaserIcon, LaserTestIcon, PowerIcon } from "../Icons"
 import { T } from "../Translations"
 import { useUiContextFn } from "../../contexts"
 import { useTargetContext } from "../../targets"
@@ -56,7 +56,7 @@ const LaserPanel: FunctionalComponent = () => {
     const isLaserOn = !inJob && commandState("M3", accessories, []) == "on"
 
     return (
-        <PanelCard id="laserPanel" icon={<Loader />} title={T("CN35")}>
+        <PanelCard id="laserPanel" icon={<LaserIcon />} title={T("CN35")}>
             <div class="flex flex-col gap-3 p-3">
                 <div class="grid grid-cols-2 gap-x-3 gap-y-2">
                     <NumberField
@@ -103,7 +103,7 @@ const LaserPanel: FunctionalComponent = () => {
                         // sent now it would wait for the job's end (#97)
                         disabled={busy || hasError}
                         onClick={(e) => press(e, test)}>
-                        <Sun size={"1rem" as any} />
+                        <LaserTestIcon size={"1rem" as any} />
                         {T("CN86")}
                     </button>
                     <button
@@ -113,7 +113,7 @@ const LaserPanel: FunctionalComponent = () => {
                         title={T("CN87")}
                         disabled={busy}
                         onClick={(e) => press(e, () => targetCommands("M5 S0"))}>
-                        <Power size={"1rem" as any} />
+                        <PowerIcon size={"1rem" as any} />
                         {T("CN23")}
                     </button>
                 </div>
@@ -126,7 +126,7 @@ const LaserPanelElement = {
     id: "laserPanel",
     content: <LaserPanel />,
     name: "CN35",
-    icon: "Loader",
+    icon: <LaserIcon />,
     show: "showlaserpanel",
     onstart: "openlaseronstart",
     settingid: "laser",

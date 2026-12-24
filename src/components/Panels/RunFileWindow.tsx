@@ -3,7 +3,7 @@
  when the overrides are not at 100%, which is easily left over from the last job
 */
 import type { ComponentChildren, FunctionalComponent } from "preact"
-import { AlertCircle, File as FileIcon, Play, RefreshCcw } from "preact-feather"
+import { AlertIcon, DefaultsIcon, FileIcon, RunIcon } from "../Icons"
 import { useTargetCommands } from "../../hooks/useTargetCommands"
 import { useTargetContext } from "../../targets"
 import { liveCodes, type Accessories } from "../../targets/CNC/FluidNC/liveState"
@@ -57,7 +57,7 @@ const RunFileDetails: FunctionalComponent<{ name: string; size: string; drive: s
             </div>
             {changed.length > 0 && (
                 <div role="alert" class="alert alert-warning mb-3">
-                    <AlertCircle class="shrink-0" />
+                    <AlertIcon class="shrink-0" />
                     <div>
                         <strong>{T("S366")}</strong>{" "}
                         {changed.map(({ id, percent }) => `${T(overrideNames[id])} ${percent}%`).join(", ")}
@@ -94,7 +94,7 @@ const RunFileButtons: FunctionalComponent<{ onCancel: () => void; onRun: () => v
                     onClick={(e) =>
                         press(e, () => targetCommands(changed.map(({ id }) => resetCommands[id]).join(";"), ";"))
                     }>
-                    <RefreshCcw size={iconSize} />
+                    <DefaultsIcon size={iconSize} />
                     {T("S367")}
                 </button>
             )}
@@ -107,7 +107,7 @@ const RunFileButtons: FunctionalComponent<{ onCancel: () => void; onRun: () => v
                 class={`btn btn-success gap-2 max-sm:h-11 ${changed.length > 0 ? "max-sm:w-full" : "max-sm:flex-1"}`}
                 disabled={locked}
                 onClick={(e) => press(e, onRun)}>
-                <Play size={iconSize} />
+                <RunIcon size={iconSize} />
                 {T("S368")}
             </button>
         </div>

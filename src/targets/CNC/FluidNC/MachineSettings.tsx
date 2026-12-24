@@ -26,7 +26,7 @@ import { useToastsContext, useUiContext, useUiContextFn } from "../../../context
 import { Target } from "./index"
 import { formatFileSizeToString } from "../../../components/Helpers"
 import { Field, Loading, ButtonImg } from "../../../components/Controls"
-import { RefreshCcw, XCircle, Send, Flag, Tool } from "preact-feather"
+import { CancelIcon, ChangedIcon, MachineIcon, RefreshIcon, SendIcon } from "../../../components/Icons"
 import { SettingsButton, SettingsCard, SettingsLayout, iconSize } from "../../../components/Settings"
 import { CMD } from "./CMD-source"
 
@@ -64,7 +64,7 @@ const MachineSettingField: FunctionalComponent<MachineSettingFieldProps> = ({
     const button = (
         <ButtonImg
             group
-            icon={<Send />}
+            icon={<SendIcon />}
             label={T("S81")}
             tooltip
             data-tip={T("S82")}
@@ -152,7 +152,7 @@ const MachineSettings = () => {
 
     const generateValidation = (fieldData: MachineSettingElement) => {
         const validation: { message: any; valid: boolean; modified: boolean } = {
-            message: <Flag style={{ width: "1rem", height: "1rem" }} />,
+            message: <ChangedIcon style={{ width: "1rem", height: "1rem" }} />,
             valid: true,
             modified: true,
         }
@@ -195,14 +195,14 @@ const MachineSettings = () => {
                     <SettingsButton
                         class="do-not-disable"
                         label={T("S28")}
-                        icon={<XCircle size={iconSize} />}
+                        icon={<CancelIcon size={iconSize} />}
                         onClick={onCancel}
                     />
                 ) : (
                     <SettingsButton
                         label={T("S50")}
                         tip={T("S23")}
-                        icon={<RefreshCcw size={iconSize} />}
+                        icon={<RefreshIcon size={iconSize} />}
                         onClick={onRefresh}
                     />
                 )
@@ -214,7 +214,7 @@ const MachineSettings = () => {
                 </div>
             )}
             {!isLoading && machineSettings.cache.length > 0 && (
-                <SettingsCard title="$$" icon={<Tool size={iconSize} />}>
+                <SettingsCard title="$$" icon={<MachineIcon size={iconSize} />}>
                     {machineSettings.cache
                         // the comment before each setting is its name, which the row has as its label
                         .filter(({ type }: MachineSettingElement) => type != "comment")

@@ -41,7 +41,7 @@ import { hintClass } from "../components/Controls/Fields/state"
 import { showKeepConnected, showModal } from "../components/Modal"
 import { espHttpURL, deviceURL, dispatchToExtensions } from "../components/Helpers"
 import { T, baseLangRessource } from "../components/Translations"
-import { HelpCircle, Layout } from "preact-feather"
+import { LayoutIcon, QuestionIcon } from "../components/Icons"
 
 /*
  * Local const
@@ -485,9 +485,9 @@ const ContentContainer: FunctionalComponent = () => {
                         icon: content.icon ? (
                             iconsFeather[content.icon as keyof typeof iconsFeather]
                         ) : content.style == "question" ? (
-                            <HelpCircle />
+                            <QuestionIcon />
                         ) : (
-                            <Layout />
+                            <LayoutIcon />
                         ),
                         id: content.id,
                         content: (

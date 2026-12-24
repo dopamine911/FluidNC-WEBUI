@@ -6,7 +6,7 @@
 */
 import type { ComponentChildren, FunctionalComponent, TargetedMouseEvent } from "preact"
 import { useEffect, useRef, useState } from "preact/hooks"
-import { MoreVertical } from "preact-feather"
+import { MoreIcon } from "../Icons"
 import { useUiContextFn } from "../../contexts"
 import { menuDividerClass, menuItemClass } from "./menu"
 
@@ -60,7 +60,7 @@ const PopoverMenu: FunctionalComponent<PopoverMenuProps> = ({ label, groups, cla
                 aria-label={label}
                 aria-haspopup="menu"
                 onClick={open}>
-                <MoreVertical size={"1rem" as any} />
+                <MoreIcon size={"1rem" as any} />
             </button>
             {place && (
                 <ul

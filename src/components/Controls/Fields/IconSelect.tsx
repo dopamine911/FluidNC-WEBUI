@@ -23,7 +23,7 @@ import { ButtonImg } from "../../Controls"
 import { iconsFeather } from "../../Images"
 import { iconsTarget } from "../../../targets"
 import { showModal } from "../../Modal"
-import { Search } from "preact-feather"
+import { SearchIcon } from "../../Icons"
 
 import { T } from "./../../Translations"
 
@@ -71,7 +71,7 @@ const IconSelect: FunctionalComponent<IconSelectProps> = ({ value, setValue }) =
             modals,
             title: T("S134"),
             button2: { text: T("S24") },
-            icon: <Search />,
+            icon: <SearchIcon />,
             id: modalId,
             content,
         })

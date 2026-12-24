@@ -25,7 +25,7 @@ import { generateUID, generateDependIds, checkDependencies } from "../../Helpers
 import { Field } from "../../Controls"
 import { formatItem } from "../../../tabs/interface/importHelper"
 import { useUiContextFn, useSettingsContext } from "../../../contexts"
-import { Plus, ArrowUp, ArrowDown, ChevronDown, ChevronRight, Trash2 } from "preact-feather"
+import { AddIcon, ClosedItemIcon, DeleteIcon, DownIcon, OpenItemIcon, UpIcon } from "../../Icons"
 import defaultPanel from "./def_panel.json"
 import defaultMacro from "./def_macro.json"
 import defaultPolling from "./def_polling.json"
@@ -221,9 +221,9 @@ const ItemControl: FunctionalComponent<ItemControlProps> = ({
     return (
         <div class="border-t border-base-300">
             <div class="flex items-center gap-1 min-h-12 px-3">
-                {isMovable && iconButton("S38", <ArrowUp size={iconSize} />, upItem, index == 0)}
+                {isMovable && iconButton("S38", <UpIcon size={iconSize} />, upItem, index == 0)}
                 {isMovable &&
-                    iconButton("S39", <ArrowDown size={iconSize} />, downItem, index == completeList.length - 1)}
+                    iconButton("S39", <DownIcon size={iconSize} />, downItem, index == completeList.length - 1)}
                 {fixed && !editable ? (
                     <span class="flex-1 px-1">{T(name)}</span>
                 ) : (
@@ -237,7 +237,7 @@ const ItemControl: FunctionalComponent<ItemControlProps> = ({
                             e.currentTarget.blur()
                             onEdit(!editionMode)
                         }}>
-                        {editionMode ? <ChevronDown size={iconSize} /> : <ChevronRight size={iconSize} />}
+                        {editionMode ? <OpenItemIcon size={iconSize} /> : <ClosedItemIcon size={iconSize} />}
                         {controlIcon}
                         <span class="truncate">{T(name)}</span>
                         {keyEntry && keyEntry.value.length > 0 && (
@@ -245,7 +245,7 @@ const ItemControl: FunctionalComponent<ItemControlProps> = ({
                         )}
                     </button>
                 )}
-                {canDelete && iconButton("S37", <Trash2 size={iconSize} />, removeItem)}
+                {canDelete && iconButton("S37", <DeleteIcon size={iconSize} />, removeItem)}
             </div>
             {editionMode && (
                 <div class="ms-4 border-s-2 border-base-300">
@@ -321,7 +321,7 @@ const ItemsList: FunctionalComponent<ItemsListProps> = ({
             ) : (
                 <div class="px-4 py-2 border-t border-base-300">
                     <button type="button" class="btn gap-2" onClick={addItem}>
-                        <Plus size={iconSize} />
+                        <AddIcon size={iconSize} />
                         {addLabel}
                     </button>
                 </div>
