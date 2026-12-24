@@ -17,13 +17,15 @@ const panelTitleClass = "flex flex-1 items-center gap-2 min-w-0 font-semibold [&
 const panelRowClass = "grid grid-cols-[4.5rem_1fr] items-center gap-2"
 // a small read-out: label above value
 const panelTileClass = "min-w-0 px-3 py-1.5 bg-base-200 rounded-box"
-const panelControlsClass = "flex items-center justify-end"
+// on phones as high as the header, for a finger
+const panelControlsClass = "flex items-center justify-end mobile:[&_.btn]:h-11 mobile:[&_.btn]:min-w-11"
 // panel body: was spectre's panel-body-dashboard (flex column), now carried by these utilities
 const panelBodyClass = "flex flex-col flex-auto overflow-y-auto px-3"
 
 // a Settings tab: the list scrolls, the buttons under it stay in view (#91). On a very low screen the list keeps
-// 10rem and the page scrolls as well
-const settingsTabClass = "flex flex-col flex-1 min-h-0"
+// 10rem and the page scrolls as well. overflow-x-clip: the hidden tooltip of the last button would let a phone's page
+// scroll sideways
+const settingsTabClass = "flex flex-col flex-1 min-h-0 overflow-x-clip"
 const settingsListClass = "flex-1 min-h-40 overflow-y-auto"
 
 export {

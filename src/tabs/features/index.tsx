@@ -442,7 +442,7 @@ const FeaturesTab = () => {
 
                 {!isLoading && (
                     <Fragment>
-                        <div class="grid gap-[5px] grid-cols-[repeat(auto-fill,minmax(340px,1fr))]">
+                        <div class="grid gap-[5px] grid-cols-[repeat(auto-fill,minmax(min(340px,100%),1fr))]">
                             {Object.keys(features).length != 0 && (
                                 <Fragment>
                                     {Object.entries(features).map(([sectionId, section]) => {
@@ -452,7 +452,7 @@ const FeaturesTab = () => {
                                                     return (
                                                         <div
                                                             key={subsectionId}
-                                                            class={`${panelClass} m-[5px] max-h-[600px] select-none`}>
+                                                            class={`${panelClass} m-[5px] max-h-[600px] mobile:max-h-none select-none`}>
                                                             <div class={panelHeaderClass}>
                                                                 <span class={panelTitleClass}>
                                                                     <strong class="truncate">{T(subsectionId)}</strong>

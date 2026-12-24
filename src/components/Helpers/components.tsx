@@ -72,7 +72,7 @@ const makeInert = (node: Element | null): void => {
 }
 
 function disableUI(state: boolean): void {
-    if (state) for (const id of ["main", "menu", "sidebar"]) makeInert(document.getElementById(id))
+    if (state) for (const id of ["main", "menu", "sidebar", "dock"]) makeInert(document.getElementById(id))
     else for (const node of document.querySelectorAll("[inert]")) node.removeAttribute("inert")
 }
 

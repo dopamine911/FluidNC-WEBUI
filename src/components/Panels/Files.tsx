@@ -112,7 +112,8 @@ const FilesView: FunctionalComponent = () => {
     const hasDates = entries.some(({ datetime }) => datetime)
     const columns: { by: NonNullable<FileSort["by"]>; label: string; class: string }[] = [
         { by: "name", label: "S265", class: "w-full" },
-        { by: "size", label: "S266", class: "text-right" },
+        // on phones under the name, which needs the width
+        { by: "size", label: "S266", class: "text-right mobile:hidden" },
         ...(hasDates ? [{ by: "datetime" as const, label: "S267", class: "hidden sm:table-cell" }] : []),
     ]
     const folders = path.split("/").filter(Boolean)
@@ -121,7 +122,7 @@ const FilesView: FunctionalComponent = () => {
     const toolButton = (label: string, icon: ComponentChildren, action: () => void, disabled = false) => (
         <button
             type="button"
-            class="btn btn-sm btn-square"
+            class="btn btn-sm btn-square mobile:size-11"
             title={T(label)}
             aria-label={T(label)}
             disabled={disabled || isLoading}
@@ -140,7 +141,7 @@ const FilesView: FunctionalComponent = () => {
                             <button
                                 key={value}
                                 type="button"
-                                class={`btn btn-sm join-item ${fs == value ? "btn-primary" : ""}`}
+                                class={`btn btn-sm join-item mobile:h-11 ${fs == value ? "btn-primary" : ""}`}
                                 aria-pressed={fs == value}
                                 disabled={isLoading}
                                 onClick={(e) => press(e, () => manager.selectDrive(value))}>
@@ -155,7 +156,7 @@ const FilesView: FunctionalComponent = () => {
                             {depth > 1 && <span class="opacity-60">/</span>}
                             <button
                                 type="button"
-                                class="btn btn-ghost btn-sm px-1 max-w-full"
+                                class="btn btn-ghost btn-sm px-1 max-w-full mobile:h-11 mobile:min-w-8"
                                 disabled={isLoading}
                                 onClick={(e) =>
                                     press(e, () => manager.openFolder(`/${folders.slice(0, depth).join("/")}`))
@@ -242,7 +243,7 @@ const FilesView: FunctionalComponent = () => {
                                         <td class="p-1 w-full max-w-0">
                                             <button
                                                 type="button"
-                                                class="flex items-center gap-2 w-full min-h-8 text-left cursor-pointer"
+                                                class="flex items-center gap-2 w-full min-h-8 mobile:min-h-11 text-left cursor-pointer"
                                                 title={entry.name}
                                                 onClick={(e) =>
                                                     isFolder(entry)
@@ -256,10 +257,17 @@ const FilesView: FunctionalComponent = () => {
                                                         <FileIcon size={iconSize} />
                                                     )}
                                                 </span>
-                                                <span class="truncate">{entry.name}</span>
+                                                <span class="min-w-0">
+                                                    <span class="block truncate">{entry.name}</span>
+                                                    {!isFolder(entry) && (
+                                                        <span class="hidden mobile:block text-xs tabular-nums opacity-80">
+                                                            {fileSizeString(entry.size)}
+                                                        </span>
+                                                    )}
+                                                </span>
                                             </button>
                                         </td>
-                                        <td class="p-1 text-right whitespace-nowrap tabular-nums">
+                                        <td class="p-1 text-right whitespace-nowrap tabular-nums mobile:hidden">
                                             {fileSizeString(entry.size)}
                                         </td>
                                         {hasDates && (
@@ -272,7 +280,7 @@ const FilesView: FunctionalComponent = () => {
                                                 {manager.canRun(entry) && (
                                                     <button
                                                         type="button"
-                                                        class={`btn btn-sm btn-square ${isJobFile(job, joinPath(path, entry.name)) ? buttonStateClass.running : ""}`}
+                                                        class={`btn btn-sm btn-square mobile:size-11 ${isJobFile(job, joinPath(path, entry.name)) ? buttonStateClass.running : ""}`}
                                                         title={T("S74")}
                                                         aria-label={`${T("S74")} ${entry.name}`}
                                                         disabled={runLocked}
@@ -282,7 +290,7 @@ const FilesView: FunctionalComponent = () => {
                                                 )}
                                                 <button
                                                     type="button"
-                                                    class="btn btn-sm btn-square"
+                                                    class="btn btn-sm btn-square mobile:size-11"
                                                     title={T("S269")}
                                                     aria-label={`${T("S269")} ${entry.name}`}
                                                     onClick={(e) => openMenu(e, entry)}>

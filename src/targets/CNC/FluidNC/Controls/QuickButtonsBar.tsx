@@ -18,9 +18,12 @@ import { buttonStateClass } from "../../../../components/Helpers"
 import { useTargetContext } from "../../.."
 import { canResume, type Accessories } from "../liveState"
 
-// square icons below 601 px (sm), wider icons from 601 px, icon + label where the top bar itself has 940 px:
-// the docked sidebar takes a part of the window
-const barButtonClass = "btn btn-sm sm:btn-md btn-square sm:w-auto sm:px-3 gap-2"
+// square icons of 44 px on phones (below sm, 601 px), wider icons from there, icon + label where the top bar itself has
+// 940 px: the docked sidebar takes a part of the window. Below 380 px all but Quick Stop are smaller, to fit 320 px
+const barButtonSize = "max-sm:size-11 sm:w-auto sm:px-3 gap-2"
+const barButtonClass = `btn btn-square ${barButtonSize} max-[379px]:size-9`
+// in the corner on phones: found without looking, and not between buttons that look the same
+const quickStopClass = `btn btn-square btn-error ${barButtonSize} max-sm:order-last`
 const labelClass = "hidden @min-[940px]:inline"
 
 const QuickButtonsBar = () => {
@@ -71,7 +74,7 @@ const QuickButtonsBar = () => {
             <button
                 type="button"
                 id="btnEStop"
-                class={`${barButtonClass} btn-error`}
+                class={quickStopClass}
                 title={T("P15")}
                 aria-label={T("P15")}
                 onClick={quickStop}>
@@ -107,10 +110,10 @@ const QuickButtonsBar = () => {
                 <RefreshCcw />
                 <span class={labelClass}>{T("CN41")}</span>
             </button>
-            {/* below 481 px only in the alarm banner, so the bar fits a 320 px screen */}
+            {/* on phones only in the alarm banner, so the bar has room for large buttons */}
             <button
                 type="button"
-                class={`${barButtonClass} ${inAlarm ? "btn-warning" : ""} hidden xs:inline-flex`}
+                class={`${barButtonClass} ${inAlarm ? "btn-warning" : ""} hidden sm:inline-flex`}
                 title={T("CN42")}
                 aria-label={T("CN42")}
                 disabled={!inAlarm}
@@ -137,7 +140,7 @@ const AlarmBanner = () => {
             role="alert"
             class="do-not-disable alert alert-error rounded-none py-2 px-3 flex flex-wrap items-center gap-x-3 gap-y-2">
             <AlertCircle class="shrink-0" />
-            <span class="flex-1 basis-[calc(100%-3rem)] sm:basis-auto min-w-0">
+            <span class="flex-1 basis-[calc(100%-3rem)] sm:basis-60 min-w-0">
                 <strong>{T("Alarm")}</strong>
                 {alarmCode != 0 && (
                     <span>
@@ -153,7 +156,7 @@ const AlarmBanner = () => {
                 <button
                     key={cmd}
                     type="button"
-                    class="btn btn-sm"
+                    class="btn sm:btn-sm max-sm:h-11 max-sm:flex-1"
                     onClick={(e: TargetedMouseEvent<HTMLButtonElement>) => {
                         useUiContextFn.haptic()
                         e.currentTarget.blur()
@@ -184,7 +187,7 @@ const WaitBanner = () => {
             role="alert"
             class="do-not-disable alert alert-warning rounded-none py-2 px-3 flex flex-wrap items-center gap-x-3 gap-y-2">
             {isDoor ? <AlertCircle class="shrink-0" /> : <MessageSquare class="shrink-0" />}
-            <span class="flex-1 basis-[calc(100%-3rem)] sm:basis-auto min-w-0">
+            <span class="flex-1 basis-[calc(100%-3rem)] sm:basis-60 min-w-0">
                 <strong class="text-lg wrap-anywhere">
                     {isDoor ? T(status.code == "0" ? "S325" : "S239") : operatorMessage}
                 </strong>
@@ -195,7 +198,7 @@ const WaitBanner = () => {
             {canResume(status) && (
                 <button
                     type="button"
-                    class="btn btn-success w-full sm:w-auto"
+                    class="btn btn-success w-full max-sm:h-11 sm:w-auto"
                     onClick={(e: TargetedMouseEvent<HTMLButtonElement>) => {
                         useUiContextFn.haptic()
                         e.currentTarget.blur()

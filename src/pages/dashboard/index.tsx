@@ -399,12 +399,14 @@ const Dashboard: FunctionalComponent = (): JSX.Element => {
         )
 
     return (
-        <div id="dashboard" ref={element}>
-            <div class="flex items-center gap-1 px-2 sm:px-3 pt-2">
-                <h1 class="flex-1 min-w-0 m-0 ps-1 truncate text-xl font-semibold">{T("S13")}</h1>
+        <div id="dashboard" ref={element} class="flex flex-col">
+            {/* on phones below the cards, where it does not push the position and the jog buttons down. relative: else
+                the hidden heading is placed outside #main and the whole page can be scrolled away */}
+            <div class="relative flex items-center gap-1 px-2 sm:px-3 pt-2 mobile:order-last mobile:pt-0">
+                <h1 class="flex-1 min-w-0 m-0 ps-1 truncate text-xl font-semibold mobile:sr-only">{T("S13")}</h1>
                 <button
                     type="button"
-                    class="btn btn-sm btn-ghost gap-2"
+                    class="btn btn-sm btn-ghost gap-2 mobile:h-11 mobile:flex-1"
                     onClick={() => {
                         useUiContextFn.haptic()
                         setDraft(layout)
@@ -413,9 +415,9 @@ const Dashboard: FunctionalComponent = (): JSX.Element => {
                     {T("S289")}
                 </button>
                 {panels.list.length > 0 && (
-                    <div class="dropdown dropdown-end">
+                    <div class="dropdown dropdown-end mobile:dropdown-top mobile:flex-1">
                         <span
-                            class="btn btn-sm btn-ghost gap-2"
+                            class="btn btn-sm btn-ghost gap-2 mobile:h-11 mobile:w-full"
                             role="button"
                             tabIndex={0}
                             onClick={() => {
