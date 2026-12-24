@@ -23,19 +23,19 @@ html {
 #machine-canvas {
     max-width: 100%;
     max-height: calc(100% - 120px);
-    border: 1px solid black;
+    border: 1px solid var(--color-base-content, black);
     margin-bottom: 10px;
     --axis-label-font-step: 9px Arial, sans-serif;
-    --axis-label-font-step-color: black;
+    --axis-label-font-step-color: var(--color-base-content, black);
     --axis-label-font: bold 16px Arial, sans-serif;
-    --axis-label-font-color: blue;
-    --axis-color: blue;
-    --background-color: lightgray;
-    --cursor-color: red;
+    --axis-label-font-color: var(--color-primary, blue);
+    --axis-color: var(--color-primary, blue);
+    --background-color: var(--color-base-300, lightgray);
+    --cursor-color: var(--color-error, red);
     --positions-font: 12px Arial;
-    --positions-font-color: red;
+    --positions-font-color: var(--color-error, red);
     --last-click-font: 12px Arial;
-    --last-click-font-color: blue;
+    --last-click-font-color: var(--color-primary, blue);
 }
 
 .button-container {

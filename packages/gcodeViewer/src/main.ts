@@ -4,7 +4,14 @@
  By Luc Lebosse, 2024. License: LGPL
 */
 import "./style.css"
-import { openSettings, saveSettings, showDialog, startExtension } from "@fluidnc-webui/extension-kit"
+import {
+    onThemeChange,
+    openSettings,
+    saveSettings,
+    showDialog,
+    startExtension,
+    themeRgb,
+} from "@fluidnc-webui/extension-kit"
 import { version } from "../package.json"
 import { getCamera, setView, turnSideways } from "./camera"
 import { listenToPointer } from "./controls"
@@ -62,6 +69,8 @@ let canDraw = false
 let isBusy = false
 // 0: not turning
 let animationFrame = 0
+
+const showBackground = (): void => gl.clearColor(...themeRgb("--color-base-100", "white"), 1)
 
 const draw = (): void => {
     gl.viewport(0, 0, canvas.width, canvas.height)
@@ -217,10 +226,16 @@ const startViewer = (): void => {
     }
     canDraw = createGridProgram() && createModelProgram()
     if (!canDraw) return
+    showBackground()
     createGrid(side)
     setView("front", side)
     resizeCanvas()
 
+    onThemeChange(() => {
+        showBackground()
+        createGrid(side)
+        draw()
+    })
     window.addEventListener("resize", resizeCanvas)
     for (const view of viewNames)
         element(`${view}View`).addEventListener("click", () => {

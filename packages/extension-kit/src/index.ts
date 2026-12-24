@@ -111,6 +111,28 @@ const saveSettings = (name: string, values: object): void =>
 const sendCommandWhenIdle = (name: string, command: string): void =>
     send({ type: "query", id: commandId(name), url: "command", args: { cmd: command }, onlyIdle: true })
 
+// Red, green and blue, 0 to 1, of a colour of the theme, such as "--color-primary": for WebGL. On a 2D canvas the CSS
+// value can be used as it is. fallback: a CSS colour, for a page without the WebUI's styles
+const themeRgb = (name: string, fallback: string): [number, number, number] => {
+    const pixel = document.createElement("canvas")
+    pixel.width = pixel.height = 1
+    const ctx = pixel.getContext("2d")
+    if (!ctx) return [0, 0, 0]
+    ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue(name) || fallback
+    ctx.fillRect(0, 0, 1, 1)
+    const [red = 0, green = 0, blue = 0] = ctx.getImageData(0, 0, 1, 1).data
+    return [red / 255, green / 255, blue / 255]
+}
+
+// For drawings: CSS follows the theme by itself. Also called when the WebUI's styles arrive, which can be after onSettings
+const onThemeChange = (redraw: () => void): void => {
+    const observer = new MutationObserver(redraw)
+    observer.observe(document.documentElement, { attributeFilter: ["data-theme"] })
+    observer.observe(document.head, { childList: true })
+    // without data-theme the theme follows the computer's setting
+    window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", redraw)
+}
+
 const startExtension = (options: ExtensionOptions): void => {
     const { name, onIcons, onSettings, onSettingsChanged, onCommandResult } = options
     const icons: Record<string, string> = {}
@@ -150,5 +172,14 @@ const startExtension = (options: ExtensionOptions): void => {
     })
 }
 
-export { openSettings, saveSettings, sendCommandWhenIdle, showDialog, showToast, startExtension }
+export {
+    onThemeChange,
+    openSettings,
+    saveSettings,
+    sendCommandWhenIdle,
+    showDialog,
+    showToast,
+    startExtension,
+    themeRgb,
+}
 export type { CommandResult, SettingsField }

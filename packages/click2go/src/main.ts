@@ -6,6 +6,7 @@
 */
 import "./style.css"
 import {
+    onThemeChange,
     openSettings,
     saveSettings,
     sendCommandWhenIdle,
@@ -144,6 +145,7 @@ startExtension({
         if (saved) readSettings(saved)
         listen()
         resizeMap()
+        onThemeChange(drawMap)
     },
     onSettingsChanged: (values) => {
         readSettings(values)
