@@ -1,23 +1,10 @@
-import { gzipSync } from "node:zlib"
-import { readFileSync, writeFileSync } from "node:fs"
-import { resolve } from "node:path"
-import { defineConfig, type Plugin, lazyPlugins } from "vite-plus"
+import { defineConfig, lazyPlugins } from "vite-plus"
 import preact from "@preact/preset-vite"
 import tailwindcss from "@tailwindcss/vite"
 import { viteSingleFile } from "vite-plugin-singlefile"
 import { visualizer } from "rollup-plugin-visualizer"
 import { fakeMachine } from "./config/fakeMachine.mts"
-
-// The controller serves one file, dist/index.html.gz, from its small flash
-// filesystem, so the build inlines all JS and CSS into index.html and gzips it.
-const gzipIndexHtml = (): Plugin => ({
-    name: "gzip-index-html",
-    apply: "build",
-    closeBundle() {
-        const html = resolve(import.meta.dirname, "dist/index.html")
-        writeFileSync(`${html}.gz`, gzipSync(readFileSync(html), { level: 9 }))
-    },
-})
+import { gzipHtml } from "./config/gzipHtml.mts"
 
 export default defineConfig(({ mode }) => ({
     fmt: {
@@ -35,8 +22,8 @@ export default defineConfig(({ mode }) => ({
         proseWrap: "preserve",
         ignorePatterns: [
             "dist/**",
+            "packages/*/dist/**",
             "server/**",
-            "extensions/**",
             "extensions_samples/**",
             "languages/**",
             "tools/**",
@@ -56,7 +43,7 @@ export default defineConfig(({ mode }) => ({
         categories: { correctness: "off" },
         env: { browser: true, node: true, es2021: true },
         jsPlugins: [{ name: "vite-plus", specifier: "vite-plus/oxlint-plugin" }],
-        ignorePatterns: ["dist/**", "server/**", "extensions/**", "extensions_samples/**", "tools/**", "Memo/**"],
+        ignorePatterns: ["dist/**", "packages/*/dist/**", "server/**", "extensions_samples/**", "tools/**", "Memo/**"],
         rules: {
             "vite-plus/prefer-vite-plus-imports": "error",
 
@@ -153,7 +140,7 @@ export default defineConfig(({ mode }) => ({
         preact(),
         tailwindcss(),
         viteSingleFile(),
-        gzipIndexHtml(),
+        gzipHtml(import.meta.dirname, "index.html.gz"),
         // `npm run dev`: the fake machine answers the page's requests (config/fakeMachine.mts)
         mode === "development" && fakeMachine(),
         // `npm run analyze` writes a treemap of what is in the bundle

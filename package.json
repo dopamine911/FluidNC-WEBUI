@@ -4,12 +4,16 @@
     "description": "Web UI for ESP3D V3 based FW ",
     "license": "ISC",
     "author": "",
+    "workspaces": [
+        "packages/*"
+    ],
     "main": "index.js",
     "scripts": {
         "test": "vp test",
         "dev": "vp dev",
         "dev:sim": "vp dev --mode sim",
         "build": "tsc -b && vp build",
+        "build:extensions": "tsc -b && npm run build --workspaces --if-present",
         "package": "node ./config/pack.mts",
         "template": "node ./config/buildtemplate.mts",
         "buildlangpack": "node ./config/buildlangpack.mts",

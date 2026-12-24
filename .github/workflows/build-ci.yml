@@ -26,6 +26,15 @@ jobs:
                   name: index.html.gz
                   path: dist/index.html.gz
                   compression-level: 0
+            - name: Build extensions
+              run: npm run build:extensions
+            - name: Publish extensions
+              uses: actions/upload-artifact@v4
+              with:
+                  name: extensions
+                  path: packages/*/dist/*.html.gz
+                  if-no-files-found: error
+                  compression-level: 0
 
     # Advice only: findings never fail this job, and a failure of the tool itself does not fail the workflow. Shows
     # what the pull request adds, in the job's summary

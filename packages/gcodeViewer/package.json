@@ -1,0 +1,15 @@
+{
+    "name": "@fluidnc-webui/gcodeviewer",
+    "version": "1.0.2",
+    "private": true,
+    "description": "3D view of G-code for 3D printers",
+    "license": "LGPL",
+    "author": "Luc LEBOSSE",
+    "type": "module",
+    "scripts": {
+        "build": "vp build"
+    },
+    "dependencies": {
+        "@fluidnc-webui/extension-kit": "*"
+    }
+}

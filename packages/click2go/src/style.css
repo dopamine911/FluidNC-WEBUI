@@ -1,0 +1,52 @@
+body,
+html {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+#machine-container {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+    height: 100%;
+    padding: 20px;
+    box-sizing: border-box;
+}
+
+#machine-canvas {
+    max-width: 100%;
+    max-height: calc(100% - 120px);
+    border: 1px solid black;
+    margin-bottom: 10px;
+    --axis-label-font-step: 9px Arial, sans-serif;
+    --axis-label-font-step-color: black;
+    --axis-label-font: bold 16px Arial, sans-serif;
+    --axis-label-font-color: blue;
+    --axis-color: blue;
+    --background-color: lightgray;
+    --cursor-color: red;
+    --positions-font: 12px Arial;
+    --positions-font-color: red;
+    --last-click-font: 12px Arial;
+    --last-click-font-color: blue;
+}
+
+.button-container {
+    display: flex;
+    justify-content: space-between;
+    width: 100%;
+    max-width: 400px;
+    margin-top: 10px;
+}
+
+/* no space for a text line below the icon */
+.button-container svg {
+    display: block;
+}

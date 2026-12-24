@@ -1,0 +1,15 @@
+{
+    "name": "@fluidnc-webui/click2go",
+    "version": "1.0.3",
+    "private": true,
+    "description": "Map of the work area: choose a spot and move there",
+    "license": "LGPL",
+    "author": "Luc LEBOSSE",
+    "type": "module",
+    "scripts": {
+        "build": "vp build"
+    },
+    "dependencies": {
+        "@fluidnc-webui/extension-kit": "*"
+    }
+}

@@ -1,0 +1,9 @@
+{
+    "name": "@fluidnc-webui/extension-kit",
+    "version": "1.0.0",
+    "private": true,
+    "description": "How an extension talks to the WebUI",
+    "license": "LGPL",
+    "type": "module",
+    "exports": "./src/index.ts"
+}
