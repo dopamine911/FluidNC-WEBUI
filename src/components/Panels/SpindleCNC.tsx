@@ -126,7 +126,8 @@ const SpindlePanel: FunctionalComponent = () => {
     return (
         <PanelCard id="SpindlePanel" icon={<SpindleIcon />} title={T("CN36")}>
             <div class="flex flex-col gap-2 p-3">
-                {inJob && <p class="m-0 text-sm">{T("S284")}</p>}
+                {/* not in Alarm: FluidNC ignores the Quick Stop that this text names, so the spindle would keep turning */}
+                {inJob && !inAlarm && <p class="m-0 text-sm">{T("S284")}</p>}
                 {/* unless "off_on_alarm" is set, the spindle keeps turning in Alarm, and M5 is rejected */}
                 {inAlarm && <p class="m-0 text-sm">{T("S381")}</p>}
                 <div class={panelRowClass}>
