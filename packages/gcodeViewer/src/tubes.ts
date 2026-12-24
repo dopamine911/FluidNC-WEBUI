@@ -10,8 +10,13 @@ interface Batch {
     vertices: number[]
     colors: number[]
     normals: number[]
-    firstLayer: number
-    lastLayer: number
+    layerStarts: LayerStart[]
+}
+
+// Where the triangles of a layer start. Layers without any are left out
+interface LayerStart {
+    layer: number
+    vertex: number
 }
 
 const maxVertices = 1000000
@@ -20,7 +25,7 @@ const sides = 8
 const widths: Record<MoveType, number> = { extrude: 0.4, move: 0.1, retract: 0.1 }
 const colors: Record<MoveType, number[]> = { extrude: [0, 1, 1, 1], move: [0, 0, 1, 1], retract: [1, 0, 0, 1] }
 
-const createBatch = (): Batch => ({ vertices: [], colors: [], normals: [], firstLayer: Infinity, lastLayer: -Infinity })
+const createBatch = (): Batch => ({ vertices: [], colors: [], normals: [], layerStarts: [] })
 
 const add = ({ x, y, z }: Point, [dx, dy, dz]: Vector, length: number): Vector => [
     x + dx * length,
@@ -29,6 +34,7 @@ const add = ({ x, y, z }: Point, [dx, dy, dz]: Vector, length: number): Vector =
 ]
 
 const addTube = (batch: Batch, { start, end, type, layer }: Move): void => {
+    if (batch.layerStarts.at(-1)?.layer != layer) batch.layerStarts.push({ layer, vertex: batch.vertices.length / 3 })
     const direction = vec3_normalize([end.x - start.x, end.y - start.y, end.z - start.z])
     // two directions across the tube
     const across = vec3_normalize(vec3_cross(direction, Math.abs(direction[1]) < 0.99 ? [0, 1, 0] : [1, 0, 0]))
@@ -51,8 +57,6 @@ const addTube = (batch: Batch, { start, end, type, layer }: Move): void => {
         batch.normals.push(...n1, ...n2, ...n1, ...n2, ...n1, ...n2)
         for (let vertex = 0; vertex < 6; vertex++) batch.colors.push(...colors[type])
     }
-    batch.firstLayer = Math.min(batch.firstLayer, layer)
-    batch.lastLayer = Math.max(batch.lastLayer, layer)
 }
 
 // With pauses, so that the page still reacts. onProgress: 0 to 1
@@ -75,3 +79,4 @@ const createTubes = async (moves: Move[], onProgress: (done: number) => void): P
 }
 
 export { createTubes }
+export type { LayerStart }

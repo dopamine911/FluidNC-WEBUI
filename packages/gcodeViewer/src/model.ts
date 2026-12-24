@@ -7,10 +7,11 @@ import { settings } from "./settings"
 import { gcodeFragmentShader, gcodeVertexShader } from "./shaders"
 import type { Move, Point } from "./toolpath"
 import { createTubes } from "./tubes"
+import type { LayerStart } from "./tubes"
 
 interface Part {
-    firstLayer: number
-    lastLayer: number
+    // in the order of the layers
+    layerStarts: LayerStart[]
     positions: WebGLBuffer
     colors: WebGLBuffer
     normals: WebGLBuffer
@@ -43,10 +44,9 @@ const createModel = async (moves: Move[], onProgress: (done: number) => void): P
     const shown = moves
         .filter(({ type, layer }) => (settings.showTravels || type == "extrude") && layer >= 0)
         .map((move) => ({ ...move, start: place(move.start), end: place(move.end) }))
-    for (const { vertices, colors, normals, firstLayer, lastLayer } of await createTubes(shown, onProgress))
+    for (const { vertices, colors, normals, layerStarts } of await createTubes(shown, onProgress))
         parts.push({
-            firstLayer,
-            lastLayer,
+            layerStarts,
             positions: createBuffer(new Float32Array(vertices)),
             colors: createBuffer(new Float32Array(colors)),
             normals: createBuffer(new Int8Array(normals)),
@@ -54,11 +54,9 @@ const createModel = async (moves: Move[], onProgress: (done: number) => void): P
         })
 }
 
-const hasModel = (): boolean => parts.length > 0
-
 // side: of the grid, in mm; the light stands next to it
 const drawModel = (projection: Matrix, camera: Matrix, side: number, range: LayerRange): void => {
-    if (!program || !hasModel()) return
+    if (!program || !parts.length) return
     selectProgram(program, true)
     const uniform = (name: string) => (program ? gl.getUniformLocation(program, name) : null)
     gl.uniformMatrix4fv(uniform("gcode_uPMatrix"), false, projection)
@@ -68,12 +66,12 @@ const drawModel = (projection: Matrix, camera: Matrix, side: number, range: Laye
     gl.uniform3fv(uniform("gcode_uAmbientColor"), [0.2, 0.2, 0.2])
     gl.uniform3fv(uniform("gcode_uDiffuseColor"), [0.8, 0.8, 0.8])
 
-    for (const { firstLayer, lastLayer, positions, colors, normals, vertexCount } of parts) {
-        if (lastLayer < range.first || firstLayer > range.last) continue
-        // about where a layer starts, as if all layers of the part had the same number of triangles
-        const vertexOf = (layer: number): number => ((layer - firstLayer) / (lastLayer - firstLayer + 1)) * vertexCount
-        const start = firstLayer < range.first ? Math.floor(vertexOf(range.first)) : 0
-        const end = lastLayer > range.last ? Math.ceil(vertexOf(range.last + 1)) : vertexCount
+    for (const { layerStarts, positions, colors, normals, vertexCount } of parts) {
+        // of the first layer from this one on
+        const startOf = (from: number): number => layerStarts.find(({ layer }) => layer >= from)?.vertex ?? vertexCount
+        const start = startOf(range.first)
+        const end = startOf(range.last + 1)
+        if (start == end) continue
         bindPositions(positions, start)
         bindNormals(normals, start)
         bindColors(colors, start)
@@ -81,5 +79,5 @@ const drawModel = (projection: Matrix, camera: Matrix, side: number, range: Laye
     }
 }
 
-export { createModel, createModelProgram, drawModel, hasModel }
+export { createModel, createModelProgram, drawModel }
 export type { LayerRange }
