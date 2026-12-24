@@ -72,6 +72,7 @@
     "S246": "Finishing…",
     "S247": "Jogging is off while a job runs",
     "S284": "M3-M9 are off while a job runs. Quick Stop stops the machine and the spindle.",
+    "S381": "FluidNC takes no G-code during an alarm. Soft Reset stops the spindle, the laser and the coolant.",
     "S248": "Hide ok",
     "S249": "Hide status reports",
     "S250": "Input at the bottom",

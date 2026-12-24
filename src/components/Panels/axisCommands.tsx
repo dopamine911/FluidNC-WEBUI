@@ -49,10 +49,11 @@ const useMachineLocks = () => {
     const busy = Boolean(job) || isBusyState(status.state)
     // Zero and "move to": FluidNC also rejects G10 and $J in Alarm (error:9, error:8). Home stays: homing is
     // a way out of an alarm
-    const locked = busy || status.state == "Alarm"
+    const inAlarm = status.state == "Alarm"
+    const locked = busy || inAlarm
     // Jogs can be queued while jogging, but not when the jog comes from a job ($J= in a file or macro)
     const jogLocked = Boolean(job) || (locked && status.state != "Jog")
-    return { inJob: Boolean(job), busy, locked, jogLocked }
+    return { inJob: Boolean(job), inAlarm, busy, locked, jogLocked }
 }
 
 const useAxisCommands = () => {
