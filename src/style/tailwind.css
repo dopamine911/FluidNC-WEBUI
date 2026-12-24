@@ -205,8 +205,8 @@
         background-color: var(--color-base-200);
     }
 
-    /* Field groups (Controls/FieldGroup.tsx, the panels' fieldsets): spectre's spacing, which the
-       content's negative top margin (-20px, onto the legend line) relies on */
+    /* Not used by the page itself any more. Kept for extensions that have fieldsets: this CSS is copied into their
+       frames, and preflight would leave them without any spacing */
     fieldset {
         margin-bottom: 1rem;
     }
@@ -257,21 +257,20 @@
         user-select: none;
     }
 
-    /* daisyUI's plain button is as dark as the card's header, so on a card it looks like a hole: a thin outline makes
-       it a button. Not for one that has a colour, which is its state (Helpers/buttonState.ts). !important: daisyUI's
-       button sits in a later layer. The first line is for browsers without color-mix (#83) */
-    .panel-dashboard
-        .btn:not(
-            .btn-ghost,
-            .btn-primary,
-            .btn-success,
-            .btn-warning,
-            .btn-info,
-            .btn-error,
-            :checked,
-            :disabled,
-            [class*="border-"]
-        ) {
+    /* daisyUI's plain button is as dark as a card's header, so there it looks like a hole: a thin outline makes it a
+       button. Not for one that has a colour, which is its state (Helpers/buttonState.ts). !important: daisyUI's button
+       sits in a later layer. The first line is for browsers without color-mix (#83) */
+    .btn:not(
+        .btn-ghost,
+        .btn-primary,
+        .btn-success,
+        .btn-warning,
+        .btn-info,
+        .btn-error,
+        :checked,
+        :disabled,
+        [class*="border-"]
+    ) {
         border-color: var(--color-base-300) !important;
         border-color: color-mix(in oklab, var(--color-base-content) 15%, transparent) !important;
     }

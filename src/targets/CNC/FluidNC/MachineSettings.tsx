@@ -18,7 +18,6 @@
  Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 */
 import type { FunctionalComponent, JSX } from "preact"
-import { Fragment } from "preact"
 import { useEffect, useState } from "preact/hooks"
 import { T } from "../../../components/Translations"
 import { processor } from "./processor"
@@ -26,9 +25,9 @@ import { useTargetCommands } from "../../../hooks"
 import { useToastsContext, useUiContext, useUiContextFn } from "../../../contexts"
 import { Target } from "./index"
 import { formatFileSizeToString } from "../../../components/Helpers"
-import { Field, Loading, ButtonImg, CenterLeft } from "../../../components/Controls"
-import { RefreshCcw, XCircle, Send, Flag } from "preact-feather"
-import { settingsTabClass, settingsListClass } from "../../../components/Panels/classes"
+import { Field, Loading, ButtonImg } from "../../../components/Controls"
+import { RefreshCcw, XCircle, Send, Flag, Tool } from "preact-feather"
+import { SettingsButton, SettingsCard, SettingsLayout, iconSize } from "../../../components/Settings"
 import { CMD } from "./CMD-source"
 
 type MachineSettingElement = {
@@ -60,6 +59,8 @@ const MachineSettingField: FunctionalComponent<MachineSettingFieldProps> = ({
     generateValidation,
 }) => {
     const [validation, setvalidation] = useState<MachineValidation | undefined>()
+    const name = element.cmd ?? ""
+    const description = T(name)
     const button = (
         <ButtonImg
             group
@@ -75,6 +76,10 @@ const MachineSettingField: FunctionalComponent<MachineSettingFieldProps> = ({
     )
     return (
         <Field
+            id={name}
+            label={name}
+            // without a translation T gives back the name
+            help={description != name ? description : undefined}
             type={element.type}
             value={element.value}
             setValue={(val: string, update: boolean = false) => {
@@ -116,8 +121,7 @@ const MachineSettings = () => {
         setIsLoading(false)
     }
 
-    const onCancel = (_e?: any) => {
-        useUiContextFn.haptic()
+    const onCancel = () => {
         toasts.addToast({
             content: T("S175"),
             type: "error",
@@ -127,8 +131,7 @@ const MachineSettings = () => {
         setIsLoading(false)
     }
 
-    const onRefresh = (e?: any) => {
-        if (e) useUiContextFn.haptic()
+    const onRefresh = () => {
         //get command
         const response = CMD.command("eeprom")
         //send query
@@ -184,60 +187,48 @@ const MachineSettings = () => {
     }, [])
 
     return (
-        <div class={settingsTabClass}>
-            <div class={`${settingsListClass} px-2 text-center`}>
-                <h4 class="hidden mobile:block">{Target}</h4>
-                {isLoading && (
-                    <Fragment>
-                        <Loading class="m-2" />
-                        <div>{collected}</div>
-                    </Fragment>
-                )}
-                {!isLoading && machineSettings.cache.length > 0 && (
-                    <CenterLeft bordered>
-                        {machineSettings.cache.map((element: MachineSettingElement, index: number) => {
-                            if ((element as any).type == "comment")
-                                return (
-                                    <div key={`comment-${index}`} class="text-primary bg-base-200 pl-2 m-1">
-                                        {T(element.value)}({element.value})
-                                    </div>
-                                )
-                            return (
-                                <div key={`field-${index}`} class="m-1">
-                                    <MachineSettingField
-                                        element={element}
-                                        sendCommand={sendCommand}
-                                        generateValidation={generateValidation}
-                                    />
-                                </div>
-                            )
-                        })}
-                    </CenterLeft>
-                )}
-            </div>
-            <div class="shrink-0 pt-2 text-center">
-                {isLoading ? (
-                    <ButtonImg
-                        m2
-                        donotdisable
-                        icon={<XCircle />}
+        <SettingsLayout
+            id="machineSettings"
+            title={Target}
+            actions={
+                isLoading ? (
+                    <SettingsButton
+                        class="do-not-disable"
                         label={T("S28")}
-                        tooltip
-                        data-tip={T("S28")}
+                        icon={<XCircle size={iconSize} />}
                         onClick={onCancel}
                     />
                 ) : (
-                    <ButtonImg
-                        m2
-                        icon={<RefreshCcw />}
+                    <SettingsButton
                         label={T("S50")}
-                        tooltip
-                        data-tip={T("S23")}
+                        tip={T("S23")}
+                        icon={<RefreshCcw size={iconSize} />}
                         onClick={onRefresh}
                     />
-                )}
-            </div>
-        </div>
+                )
+            }>
+            {isLoading && (
+                <div class="text-center">
+                    <Loading class="m-2" />
+                    <div>{collected}</div>
+                </div>
+            )}
+            {!isLoading && machineSettings.cache.length > 0 && (
+                <SettingsCard title="$$" icon={<Tool size={iconSize} />}>
+                    {machineSettings.cache
+                        // the comment before each setting is its name, which the row has as its label
+                        .filter(({ type }: MachineSettingElement) => type != "comment")
+                        .map((element: MachineSettingElement) => (
+                            <MachineSettingField
+                                key={element.cmd}
+                                element={element}
+                                sendCommand={sendCommand}
+                                generateValidation={generateValidation}
+                            />
+                        ))}
+                </SettingsCard>
+            )}
+        </SettingsLayout>
     )
 }
 

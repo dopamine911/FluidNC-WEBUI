@@ -16,10 +16,8 @@
  Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 */
 
-import type { FunctionalComponent, TargetedMouseEvent } from "preact"
-import { Fragment } from "preact"
+import type { ComponentChildren, FunctionalComponent, TargetedMouseEvent } from "preact"
 import { useState, useEffect } from "preact/hooks"
-import { ButtonImg } from "../../Controls"
 import { T } from "../../Translations"
 import { iconsFeather } from "../../Images"
 import { iconsTarget } from "../../../targets"
@@ -27,10 +25,12 @@ import { generateUID, generateDependIds, checkDependencies } from "../../Helpers
 import { Field } from "../../Controls"
 import { formatItem } from "../../../tabs/interface/importHelper"
 import { useUiContextFn, useSettingsContext } from "../../../contexts"
-import { Plus, ArrowUp, ArrowDown, Trash2, Minimize2 } from "preact-feather"
+import { Plus, ArrowUp, ArrowDown, ChevronDown, ChevronRight, Trash2 } from "preact-feather"
 import defaultPanel from "./def_panel.json"
 import defaultMacro from "./def_macro.json"
 import defaultPolling from "./def_polling.json"
+
+const iconSize = "1rem" as any
 
 interface FieldItem {
     id: string
@@ -195,105 +195,77 @@ const ItemControl: FunctionalComponent<ItemControlProps> = ({
         if (setValue) setValue(null, true)
     }, [completeList])
 
-    let colorStyle: string | undefined
-    if (JSON.stringify(value).includes('"hasmodified":true') || JSON.stringify(itemData).includes('"newitem":true'))
-        colorStyle = "box-shadow: 0 0 0 .2rem rgba(255, 183, 0, .4);margin-right:0.5rem!important"
-
-    if (JSON.stringify(value).includes('"haserror":true'))
-        colorStyle = "box-shadow: 0 0 0 .2rem rgba(255, 0, 0, .4);margin-right:0.5rem!important"
+    const stringified = JSON.stringify(itemData)
+    // Not FormGroup's has-error and has-modification: everything inside an element with them is marked, and here that
+    // would be every field of the item
+    let nameClass = "font-normal"
+    if (stringified.includes('"haserror":true')) nameClass = "font-semibold text-error"
+    else if (stringified.includes('"hasmodified":true') || itemData.newItem) nameClass = "font-semibold"
 
     const keyEntry = value.find((e) => e.name == "key")
-    const labelBtn = keyEntry ? T(name) + (keyEntry.value.length != 0 ? ` [${keyEntry.value}]` : "") : T(name)
+    const isMovable = sorted && completeList.length > 1
+    const canDelete = !(fixed || nodelete)
+
+    const iconButton = (label: string, icon: ComponentChildren, onClick: typeof upItem, disabled = false) => (
+        <button
+            type="button"
+            class="btn btn-ghost btn-sm btn-square mobile:size-11"
+            title={T(label)}
+            aria-label={`${T(label)} ${T(name)}`}
+            disabled={disabled}
+            onClick={onClick}>
+            {icon}
+        </button>
+    )
 
     return (
-        <Fragment>
-            {!editionMode && (
-                <div class="flex flex-row w-full justify-between items-center">
-                    {((index > 0 && completeList.length > 1) || (index == 0 && completeList.length > 1)) && sorted && (
-                        <div class="grow">
-                            {index > 0 && completeList.length > 1 && (
-                                <ButtonImg m1 tooltip data-tip={T("S38")} icon={<ArrowUp />} onClick={upItem} />
-                            )}
-                            {completeList.length != 1 && index < completeList.length - 1 && (
-                                <ButtonImg m1 tooltip data-tip={T("S39")} icon={<ArrowDown />} onClick={downItem} />
-                            )}
-                        </div>
-                    )}
-
-                    <div class="flex justify-center">
-                        {(!fixed || editable) && (
-                            <ButtonImg
-                                m2
-                                tooltip
-                                data-tip={T("S94")}
-                                style={colorStyle}
-                                label={labelBtn}
-                                icon={controlIcon}
-                                onClick={(e: TargetedMouseEvent<HTMLButtonElement>) => {
-                                    useUiContextFn.haptic()
-                                    e.currentTarget.blur()
-                                    onEdit(true)
-                                }}
-                            />
+        <div class="border-t border-base-300">
+            <div class="flex items-center gap-1 min-h-12 px-3">
+                {isMovable && iconButton("S38", <ArrowUp size={iconSize} />, upItem, index == 0)}
+                {isMovable &&
+                    iconButton("S39", <ArrowDown size={iconSize} />, downItem, index == completeList.length - 1)}
+                {fixed && !editable ? (
+                    <span class="flex-1 px-1">{T(name)}</span>
+                ) : (
+                    <button
+                        type="button"
+                        class={`btn btn-ghost flex-1 min-w-0 justify-start gap-2 px-1 ${nameClass}`}
+                        title={T(editionMode ? "S95" : "S94")}
+                        aria-expanded={Boolean(editionMode)}
+                        onClick={(e: TargetedMouseEvent<HTMLButtonElement>) => {
+                            useUiContextFn.haptic()
+                            e.currentTarget.blur()
+                            onEdit(!editionMode)
+                        }}>
+                        {editionMode ? <ChevronDown size={iconSize} /> : <ChevronRight size={iconSize} />}
+                        {controlIcon}
+                        <span class="truncate">{T(name)}</span>
+                        {keyEntry && keyEntry.value.length > 0 && (
+                            <kbd class="kbd kbd-sm ms-auto shrink-0">{keyEntry.value}</kbd>
                         )}
-                        {fixed && !editable && <label class="m-1">{T(name)}</label>}
-                    </div>
-
-                    {!(fixed || nodelete) && (
-                        <ButtonImg m2 tooltip data-tip={T("S37")} icon={<Trash2 />} onClick={removeItem} />
-                    )}
-                </div>
-            )}
+                    </button>
+                )}
+                {canDelete && iconButton("S37", <Trash2 size={iconSize} />, removeItem)}
+            </div>
             {editionMode && (
-                <div class="flex flex-col w-full mb-2 border border-base-300 rounded">
-                    <div>
-                        <ButtonImg
-                            sm
-                            tooltip
-                            data-tip={T("S95")}
-                            icon={<Minimize2 />}
-                            onClick={(e: TargetedMouseEvent<HTMLButtonElement>) => {
-                                useUiContextFn.haptic()
-                                e.currentTarget.blur()
-                                onEdit(false)
-                            }}
-                            class="float-right"
-                        />
-                        <div>
-                            {index > 0 && completeList.length > 1 && sorted && (
-                                <ButtonImg m1 tooltip data-tip={T("S38")} icon={<ArrowUp />} onClick={upItem} />
-                            )}
-                            {completeList.length != 1 && sorted && index < completeList.length - 1 && (
-                                <ButtonImg m1 tooltip data-tip={T("S39")} icon={<ArrowDown />} onClick={downItem} />
-                            )}
-
-                            {!nodelete && (
-                                <ButtonImg m2 tooltip data-tip={T("S37")} icon={<Trash2 />} onClick={removeItem} />
-                            )}
-                        </div>
-                    </div>
-                    <div class="m-1">
-                        {value &&
-                            value.map((item) => {
-                                if (idList == "keymap" && item.name == "name") {
-                                    return
-                                }
-                                return (
-                                    <ItemField
-                                        key={item.id}
-                                        item={item}
-                                        itemDataId={itemData.id}
-                                        idList={idList}
-                                        completeList={completeList}
-                                        setValue={setValue}
-                                        validationfn={validationfn}
-                                    />
-                                )
-                            })}
-                    </div>
+                <div class="ms-4 border-s-2 border-base-300">
+                    {value.map((item) => {
+                        if (idList == "keymap" && item.name == "name") return null
+                        return (
+                            <ItemField
+                                key={item.id}
+                                item={item}
+                                itemDataId={itemData.id}
+                                idList={idList}
+                                completeList={completeList}
+                                setValue={setValue}
+                                validationfn={validationfn}
+                            />
+                        )
+                    })}
                 </div>
             )}
-        </Fragment>
+        </div>
     )
 }
 
@@ -314,7 +286,6 @@ const ItemsList: FunctionalComponent<ItemsListProps> = ({
 }) => {
     const { interfaceSettings, connectionSettings } = useSettingsContext()
     const dependIds = generateDependIds(depend, interfaceSettings.current.settings)
-    console.log(id)
     const addItem = (e: TargetedMouseEvent<HTMLButtonElement>) => {
         useUiContextFn.haptic()
         e.currentTarget.blur()
@@ -339,46 +310,39 @@ const ItemsList: FunctionalComponent<ItemsListProps> = ({
         let visible = checkDependencies(depend, interfaceSettings.current.settings, connectionSettings.current)
         if (document.getElementById(id)) document.getElementById(id)!.style.display = visible ? "block" : "none"
         if (document.getElementById(`group-${id}`))
-            document.getElementById(`group-${id}`)!.style.display = visible ? "block" : "none"
+            document.getElementById(`group-${id}`)!.style.display = visible ? "" : "none"
     }, [...dependIds])
 
+    const addLabel = T(id == "macros" ? "S128" : id == "pollingcmds" ? "S207" : "S156")
     return (
-        <fieldset id={id} class="border-t border-b border-base-300 [&_legend]:-ml-2.5 text-primary text-base">
-            <legend>
-                {!fixed && (
-                    <ButtonImg
-                        m2
-                        label={id == "macros" ? T("S128") : id == "pollingcmds" ? T("S207") : T("S156")}
-                        tooltip
-                        data-tip={id == "macros" ? T("S128") : id == "pollingcmds" ? T("S207") : T("S156")}
-                        icon={<Plus />}
-                        onClick={addItem}
+        <div id={id} role="group" aria-label={label ? T(label) : addLabel}>
+            {fixed ? (
+                <div class="px-4 pt-3 pb-1 border-t border-base-300 text-sm font-semibold text-primary">{T(label)}</div>
+            ) : (
+                <div class="px-4 py-2 border-t border-base-300">
+                    <button type="button" class="btn gap-2" onClick={addItem}>
+                        <Plus size={iconSize} />
+                        {addLabel}
+                    </button>
+                </div>
+            )}
+            {value &&
+                value.map((element, index, completeList) => (
+                    <ItemControl
+                        key={element.id}
+                        itemData={element}
+                        index={index}
+                        completeList={completeList}
+                        idList={id}
+                        validationfn={validationfn}
+                        setValue={setValue}
+                        fixed={fixed}
+                        sorted={sorted}
+                        nodelete={nodelete}
+                        editable={editable}
                     />
-                )}
-                {fixed && <label class="m-2">{T(label)}</label>}
-            </legend>
-            <div class="m-1" />
-            <div class="flex flex-col w-full -mt-5 pb-2.5">
-                {value &&
-                    value.map((element, index, completeList) => {
-                        return (
-                            <ItemControl
-                                key={element.id}
-                                itemData={element}
-                                index={index}
-                                completeList={completeList}
-                                idList={id}
-                                validationfn={validationfn}
-                                setValue={setValue}
-                                fixed={fixed}
-                                sorted={sorted}
-                                nodelete={nodelete}
-                                editable={editable}
-                            />
-                        )
-                    })}
-            </div>
-        </fieldset>
+                ))}
+        </div>
     )
 }
 

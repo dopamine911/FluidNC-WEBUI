@@ -163,7 +163,7 @@ const ExtraContent = ({
                 icon={<RefreshCcw style={{ width: "0.8rem", height: "0.8rem" }} />}
                 onclick={handleRefresh}
             />
-            <FullScreenButton elementId={extra_content_id} asButton={true} />
+            <FullScreenButton elementId={extra_content_id} />
         </div>
     )
 

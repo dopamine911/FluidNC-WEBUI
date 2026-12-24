@@ -74,7 +74,7 @@ const Slider: FunctionalComponent<SliderProps> = ({
         let visible = checkDependencies(depend, interfaceSettings.current.settings, connectionSettings.current)
         if (document.getElementById(id)) document.getElementById(id)!.style.display = visible ? "block" : "none"
         if (document.getElementById(`group-${id}`))
-            document.getElementById(`group-${id}`)!.style.display = visible ? "block" : "none"
+            document.getElementById(`group-${id}`)!.style.display = visible ? "" : "none"
     }, [...dependIds])
 
     useEffect(() => {

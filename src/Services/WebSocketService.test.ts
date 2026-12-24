@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from "vite-plus/test"
+import { Command } from "./Commands/Command"
 import { WebSocketAdapter } from "./WebSocketAdapter"
 import { WebSocketService } from "./WebSocketService"
 
@@ -185,6 +186,22 @@ describe("a lost connection", () => {
         await seconds(0)
         FakeSocket.last().receiveBinary("<Run|MPos:25.000,0.000,0.000|FS:500,0>")
         expect(calls).toEqual(["<Idle|MPos:19.0", "drop", "<Run|MPos:25.000,0.000,0.000|FS:500,0>"])
+    })
+
+    test("a command that waits for its answer ends, and the next one is not held up by it", async () => {
+        const { service } = await connected()
+        const waiting = service.send(new Command("$Settings/List"))
+        const ended = expect(waiting).rejects.toThrow("Connection lost")
+        FakeSocket.last().close()
+        await ended
+
+        await seconds(2)
+        FakeSocket.last().accept()
+        await seconds(0)
+        const next = service.send(new Command("$Hostname=x"))
+        await seconds(0)
+        FakeSocket.last().receive("ok\n")
+        expect((await next).response).toEqual(["ok"])
     })
 
     test("queued commands are dropped, so none of them runs later", async () => {

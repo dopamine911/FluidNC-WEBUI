@@ -17,24 +17,17 @@
  License along with This code; if not, write to the Free Software
  Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 */
-import type { FunctionalComponent, TargetedMouseEvent, JSX } from "preact"
+import type { FunctionalComponent, JSX } from "preact"
 import { Fragment } from "preact"
 import { useEffect, useState, useRef } from "preact/hooks"
-import { ButtonImg, Loading, Progress } from "../../components/Controls"
+import { Loading, Progress } from "../../components/Controls"
 import { useHttpQueue, useRestartBoard, useTargetCommands } from "../../hooks"
+import { useAskFirst } from "../../components/Settings/useAskFirst"
 import { T } from "../../components/Translations"
 import { getWebSocketService } from "../../hooks/useWebSocketService"
-import {
-    panelClass,
-    panelHeaderClass,
-    panelTitleClass,
-    panelControlsClass,
-    panelBodyClass,
-    settingsTabClass,
-    settingsListClass,
-} from "../../components/Panels/classes"
-import { useUiContext, useModalsContext, useToastsContext, useSettingsContext, useUiContextFn } from "../../contexts"
-import { RefreshCcw, Power, Save, ExternalLink, Flag, Download } from "preact-feather"
+import { SettingsBar, SettingsButton, SettingsCard, SettingsLayout, iconSize } from "../../components/Settings"
+import { useUiContext, useModalsContext, useToastsContext, useSettingsContext } from "../../contexts"
+import { RefreshCcw, Power, Flag, Download, Upload } from "preact-feather"
 import { showConfirmationModal, showProgressModal } from "../../components/Modal"
 import { Field } from "../../components/Controls"
 import { formatStructure } from "./formatHelper"
@@ -115,6 +108,10 @@ const FeatureField: FunctionalComponent<FeatureFieldProps> = ({ fieldData, subse
     )
 }
 
+// in display order: section, then subsection, then field
+const allEntries = (features: FeaturesStructure): ValidationFieldData[] =>
+    Object.values(features).flatMap((section) => Object.values(section).flat())
+
 const FeaturesTab = () => {
     const { uisettings } = useUiContext()
     const { toasts } = useToastsContext()
@@ -123,7 +120,9 @@ const FeaturesTab = () => {
     const { targetCommands } = useTargetCommands()
     const { featuresSettings } = useSettingsContext()
     const [isLoading, setIsLoading] = useState<boolean>(true)
-    const [showSave, setShowSave] = useState<boolean>(false)
+    const [count, setCount] = useState(0)
+    const [hasErrors, setHasErrors] = useState(false)
+    const [undoCount, setUndoCount] = useState(0)
     const progressBar: ProgressBarRef = {}
     const [features, setFeatures] = useState<FeaturesStructure>(featuresSettings.current)
     const inputFile = useRef<HTMLInputElement>(null)
@@ -253,10 +252,7 @@ const FeaturesTab = () => {
      * Save the settings to the board
      */
     function SaveSettings() {
-        // Changed entries in display order (section, then subsection, then field)
-        const changed = Object.values(features)
-            .flatMap((section) => Object.values(section).flat())
-            .filter((entry) => entry.initial != entry.value)
+        const changed = allEntries(features).filter((entry) => entry.initial != entry.value)
         const total = changed.length
         // the last answer ends the progress dialog: without a request it would stay open (#22)
         if (total == 0) return
@@ -269,18 +265,6 @@ const FeaturesTab = () => {
             content: <Progress progressBar={progressBar} max={total} />,
         })
         changed.forEach((entry, index) => saveEntry(entry, index, total, needrestart))
-    }
-
-    /**
-     * Check if the user has made changes
-     * @returns a boolean value.
-     */
-    function checkSaveStatus(): boolean {
-        let stringified = JSON.stringify(features)
-        let hasmodified = stringified.indexOf('"hasmodified":true') == -1 ? false : true
-        let haserrors = stringified.indexOf('"haserror":true') == -1 ? false : true
-        if (haserrors || !hasmodified) return false
-        return true
     }
 
     const fileSelected = () => {
@@ -415,7 +399,9 @@ const FeaturesTab = () => {
             }
         }
 
-        setShowSave(checkSaveStatus())
+        const entries = allEntries(features)
+        setCount(entries.filter(({ hasmodified }) => hasmodified).length)
+        setHasErrors(entries.some(({ haserror }) => haserror))
         if (!fieldData.hasmodified && !fieldData.haserror) return null
         return validation
     }
@@ -430,152 +416,101 @@ const FeaturesTab = () => {
             } else setIsLoading(false)
         }
     }, [])
-    console.log("feature")
-    //console.log(featuresSettings.current)
+    const undo = () => {
+        for (const entry of allEntries(features)) {
+            entry.value = entry.initial
+            entry.hasmodified = false
+            entry.haserror = false
+        }
+        setCount(0)
+        setHasErrors(false)
+        setUndoCount((undone) => undone + 1)
+    }
+
+    const askRestart = () =>
+        showConfirmationModal({
+            modals,
+            title: T("S58"),
+            content: T("S59"),
+            button1: { cb: reStartBoard, text: T("S27") },
+            button2: { text: T("S28") },
+        })
+
+    const askFirst = useAskFirst(count > 0 || hasErrors)
+    const hasFeatures = Object.keys(features).length != 0
     return (
-        <div class={settingsTabClass}>
-            <div id="features" class={settingsListClass}>
-                <input ref={inputFile} type="file" class="hidden" accept=".json" onChange={fileSelected} />
-                <h4 class="hidden mobile:block">{T("S36")}</h4>
-                <div class="m-2" />
-                {isLoading && <Loading large />}
-
-                {!isLoading && (
+        <SettingsLayout
+            id="features"
+            title={T("S36")}
+            actions={
+                !isLoading && (
                     <Fragment>
-                        <div class="grid gap-[5px] grid-cols-[repeat(auto-fill,minmax(min(340px,100%),1fr))]">
-                            {Object.keys(features).length != 0 && (
-                                <Fragment>
-                                    {Object.entries(features).map(([sectionId, section]) => {
-                                        return (
-                                            <Fragment key={sectionId}>
-                                                {Object.entries(section).map(([subsectionId, subSection]) => {
-                                                    return (
-                                                        <div
-                                                            key={subsectionId}
-                                                            class={`${panelClass} m-[5px] max-h-[600px] mobile:max-h-none select-none`}>
-                                                            <div class={panelHeaderClass}>
-                                                                <span class={panelTitleClass}>
-                                                                    <strong class="truncate">{T(subsectionId)}</strong>
-                                                                </span>
-                                                                <span class={panelControlsClass}>
-                                                                    <span style="height: 100%;">
-                                                                        <span class="badge badge-primary badge-sm me-1">
-                                                                            {T(sectionId)}
-                                                                        </span>
-                                                                    </span>
-                                                                </span>
-                                                            </div>
-
-                                                            <div class={panelBodyClass}>
-                                                                {subSection.map((fieldData) => {
-                                                                    return (
-                                                                        <FeatureField
-                                                                            key={fieldData.id}
-                                                                            fieldData={fieldData}
-                                                                            subsectionId={subsectionId}
-                                                                            generateValidation={generateValidation}
-                                                                        />
-                                                                    )
-                                                                })}
-                                                                <div class="m-1" />
-                                                            </div>
-                                                        </div>
-                                                    )
-                                                })}
-                                            </Fragment>
-                                        )
-                                    })}
-                                </Fragment>
-                            )}
-                        </div>
-                    </Fragment>
-                )}
-            </div>
-            <div class="shrink-0 pt-2">
-                <div class="text-center">
-                    {!isLoading && (
-                        <ButtonImg
-                            m2
+                        <SettingsButton
                             label={T("S50")}
-                            tooltip
-                            data-tip={T("S23")}
-                            icon={<RefreshCcw />}
-                            onClick={() => {
-                                useUiContextFn.haptic()
-                                getFeatures()
-                            }}
+                            tip={T("S23")}
+                            icon={<RefreshCcw size={iconSize} />}
+                            onClick={askFirst("S50", getFeatures)}
                         />
-                    )}
-                    {Object.keys(features).length != 0 && (
-                        <Fragment>
-                            <ButtonImg
-                                m2
-                                label={T("S54")}
-                                tooltip
-                                data-tip={T("S55")}
-                                icon={<Download />}
-                                onClick={(e: TargetedMouseEvent<HTMLButtonElement>) => {
-                                    useUiContextFn.haptic()
-                                    e.currentTarget.blur()
-                                    if (inputFile.current) {
+                        {hasFeatures && (
+                            <Fragment>
+                                <SettingsButton
+                                    label={T("S54")}
+                                    tip={T("S55")}
+                                    icon={<Download size={iconSize} />}
+                                    onClick={() => {
+                                        if (!inputFile.current) return
                                         inputFile.current.value = ""
                                         inputFile.current.click()
-                                    }
-                                }}
-                            />
-                            <ButtonImg
-                                m2
-                                label={T("S52")}
-                                tooltip
-                                data-tip={T("S53")}
-                                icon={<ExternalLink />}
-                                onClick={(e: TargetedMouseEvent<HTMLButtonElement>) => {
-                                    useUiContextFn.haptic()
-                                    e.currentTarget.blur()
-                                    exportFeatures(featuresSettings.current)
-                                }}
-                            />
-                            {showSave && (
-                                <ButtonImg
-                                    m2
-                                    tooltip
-                                    data-tip={T("S62")}
-                                    label={T("S61")}
-                                    icon={<Save />}
-                                    onClick={(e: TargetedMouseEvent<HTMLButtonElement>) => {
-                                        useUiContextFn.haptic()
-                                        e.currentTarget.blur()
-                                        SaveSettings()
                                     }}
                                 />
-                            )}
-
-                            <ButtonImg
-                                m2
-                                tooltip
-                                data-tip={T("S59")}
-                                label={T("S58")}
-                                icon={<Power />}
-                                onClick={(e: TargetedMouseEvent<HTMLButtonElement>) => {
-                                    useUiContextFn.haptic()
-                                    e.currentTarget.blur()
-                                    showConfirmationModal({
-                                        modals,
-                                        title: T("S58"),
-                                        content: T("S59"),
-                                        button1: {
-                                            cb: reStartBoard,
-                                            text: T("S27"),
-                                        },
-                                        button2: { text: T("S28") },
-                                    })
-                                }}
-                            />
-                        </Fragment>
+                                <SettingsButton
+                                    label={T("S52")}
+                                    tip={T("S53")}
+                                    icon={<Upload size={iconSize} />}
+                                    onClick={() => exportFeatures(featuresSettings.current)}
+                                />
+                                <SettingsButton
+                                    label={T("S58")}
+                                    tip={T("S59")}
+                                    icon={<Power size={iconSize} />}
+                                    onClick={askRestart}
+                                />
+                            </Fragment>
+                        )}
+                    </Fragment>
+                )
+            }
+            bar={
+                !isLoading &&
+                (count > 0 || hasErrors) && (
+                    <SettingsBar count={count} hasErrors={hasErrors} onUndo={undo} onSave={SaveSettings} />
+                )
+            }>
+            <input ref={inputFile} type="file" class="hidden" accept=".json" onChange={fileSelected} />
+            {isLoading && <Loading large />}
+            {!isLoading && (
+                // key: after an undo every field starts again from its value
+                <Fragment key={undoCount}>
+                    {Object.entries(features).flatMap(([sectionId, section]) =>
+                        Object.entries(section).map(([subsectionId, subSection]) => (
+                            <SettingsCard
+                                key={`${sectionId}/${subsectionId}`}
+                                title={T(subsectionId)}
+                                controls={<span class="badge badge-sm me-2">{T(sectionId)}</span>}>
+                                {subSection.map((fieldData) => (
+                                    <FeatureField
+                                        key={fieldData.id}
+                                        fieldData={fieldData}
+                                        subsectionId={subsectionId}
+                                        generateValidation={generateValidation}
+                                    />
+                                ))}
+                            </SettingsCard>
+                        ))
                     )}
-                </div>
-            </div>
-        </div>
+                </Fragment>
+            )}
+        </SettingsLayout>
     )
 }
 

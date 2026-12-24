@@ -27,14 +27,15 @@ import { useEffect, useState, useRef } from "preact/hooks"
 import { useUiContext, useUiContextFn, useModalsContext, useSettingsContext, useToastsContext } from "../../contexts"
 import { useSavePreferences } from "../../hooks"
 import { T } from "../../components/Translations"
-import { menuListClass, menuItemClass, menuDividerClass } from "../../components/Controls/menu"
-import { List, CheckCircle, Circle, HelpCircle, Layout as LayoutIcon } from "preact-feather"
+import { Edit2 } from "preact-feather"
 import { iconsFeather } from "../../components/Images"
 import { defaultPanelsList, iconsTarget } from "../../targets"
 import { ExtraPanelElement } from "../../components/Panels/ExtraPanel"
-import { showModal } from "../../components/Modal"
 import { exportPreferencesSection } from "../../tabs/interface/exportHelper"
+import { CardList } from "./CardList"
+import { KeyboardIcon } from "./KeyboardIcon"
 import { LayoutEditor } from "./LayoutEditor"
+import { ShortcutsWindow } from "./ShortcutsWindow"
 import type { CardName } from "./LayoutEditor"
 import { columnCount, defaultLayout, openColumns, resolveLayout } from "./layout"
 import type { Layout, SavedLayouts } from "./layout"
@@ -127,42 +128,6 @@ let intialisationDone = false
 // can change while another page is shown
 let openedForCount: number | undefined
 
-interface PanelMenuItemProps {
-    id: string
-    icon: JSX.Element | string
-    name: string
-}
-
-const PanelMenuItem: FunctionalComponent<PanelMenuItemProps> = ({ id, icon, name }) => {
-    const { panels } = useUiContext()
-    const isvisible = panels.visibles.find((element) => element.id == id)
-    const [isVisible, setVisible] = useState<boolean>(!!isvisible)
-    useEffect(() => {
-        setVisible(!!panels.visibles.find((element) => element.id == id))
-    }, [panels.visibles])
-    return (
-        <li>
-            <div
-                class={menuItemClass}
-                onClick={(_e: MouseEvent) => {
-                    useUiContextFn.haptic()
-                    if (isVisible) {
-                        panels.hide(id)
-                    } else {
-                        panels.show(id)
-                    }
-                    setVisible(!isVisible)
-                }}>
-                <span class="flex items-center gap-2 min-w-0">
-                    {icon}
-                    <span class="truncate">{name}</span>
-                </span>
-                {isVisible && <span aria-hidden="true">✕</span>}
-            </div>
-        </li>
-    )
-}
-
 const headerIconSize = "1rem" as any
 
 // Number of columns that fit the dashboard, which is narrower than the window next to the sidebar
@@ -188,8 +153,6 @@ const Dashboard: FunctionalComponent = (): JSX.Element => {
     const { toasts } = useToastsContext()
     const { interfaceSettings } = useSettingsContext()
     const savePreferences = useSavePreferences()
-    const menuPanelsList = useRef<HTMLUListElement>(null)
-    const [isKeyboardEnabled, setIsKeyboardEnabled] = useState<boolean>(shortcuts.enabled)
     const { element, count } = useColumnCount(uisettings.getValue("mobileview"))
     // while editing; "default": the saved layout is dropped on Save
     const [draft, setDraft] = useState<Layout | "default" | undefined>()
@@ -205,6 +168,8 @@ const Dashboard: FunctionalComponent = (): JSX.Element => {
     const closedOnStart = cards.filter((panel: any) => !uisettings.getValue(panel.onstart)).map(({ id }) => id)
     const savedLayouts: SavedLayouts = interfaceSettings.current.custom?.dashboard ?? {}
     const layout = resolveLayout(savedLayouts[count], ids, closedOnStart, count)
+    const places = [...layout.columns.flat(), ...layout.hidden]
+    const placeOf = (id: string): number => places.indexOf(id)
     const edited = draft == "default" ? defaultLayout(ids, closedOnStart, count) : draft
 
     const openCardsOf = ({ hidden }: Layout): void => panels.setVisibles(cards.filter(({ id }) => !hidden.includes(id)))
@@ -246,50 +211,30 @@ const Dashboard: FunctionalComponent = (): JSX.Element => {
         if (isSaved) openCardsOf(layout)
     }, [count])
 
-    //Show keyboard mapped keys
-    const showKeyboarHelp = (): void => {
-        useUiContextFn.haptic()
-        const keysRefs: string[] = ["keymap", "macros"]
-        const helpKeyboardJog: JSX.Element[] = []
-        keysRefs.forEach((list: string) => {
-            const keyMapObj = useUiContextFn.getValue(list)
-
-            if (keyMapObj) {
-                keyMapObj.forEach((element: any) => {
-                    const help: any = {}
-                    element.value.forEach((sub: any) => {
-                        if (sub.name == "key") {
-                            help.key = sub.value
-                        }
-                        if (sub.name == "name") {
-                            help.name = sub.value
-                        }
-                    })
-
-                    if (document.getElementById(element.id))
-                        helpKeyboardJog.push(
-                            <tr key={element.id}>
-                                <td> {T(help.name)}</td>
-                                <td> [{T(help.key)}]</td>
-                            </tr>
-                        )
-                })
-            }
-        })
-
-        showModal({
-            modals,
-            id: "keyboardhelp",
-            title: T("S216"),
-            button1: {
-                text: T("S24"),
-            },
-            icon: <HelpCircle />,
-            // tbody: daisyUI's row lines select "tbody tr"
-            content: (
-                <table class="table">
-                    <tbody>{helpKeyboardJog}</tbody>
-                </table>
+    const showShortcuts = (): void => {
+        const id = "keyboardhelp"
+        if (modals.getModalIndex(id) != -1) return
+        const close = () => modals.removeModal(modals.getModalIndex(id))
+        modals.addModal({
+            id,
+            title: T("S352"),
+            isWide: true,
+            content: <ShortcutsWindow isEnabled={shortcuts.enabled} onToggle={setShortcutsEnabled} />,
+            footer: (
+                <div class="flex justify-between gap-2 w-full">
+                    <a class="btn btn-ghost no-underline text-base-content" href="#/settings/interface" onClick={close}>
+                        {T("S354")}
+                    </a>
+                    <button
+                        type="button"
+                        class="btn"
+                        onClick={() => {
+                            useUiContextFn.haptic()
+                            close()
+                        }}>
+                        {T("S24")}
+                    </button>
+                </div>
             ),
         })
     }
@@ -312,12 +257,17 @@ const Dashboard: FunctionalComponent = (): JSX.Element => {
         }
     }
 
+    const setShortcutsEnabled = (isEnabled: boolean): void => {
+        shortcuts.enable(isEnabled)
+        if (isEnabled) AddKeyboardListener()
+        else RemoveKeyboardListener()
+    }
+
     useEffect(() => {
         if (!intialisationDone) {
             //console.log("Init")
             intialisationDone = true
             //console.log(uisettings.getValue("enableshortcuts"))
-            setIsKeyboardEnabled(uisettings.getValue("enableshortcuts"))
             shortcuts.enable(uisettings.getValue("enableshortcuts"))
         } else {
             //console.log("Init Done")
@@ -402,86 +352,48 @@ const Dashboard: FunctionalComponent = (): JSX.Element => {
         <div id="dashboard" ref={element} class="flex flex-col">
             {/* on phones below the cards, where it does not push the position and the jog buttons down. relative: else
                 the hidden heading is placed outside #main and the whole page can be scrolled away */}
-            <div class="relative flex items-center gap-1 px-2 sm:px-3 pt-2 mobile:order-last mobile:pt-0">
+            <div class="relative flex items-center gap-1 px-2 sm:px-3 pt-2 mobile:order-last mobile:pt-0 mobile:pb-2">
                 <h1 class="flex-1 min-w-0 m-0 ps-1 truncate text-xl font-semibold mobile:sr-only">{T("S13")}</h1>
                 <button
                     type="button"
-                    class="btn btn-sm btn-ghost gap-2 mobile:h-11 mobile:flex-1"
+                    class="btn btn-sm btn-ghost gap-2 mobile:hidden"
+                    onClick={() => {
+                        useUiContextFn.haptic()
+                        showShortcuts()
+                    }}>
+                    <KeyboardIcon />
+                    <span class="hidden sm:inline">{T("S370")}</span>
+                </button>
+                <CardList
+                    class="btn-sm btn-ghost mobile:btn-block mobile:h-11 mobile:bg-base-200"
+                    // as they are on the page: column by column
+                    cards={[...cards]
+                        .sort((a, b) => placeOf(a.id) - placeOf(b.id))
+                        .map(({ id, name, icon }) => ({
+                            id,
+                            name: T(String(name)) ?? id,
+                            icon: iconOf(icon),
+                        }))}
+                    onEditLayout={() => setDraft(layout)}
+                    onShortcuts={showShortcuts}
+                />
+                <button
+                    type="button"
+                    class="btn btn-sm btn-ghost gap-2 mobile:hidden"
                     onClick={() => {
                         useUiContextFn.haptic()
                         setDraft(layout)
                     }}>
-                    <LayoutIcon size={headerIconSize} />
+                    <Edit2 size={headerIconSize} />
                     {T("S289")}
                 </button>
-                {panels.list.length > 0 && (
-                    <div class="dropdown dropdown-end mobile:dropdown-top mobile:flex-1">
-                        <span
-                            class="btn btn-sm btn-ghost gap-2 mobile:h-11 mobile:w-full"
-                            role="button"
-                            tabIndex={0}
-                            onClick={() => {
-                                useUiContextFn.haptic()
-                            }}>
-                            <List size={headerIconSize} />
-                            {T("S187")}
-                        </span>
-                        {/* tabIndex: clicking an item keeps focus in the dropdown, so it stays open */}
-                        <ul tabIndex={0} class={menuListClass} ref={menuPanelsList}>
-                            <li>
-                                <div
-                                    class={menuItemClass}
-                                    onClick={(_e: MouseEvent) => {
-                                        useUiContextFn.haptic()
-                                        let state = !shortcuts.enabled
-                                        shortcuts.enable(state)
-                                        setIsKeyboardEnabled(state)
-                                        if (state) {
-                                            AddKeyboardListener()
-                                        } else {
-                                            RemoveKeyboardListener()
-                                        }
-                                    }}>
-                                    <span class="truncate">{T("S215")}</span>
-                                    {isKeyboardEnabled ? <CheckCircle size={13} /> : <Circle size={13} />}
-                                </div>
-                            </li>
-                            <li>
-                                <div class={menuItemClass} onClick={showKeyboarHelp}>
-                                    <span class="truncate">{T("S216")}</span>
-                                    <HelpCircle size={13} />
-                                </div>
-                            </li>
-                            <li class={menuDividerClass}></li>
-                            <li>
-                                <div
-                                    class={menuItemClass}
-                                    onClick={(_e: MouseEvent) => {
-                                        useUiContextFn.haptic()
-                                        panels.setVisibles([])
-                                    }}>
-                                    <span class="truncate">{T("S117")}</span>
-                                    <span aria-hidden="true">✕</span>
-                                </div>
-                            </li>
-                            {cards.map((panel: any) => (
-                                <PanelMenuItem
-                                    key={panel.id}
-                                    id={panel.id}
-                                    icon={iconOf(panel.icon)}
-                                    name={T(panel.name)}
-                                />
-                            ))}
-                        </ul>
-                    </div>
-                )}
             </div>
             <div class="flex gap-3 p-2 sm:p-3">
                 {openColumns(
                     layout,
                     panels.visibles.map(({ id }) => id)
                 ).map((column, i) => (
-                    <div key={i} class="flex flex-col flex-1 min-w-0 gap-2 sm:gap-3">
+                    <div key={i} class="flex flex-col flex-1 min-w-0 gap-3">
                         {column.map((id) => (
                             <Fragment key={id}>
                                 {panels.visibles.find((panel) => panel.id == id)?.content as any}

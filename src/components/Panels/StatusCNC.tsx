@@ -52,33 +52,30 @@ const MachineState: FunctionalComponent = () => {
         streamStatus: StreamStatus
     }
     if (!status.state) return null
+    // Hold and Door are explained by the banner, and by Resume in the top bar
+    const code = status.code && !["Hold", "Door"].includes(status.state) && T(`${status.state}:${status.code}`)
     const details = [
-        status.code && T(`${status.state}:${status.code}`),
+        code,
         streamStatus.status && streamStatus.type != "SD" && streamText(streamStatus),
         message && T(message),
     ].filter(Boolean)
     const faults = [
         streamStatus.code && `${T("S22")}: ${streamStatus.code}`,
-        alarmCode != 0 && T(`ALARM:${alarmCode}`),
+        // the text of an alarm is in the banner under the top bar
         alarmCode == 0 && errorCode != 0 && T(`error:${errorCode}`),
     ].filter(Boolean)
     return (
-        <div class="flex flex-col gap-1">
-            <div
-                class={`flex flex-wrap items-baseline gap-x-3 px-3 py-1.5 rounded-box ${stateFillClass(status.state)}`}>
-                <strong class="text-xl">{T(status.state)}</strong>
-                {details.map((detail) => (
-                    <span key={detail} class="min-w-0 text-sm wrap-anywhere">
-                        {detail}
-                    </span>
-                ))}
-            </div>
-            {faults.map((fault) => (
-                <div key={fault} class="px-1 text-sm text-error wrap-anywhere">
-                    {fault}
+        <>
+            {/* the state itself is in the top bar, except on the smallest screens */}
+            <strong class={`min-[360px]:hidden px-3 py-1.5 rounded-box text-xl ${stateFillClass(status.state)}`}>
+                {T(status.state)}
+            </strong>
+            {[...details, ...faults].map((text, index) => (
+                <div key={String(text)} class={`text-sm wrap-anywhere ${index >= details.length ? "text-error" : ""}`}>
+                    {text}
                 </div>
             ))}
-        </div>
+        </>
     )
 }
 
@@ -126,7 +123,7 @@ const StatusPanel: FunctionalComponent = () => {
         </button>
     )
     return (
-        <PanelCard id="statusPanel" icon={<Layers />} title={T("CN34")} controls={sleepButton}>
+        <PanelCard id="statusPanel" icon={<Layers />} title={T("CN34")} controls={sleepButton} isFixed>
             <div class="flex flex-col gap-3 p-3">
                 <MachineState />
                 <JobCard />

@@ -2,8 +2,7 @@
  layout.ts - which card is in which column of the dashboard (#50)
 
  There is one layout for each number of columns: 1 (phone), 2 and 3 (wide). They are kept in preferences.json
- ("custom.dashboard"). Without a saved one, the cards are dealt out over the columns in the order of the old
- "panelsorder" setting, which gives about the places they had in the former grid.
+ ("custom.dashboard"). Without a saved one the cards have the places below.
 */
 
 interface Layout {
@@ -18,9 +17,45 @@ type SavedLayouts = Partial<Record<string, Layout>>
 // Always the first card of the first column: it shows what the machine does
 const topCard = "statusPanel"
 
-// On a phone the last cards of its one long column: they show text instead of controls, they are long, and each
-// has a page of its own, one touch away
-const lastCardsOnPhone = ["terminalPanel", "filesPanel"]
+// The order of the "panelsorder" setting as it is delivered. Who has another one chose it: then the cards are dealt out
+// in that order
+const deliveredOrder = [
+    "statusPanel",
+    "terminalPanel",
+    "jogPanel",
+    "ProbePanel",
+    "filesPanel",
+    "laserPanel",
+    "SpindlePanel",
+    "OverridesPanel",
+    "macrosPanel",
+]
+// By number of columns. Moving the machine is on the left; terminal and files are last on a phone: they are long, and
+// each has a page of its own, one touch away
+const designedColumns: Record<number, string[][]> = {
+    1: [
+        [
+            "statusPanel",
+            "jogPanel",
+            "macrosPanel",
+            "OverridesPanel",
+            "SpindlePanel",
+            "ProbePanel",
+            "laserPanel",
+            "terminalPanel",
+            "filesPanel",
+        ],
+    ],
+    2: [
+        ["statusPanel", "jogPanel", "macrosPanel", "ProbePanel", "laserPanel"],
+        ["OverridesPanel", "SpindlePanel", "terminalPanel", "filesPanel"],
+    ],
+    3: [
+        ["statusPanel", "jogPanel", "macrosPanel"],
+        ["OverridesPanel", "SpindlePanel", "ProbePanel"],
+        ["terminalPanel", "filesPanel", "laserPanel"],
+    ],
+}
 
 // width: of the dashboard itself, without the sidebar
 const columnCount = (width: number): number => (width < 700 ? 1 : width < 1060 ? 2 : 3)
@@ -39,18 +74,26 @@ const addToShortest = (columns: string[][], ids: string[]): string[][] => {
     return result
 }
 
+const hasDeliveredOrder = (ids: string[]): boolean => {
+    const known = ids.filter((id) => deliveredOrder.includes(id))
+    return known.length > 0 && known.join() == deliveredOrder.filter((id) => known.includes(id)).join()
+}
+
 // ids: all cards in their order
 const defaultLayout = (ids: string[], hidden: string[], count: number): Layout => {
     const shown = ids.filter((id) => !hidden.includes(id))
-    const last = count == 1 ? shown.filter((id) => lastCardsOnPhone.includes(id)) : []
-    const ordered = [
-        ...shown.filter((id) => id == topCard),
-        ...shown.filter((id) => id != topCard && !last.includes(id)),
-        ...last,
-    ]
+    const hiddenIds = ids.filter((id) => hidden.includes(id))
+    const designed = designedColumns[count]
+    if (designed && hasDeliveredOrder(ids)) {
+        const columns = designed.map((column) => column.filter((id) => shown.includes(id)))
+        // the cards of extensions
+        const others = shown.filter((id) => !deliveredOrder.includes(id))
+        return { columns: addToShortest(columns, others), hidden: hiddenIds }
+    }
+    const ordered = [...shown.filter((id) => id == topCard), ...shown.filter((id) => id != topCard)]
     return {
         columns: Array.from({ length: count }, (_, i) => ordered.filter((_id, index) => index % count == i)),
-        hidden: ids.filter((id) => hidden.includes(id)),
+        hidden: hiddenIds,
     }
 }
 

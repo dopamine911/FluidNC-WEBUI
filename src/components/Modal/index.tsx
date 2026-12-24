@@ -46,9 +46,9 @@ const ModalContainer: FunctionalComponent = () => {
                 modals.modalList.map((modal, index) => {
                     return (
                         <SpectreModal id={`modal-${modal.id}`} key={index} tabIndex="-1">
-                            <SpectreModal.Container>
+                            <SpectreModal.Container class={modal.isWide ? "sm:max-w-3xl" : ""}>
                                 <SpectreModal.Header>
-                                    <div className="text-lg font-bold">{modal.title && modal.title}</div>
+                                    <h2 className="m-0 text-lg font-semibold">{modal.title && modal.title}</h2>
                                     <button
                                         className={modal.hideclose ? "hidden" : "btn btn-sm btn-circle btn-ghost"}
                                         aria-label="Close"

@@ -17,28 +17,69 @@
  License along with This code; if not, write to the Free Software
  Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 */
-import type { FunctionalComponent, TargetedMouseEvent, JSX } from "preact"
+import type { ComponentType, FunctionalComponent, JSX } from "preact"
 import { Fragment } from "preact"
 import { useEffect, useState, useRef } from "preact/hooks"
-import { useSettingsContext, useSettingsContextFn, useUiContextFn, useToastsContext } from "../../contexts"
-import { ButtonImg, Loading } from "../../components/Controls"
-import { useSavePreferences, useSettings } from "../../hooks"
-import { checkDependencies, chooseTheme, themeOverride, knownTheme, clearThemeOverride } from "../../components/Helpers"
-import { T } from "../../components/Translations"
 import {
-    panelClass,
-    panelHeaderClass,
-    panelTitleClass,
-    panelBodyClass,
-    settingsTabClass,
-    settingsListClass,
-} from "../../components/Panels/classes"
-import { RefreshCcw, Save, ExternalLink, Flag, Download } from "preact-feather"
+    useSettingsContext,
+    useSettingsContextFn,
+    useToastsContext,
+    useUiContext,
+    useUiContextFn,
+} from "../../contexts"
+import { Loading } from "../../components/Controls"
+import { useSavePreferences, useSettings } from "../../hooks"
+import {
+    applyTheme,
+    checkDependencies,
+    chooseTheme,
+    themeOverride,
+    knownTheme,
+    clearThemeOverride,
+} from "../../components/Helpers"
+import { useAskFirst } from "../../components/Settings/useAskFirst"
+import { T } from "../../components/Translations"
+import { SettingsBar, SettingsButton, SettingsCard, SettingsLayout, iconSize } from "../../components/Settings"
+import {
+    Crosshair,
+    Download,
+    Flag,
+    HardDrive,
+    Image,
+    Layers,
+    List,
+    Move,
+    RefreshCcw,
+    Settings,
+    Sliders,
+    Sun,
+    Target,
+    Terminal,
+    Type,
+    Upload,
+} from "preact-feather"
 import { Field, FieldGroup } from "../../components/Controls"
 import type { InterfaceSettingsData } from "./exportHelper"
 import { exportPreferences, exportPreferencesSection } from "./exportHelper"
 import type { ImportPreferencesResult } from "./importHelper"
 import { importPreferencesSection, formatPreferences } from "./importHelper"
+import { countChanges, sectionElementId, sectionTitle, shownSections } from "./sections"
+
+const sectionIcons: Record<string, ComponentType<any>> = {
+    general: Settings,
+    keyboard: Type,
+    polling: RefreshCcw,
+    status: Layers,
+    terminal: Terminal,
+    files: HardDrive,
+    jog: Move,
+    probe: Crosshair,
+    spindle: Target,
+    laser: Sun,
+    overrides: Sliders,
+    macros: List,
+    extracontents: Image,
+}
 
 // Option for select fields
 interface SelectOption {
@@ -120,7 +161,9 @@ const generateValidationGlobal = (
                     let counter = 0
                     keysmap.value.forEach((element: any) => {
                         element.value.forEach((sub: any) => {
-                            if (sub.name == "key" && sub.value == fieldData.value && sub.id != fieldData.id) {
+                            // a new key is stored in capitals, the default ones are not ("ArrowLeft")
+                            const isSameKey = sub.value?.toUpperCase() == fieldData.value.toUpperCase()
+                            if (sub.name == "key" && isSameKey && sub.id != fieldData.id) {
                                 counter++
                             }
                         })
@@ -319,7 +362,7 @@ const ThemeOverrideNote: FunctionalComponent<{ theme: string }> = ({ theme }) =>
     }, [])
     if (!override) return null
     return (
-        <div id="themeOverrideNote" class="flex flex-wrap items-center gap-2 pb-2 text-sm">
+        <div id="themeOverrideNote" class="flex flex-wrap items-center gap-2 px-4 pb-2 text-sm">
             <span class="flex-1">{T(override == "dark" ? "S323" : "S322")}</span>
             <button
                 type="button"
@@ -365,29 +408,26 @@ const InterfaceTab = () => {
     const { getInterfaceSettings } = useSettings()
     const { interfaceSettings, connectionSettings } = useSettingsContext()
     const [isLoading, setIsLoading] = useState<boolean>(false)
-    const [showSave, setShowSave] = useState<boolean>(true)
+    const { uisettings } = useUiContext()
+    const [count, setCount] = useState(0)
+    const [hasErrors, setHasErrors] = useState(false)
+    const [undoCount, setUndoCount] = useState(0)
     const inputFile = useRef<HTMLInputElement>(null)
     console.log("Interface")
     const isFlashFS = useSettingsContextFn.getValue("FlashFileSystem") == "none" ? false : true
     const isSDFS = useSettingsContextFn.getValue("SDConnection") == "none" ? false : true
 
     const generateValidation = (fieldData: FieldData): ValidationResult => {
-        return generateValidationGlobal(
+        const validation = generateValidationGlobal(
             fieldData,
-            isFlashFS,
-            isSDFS,
+            undefined,
+            undefined,
             connectionSettings,
-            interfaceSettings,
-            setShowSave,
-            checkSaveStatus
+            interfaceSettings
         )
-    }
-
-    function checkSaveStatus(): boolean {
-        const stringified = JSON.stringify(interfaceSettings.current.settings)
-        const hasmodified = interfaceSettings.current.isImported || stringified.includes('"hasmodified":true')
-        const haserrors = stringified.includes('"haserror":true')
-        return !haserrors && hasmodified
+        setCount(countChanges(interfaceSettings.current.settings))
+        setHasErrors(JSON.stringify(interfaceSettings.current.settings).includes('"haserror":true'))
+        return validation
     }
 
     // what Save would write
@@ -469,147 +509,106 @@ const InterfaceTab = () => {
             },
         })
     }
-    //console.log(JSON.stringify(interfaceSettings.current, null, 2))
-    return (
-        <div class={settingsTabClass}>
-            <div id="interface" class={settingsListClass}>
-                <input ref={inputFile} type="file" class="hidden" accept=".json" onChange={fileSelected} />
-                <h4 class="hidden mobile:block">{T("S17")}</h4>
-                <div class="m-2" />
-                {isLoading && <Loading large />}
+    // Back to the settings as they were loaded
+    const undo = () => {
+        // an imported file also replaced the dashboard layout and the settings of extensions: only the controller
+        // still has those
+        if (interfaceSettings.current.isImported) {
+            getInterfaceSettings(setIsLoading)
+            setIsLoading(true)
+            return
+        }
+        // a chosen theme shows at once, without Save
+        const theme = useUiContextFn.getValue("theme")
+        if (useUiContextFn.getValue("theme", interfaceSettings.current.settings) != theme) applyTheme(theme)
+        interfaceSettings.current.settings = JSON.parse(JSON.stringify(uisettings.current))
+        setUndoCount((count) => count + 1)
+    }
 
-                {!isLoading && (
-                    <Fragment>
-                        {interfaceSettings.current.settings && (
-                            <div class="grid gap-[5px] grid-cols-[repeat(auto-fill,minmax(min(340px,100%),1fr))]">
-                                {Object.keys(interfaceSettings.current.settings).map((sectionId) => {
-                                    const section = interfaceSettings.current.settings[sectionId]
-                                    if (Object.values(section).every((field: any) => field.hide)) return null
-                                    return (
-                                        <Fragment key={sectionId}>
-                                            <div
-                                                class={`${panelClass} m-[5px] max-h-[600px] mobile:max-h-none select-none`}>
-                                                <div class={panelHeaderClass}>
-                                                    <span class={panelTitleClass}>
-                                                        <strong class="truncate">{T(sectionId)}</strong>
-                                                    </span>
-                                                </div>
-                                                <div class={panelBodyClass}>
-                                                    {Object.keys(section).map((subsectionId) => {
-                                                        const fieldData: FieldData = section[subsectionId]
-                                                        if (fieldData.type == "group") {
-                                                            //show group
-                                                            if (fieldData.depend) {
-                                                                if (
-                                                                    !checkDependencies(
-                                                                        fieldData.depend,
-                                                                        interfaceSettings.current.settings,
-                                                                        connectionSettings.current
-                                                                    )
-                                                                ) {
-                                                                    return
-                                                                }
-                                                            }
-                                                            return (
-                                                                <FieldGroup
-                                                                    key={subsectionId}
-                                                                    id={fieldData.id}
-                                                                    label={T(fieldData.label || "")}
-                                                                    depend={fieldData.depend}>
-                                                                    {Object.keys(fieldData.value).map((subData) => {
-                                                                        const subFieldData: FieldData =
-                                                                            fieldData.value[subData]
-                                                                        return (
-                                                                            <InterfaceField
-                                                                                key={subData}
-                                                                                fieldData={subFieldData}
-                                                                                validationfn={generateValidation}
-                                                                                generateValidation={generateValidation}
-                                                                            />
-                                                                        )
-                                                                    })}
-                                                                </FieldGroup>
-                                                            )
-                                                        } else if (!fieldData.hide) {
-                                                            return (
-                                                                <InterfaceField
-                                                                    key={subsectionId}
-                                                                    fieldData={fieldData}
-                                                                    validationfn={
-                                                                        fieldData.type == "list"
-                                                                            ? generateValidation
-                                                                            : null
-                                                                    }
-                                                                    generateValidation={generateValidation}
-                                                                />
-                                                            )
-                                                        }
-                                                        return null
-                                                    })}
-                                                    <div class="m-1" />
-                                                </div>
-                                            </div>
-                                        </Fragment>
-                                    )
-                                })}
-                            </div>
-                        )}
-                    </Fragment>
-                )}
-            </div>
-            <div class="shrink-0 pt-2 text-center">
-                <ButtonImg
-                    m2
-                    label={T("S50")}
-                    tooltip
-                    data-tip={T("S23")}
-                    icon={<RefreshCcw />}
-                    onClick={getInterface}
-                />
-                <ButtonImg
-                    m2
-                    label={T("S54")}
-                    tooltip
-                    data-tip={T("S55")}
-                    icon={<Download />}
-                    onClick={(e: TargetedMouseEvent<HTMLButtonElement>) => {
-                        useUiContextFn.haptic()
-                        e.currentTarget.blur()
-                        if (inputFile.current) {
+    const isSaveable = isFlashFS || isSDFS
+    const hasChanges = count > 0 || hasErrors || Boolean(interfaceSettings.current.isImported)
+    const askFirst = useAskFirst(hasChanges)
+    const { settings } = interfaceSettings.current
+    return (
+        <SettingsLayout
+            id="interface"
+            title={T("S17")}
+            actions={
+                <Fragment>
+                    <SettingsButton
+                        label={T("S50")}
+                        tip={T("S23")}
+                        icon={<RefreshCcw size={iconSize} />}
+                        onClick={askFirst("S50", getInterface)}
+                    />
+                    <SettingsButton
+                        label={T("S54")}
+                        tip={T("S55")}
+                        icon={<Download size={iconSize} />}
+                        onClick={() => {
+                            if (!inputFile.current) return
                             inputFile.current.value = ""
                             inputFile.current.click()
-                        }
-                    }}
-                />
-                <ButtonImg
-                    m2
-                    label={T("S52")}
-                    tooltip
-                    data-tip={T("S53")}
-                    icon={<ExternalLink />}
-                    onClick={(e: TargetedMouseEvent<HTMLButtonElement>) => {
-                        useUiContextFn.haptic()
-                        e.currentTarget.blur()
-                        //console.log(interfaceSettings.current)
-                        exportPreferences(interfaceSettings.current as InterfaceSettingsData)
-                    }}
-                />
-                {showSave && (
-                    <ButtonImg
-                        m2
-                        tooltip
-                        data-tip={T("S62")}
-                        label={T("S61")}
-                        icon={<Save />}
-                        onClick={(e: TargetedMouseEvent<HTMLButtonElement>) => {
-                            useUiContextFn.haptic()
-                            e.currentTarget.blur()
-                            SaveSettings()
                         }}
                     />
-                )}
-            </div>
-        </div>
+                    <SettingsButton
+                        label={T("S52")}
+                        tip={T("S53")}
+                        icon={<Upload size={iconSize} />}
+                        onClick={() => exportPreferences(interfaceSettings.current as InterfaceSettingsData)}
+                    />
+                </Fragment>
+            }
+            bar={
+                !isLoading &&
+                isSaveable &&
+                hasChanges && <SettingsBar count={count} hasErrors={hasErrors} onUndo={undo} onSave={SaveSettings} />
+            }>
+            <input ref={inputFile} type="file" class="hidden" accept=".json" onChange={fileSelected} />
+            {isLoading && <Loading large />}
+            {!isLoading && settings && (
+                // key: after an undo every field starts again from its value
+                <Fragment key={undoCount}>
+                    {shownSections<FieldData>(settings).map(({ id: sectionId, fields }) => {
+                        const Icon = sectionIcons[sectionId]
+                        return (
+                            <SettingsCard
+                                key={sectionId}
+                                id={sectionElementId(sectionId)}
+                                title={T(sectionTitle(sectionId))}
+                                icon={Icon && <Icon size={iconSize} />}>
+                                {fields.map((fieldData) =>
+                                    fieldData.type == "group" ? (
+                                        <FieldGroup
+                                            key={fieldData.id}
+                                            id={fieldData.id}
+                                            // the section has the same name
+                                            label={sectionId == "keyboard" ? "" : T(fieldData.label || "")}
+                                            depend={fieldData.depend}>
+                                            {(Object.values(fieldData.value) as FieldData[]).map((subField) => (
+                                                <InterfaceField
+                                                    key={subField.id}
+                                                    fieldData={subField}
+                                                    validationfn={generateValidation}
+                                                    generateValidation={generateValidation}
+                                                />
+                                            ))}
+                                        </FieldGroup>
+                                    ) : (
+                                        <InterfaceField
+                                            key={fieldData.id}
+                                            fieldData={fieldData}
+                                            validationfn={fieldData.type == "list" ? generateValidation : null}
+                                            generateValidation={generateValidation}
+                                        />
+                                    )
+                                )}
+                            </SettingsCard>
+                        )
+                    })}
+                </Fragment>
+            )}
+        </SettingsLayout>
     )
 }
 

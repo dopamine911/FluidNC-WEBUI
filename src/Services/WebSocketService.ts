@@ -56,6 +56,8 @@ export class WebSocketService {
     private wsAdapter: WebSocketAdapter
     private buffer: string = ""
     private commands: Command[] = []
+    // ends the wait for a command's answer, with an error
+    private readonly giveUpCommand = new Map<Command, (reason: Error) => void>()
     private _status: ControllerStatus = ControllerStatus.DISCONNECTED
     private currentVersion: string | undefined
     private statusListeners: ControllerStatusListener[] = []
@@ -200,6 +202,11 @@ export class WebSocketService {
         // Nothing that was clicked without a connection may run when it is back, such as a row of jogs. This also
         // ends a request that hangs, behind which the next Quick Stop would wait
         this.serviceContext?.abortRequests?.()
+        // Their answers will not come. Left here they would take the lines of the next connection for their own, and
+        // every later command would wait for them
+        const waiting = this.commands
+        this.commands = []
+        waiting.forEach((command) => this.giveUpCommand.get(command)?.(new Error("Connection lost")))
         this._clearModalsAndNotify()
     }
 
@@ -444,6 +451,10 @@ export class WebSocketService {
         this.commands.push(command)
         const result = new Promise<T>((resolve, reject) => {
             let timer: number | undefined
+            this.giveUpCommand.set(command, (reason) => {
+                clearTimeout(timer)
+                reject(reason)
+            })
             if (timeoutMs > 0) {
                 timer = setTimeout(() => {
                     this._removeCommand(command)
@@ -459,8 +470,13 @@ export class WebSocketService {
         })
 
         this.buffer = ""
-        await this.wsAdapter.write(`${command.getCommand()}\n`)
-        return result
+        try {
+            await this.wsAdapter.write(`${command.getCommand()}\n`)
+            return await result
+        } finally {
+            this.giveUpCommand.delete(command)
+            this._removeCommand(command)
+        }
     }
 
     private _removeCommand(command: Command): void {

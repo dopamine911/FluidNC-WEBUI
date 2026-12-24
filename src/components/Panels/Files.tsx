@@ -20,10 +20,11 @@
  The dashboard card and the Files page (src/pages/files) show the same view (#55): drives, folder path, a table
  that sorts by its headers, and a menu per file. Files can be dropped on it to upload them.
 */
-import type { ComponentChildren, FunctionalComponent, TargetedMouseEvent } from "preact"
+import type { FunctionalComponent, TargetedEvent, TargetedMouseEvent } from "preact"
 import { Fragment } from "preact"
 import { useEffect, useRef, useState } from "preact/hooks"
 import {
+    AlertCircle,
     ArrowDown,
     ArrowUp,
     Download,
@@ -47,7 +48,7 @@ import { isJobFile } from "../../targets/CNC/FluidNC/jobProgress"
 import { menuItemClass } from "../Controls/menu"
 import { Loading } from "../Controls"
 import { PanelCard } from "./Card"
-import { panelListClass } from "./classes"
+import { panelListClass, pageCardClass } from "./classes"
 import { press } from "./axisCommands"
 
 const iconSize = "1rem" as any
@@ -59,7 +60,8 @@ interface OpenMenu {
     top: number
 }
 
-const FilesView: FunctionalComponent = () => {
+// page: the Files page, with a title, names on the buttons and sorting; otherwise the dashboard's card
+const FilesView: FunctionalComponent<{ page?: boolean }> = ({ page = false }) => {
     const manager = useFilesManager()
     const { drives, fs, path, list, isLoading, runLocked, inJob } = manager
     const { job } = useTargetContext()
@@ -116,203 +118,286 @@ const FilesView: FunctionalComponent = () => {
         { by: "size", label: "S266", class: "text-right mobile:hidden" },
         ...(hasDates ? [{ by: "datetime" as const, label: "S267", class: "hidden sm:table-cell" }] : []),
     ]
+    const cellClass = page ? "" : "p-1"
     const folders = path.split("/").filter(Boolean)
     const noChanges = inJob || Boolean(list?.noCard)
 
-    const toolButton = (label: string, icon: ComponentChildren, action: () => void, disabled = false) => (
-        <button
-            type="button"
-            class="btn btn-sm btn-square mobile:size-11"
-            title={T(label)}
-            aria-label={T(label)}
-            disabled={disabled || isLoading}
-            onClick={(e) => press(e, action)}>
-            {icon}
-        </button>
-    )
+    const actions = [
+        { label: "S89", icon: <Upload size={iconSize} />, action: () => input.current?.click(), disabled: noChanges },
+        { label: "S90", icon: <FolderPlus size={iconSize} />, action: manager.askNewFolder, disabled: noChanges },
+        { label: "S50", icon: <RefreshCcw size={iconSize} />, action: manager.refresh, disabled: false },
+    ]
 
     if (fs == "") return null
-    return (
+
+    // The page has them with their names next to its title, and upload last, in the corner; the card as icons
+    const pageActions = (
+        <div class="flex shrink-0 gap-2">
+            {[...actions].reverse().map(({ label, icon, action, disabled }) => (
+                <button
+                    key={label}
+                    type="button"
+                    class={`btn gap-2 mobile:h-11 ${label == "S89" ? "btn-primary" : "max-sm:btn-square mobile:w-11"}`}
+                    title={T(label)}
+                    aria-label={T(label)}
+                    disabled={disabled || isLoading}
+                    onClick={(e) => press(e, action)}>
+                    {icon}
+                    <span class={label == "S89" ? "" : "max-sm:hidden"}>{T(label)}</span>
+                </button>
+            ))}
+        </div>
+    )
+    const cardActions = (
+        <div class="flex gap-1">
+            {actions.map(({ label, icon, action, disabled }) => (
+                <button
+                    key={label}
+                    type="button"
+                    class="btn btn-sm btn-square mobile:size-11"
+                    title={T(label)}
+                    aria-label={T(label)}
+                    disabled={disabled || isLoading}
+                    onClick={(e) => press(e, action)}>
+                    {icon}
+                </button>
+            ))}
+        </div>
+    )
+
+    const driveAndPath = (
         <Fragment>
-            <div class="flex flex-wrap shrink-0 items-center gap-2 m-2">
-                {drives.length > 1 && (
-                    <div class="join">
-                        {drives.map(({ value, name }) => (
-                            <button
-                                key={value}
-                                type="button"
-                                class={`btn btn-sm join-item mobile:h-11 ${fs == value ? "btn-primary" : ""}`}
-                                aria-pressed={fs == value}
-                                disabled={isLoading}
-                                onClick={(e) => press(e, () => manager.selectDrive(value))}>
-                                {T(name)}
-                            </button>
-                        ))}
-                    </div>
-                )}
-                <div class="flex flex-1 flex-wrap items-center min-w-0">
-                    {["/", ...folders].map((name, depth) => (
-                        <Fragment key={depth}>
-                            {depth > 1 && <span class="opacity-60">/</span>}
-                            <button
-                                type="button"
-                                class="btn btn-ghost btn-sm px-1 max-w-full mobile:h-11 mobile:min-w-8"
-                                disabled={isLoading}
-                                onClick={(e) =>
-                                    press(e, () => manager.openFolder(`/${folders.slice(0, depth).join("/")}`))
-                                }>
-                                <span class="truncate">{name}</span>
-                            </button>
-                        </Fragment>
+            {drives.length > 1 && (
+                <div class="join">
+                    {drives.map(({ value, name }) => (
+                        <button
+                            key={value}
+                            type="button"
+                            class={`btn join-item mobile:h-11 ${page ? "" : "btn-sm"} ${fs == value ? "btn-primary" : ""}`}
+                            aria-pressed={fs == value}
+                            disabled={isLoading}
+                            onClick={(e) => press(e, () => manager.selectDrive(value))}>
+                            {T(name)}
+                        </button>
                     ))}
                 </div>
-                <div class="flex gap-1">
-                    {toolButton("S89", <Upload size={iconSize} />, () => input.current?.click(), noChanges)}
-                    {toolButton("S90", <FolderPlus size={iconSize} />, manager.askNewFolder, noChanges)}
-                    {toolButton("S50", <RefreshCcw size={iconSize} />, manager.refresh)}
-                </div>
-                <input
-                    ref={input}
-                    type="file"
-                    multiple
-                    class="hidden"
-                    accept={fileTypes(fs)}
-                    onChange={(e) => {
-                        manager.askUpload(Array.from(e.currentTarget.files ?? []))
-                        // so that the same file can be picked again
-                        e.currentTarget.value = ""
-                    }}
-                />
-            </div>
-            <div
-                class={`flex-auto min-h-40 mx-2 overflow-x-hidden overflow-y-auto border rounded-sm ${
-                    isDropTarget ? "border-primary bg-primary/10" : "border-base-300"
-                }`}
-                onDragOver={(e) => {
-                    e.preventDefault()
-                    setIsDropTarget(true)
-                }}
-                onDragLeave={(e) => {
-                    if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setIsDropTarget(false)
-                }}
-                onDrop={(e) => {
-                    e.preventDefault()
-                    setIsDropTarget(false)
-                    if (!isLoading && !list?.noCard) manager.askUpload(Array.from(e.dataTransfer?.files ?? []))
-                }}>
-                {isLoading ? (
-                    <div class="flex flex-col items-center gap-2 p-4">
-                        <Loading />
-                        <button type="button" class="btn btn-sm" onClick={manager.cancel}>
-                            {T("S28")}
+            )}
+            <div class="flex flex-1 flex-wrap items-center min-w-0 font-mono">
+                {["/", ...folders].map((name, depth) => (
+                    <Fragment key={depth}>
+                        {depth > 1 && <span class="opacity-60">/</span>}
+                        <button
+                            type="button"
+                            class="btn btn-ghost btn-sm px-1 max-w-full mobile:h-11 mobile:min-w-8"
+                            disabled={isLoading}
+                            onClick={(e) =>
+                                press(e, () => manager.openFolder(`/${folders.slice(0, depth).join("/")}`))
+                            }>
+                            <span class="truncate">{name}</span>
                         </button>
-                    </div>
-                ) : (
-                    list && (
-                        <table class="table table-sm">
-                            <thead>
-                                <tr>
-                                    {columns.map(({ by, label, class: columnClass }) => (
-                                        <th
-                                            key={by}
-                                            class={`p-1 ${columnClass}`}
-                                            aria-sort={
-                                                sort.by != by ? "none" : sort.descending ? "descending" : "ascending"
-                                            }>
-                                            <button
-                                                type="button"
-                                                class="btn btn-ghost btn-xs px-1"
-                                                onClick={(e) =>
-                                                    press(e, () =>
-                                                        setSort({ by, descending: sort.by == by && !sort.descending })
-                                                    )
-                                                }>
-                                                {T(label)}
-                                                {sort.by == by &&
-                                                    (sort.descending ? <ArrowDown size={12} /> : <ArrowUp size={12} />)}
-                                            </button>
-                                        </th>
-                                    ))}
-                                    <th class="p-1" />
-                                </tr>
-                            </thead>
-                            <tbody>
-                                {entries.map((entry) => (
-                                    <tr key={entry.name} class="hover:bg-base-200">
-                                        {/* max-w-0 + w-full: takes the space that is left and shortens long names */}
-                                        <td class="p-1 w-full max-w-0">
-                                            <button
-                                                type="button"
-                                                class="flex items-center gap-2 w-full min-h-8 mobile:min-h-11 text-left cursor-pointer"
-                                                title={entry.name}
-                                                onClick={(e) =>
-                                                    isFolder(entry)
-                                                        ? press(e, () => manager.openFolder(joinPath(path, entry.name)))
-                                                        : openMenu(e, entry)
-                                                }>
-                                                <span class="shrink-0">
-                                                    {isFolder(entry) ? (
-                                                        <Folder size={iconSize} />
-                                                    ) : (
-                                                        <FileIcon size={iconSize} />
-                                                    )}
-                                                </span>
-                                                <span class="min-w-0">
-                                                    <span class="block truncate">{entry.name}</span>
-                                                    {!isFolder(entry) && (
-                                                        <span class="hidden mobile:block text-xs tabular-nums opacity-80">
-                                                            {fileSizeString(entry.size)}
-                                                        </span>
-                                                    )}
-                                                </span>
-                                            </button>
-                                        </td>
-                                        <td class="p-1 text-right whitespace-nowrap tabular-nums mobile:hidden">
+                    </Fragment>
+                ))}
+            </div>
+        </Fragment>
+    )
+
+    const missingCard = (
+        <div class="flex flex-col items-center justify-center flex-1 gap-3 p-8 text-center">
+            <AlertCircle class="text-warning" size={40} />
+            <strong class="text-lg font-semibold">{T("S110")}</strong>
+            <p class="m-0 max-w-sm">{T("S360")}</p>
+            <button type="button" class="btn btn-primary gap-2" onClick={(e) => press(e, manager.refresh)}>
+                <RefreshCcw size={iconSize} />
+                {T("S361")}
+            </button>
+        </div>
+    )
+
+    const table = (
+        <table class={page ? "table" : "table table-sm"}>
+            {/* the card is a short list; sorting is for the page */}
+            {page && (
+                <thead>
+                    <tr>
+                        {columns.map(({ by, label, class: columnClass }) => (
+                            <th
+                                key={by}
+                                class={columnClass}
+                                aria-sort={sort.by != by ? "none" : sort.descending ? "descending" : "ascending"}>
+                                <button
+                                    type="button"
+                                    class="btn btn-ghost btn-xs px-1"
+                                    onClick={(e) =>
+                                        press(e, () => setSort({ by, descending: sort.by == by && !sort.descending }))
+                                    }>
+                                    {T(label)}
+                                    {sort.by == by &&
+                                        (sort.descending ? <ArrowDown size={12} /> : <ArrowUp size={12} />)}
+                                </button>
+                            </th>
+                        ))}
+                        <th />
+                    </tr>
+                </thead>
+            )}
+            <tbody>
+                {entries.map((entry) => (
+                    <tr key={entry.name} class="hover:bg-base-200">
+                        {/* max-w-0 + w-full: takes the space that is left and shortens long names */}
+                        <td class={`w-full max-w-0 ${cellClass}`}>
+                            <button
+                                type="button"
+                                class="flex items-center gap-3 w-full min-h-10 mobile:min-h-11 text-left cursor-pointer"
+                                title={entry.name}
+                                onClick={(e) =>
+                                    isFolder(entry)
+                                        ? press(e, () => manager.openFolder(joinPath(path, entry.name)))
+                                        : openMenu(e, entry)
+                                }>
+                                {isFolder(entry) ? (
+                                    <Folder class="shrink-0 text-primary" size={page ? 18 : 16} />
+                                ) : (
+                                    <FileIcon class="shrink-0" size={page ? 18 : 16} />
+                                )}
+                                <span class="min-w-0">
+                                    <span class={`block truncate ${page ? "font-semibold" : ""}`}>{entry.name}</span>
+                                    {!isFolder(entry) && (
+                                        <span class="hidden mobile:block text-xs tabular-nums opacity-80">
                                             {fileSizeString(entry.size)}
-                                        </td>
-                                        {hasDates && (
-                                            <td class="p-1 hidden sm:table-cell whitespace-nowrap">
-                                                {entry.datetime?.slice(0, 16).replace("T", " ")}
-                                            </td>
-                                        )}
-                                        <td class="p-1">
-                                            <span class="flex justify-end gap-1">
-                                                {manager.canRun(entry) && (
-                                                    <button
-                                                        type="button"
-                                                        class={`btn btn-sm btn-square mobile:size-11 ${isJobFile(job, joinPath(path, entry.name)) ? buttonStateClass.running : ""}`}
-                                                        title={T("S74")}
-                                                        aria-label={`${T("S74")} ${entry.name}`}
-                                                        disabled={runLocked}
-                                                        onClick={(e) => press(e, () => manager.askRun(entry))}>
-                                                        <Play size={iconSize} />
-                                                    </button>
-                                                )}
-                                                <button
-                                                    type="button"
-                                                    class="btn btn-sm btn-square mobile:size-11"
-                                                    title={T("S269")}
-                                                    aria-label={`${T("S269")} ${entry.name}`}
-                                                    onClick={(e) => openMenu(e, entry)}>
-                                                    <MoreVertical size={iconSize} />
-                                                </button>
-                                            </span>
-                                        </td>
-                                    </tr>
-                                ))}
-                            </tbody>
-                        </table>
-                    )
-                )}
-            </div>
-            <div class="flex flex-wrap shrink-0 justify-between gap-x-4 mx-3 my-1 text-sm opacity-70">
-                {list?.occupation && (
-                    <span>
-                        {T("S99")}: {list.used} / {list.total} ({list.occupation}%)
-                    </span>
-                )}
-                {list?.status && <span class="break-all">{T(list.status)}</span>}
-            </div>
+                                        </span>
+                                    )}
+                                </span>
+                            </button>
+                        </td>
+                        <td class={`text-right whitespace-nowrap tabular-nums mobile:hidden ${cellClass}`}>
+                            {fileSizeString(entry.size)}
+                        </td>
+                        {hasDates && (
+                            <td class={`hidden sm:table-cell whitespace-nowrap ${cellClass}`}>
+                                {entry.datetime?.slice(0, 16).replace("T", " ")}
+                            </td>
+                        )}
+                        <td class={cellClass}>
+                            <span class="flex justify-end gap-1">
+                                {manager.canRun(entry) && (
+                                    <button
+                                        type="button"
+                                        class={`btn btn-sm gap-1.5 mobile:size-11 ${page ? "max-sm:btn-square" : "btn-square"} ${isJobFile(job, joinPath(path, entry.name)) ? buttonStateClass.running : ""}`}
+                                        title={T("S74")}
+                                        aria-label={`${T("S74")} ${entry.name}`}
+                                        disabled={runLocked}
+                                        onClick={(e) => press(e, () => manager.askRun(entry))}>
+                                        <Play size={iconSize} />
+                                        {page && <span class="max-sm:hidden">{T("Run")}</span>}
+                                    </button>
+                                )}
+                                <button
+                                    type="button"
+                                    class="btn btn-sm btn-ghost btn-square mobile:size-11"
+                                    title={T("S269")}
+                                    aria-label={`${T("S269")} ${entry.name}`}
+                                    onClick={(e) => openMenu(e, entry)}>
+                                    <MoreVertical size={iconSize} />
+                                </button>
+                            </span>
+                        </td>
+                    </tr>
+                ))}
+            </tbody>
+        </table>
+    )
+
+    const content = isLoading ? (
+        <div class="flex flex-col items-center gap-2 p-4">
+            <Loading />
+            <button type="button" class="btn btn-sm" onClick={manager.cancel}>
+                {T("S28")}
+            </button>
+        </div>
+    ) : (
+        list && (list.noCard ? missingCard : table)
+    )
+
+    // without a card there is nothing to report, and missingCard says so
+    const footer = !list?.noCard && (
+        <div
+            class={`flex flex-wrap shrink-0 justify-between gap-x-4 text-sm ${page ? "px-4 py-2 border-t border-base-300" : "px-3 pb-3"}`}>
+            {list?.occupation && (
+                <span>
+                    {T("S99")}: {list.used} / {list.total} ({list.occupation}%)
+                </span>
+            )}
+            {page && list?.status && <span class="opacity-80 wrap-anywhere">{T(list.status)}</span>}
+        </div>
+    )
+
+    const dropEvents = {
+        onDragOver: (e: DragEvent) => {
+            e.preventDefault()
+            setIsDropTarget(true)
+        },
+        onDragLeave: (e: TargetedEvent<HTMLElement, DragEvent>) => {
+            if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setIsDropTarget(false)
+        },
+        onDrop: (e: DragEvent) => {
+            e.preventDefault()
+            setIsDropTarget(false)
+            if (!isLoading && !list?.noCard) manager.askUpload(Array.from(e.dataTransfer?.files ?? []))
+        },
+    }
+    const dropClass = isDropTarget ? "bg-primary/10" : ""
+
+    return (
+        <Fragment>
+            <input
+                ref={input}
+                type="file"
+                multiple
+                class="hidden"
+                accept={fileTypes(fs)}
+                onChange={(e) => {
+                    manager.askUpload(Array.from(e.currentTarget.files ?? []))
+                    // so that the same file can be picked again
+                    e.currentTarget.value = ""
+                }}
+            />
+            {page ? (
+                <Fragment>
+                    <div class="flex shrink-0 flex-wrap items-center justify-between gap-2">
+                        <h1 class="m-0 ps-1 text-xl font-semibold">{T("S65")}</h1>
+                        {pageActions}
+                    </div>
+                    <section
+                        aria-label={T("S65")}
+                        class={`${pageCardClass} ${isDropTarget ? "border-primary!" : ""}`}
+                        {...dropEvents}>
+                        <div class="flex flex-wrap shrink-0 items-center gap-3 p-3 bg-base-200">{driveAndPath}</div>
+                        <div class={`flex flex-col flex-auto min-h-40 overflow-x-hidden overflow-y-auto ${dropClass}`}>
+                            {content}
+                        </div>
+                        {!noChanges && (
+                            <div class="flex max-sm:hidden shrink-0 items-center justify-center gap-2 m-3 p-4 border border-dashed border-base-content/30 rounded-box text-sm">
+                                <Upload size={iconSize} />
+                                {T("S362")}
+                            </div>
+                        )}
+                        {footer}
+                    </section>
+                </Fragment>
+            ) : (
+                <Fragment>
+                    <div class="flex flex-wrap shrink-0 items-center gap-2 p-3">
+                        {driveAndPath}
+                        {cardActions}
+                    </div>
+                    <div
+                        class={`flex flex-col flex-auto min-h-40 px-2 overflow-x-hidden overflow-y-auto ${dropClass}`}
+                        {...dropEvents}>
+                        {content}
+                    </div>
+                    {footer}
+                </Fragment>
+            )}
             {menu && (
                 <ul
                     ref={menuRef}

@@ -1,8 +1,8 @@
 /*
  Card.tsx - dashboard card (#49)
 
- One header for every dashboard panel and extension panel: icon, title, the panel's own controls (menu,
- refresh…), collapse chevron, fullscreen and close.
+ One header for every dashboard panel and extension panel: icon, title, the panel's own controls (refresh…), a menu
+ with the panel's own actions, full screen and hide, and the collapse chevron.
 
  Collapsed state: per panel id in localStorage (useStoredState, key "panelCollapsed_<id>"), so it is kept
  per browser and no click writes to the controller's flash. While collapsed the body stays mounted but
@@ -10,11 +10,16 @@
  first, so the body, the panel's controls and an extension's frame all show.
 */
 import type { ComponentChildren, FunctionalComponent } from "preact"
-import { ChevronDown, ChevronUp } from "preact-feather"
-import { useUiContextFn } from "../../contexts"
+import { ChevronDown, ChevronUp, EyeOff, Maximize, Minimize } from "preact-feather"
+import { elementsCache } from "../../areas/elementsCache"
+import { useUiContext, useUiContextFn } from "../../contexts"
+import { eventBus } from "../../hooks/eventBus"
 import { useStoredState } from "../Helpers"
 import { T } from "../Translations"
-import { FullScreenButton, CloseButton, ContainerHelper } from "../Controls"
+import { ContainerHelper } from "../Controls"
+import { PopoverMenu } from "../Controls/PopoverMenu"
+import type { PopoverMenuItem } from "../Controls/PopoverMenu"
+import { useFullScreen } from "../Controls/useFullScreen"
 import { panelClass, panelHeaderClass, panelTitleClass, panelControlsClass } from "./classes"
 
 const headerIconSize = "1rem" as any
@@ -36,7 +41,11 @@ interface PanelCardProps {
     title: ComponentChildren
     // the panel's own header buttons, left of the collapse chevron; hidden while collapsed
     controls?: ComponentChildren
-    // element the fullscreen button enlarges; the card itself unless the content lives elsewhere
+    // the panel's own actions, in the header's menu
+    menu?: PopoverMenuItem[]
+    // the card cannot be hidden
+    isFixed?: boolean
+    // element that full screen enlarges; the card itself unless the content lives elsewhere
     fullScreenId?: string
     // extra classes for the card
     class?: string
@@ -55,6 +64,8 @@ const PanelCard: FunctionalComponent<PanelCardProps> = ({
     icon,
     title,
     controls,
+    menu = [],
+    isFixed = false,
     fullScreenId = id,
     class: extraClass = "",
     expandedClass = "",
@@ -73,6 +84,30 @@ const PanelCard: FunctionalComponent<PanelCardProps> = ({
         setCollapsedState(!collapsed)
     }
     const showBody = !collapsed || hideHeader
+    const { isFullScreen, toggle: toggleFullScreen } = useFullScreen(fullScreenId)
+    const { panels } = useUiContext()
+    const hide = () => {
+        panels.hide(id)
+        // an extension's frame is not inside the card (ExtraContent)
+        eventBus.emit("updateState", {
+            id: elementsCache.isExtraContent(id) ? elementsCache.getIdFromRoot(id) : id,
+            isVisible: false,
+            from: "cardMenu",
+        })
+    }
+    const cardMenu: PopoverMenuItem[] = [
+        {
+            label: T(isFullScreen ? "S349" : "S348"),
+            icon: isFullScreen ? <Minimize size={headerIconSize} /> : <Maximize size={headerIconSize} />,
+            onClick: () => {
+                if (collapsed) setCollapsedState(false)
+                toggleFullScreen()
+            },
+        },
+        ...(isFixed || isFullScreen
+            ? []
+            : [{ label: T("S350"), icon: <EyeOff size={headerIconSize} />, onClick: hide }]),
+    ]
     return (
         // panel-dashboard: ExtraContent observes .panel-dashboard sizes to place extension frames
         // self-start: a collapsed card in the dashboard grid takes its header's height, not the row's
@@ -87,6 +122,7 @@ const PanelCard: FunctionalComponent<PanelCardProps> = ({
                     <span class={panelControlsClass}>
                         <span class="h-full flex items-center">
                             {!collapsed && controls}
+                            <PopoverMenu label={T("S347")} groups={[collapsed ? [] : menu, cardMenu]} />
                             <button
                                 type="button"
                                 class="btn btn-sm btn-ghost btn-square"
@@ -99,13 +135,6 @@ const PanelCard: FunctionalComponent<PanelCardProps> = ({
                                     <ChevronUp size={headerIconSize} />
                                 )}
                             </button>
-                            <FullScreenButton
-                                elementId={fullScreenId}
-                                onclick={() => {
-                                    if (collapsed) setCollapsedState(false)
-                                }}
-                            />
-                            <CloseButton elementId={id} hideOnFullScreen={true} />
                         </span>
                     </span>
                 </div>

@@ -55,11 +55,12 @@ const routes: RoutesMap = {
 const Settings: FunctionalComponent = (): JSX.Element => {
     return (
         // as high as #main without its footer, whatever the job strip and alarm banner leave of it (#91)
-        <div id="settings" class="@container h-[calc(100%-0.5rem)] w-full mx-auto px-2">
+        <div id="settings" class="@container h-[calc(100%-0.5rem)] w-full mx-auto p-2 sm:p-3">
             {/* the sections on the left when the page is wide enough, above it otherwise (#58) */}
-            <div class="flex flex-col @min-[940px]:flex-row @min-[940px]:gap-2 h-full">
+            <div class="flex flex-col gap-3 @min-[940px]:flex-row @min-[940px]:gap-5 h-full">
                 <TabBar />
-                <div class="flex flex-col flex-1 min-h-0 min-w-0">
+                {/* narrow: its parts are rows of this page, so that the title can go above the tabs (Settings/index.tsx) */}
+                <div class="@max-[939px]:[display:contents] flex flex-col flex-1 min-h-0 min-w-0">
                     <Router routesList={routes} parentRoutes={mainRoutes} localDefault={"/settings/features"} />
                 </div>
             </div>

@@ -43,23 +43,23 @@ const showModal = ({
         modals.addModal({
             id,
             title: (
-                <div class="text-primary leading-[24px] [&_label]:align-top [&_label]:ml-1">
+                <span class="flex items-center gap-2 [&>svg]:shrink-0 [&>svg]:text-primary">
                     {icon}
-                    <label>{title}</label>
-                </div>
+                    {title}
+                </span>
             ),
             content: content,
+            // the one that goes on is the last one, in the same corner in every dialog
             footer: (
-                <div>
-                    {button1 && (
-                        <button id={button1.id ? button1.id : undefined} class="btn mx-2" onClick={defaultCb1}>
-                            {button1.text}
+                <div class="flex flex-wrap justify-end gap-2 max-sm:w-full max-sm:[&>button]:flex-1">
+                    {button2 && (
+                        <button type="button" id={button2.id} class="btn max-sm:h-11" onClick={defaultCb2}>
+                            {button2.text}
                         </button>
                     )}
-
-                    {button2 && (
-                        <button id={button2.id ? button2.id : undefined} class="btn mx-2" onClick={defaultCb2}>
-                            {button2.text}
+                    {button1 && (
+                        <button type="button" id={button1.id} class="btn btn-primary max-sm:h-11" onClick={defaultCb1}>
+                            {button1.text}
                         </button>
                     )}
                 </div>

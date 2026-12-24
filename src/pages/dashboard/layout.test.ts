@@ -11,15 +11,38 @@ test("the default deals the cards out in their order, Status first", () => {
     expect(defaultLayout(ids, [], 1).columns).toEqual([["statusPanel", "terminal", "jog", "probe", "files"]])
 })
 
-test("on a phone the controls come before the terminal and the files, which have pages of their own", () => {
-    const all = ["statusPanel", "terminalPanel", "jogPanel", "filesPanel", "macrosPanel"]
-    expect(defaultLayout(all, [], 1).columns).toEqual([
-        ["statusPanel", "jogPanel", "macrosPanel", "terminalPanel", "filesPanel"],
-    ])
-    expect(defaultLayout(all, [], 2).columns).toEqual([
-        ["statusPanel", "jogPanel", "macrosPanel"],
-        ["terminalPanel", "filesPanel"],
-    ])
+describe("the places without a saved layout", () => {
+    const delivered = [
+        "statusPanel",
+        "terminalPanel",
+        "jogPanel",
+        "ProbePanel",
+        "filesPanel",
+        "laserPanel",
+        "SpindlePanel",
+        "OverridesPanel",
+        "macrosPanel",
+    ]
+
+    test("on a phone the controls come before the terminal and the files, which have pages of their own", () => {
+        const [column = []] = defaultLayout(delivered, [], 1).columns
+        expect(column.slice(0, 3)).toEqual(["statusPanel", "jogPanel", "macrosPanel"])
+        expect(column.slice(-2)).toEqual(["terminalPanel", "filesPanel"])
+    })
+
+    test("every card is somewhere once, whatever the number of columns, and those of extensions too", () => {
+        for (const count of [1, 2, 3]) {
+            const { columns, hidden } = defaultLayout([...delivered, "camera"], ["macrosPanel"], count)
+            expect(columns).toHaveLength(count)
+            expect([...columns.flat(), ...hidden].sort()).toEqual([...delivered, "camera"].sort())
+            expect(columns[0]?.[0]).toBe("statusPanel")
+        }
+    })
+
+    test("an order the user chose is kept", () => {
+        const own = ["filesPanel", "statusPanel", "jogPanel"]
+        expect(defaultLayout(own, [], 1).columns).toEqual([["statusPanel", "filesPanel", "jogPanel"]])
+    })
 })
 
 describe("a saved layout", () => {

@@ -15,7 +15,6 @@
  License along with This code; if not, write to the Free Software
  Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 */
-import { Info } from "preact-feather"
 import { useUiContextFn } from "../../contexts"
 import type { ShowProgressModalParams } from "../../types/modals.types"
 
@@ -30,15 +29,10 @@ const showProgressModal = ({ modals, title, button1, content }: ShowProgressModa
     if (modals.getModalIndex(id) == -1)
         modals.addModal({
             id: id,
-            title: (
-                <div class="text-primary leading-[24px] [&_label]:align-top [&_label]:ml-1">
-                    <Info />
-                    <label>{title}</label>
-                </div>
-            ),
+            title,
             content: content,
             footer: (
-                <button class="btn mx-2" onClick={defaultCb1}>
+                <button type="button" class="btn max-sm:flex-1 max-sm:h-11" onClick={defaultCb1}>
                     {button1.text}
                 </button>
             ),

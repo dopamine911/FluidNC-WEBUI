@@ -17,22 +17,31 @@
  License along with This code; if not, write to the Free Software
  Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 */
-import type { TargetedMouseEvent } from "preact"
 import { Fragment } from "preact"
 import { useState, useEffect } from "preact/hooks"
-import { useToastsContext, useUiContextFn } from "../../contexts"
-import { ButtonImg, Loading } from "../../components/Controls"
+import { Radio, RefreshCcw, Server, Wifi } from "preact-feather"
+import { useToastsContext } from "../../contexts"
+import { Loading } from "../../components/Controls"
 import Input from "../../components/Controls/Fields/Input"
 import Select from "../../components/Controls/Fields/Select"
-import { Save } from "preact-feather"
+import {
+    SettingsBar,
+    SettingsButton,
+    SettingsCard,
+    SettingsLayout,
+    SettingsRow,
+    iconSize,
+    textControlClass,
+} from "../../components/Settings"
+import { useAskFirst } from "../../components/Settings/useAskFirst"
 import { T } from "../../components/Translations"
-import { settingsTabClass, settingsListClass } from "../../components/Panels/classes"
 import WifiStats from "./WifiStats"
 import { getWebSocketService } from "../../hooks/useWebSocketService"
 import type { Settings } from "../../Services/Commands/GetSettingsCommand"
 import { GetSettingsCommand } from "../../Services/Commands/GetSettingsCommand"
 import { Command } from "../../Services/Commands/Command"
 import { useTargetCommands } from "../../hooks"
+import { decodeSettingValue, encodeSettingValue } from "./settingValue"
 
 export type SystemStats = {
     version?: string
@@ -52,137 +61,114 @@ export type SystemStats = {
     connectedTo?: string
 }
 
-const encodePassword = (password: string): string => {
-    return password.replace("%", "%25").replace("!", "%21").replace("?", "%3F").replace("~", "%75")
+interface WifiField {
+    // its name in Settings
+    name: keyof Settings
+    // FluidNC's name for it
+    command: string
+    id: string
+    label: string
+    type?: "text" | "password"
+    // a select instead of a text field
+    options?: { label: string; value: string }[]
+    // "scan": with a list of the networks in range
+    extra?: string
 }
+
+const asOptions = (values: string[]) => values.map((value) => ({ label: value, value }))
+
+// Saved in this order
+const machineFields: WifiField[] = [
+    { name: "hostname", command: "$Hostname", id: "hostname", label: "Hostname" },
+    {
+        name: "wifiMode",
+        command: "$WiFi/Mode",
+        id: "wifiMode",
+        label: "WiFi mode",
+        options: [
+            { label: "Off", value: "Off" },
+            { label: "Client station (fallback to access point)", value: "STA>AP" },
+            { label: "Client station", value: "STA" },
+            { label: "Access point", value: "AP" },
+        ],
+    },
+]
+const stationFields: WifiField[] = [
+    { name: "stationSSID", command: "$Sta/SSID", id: "ssid_sta", label: "SSID", extra: "scan" },
+    { name: "stationPassword", command: "$Sta/Password", id: "password_sta", label: "Password", type: "password" },
+    {
+        name: "stationMinSecurity",
+        command: "$Sta/MinSecurity",
+        id: "minSecurity_sta",
+        label: "Min security",
+        options: asOptions(["OPEN", "WEP", "WPA-PSK", "WPA-WPA2-PSK", "WPA2-ENTERPRISE", "WPA2-PSK"]),
+    },
+    {
+        name: "stationIpMode",
+        command: "$Sta/IPMode",
+        id: "ipMode_sta",
+        label: "IP mode",
+        options: asOptions(["DHCP", "Static"]),
+    },
+]
+// only with a static address
+const stationAddressFields: WifiField[] = [
+    { name: "stationIP", command: "$Sta/IP", id: "ip_sta", label: "IP address" },
+    { name: "stationGateway", command: "$Sta/Gateway", id: "gateway_sta", label: "Gateway" },
+    { name: "stationNetmask", command: "$Sta/Netmask", id: "netmask_sta", label: "Netmask" },
+]
+const countries =
+    "01 AT AU BE BG BR CA CH CN CY CZ DE DK EE ES FI FR GB GR HK HR HU IE IN IS IT JP KR LI LT LU LV MT MX NL NO NZ PL PT RO SE SI SK TW US"
+const accessPointFields: WifiField[] = [
+    { name: "apSSID", command: "$AP/SSID", id: "ssid_ap", label: "SSID" },
+    { name: "apPassword", command: "$AP/Password", id: "password_ap", label: "Password", type: "password" },
+    {
+        name: "apCountry",
+        command: "$AP/Country",
+        id: "country_ap",
+        label: "Country",
+        options: asOptions(countries.split(" ")),
+    },
+    { name: "apChannel", command: "$AP/Channel", id: "channel_ap", label: "Channel" },
+    { name: "apIP", command: "$AP/IP", id: "ip_ap", label: "IP address" },
+]
+const allFields = [...machineFields, ...stationFields, ...stationAddressFields, ...accessPointFields]
 
 const WifiTab = () => {
     const [isLoading, setIsLoading] = useState<boolean>(false)
     const [isSaving, setIsSaving] = useState<boolean>(false)
-    const [hasChanges, setHasChanges] = useState<boolean>(false)
     const { targetCommands } = useTargetCommands()
     const controllerService = getWebSocketService()
     const { toasts } = useToastsContext()
-    // Settings state
+    // as FluidNC has them, and as they are in the form
     const [originalSettings, setOriginalSettings] = useState<Settings>({})
-
-    // Stats state
+    const [values, setValues] = useState<Settings>({})
     const [wifiStats, setWifiStats] = useState<SystemStats>({})
 
-    // Form state
-    const [hostname, setHostname] = useState<string>("")
-    const [wifiMode, setWifiMode] = useState<string>("")
-    const [stationSSID, setStationSSID] = useState<string>("")
-    const [stationPassword, setStationPassword] = useState<string>("")
-    const [stationMinSecurity, setStationMinSecurity] = useState<string>("")
-    const [stationIpMode, setStationIpMode] = useState<string>("")
-    const [stationIP, setStationIP] = useState<string>("")
-    const [stationGateway, setStationGateway] = useState<string>("")
-    const [stationNetmask, setStationNetmask] = useState<string>("")
-    const [apSSID, setApSSID] = useState<string>("")
-    const [apPassword, setApPassword] = useState<string>("")
-    const [apChannel, setApChannel] = useState<string>("")
-    const [apIP, setApIP] = useState<string>("")
-    const [apCountry, setApCountry] = useState<string>("")
+    const changed = allFields.filter(({ name }) => (values[name] ?? "") !== (originalSettings[name] ?? ""))
 
-    // Wrapper functions to convert callbacks to match Input/Select signatures
-    const handleHostnameChange = (value: string | number | null) => {
-        if (value !== null) setHostname(String(value))
-    }
-
-    const handleWifiModeChange = (value: string | null) => {
-        if (value !== null) setWifiMode(value)
-    }
-
-    const handleStationSSIDChange = (value: string | number | null) => {
-        if (value !== null) setStationSSID(String(value))
-    }
-
-    const handleStationPasswordChange = (value: string | number | null) => {
-        if (value !== null) setStationPassword(String(value))
-    }
-
-    const handleStationMinSecurityChange = (value: string | null) => {
-        if (value !== null) setStationMinSecurity(value)
-    }
-
-    const handleStationIpModeChange = (value: string | null) => {
-        if (value !== null) setStationIpMode(value)
-    }
-
-    const handleStationIPChange = (value: string | number | null) => {
-        if (value !== null) setStationIP(String(value))
-    }
-
-    const handleStationGatewayChange = (value: string | number | null) => {
-        if (value !== null) setStationGateway(String(value))
-    }
-
-    const handleStationNetmaskChange = (value: string | number | null) => {
-        if (value !== null) setStationNetmask(String(value))
-    }
-
-    const handleApSSIDChange = (value: string | number | null) => {
-        if (value !== null) setApSSID(String(value))
-    }
-
-    const handleApPasswordChange = (value: string | number | null) => {
-        if (value !== null) setApPassword(String(value))
-    }
-
-    const handleApCountryChange = (value: string | null) => {
-        if (value !== null) setApCountry(value)
-    }
-
-    const handleApChannelChange = (value: string | number | null) => {
-        if (value !== null) setApChannel(String(value))
-    }
-
-    const handleApIPChange = (value: string | number | null) => {
-        if (value !== null) setApIP(String(value))
-    }
+    const askFirst = useAskFirst(changed.length > 0)
 
     const getParam = (data: any, param: string): string | undefined => {
         return data?.find((field: any) => field.id.replace(": ", "") === param)?.value
     }
 
-    // Load WiFi settings on component mount
     const loadSettings = async () => {
         setIsLoading(true)
         try {
-            await controllerService
-                ?.send(new GetSettingsCommand())
-                .then((command) => {
-                    const settings = command.getSettings()
-                    setOriginalSettings(settings)
-                    setWifiMode(settings.wifiMode || "")
-                    setHostname(settings.hostname || "")
-                    setStationSSID(settings.stationSSID || "")
-                    setStationIpMode(settings.stationIpMode || "")
-                    setStationPassword(settings.stationPassword || "")
-                    setStationMinSecurity(settings.stationMinSecurity || "")
-                    setStationIP(settings.stationIP || "")
-                    setStationGateway(settings.stationGateway || "")
-                    setStationNetmask(settings.stationNetmask || "")
-                    setApSSID(settings.apSSID || "")
-                    setApPassword(settings.apPassword || "")
-                    setApChannel(settings.apChannel || "")
-                    setApIP(settings.apIP || "")
-                    setApCountry(settings.apCountry || "")
-                    setIsLoading(false)
-                })
-                .catch((error) => {
-                    setIsLoading(false)
-                    console.error("Failed to load WiFi settings:", error)
-                })
-        } catch {
+            const command = await controllerService?.send(new GetSettingsCommand())
+            const settings = { ...command?.getSettings() }
+            for (const { name } of allFields) settings[name] = decodeSettingValue(settings[name] ?? "")
+            setOriginalSettings(settings)
+            setValues(settings)
+        } catch (error) {
+            console.error("Failed to load WiFi settings:", error)
+        } finally {
             setIsLoading(false)
         }
     }
 
     const getWifiStats = (): void => {
-        setIsLoading(true)
-
         targetCommands(
             "[ESP420]json=yes",
             undefined,
@@ -192,7 +178,6 @@ const WifiTab = () => {
                     const jsonResult = JSON.parse(result)
                     if (jsonResult.cmd != 420 || jsonResult.status == "error" || !jsonResult.data) {
                         toasts.addToast({ content: T("S194"), type: "error" })
-                        setIsLoading(false)
                         return
                     }
 
@@ -214,13 +199,8 @@ const WifiTab = () => {
                         connectedTo: getParam(jsonResult.data, "Connected to"),
                     }
                     setWifiStats(wifiStatistics)
-
-                    // // setProps([...jsonResult.data])
-                    // // about = [...jsonResult.data]
-                    setIsLoading(false)
                 },
                 onFail: (error: any) => {
-                    setIsLoading(false)
                     toasts.addToast({ content: error, type: "error" })
                     console.log(error)
                 },
@@ -228,649 +208,107 @@ const WifiTab = () => {
         )
     }
 
-    // Refresh WiFi stats
-    const refreshWifiStats = async () => {
-        try {
-            getWifiStats()
-        } catch (error) {
-            console.error("Failed to refresh WiFi stats:", error)
-        }
-    }
-
-    // Check if settings have changed
-    useEffect(() => {
-        const changed =
-            hostname !== originalSettings.hostname ||
-            wifiMode !== originalSettings.wifiMode ||
-            stationSSID !== originalSettings.stationSSID ||
-            stationPassword !== originalSettings.stationPassword ||
-            stationMinSecurity !== originalSettings.stationMinSecurity ||
-            stationIpMode !== originalSettings.stationIpMode ||
-            stationIP !== originalSettings.stationIP ||
-            stationGateway !== originalSettings.stationGateway ||
-            stationNetmask !== originalSettings.stationNetmask ||
-            apSSID !== originalSettings.apSSID ||
-            apPassword !== originalSettings.apPassword ||
-            apChannel !== originalSettings.apChannel ||
-            apIP !== originalSettings.apIP ||
-            apCountry !== originalSettings.apCountry
-
-        setHasChanges(changed)
-    }, [
-        hostname,
-        wifiMode,
-        stationSSID,
-        stationPassword,
-        stationMinSecurity,
-        stationIpMode,
-        stationIP,
-        stationGateway,
-        stationNetmask,
-        apSSID,
-        apPassword,
-        apChannel,
-        apIP,
-        apCountry,
-        originalSettings,
-    ])
-
-    // Save settings
     const saveSettings = async () => {
         setIsSaving(true)
+        const refused: string[] = []
         try {
-            if (hostname !== originalSettings?.hostname) {
-                await controllerService?.send(new Command(`$Hostname=${hostname}`))
+            for (const { name, command } of changed) {
+                const { response } = (await controllerService?.send(
+                    new Command(`${command}=${encodeSettingValue(values[name] ?? "")}`)
+                )) ?? { response: [] }
+                if (!response.some((line) => line.startsWith("ok"))) refused.push(command)
             }
-
-            if (wifiMode !== originalSettings?.wifiMode) {
-                await controllerService?.send(new Command(`$WiFi/Mode=${wifiMode}`))
-            }
-
-            if (stationSSID !== originalSettings?.stationSSID) {
-                await controllerService?.send(new Command(`$Sta/SSID=${stationSSID}`))
-            }
-
-            if (stationIpMode !== originalSettings?.stationIpMode) {
-                await controllerService?.send(new Command(`$Sta/IPMode=${stationIpMode}`))
-            }
-
-            if (stationPassword !== originalSettings?.stationPassword) {
-                await controllerService?.send(new Command(`$Sta/Password=${encodePassword(stationPassword ?? "")}`))
-            }
-
-            if (stationMinSecurity !== originalSettings?.stationMinSecurity) {
-                await controllerService?.send(new Command(`$Sta/MinSecurity=${stationMinSecurity}`))
-            }
-
-            if (stationIP !== originalSettings?.stationIP) {
-                await controllerService?.send(new Command(`$Sta/IP=${stationIP}`))
-            }
-
-            if (stationGateway !== originalSettings?.stationGateway) {
-                await controllerService?.send(new Command(`$Sta/Gateway=${stationGateway}`))
-            }
-
-            if (stationNetmask !== originalSettings?.stationNetmask) {
-                await controllerService?.send(new Command(`$Sta/Netmask=${stationNetmask}`))
-            }
-
-            if (apSSID !== originalSettings?.apSSID) {
-                await controllerService?.send(new Command(`$AP/SSID=${apSSID}`))
-            }
-
-            if (apPassword !== originalSettings?.apPassword) {
-                await controllerService?.send(new Command(`$AP/Password=${encodePassword(apPassword ?? "")}`))
-            }
-
-            if (apChannel !== originalSettings?.apChannel) {
-                await controllerService?.send(new Command(`$AP/Channel=${apChannel}`))
-            }
-
-            if (apIP !== originalSettings?.apIP) {
-                await controllerService?.send(new Command(`$AP/IP=${apIP}`))
-            }
-
-            if (apCountry !== originalSettings?.apCountry) {
-                await controllerService?.send(new Command(`$AP/Country=${apCountry}`))
-            }
-
-            // Reload settings after save
+            // what FluidNC really has now
             await loadSettings()
-            useUiContextFn.haptic()
         } catch (error) {
             console.error("Failed to save settings:", error)
+            toasts.addToast({ content: String(error), type: "error" })
         } finally {
             setIsSaving(false)
         }
+        if (refused.length > 0) toasts.addToast({ content: `${T("S346")}: ${refused.join(", ")}`, type: "error" })
     }
 
-    // Load settings on mount
     useEffect(() => {
         loadSettings()
-        refreshWifiStats()
+        getWifiStats()
     }, [])
 
+    const row = ({ name, id, label, type = "text", options, extra }: WifiField) => {
+        const value = values[name] ?? ""
+        const control = {
+            id,
+            value,
+            disabled: isSaving,
+            // null: only asks for the state again
+            setValue: (next: string | number | null) => {
+                if (next !== null) setValues((current) => ({ ...current, [name]: String(next) }))
+            },
+        }
+        return (
+            <SettingsRow
+                key={id}
+                controlId={id}
+                label={label}
+                state={changed.some((field) => field.name == name) ? "has-modification" : ""}
+                controlClass={textControlClass}>
+                {options ? <Select {...control} options={options} /> : <Input {...control} type={type} extra={extra} />}
+            </SettingsRow>
+        )
+    }
+
+    const { wifiMode } = values
     return (
-        <div class={settingsTabClass}>
-            <div id="interface" class={settingsListClass}>
-                {isLoading && <Loading large />}
-                {!isLoading && (
-                    <Fragment>
-                        {/*<h1>{T("S35")}</h1>*/}
-                        <div class="w-full mx-auto px-2 my-2">
-                            <div class="flex flex-wrap -mx-2">
-                                <div class="max-w-full px-2 flex-none w-2/12 max-lg:w-2/12 max-md:w-1/12 max-xs:basis-full max-xs:w-full"></div>
-                                <div class="max-w-full px-2 flex-none w-8/12 max-lg:w-8/12 max-md:w-10/12 max-sm:w-full max-xs:basis-full max-xs:w-full">
-                                    {/* Main Settings - Label and Input on same row */}
-
-                                    <div className="flex flex-wrap -mx-2">
-                                        <div className="max-w-full px-2 flex-none w-3/12 max-lg:w-3/12 max-md:w-4/12 max-sm:w-4/12 max-xs:basis-full max-xs:w-full my-2">
-                                            Hostname:
-                                        </div>
-                                        <div className="max-w-full px-2 flex-none w-9/12 max-lg:w-9/12 max-md:w-8/12 max-sm:w-8/12 max-xs:basis-full max-xs:w-full">
-                                            <Input
-                                                id="hostname"
-                                                type="text"
-                                                value={hostname}
-                                                setValue={handleHostnameChange}
-                                                disabled={isSaving}
-                                            />
-                                        </div>
-                                    </div>
-
-                                    <div className="flex flex-wrap -mx-2">
-                                        <div className="max-w-full px-2 flex-none w-3/12 max-lg:w-3/12 max-md:w-4/12 max-sm:w-4/12 max-xs:basis-full max-xs:w-full my-2">
-                                            WiFi Mode:
-                                        </div>
-                                        <div className="max-w-full px-2 flex-none w-9/12 max-lg:w-9/12 max-md:w-8/12 max-sm:w-8/12 max-xs:basis-full max-xs:w-full">
-                                            <Select
-                                                id="wifiMode"
-                                                value={wifiMode}
-                                                setValue={handleWifiModeChange}
-                                                disabled={isSaving}
-                                                options={[
-                                                    {
-                                                        label: "Off",
-                                                        value: "Off",
-                                                    },
-                                                    {
-                                                        label: "Client station (fallback to access point)",
-                                                        value: "STA>AP",
-                                                    },
-                                                    {
-                                                        label: "Client station",
-                                                        value: "STA",
-                                                    },
-                                                    {
-                                                        label: "Access point",
-                                                        value: "AP",
-                                                    },
-                                                ]}
-                                            />
-                                        </div>
-                                    </div>
-
-                                    {/* WiFi Stats Box */}
-                                    <div class="flex flex-wrap -mx-2" style="margin-top: 10px">
-                                        <div class="max-w-full px-2 flex-none w-4/12 max-lg:w-4/12 max-md:w-2/12 max-xs:basis-full max-xs:w-full"></div>
-                                        <div class="max-w-full px-2 flex-none w-8/12 max-lg:w-8/12 max-md:w-10/12 max-sm:w-full max-xs:basis-full max-xs:w-full">
-                                            <WifiStats stats={wifiStats} onRefresh={refreshWifiStats} />{" "}
-                                        </div>
-                                    </div>
-
-                                    {/* Client Station Settings */}
-                                    {(wifiMode === "STA>AP" || wifiMode === "STA") && (
-                                        <Fragment>
-                                            <h4 style={{ marginTop: "24px" }}>Client Station Settings</h4>
-                                            {/* SSID and Password */}
-                                            <div className="flex flex-wrap -mx-2">
-                                                <div className="max-w-full px-2 flex-none w-3/12 max-lg:w-3/12 max-md:w-4/12 max-sm:w-4/12 max-xs:basis-full max-xs:w-full my-2">
-                                                    SSID:
-                                                </div>
-                                                <div className="max-w-full px-2 flex-none w-9/12 max-lg:w-9/12 max-md:w-8/12 max-sm:w-8/12 max-xs:basis-full max-xs:w-full">
-                                                    <Input
-                                                        id="ssid_sta"
-                                                        type="text"
-                                                        value={stationSSID}
-                                                        setValue={handleStationSSIDChange}
-                                                        disabled={isSaving}
-                                                        extra="scan"
-                                                    />
-                                                </div>
-                                            </div>
-
-                                            <div className="flex flex-wrap -mx-2">
-                                                <div className="max-w-full px-2 flex-none w-3/12 max-lg:w-3/12 max-md:w-4/12 max-sm:w-4/12 max-xs:basis-full max-xs:w-full my-2">
-                                                    Password:
-                                                </div>
-                                                <div className="max-w-full px-2 flex-none w-9/12 max-lg:w-9/12 max-md:w-8/12 max-sm:w-8/12 max-xs:basis-full max-xs:w-full">
-                                                    <Input
-                                                        id="password_sta"
-                                                        type="password"
-                                                        value={stationPassword}
-                                                        setValue={handleStationPasswordChange}
-                                                        disabled={isSaving}
-                                                    />
-                                                </div>
-                                            </div>
-
-                                            {/* Min Security and IP Mode */}
-                                            <div className="flex flex-wrap -mx-2">
-                                                <div className="max-w-full px-2 flex-none w-3/12 max-lg:w-3/12 max-md:w-4/12 max-sm:w-4/12 max-xs:basis-full max-xs:w-full my-2">
-                                                    Min Security:
-                                                </div>
-                                                <div className="max-w-full px-2 flex-none w-9/12 max-lg:w-9/12 max-md:w-8/12 max-sm:w-8/12 max-xs:basis-full max-xs:w-full">
-                                                    <Select
-                                                        id="minSecurity_sta"
-                                                        value={stationMinSecurity}
-                                                        setValue={handleStationMinSecurityChange}
-                                                        disabled={isSaving}
-                                                        options={[
-                                                            {
-                                                                label: "OPEN",
-                                                                value: "OPEN",
-                                                            },
-                                                            {
-                                                                label: "WEP",
-                                                                value: "WEP",
-                                                            },
-                                                            {
-                                                                label: "WPA-PSK",
-                                                                value: "WPA-PSK",
-                                                            },
-                                                            {
-                                                                label: "WPA-WPA2-PSK",
-                                                                value: "WPA-WPA2-PSK",
-                                                            },
-                                                            {
-                                                                label: "WPA2-ENTERPRISE",
-                                                                value: "WPA2-ENTERPRISE",
-                                                            },
-                                                            {
-                                                                label: "WPA2-PSK",
-                                                                value: "WPA2-PSK",
-                                                            },
-                                                        ]}
-                                                    />
-                                                </div>
-                                            </div>
-
-                                            <div className="flex flex-wrap -mx-2">
-                                                <div className="max-w-full px-2 flex-none w-3/12 max-lg:w-3/12 max-md:w-4/12 max-sm:w-4/12 max-xs:basis-full max-xs:w-full my-2">
-                                                    IP Mode:
-                                                </div>
-                                                <div className="max-w-full px-2 flex-none w-9/12 max-lg:w-9/12 max-md:w-8/12 max-sm:w-8/12 max-xs:basis-full max-xs:w-full">
-                                                    <Select
-                                                        id="ipMode_sta"
-                                                        value={stationIpMode}
-                                                        setValue={handleStationIpModeChange}
-                                                        disabled={isSaving}
-                                                        options={[
-                                                            {
-                                                                label: "DHCP",
-                                                                value: "DHCP",
-                                                            },
-                                                            {
-                                                                label: "Static",
-                                                                value: "Static",
-                                                            },
-                                                        ]}
-                                                    />
-                                                </div>
-                                            </div>
-
-                                            {/* Static IP Settings */}
-                                            {stationIpMode === "Static" && (
-                                                <div className="mb-2">
-                                                    <div
-                                                        style={{
-                                                            display: "flex",
-                                                            flexWrap: "wrap",
-                                                            gap: "1rem",
-                                                            alignItems: "flex-start",
-                                                        }}>
-                                                        <div
-                                                            style={{
-                                                                flex: "1 1 auto",
-                                                                minWidth: "200px",
-                                                            }}>
-                                                            <label class="block py-1">IP Address</label>
-                                                            <Input
-                                                                id="ip_sta"
-                                                                type="text"
-                                                                value={stationIP}
-                                                                setValue={handleStationIPChange}
-                                                                disabled={isSaving}
-                                                            />
-                                                        </div>
-
-                                                        <div
-                                                            style={{
-                                                                flex: "1 1 auto",
-                                                                minWidth: "200px",
-                                                            }}>
-                                                            <label class="block py-1">Gateway</label>
-                                                            <Input
-                                                                id="gateway_sta"
-                                                                type="text"
-                                                                value={stationGateway}
-                                                                setValue={handleStationGatewayChange}
-                                                                disabled={isSaving}
-                                                            />
-                                                        </div>
-
-                                                        <div
-                                                            style={{
-                                                                flex: "1 1 100%",
-                                                                minWidth: "200px",
-                                                            }}>
-                                                            <label class="block py-1">Netmask</label>
-                                                            <Input
-                                                                id="netmask_sta"
-                                                                type="text"
-                                                                value={stationNetmask}
-                                                                setValue={handleStationNetmaskChange}
-                                                                disabled={isSaving}
-                                                            />
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                            )}
-                                        </Fragment>
-                                    )}
-
-                                    {/* Access Point Settings */}
-                                    {(wifiMode === "STA>AP" || wifiMode === "AP") && (
-                                        <Fragment>
-                                            <h4 style={{ marginTop: "24px" }}>Access Point Settings</h4>
-
-                                            {/* AP SSID and Password */}
-                                            <div className="flex flex-wrap -mx-2">
-                                                <div className="max-w-full px-2 flex-none w-3/12 max-lg:w-3/12 max-md:w-4/12 max-sm:w-4/12 max-xs:basis-full max-xs:w-full my-2">
-                                                    SSID:
-                                                </div>
-                                                <div className="max-w-full px-2 flex-none w-9/12 max-lg:w-9/12 max-md:w-8/12 max-sm:w-8/12 max-xs:basis-full max-xs:w-full">
-                                                    <Input
-                                                        id="ssid_ap"
-                                                        type="text"
-                                                        value={apSSID}
-                                                        setValue={handleApSSIDChange}
-                                                        disabled={isSaving}
-                                                    />
-                                                </div>
-                                            </div>
-
-                                            <div className="flex flex-wrap -mx-2">
-                                                <div className="max-w-full px-2 flex-none w-3/12 max-lg:w-3/12 max-md:w-4/12 max-sm:w-4/12 max-xs:basis-full max-xs:w-full my-2">
-                                                    Password:
-                                                </div>
-                                                <div className="max-w-full px-2 flex-none w-9/12 max-lg:w-9/12 max-md:w-8/12 max-sm:w-8/12 max-xs:basis-full max-xs:w-full">
-                                                    <Input
-                                                        id="password_ap"
-                                                        type="password"
-                                                        value={apPassword}
-                                                        setValue={handleApPasswordChange}
-                                                        disabled={isSaving}
-                                                    />
-                                                </div>
-                                            </div>
-
-                                            {/* AP Country and Channel */}
-                                            <div className="flex flex-wrap -mx-2">
-                                                <div className="max-w-full px-2 flex-none w-3/12 max-lg:w-3/12 max-md:w-4/12 max-sm:w-4/12 max-xs:basis-full max-xs:w-full my-2">
-                                                    Country:
-                                                </div>
-                                                <div className="max-w-full px-2 flex-none w-9/12 max-lg:w-9/12 max-md:w-8/12 max-sm:w-8/12 max-xs:basis-full max-xs:w-full">
-                                                    <Select
-                                                        id="country_ap"
-                                                        value={apCountry}
-                                                        setValue={handleApCountryChange}
-                                                        disabled={isSaving}
-                                                        options={[
-                                                            {
-                                                                label: "01",
-                                                                value: "01",
-                                                            },
-                                                            {
-                                                                label: "AT",
-                                                                value: "AT",
-                                                            },
-                                                            {
-                                                                label: "AU",
-                                                                value: "AU",
-                                                            },
-                                                            {
-                                                                label: "BE",
-                                                                value: "BE",
-                                                            },
-                                                            {
-                                                                label: "BG",
-                                                                value: "BG",
-                                                            },
-                                                            {
-                                                                label: "BR",
-                                                                value: "BR",
-                                                            },
-                                                            {
-                                                                label: "CA",
-                                                                value: "CA",
-                                                            },
-                                                            {
-                                                                label: "CH",
-                                                                value: "CH",
-                                                            },
-                                                            {
-                                                                label: "CN",
-                                                                value: "CN",
-                                                            },
-                                                            {
-                                                                label: "CY",
-                                                                value: "CY",
-                                                            },
-                                                            {
-                                                                label: "CZ",
-                                                                value: "CZ",
-                                                            },
-                                                            {
-                                                                label: "DE",
-                                                                value: "DE",
-                                                            },
-                                                            {
-                                                                label: "DK",
-                                                                value: "DK",
-                                                            },
-                                                            {
-                                                                label: "EE",
-                                                                value: "EE",
-                                                            },
-                                                            {
-                                                                label: "ES",
-                                                                value: "ES",
-                                                            },
-                                                            {
-                                                                label: "FI",
-                                                                value: "FI",
-                                                            },
-                                                            {
-                                                                label: "FR",
-                                                                value: "FR",
-                                                            },
-                                                            {
-                                                                label: "GB",
-                                                                value: "GB",
-                                                            },
-                                                            {
-                                                                label: "GR",
-                                                                value: "GR",
-                                                            },
-                                                            {
-                                                                label: "HK",
-                                                                value: "HK",
-                                                            },
-                                                            {
-                                                                label: "HR",
-                                                                value: "HR",
-                                                            },
-                                                            {
-                                                                label: "HU",
-                                                                value: "HU",
-                                                            },
-                                                            {
-                                                                label: "IE",
-                                                                value: "IE",
-                                                            },
-                                                            {
-                                                                label: "IN",
-                                                                value: "IN",
-                                                            },
-                                                            {
-                                                                label: "IS",
-                                                                value: "IS",
-                                                            },
-                                                            {
-                                                                label: "IT",
-                                                                value: "IT",
-                                                            },
-                                                            {
-                                                                label: "JP",
-                                                                value: "JP",
-                                                            },
-                                                            {
-                                                                label: "KR",
-                                                                value: "KR",
-                                                            },
-                                                            {
-                                                                label: "LI",
-                                                                value: "LI",
-                                                            },
-                                                            {
-                                                                label: "LT",
-                                                                value: "LT",
-                                                            },
-                                                            {
-                                                                label: "LU",
-                                                                value: "LU",
-                                                            },
-                                                            {
-                                                                label: "LV",
-                                                                value: "LV",
-                                                            },
-                                                            {
-                                                                label: "MT",
-                                                                value: "MT",
-                                                            },
-                                                            {
-                                                                label: "MX",
-                                                                value: "MX",
-                                                            },
-                                                            {
-                                                                label: "NL",
-                                                                value: "NL",
-                                                            },
-                                                            {
-                                                                label: "NO",
-                                                                value: "NO",
-                                                            },
-                                                            {
-                                                                label: "NZ",
-                                                                value: "NZ",
-                                                            },
-                                                            {
-                                                                label: "PL",
-                                                                value: "PL",
-                                                            },
-                                                            {
-                                                                label: "PT",
-                                                                value: "PT",
-                                                            },
-                                                            {
-                                                                label: "RO",
-                                                                value: "RO",
-                                                            },
-                                                            {
-                                                                label: "SE",
-                                                                value: "SE",
-                                                            },
-                                                            {
-                                                                label: "SI",
-                                                                value: "SI",
-                                                            },
-                                                            {
-                                                                label: "SK",
-                                                                value: "SK",
-                                                            },
-                                                            {
-                                                                label: "TW",
-                                                                value: "TW",
-                                                            },
-                                                            {
-                                                                label: "US",
-                                                                value: "US",
-                                                            },
-                                                        ]}
-                                                    />
-                                                </div>
-                                            </div>
-
-                                            <div className="flex flex-wrap -mx-2">
-                                                <div className="max-w-full px-2 flex-none w-3/12 max-lg:w-3/12 max-md:w-4/12 max-sm:w-4/12 max-xs:basis-full max-xs:w-full my-2">
-                                                    Channel:
-                                                </div>
-                                                <div className="max-w-full px-2 flex-none w-9/12 max-lg:w-9/12 max-md:w-8/12 max-sm:w-8/12 max-xs:basis-full max-xs:w-full">
-                                                    <Input
-                                                        id="channel_ap"
-                                                        type="text"
-                                                        value={apChannel}
-                                                        setValue={handleApChannelChange}
-                                                        disabled={isSaving}
-                                                    />
-                                                </div>
-                                            </div>
-
-                                            {/* AP IP */}
-                                            <div className="flex flex-wrap -mx-2">
-                                                <div className="max-w-full px-2 flex-none w-3/12 max-lg:w-3/12 max-md:w-4/12 max-sm:w-4/12 max-xs:basis-full max-xs:w-full my-2">
-                                                    IP Address:
-                                                </div>
-                                                <div className="max-w-full px-2 flex-none w-9/12 max-lg:w-9/12 max-md:w-8/12 max-sm:w-8/12 max-xs:basis-full max-xs:w-full">
-                                                    <Input
-                                                        id="ip_ap"
-                                                        type="text"
-                                                        value={apIP}
-                                                        setValue={handleApIPChange}
-                                                        disabled={isSaving}
-                                                    />
-                                                </div>
-                                            </div>
-                                        </Fragment>
-                                    )}
-
-                                    {/* Action Buttons */}
-                                    <div style="text-align: right; margin-top: 24px; padding: 16px 0;"></div>
-                                </div>
-                            </div>
-                        </div>
-                    </Fragment>
-                )}
-            </div>
-            <div class="shrink-0 text-center">
-                {hasChanges && (
-                    <ButtonImg
-                        m2
-                        tooltip
-                        data-tip={T("S62")}
-                        label={T("S61")}
-                        icon={<Save />}
+        <SettingsLayout
+            id="wifi"
+            title="WiFi"
+            actions={
+                !isLoading && (
+                    <SettingsButton
+                        label={T("S50")}
+                        tip={T("S23")}
+                        icon={<RefreshCcw size={iconSize} />}
                         disabled={isSaving}
-                        onClick={(e: TargetedMouseEvent<HTMLButtonElement>) => {
-                            useUiContextFn.haptic()
-                            e.currentTarget.blur()
-                            saveSettings()
-                        }}
+                        onClick={askFirst("S50", () => {
+                            loadSettings()
+                            getWifiStats()
+                        })}
                     />
-                )}
-            </div>
-        </div>
+                )
+            }
+            bar={
+                !isLoading &&
+                changed.length > 0 && (
+                    <SettingsBar
+                        count={changed.length}
+                        disabled={isSaving}
+                        onUndo={() => setValues(originalSettings)}
+                        onSave={saveSettings}
+                    />
+                )
+            }>
+            {isLoading ? (
+                <Loading large />
+            ) : (
+                <Fragment>
+                    <WifiStats stats={wifiStats} />
+                    <SettingsCard title="Network" icon={<Server size={iconSize} />}>
+                        {machineFields.map(row)}
+                    </SettingsCard>
+                    {(wifiMode === "STA>AP" || wifiMode === "STA") && (
+                        <SettingsCard title="Client station" icon={<Wifi size={iconSize} />}>
+                            {stationFields.map(row)}
+                            {values.stationIpMode === "Static" && stationAddressFields.map(row)}
+                        </SettingsCard>
+                    )}
+                    {(wifiMode === "STA>AP" || wifiMode === "AP") && (
+                        <SettingsCard title="Access point" icon={<Radio size={iconSize} />}>
+                            {accessPointFields.map(row)}
+                        </SettingsCard>
+                    )}
+                </Fragment>
+            )}
+        </SettingsLayout>
     )
 }
 
