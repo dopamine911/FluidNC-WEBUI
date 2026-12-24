@@ -218,7 +218,7 @@ const TopBar = ({ onMenu }: TopBarProps) => {
         // Below 380 px: smaller buttons, no state badge (the button colours and the alarm banner still show the
         // state), so the bar fits a 320 px screen
         <header class="@container navbar min-h-12 gap-0.5 xs:gap-1 px-1 xs:px-2 py-0 bg-base-200 border-b border-base-300">
-            <div class="navbar-start w-auto gap-0.5 xs:gap-1">
+            <div class="navbar-start w-auto shrink-0 gap-0.5 xs:gap-1">
                 {onMenu && (
                     <button type="button" class={iconButtonClass} aria-label={T("S226")} onClick={onMenu}>
                         <MenuIcon />
@@ -231,10 +231,11 @@ const TopBar = ({ onMenu }: TopBarProps) => {
                     <AppLogo bgcolor="var(--color-base-200)" />
                 </Link>
             </div>
-            <div class="navbar-end gap-0.5 xs:gap-1 w-auto grow">
+            <div class="navbar-end gap-0.5 xs:gap-1 w-auto min-w-0 grow">
                 {/* where there is no room for it, the Files page can do the same */}
                 <UploadAndRun class={`${barButtonClass} hidden @min-[1070px]:inline-flex`} />
                 <QuickButtonsBar />
+                {/* the state gives way, not the buttons: a long word would push Quick Stop off the screen */}
                 {status?.state && (
                     <span
                         class={`badge badge-sm sm:badge-md font-semibold max-[379px]:hidden max-sm:order-first max-sm:me-auto ${stateBadgeClass(status.state)}`}>
