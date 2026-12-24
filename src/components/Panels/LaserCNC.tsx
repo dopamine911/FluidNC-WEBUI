@@ -56,7 +56,7 @@ const LaserPanel: FunctionalComponent = () => {
     const isLaserOn = !inJob && commandState("M3", accessories, []) == "on"
 
     return (
-        <PanelCard id="laserPanel" icon={<LaserIcon />} title={T("CN35")}>
+        <PanelCard id="laserPanel" icon={<LaserIcon />} title={T("CN35")} startsCollapsed>
             <div class="flex flex-col gap-3 p-3">
                 <div class="grid grid-cols-2 gap-x-3 gap-y-2">
                     <NumberField

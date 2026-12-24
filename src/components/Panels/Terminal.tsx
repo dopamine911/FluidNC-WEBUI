@@ -26,7 +26,7 @@ import { Fragment } from "preact"
 import { useEffect, useMemo, useRef, useState } from "preact/hooks"
 import { T } from "../Translations"
 import { PanelCard } from "./Card"
-import { DeleteIcon, NextIcon, PreviousIcon, SendIcon, TerminalIcon } from "../Icons"
+import { DeleteIcon, NextIcon, PreviousIcon, SearchIcon, SendIcon, TerminalIcon } from "../Icons"
 import { useUiContext, useDatasContext, useUiContextFn } from "../../contexts"
 import { useTargetContext, variablesList } from "../../targets"
 import { useHttpQueue, useTargetCommands } from "../../hooks"
@@ -69,7 +69,8 @@ const wholeLineClass = ({ type, content }: ConsoleLine): string => {
     if (type == "error") return typeClass.error
     if (type != "stream") return ""
     if (content.startsWith("error:")) return typeClass.error
-    return /^(ALARM|Hold|Door):/.test(content) ? typeClass.warning : ""
+    if (content.startsWith("ALARM:")) return typeClass.error
+    return /^(Hold|Door):/.test(content) ? typeClass.warning : ""
 }
 
 interface TerminalOptions {
@@ -420,20 +421,23 @@ const TerminalView: FunctionalComponent<TerminalViewProps> = ({ options, page = 
             {page && (
                 <div class={`flex flex-wrap shrink-0 gap-2 px-3 pb-3 bg-base-200 ${toolsClass}`}>
                     <div class="flex flex-1 items-center gap-1 min-w-52">
-                        <input
-                            type="text"
-                            class={`input input-sm flex-1 ${pattern === null ? "input-error" : ""}`}
-                            placeholder={T("S252")}
-                            aria-label={T("S252")}
-                            value={search}
-                            onInput={(e) => {
-                                setSearch(e.currentTarget.value)
-                                setCurrentId(undefined)
-                            }}
-                            onKeyUp={(e) => {
-                                if (e.key == "Enter") goToMatch(e.shiftKey ? 1 : -1)
-                            }}
-                        />
+                        <label class={`input input-sm flex-1 ${pattern === null ? "input-error" : ""}`}>
+                            <SearchIcon class="shrink-0 opacity-60" size={"1rem" as any} />
+                            <input
+                                type="text"
+                                class="grow min-w-0"
+                                placeholder={T("S252")}
+                                aria-label={T("S252")}
+                                value={search}
+                                onInput={(e) => {
+                                    setSearch(e.currentTarget.value)
+                                    setCurrentId(undefined)
+                                }}
+                                onKeyUp={(e) => {
+                                    if (e.key == "Enter") goToMatch(e.shiftKey ? 1 : -1)
+                                }}
+                            />
+                        </label>
                         {pattern && (
                             <span class="text-sm tabular-nums">
                                 {position < 0 ? found.length : `${position + 1}/${found.length}`}
@@ -486,6 +490,8 @@ const TerminalView: FunctionalComponent<TerminalViewProps> = ({ options, page = 
                         </button>
                     </div>
                 )}
+                {/* a few lines stand right above the input. Not justify-end: the first ones could not be scrolled to */}
+                {page && options.inputAtBottom && lines.length > 0 && <div class="mt-auto" />}
                 {lines.map((line) => {
                     const element = drawn.get(line) ?? drawLine(line)
                     drawn.set(line, element)

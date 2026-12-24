@@ -54,6 +54,8 @@ export type FileCommand = UrlCommand | CmdCommand | ErrorCommand
 export interface SupportedFileType {
     value: string
     name: string
+    // where there is room for more than the name on a button
+    longName?: string
     depend: () => boolean
 }
 

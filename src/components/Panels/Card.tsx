@@ -43,6 +43,8 @@ interface PanelCardProps {
     controls?: ComponentChildren
     // the panel's own actions, in the header's menu
     menu?: PopoverMenuItem[]
+    // closed until it is opened for the first time
+    startsCollapsed?: boolean
     // the card cannot be hidden
     isFixed?: boolean
     // element that full screen enlarges; the card itself unless the content lives elsewhere
@@ -65,6 +67,7 @@ const PanelCard: FunctionalComponent<PanelCardProps> = ({
     title,
     controls,
     menu = [],
+    startsCollapsed = false,
     isFixed = false,
     fullScreenId = id,
     class: extraClass = "",
@@ -74,7 +77,7 @@ const PanelCard: FunctionalComponent<PanelCardProps> = ({
     onCollapse,
     children,
 }) => {
-    const [collapsed, setCollapsed] = useStoredState<boolean>(collapsedKey(id), false)
+    const [collapsed, setCollapsed] = useStoredState<boolean>(collapsedKey(id), startsCollapsed)
     const setCollapsedState = (next: boolean) => {
         setCollapsed(next)
         onCollapse?.(next)
@@ -95,6 +98,8 @@ const PanelCard: FunctionalComponent<PanelCardProps> = ({
             from: "cardMenu",
         })
     }
+    // every card has these buttons: a screen reader has to say whose they are
+    const labelOf = (key: string) => (typeof title == "string" ? `${title}: ${T(key)}` : T(key))
     const cardMenu: PopoverMenuItem[] = [
         {
             label: T(isFullScreen ? "S349" : "S348"),
@@ -114,8 +119,7 @@ const PanelCard: FunctionalComponent<PanelCardProps> = ({
     ]
     return (
         // panel-dashboard: ExtraContent observes .panel-dashboard sizes to place extension frames
-        // self-start: a collapsed card in the dashboard grid takes its header's height, not the row's
-        <div class={`${panelClass} panel-dashboard ${extraClass} ${showBody ? expandedClass : "self-start"}`} id={id}>
+        <div class={`${panelClass} panel-dashboard ${extraClass} ${showBody ? expandedClass : ""}`} id={id}>
             {containerHelper && <ContainerHelper id={id} />}
             {!hideHeader && (
                 <div class={panelHeaderClass}>
@@ -126,11 +130,11 @@ const PanelCard: FunctionalComponent<PanelCardProps> = ({
                     <span class={panelControlsClass}>
                         <span class="h-full flex items-center">
                             {!collapsed && controls}
-                            <PopoverMenu label={T("S347")} groups={[collapsed ? [] : menu, cardMenu]} />
+                            <PopoverMenu label={labelOf("S347")} groups={[collapsed ? [] : menu, cardMenu]} />
                             <button
                                 type="button"
                                 class="btn btn-sm btn-ghost btn-square"
-                                aria-label={T(collapsed ? "S234" : "S233")}
+                                aria-label={labelOf(collapsed ? "S234" : "S233")}
                                 aria-expanded={!collapsed}
                                 onClick={toggle}>
                                 {collapsed ? (

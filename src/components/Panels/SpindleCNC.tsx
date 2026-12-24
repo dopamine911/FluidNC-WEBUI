@@ -54,7 +54,7 @@ const SpindlePanel: FunctionalComponent = () => {
         accessories?: Accessories
     }
     const { targetCommands } = useTargetCommands()
-    const { busy, inJob } = useMachineLocks()
+    const { busy, locked, inJob } = useMachineLocks()
     const [, setUpdates] = useState(0)
     const redraw = () => setUpdates((count) => count + 1)
     const isOn = (setting: string): boolean => Boolean(useUiContextFn.getValue(setting))
@@ -155,7 +155,8 @@ const SpindlePanel: FunctionalComponent = () => {
                         type="button"
                         class="btn gap-1.5"
                         title={T("CN109")}
-                        disabled={busy && !runsAtOnce("M6", variablesList.commands)}
+                        // FluidNC rejects it in Alarm (error:9)
+                        disabled={locked && !runsAtOnce("M6", variablesList.commands)}
                         onClick={(e) => press(e, () => targetCommands("M6"))}>
                         <span class="font-mono">M6</span>
                         <span class="text-xs font-normal">{T("CN109")}</span>

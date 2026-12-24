@@ -27,6 +27,7 @@ import { showConfirmationModal } from "../../../../components/Modal"
 import { buttonStateClass } from "../../../../components/Helpers"
 import { useTargetContext } from "../../.."
 import { canResume, type Accessories } from "../liveState"
+import { AlarmText } from "./AlarmText"
 
 // square icons of 44 px on phones (below sm, 601 px), wider icons from there, icon + label where the top bar itself has
 // 1000 px: the docked sidebar takes a part of the window. Below 380 px all but Quick Stop are smaller, to fit 320 px
@@ -148,6 +149,8 @@ const QuickButtonsBar: FunctionalComponent = ({ children }) => {
     )
 }
 
+const buttonIconSize = "1rem" as any
+
 // Shown under the top bar while the machine is in Alarm: the alarm's text, Unlock and Soft reset. Some
 // alarms only clear with a reset (FluidNC answers $X after a soft-limit alarm with "Reset to continue").
 const AlarmBanner = () => {
@@ -164,17 +167,11 @@ const AlarmBanner = () => {
             class="do-not-disable alert alert-error rounded-none py-2 px-3 flex flex-wrap items-center gap-x-3 gap-y-2">
             <AlertIcon class="shrink-0" />
             <span class="flex-1 basis-[calc(100%-3rem)] sm:basis-60 min-w-0">
-                <strong>{T("Alarm")}</strong>
-                {alarmCode != 0 && (
-                    <span>
-                        {` ${alarmCode}: `}
-                        {T(`ALARM:${alarmCode}`)}
-                    </span>
-                )}
+                <AlarmText code={alarmCode} />
             </span>
             {[
-                { cmd: "$X", icon: <UnlockIcon />, label: T("CN42") },
-                { cmd: "#SOFTRESET#", icon: <SoftResetIcon />, label: T("CN41") },
+                { cmd: "$X", icon: <UnlockIcon size={buttonIconSize} />, label: T("CN42") },
+                { cmd: "#SOFTRESET#", icon: <SoftResetIcon size={buttonIconSize} />, label: T("CN41") },
             ].map(({ cmd, icon, label }) => (
                 <button
                     key={cmd}

@@ -22,6 +22,7 @@ import { useTargetContext } from "../../.."
 import { useToastsContext } from "../../../../contexts"
 import { T } from "../../../../components/Translations"
 import { useTargetCommands } from "../../../../hooks"
+import { AlarmText } from "./AlarmText"
 
 const last: { status: { state: string } } = { status: { state: "?" } }
 
@@ -45,7 +46,7 @@ const BackgroundContainer = () => {
         if (alarmCode != 0 || errorCode != 0) {
             toasts.addToast({
                 type: "error",
-                content: T(alarmCode != 0 ? `ALARM:${alarmCode}` : `error:${errorCode}`),
+                content: alarmCode != 0 ? <AlarmText code={alarmCode} /> : T(`error:${errorCode}`),
             })
         }
     }, [alarmCode, errorCode])
