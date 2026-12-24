@@ -18,6 +18,8 @@
 */
 
 import type { FunctionalComponent, ComponentChildren } from "preact"
+import { SettingsRow, shortControlClass, textControlClass } from "../../Settings"
+import { T } from "../../Translations"
 import { hintClass } from "./state"
 
 interface Validation {
@@ -28,62 +30,64 @@ interface Validation {
 }
 
 interface FormGroupProps {
-    className?: string
-    inline?: boolean
     validation?: Validation | null
     children?: ComponentChildren
     label?: string
+    help?: string
     id?: string
-    forctrl?: string
     type?: string
 }
 
+// has-modification, has-success, has-error are hooks: the controls and hints (state.ts) colour by them, and
+// areas/index.tsx sets them by hand on extension fields
+const stateClass = (validation: Validation | null): string => {
+    if (!validation) return ""
+    if (validation.valid == false) return "has-error"
+    if (validation.valid == true && validation.modified) return "has-modification"
+    if (validation.valid == true && validation.success) return "has-success"
+    return ""
+}
+
+const controlClasses: Record<string, string> = {
+    boolean: "",
+    icon: "",
+    label: "",
+    number: shortControlClass,
+    select: shortControlClass,
+    pickup: shortControlClass,
+    slider: shortControlClass,
+}
+
+// One setting: a row with its label, help and state on the left and the control on the right
 const FormGroup: FunctionalComponent<FormGroupProps> = ({
-    className,
-    inline,
     validation = null,
     children,
     label,
+    help,
     id,
-    forctrl,
-    type,
+    type = "text",
 }) => {
-    const getValidationClass = (validation: Validation | null): string => {
-        // has-modification, has-success, has-error are hooks: the controls and hints (state.ts) colour
-        // by them, and areas/index.tsx sets them by hand on extension fields
-        if (validation !== null && validation.valid == true) {
-            if (validation.modified) return `mb-2 has-modification`
-            if (validation.success) return `mb-2 has-success`
-        }
-        if (validation != null && validation.valid == false) return `mb-2 has-error`
-        return "mb-2"
-    }
-    return (
-        <div
-            class={`${className ? `${className} ` : ""}${getValidationClass(validation)}`}
-            id={id ? `group-${id}` : ""}>
-            {/* columns: spectre's .columns row (-8px gutters); a labelled inline field is its column (see Controls/Fields) */}
-            <div class={inline ? "flex flex-wrap -mx-2 mt-2" : "flex flex-col"}>
-                {!(type == "list" || type == "mask" || type == "xmask") && label && (
-                    <label
-                        class={
-                            inline && type == "boolean"
-                                ? "hidden"
-                                : `block py-1 cursor-pointer select-none ${
-                                      forctrl ? "text-primary" : "text-base-content"
-                                  } ${inline ? "flex-none w-auto max-w-none px-2 self-center" : ""}`
-                        }
-                        htmlFor={forctrl ? forctrl : id}>
-                        {label}
-                    </label>
-                )}
-
-                {children}
-                {validation && validation.message && (
-                    <div className={`${hintClass} ${inline ? "text-left" : "text-center"}`}>{validation.message}</div>
-                )}
+    const state = stateClass(validation)
+    const rowId = id ? `group-${id}` : undefined
+    // these have rows of their own; what is left is the message about all of them together
+    if (type == "list" || type == "mask" || type == "xmask")
+        return (
+            <div id={rowId} class={state}>
+                {validation?.valid == false && <div class={`${hintClass} px-4 pb-2`}>{validation.message}</div>}
             </div>
-        </div>
+        )
+    return (
+        <SettingsRow
+            id={rowId}
+            controlId={id}
+            label={label}
+            help={T(help)}
+            state={state}
+            // a change is marked by the bold label and the control's colour; only what is wrong needs words
+            hint={validation?.valid == false && validation.message}
+            controlClass={controlClasses[type] ?? textControlClass}>
+            {children}
+        </SettingsRow>
     )
 }
 

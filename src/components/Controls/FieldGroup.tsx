@@ -36,18 +36,12 @@ const FieldGroup: FunctionalComponent<FieldGroupProps> = ({ className, children,
         return null
     }
     return (
-        <fieldset
-            class={
-                `${className ? `${className} ` : ""}` +
-                `${label ? "border-t" : "-mt-9"}` +
-                " border-b border-base-300 [&_legend]:-ml-2.5 text-primary text-base"
-            }
-            id={id}>
-            <legend>
-                <label class="m-1">{label}</label>
-            </legend>
-            <div class="flex flex-col pl-2.5 -mt-5 pb-2.5 max-w-fit">{children}</div>
-        </fieldset>
+        <div role="group" aria-label={label} class={className} id={id}>
+            {label && (
+                <div class="px-4 pt-3 pb-1 border-t border-base-300 text-sm font-semibold text-primary">{label}</div>
+            )}
+            {children}
+        </div>
     )
 }
 

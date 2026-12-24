@@ -24,6 +24,9 @@ const shownAxes = (positions: Record<string, any>): string[] =>
             useUiContextFn.getValue(`show${letter}`)
     )
 
+const rotaryAxesOf = (positions: Record<string, any>): string[] =>
+    shownAxes(positions).filter((letter) => !"xyz".includes(letter))
+
 const press = (e: TargetedMouseEvent<HTMLElement>, action: () => void) => {
     useUiContextFn.haptic()
     e.currentTarget.blur()
@@ -112,4 +115,4 @@ const useAxisCommands = () => {
     return { home, zero, showMoveToDialog, busy, locked, jogLocked }
 }
 
-export { feedRate, press, setFeedRate, shownAxes, useAxisCommands, useMachineLocks }
+export { feedRate, press, rotaryAxesOf, setFeedRate, shownAxes, useAxisCommands, useMachineLocks }

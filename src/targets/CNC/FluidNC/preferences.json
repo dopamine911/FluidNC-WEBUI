@@ -21,7 +21,7 @@
                 "type": "text",
                 "label": "P15",
                 "value": "#SAFETYDOOR#",
-                "help": "S97"
+                "help": "S359"
             },
             {
                 "id": "confirmquickstop",

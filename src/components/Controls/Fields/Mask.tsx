@@ -175,7 +175,7 @@ const Mask: FunctionalComponent<MaskProps> = ({
         let visible = checkDependencies(depend, interfaceSettings.current.settings, connectionSettings.current)
         if (document.getElementById(id)) document.getElementById(id)!.style.display = visible ? "block" : "none"
         if (document.getElementById(`group-${id}`))
-            document.getElementById(`group-${id}`)!.style.display = visible ? "block" : "none"
+            document.getElementById(`group-${id}`)!.style.display = visible ? "" : "none"
     }, [...dependIds])
     if (options && options.length == 0) {
         console.log("No options specified, should we use axis ?")
@@ -190,7 +190,7 @@ const Mask: FunctionalComponent<MaskProps> = ({
     const [controlEnabled, setControlEnabled] = useState(type == "xmask" ? mask.getBit(0) : true)
 
     return (
-        <FieldGroup className="m-1" id={id} label={label}>
+        <FieldGroup id={id} label={label}>
             {options.map((option, index) => (
                 <MaskItem
                     key={option.label}

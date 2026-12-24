@@ -35,7 +35,7 @@ import { AxisRows } from "./Dro"
 import { useState } from "preact/hooks"
 import { showModal } from "../Modal"
 import { useTargetContext } from "../../targets"
-import { feedRate, press, setFeedRate, shownAxes, useAxisCommands } from "./axisCommands"
+import { feedRate, press, rotaryAxesOf, setFeedRate, shownAxes, useAxisCommands } from "./axisCommands"
 
 type AxisGroup = "XY" | "Z"
 
@@ -74,7 +74,7 @@ const JogPanel: FunctionalComponent = () => {
     const redraw = () => setChanges((changes) => changes + 1)
 
     const axes = shownAxes(positions).map((letter) => letter.toUpperCase())
-    const rotaryAxes = axes.filter((axis) => !"XYZ".includes(axis))
+    const rotaryAxes = rotaryAxesOf(positions).map((letter) => letter.toUpperCase())
     const rotaryAxis = rotaryAxes.includes(chosenRotaryAxis) ? chosenRotaryAxis : rotaryAxes[0]
     const groups = [
         ...(axes.includes("X") || axes.includes("Y") ? ["XY" as const] : []),
@@ -306,7 +306,7 @@ const JogPanelElement = {
     id: "jogPanel",
     content: <JogPanel />,
     name: "S66",
-    icon: "Move",
+    icon: <JogIcon />,
     show: "showjogpanel",
     onstart: "openjogonstart",
     settingid: "jog",

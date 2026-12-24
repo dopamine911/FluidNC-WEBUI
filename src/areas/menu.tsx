@@ -72,7 +72,7 @@ const Menu: FunctionalComponent<{ children: ComponentChildren }> = ({ children }
             />
             <div class="drawer-content flex flex-col min-h-0 h-full">
                 <div id="menu" class="sticky top-0 z-[10000] shrink-0">
-                    <TopBar onMenu={toggleWidth} />
+                    <TopBar />
                     <JobStrip />
                     <AlarmBanner />
                     <WaitBanner />

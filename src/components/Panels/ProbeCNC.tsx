@@ -186,7 +186,7 @@ const ProbePanelElement = {
     id: "ProbePanel",
     content: <ProbePanel />,
     name: "CN37",
-    icon: "Underline",
+    icon: <ProbeIcon />,
     show: "showprobepanel",
     onstart: "openprobeonstart",
     settingid: "probe",

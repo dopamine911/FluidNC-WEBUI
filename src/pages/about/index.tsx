@@ -731,7 +731,7 @@ const About: FunctionalComponent = (): JSX.Element => {
             modals.addModal({
                 id: "filename-warning",
                 title: (
-                    <div class="text-primary leading-[24px] [&_label]:align-top [&_label]:ml-1">
+                    <div class="flex items-center gap-2 [&>svg]:shrink-0 [&>svg]:text-primary">
                         <label>Warning: Incorrect Filename</label>
                     </div>
                 ),

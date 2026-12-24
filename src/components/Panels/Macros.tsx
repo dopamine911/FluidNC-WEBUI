@@ -54,11 +54,12 @@ interface MacroButton {
     when: string
 }
 
-const colorClass: Record<string, string> = {
-    info: "btn-info",
-    success: "btn-success",
-    warning: "btn-warning",
-    error: "btn-error",
+// The colour a macro was given is a dot: a filled button means a state (Helpers/buttonState.ts)
+const dotClass: Record<string, string> = {
+    info: "bg-info",
+    success: "bg-success",
+    warning: "bg-warning",
+    error: "bg-error",
 }
 
 // Read once; undefined = not yet. A change in config.yaml needs a restart of the controller anyway
@@ -144,7 +145,7 @@ const MacrosPanel: FunctionalComponent = () => {
                     label: macro.name,
                     title: macro.action,
                     icon: iconsList[macro.icon],
-                    color: colorClass[macro.color] ?? "",
+                    dot: dotClass[macro.color],
                     enabled: canRun(macro),
                     run: () => runMacro(macro),
                 })),
@@ -157,7 +158,7 @@ const MacrosPanel: FunctionalComponent = () => {
                 label: `Macro ${index}`,
                 title: gcode,
                 icon: undefined,
-                color: "",
+                dot: undefined,
                 enabled: !locked,
                 run: () => sendCommand(`$Macros/Run=${index}`),
             })),
@@ -168,19 +169,20 @@ const MacrosPanel: FunctionalComponent = () => {
             <div class={`${panelBodyClass} gap-3 py-3`}>
                 {groups.map(({ name, buttons }) => (
                     <div key={name} role="group" aria-label={name || T("macros")}>
-                        {name && <div class="mb-1 text-sm font-semibold text-primary">{name}</div>}
-                        <div class="grid grid-cols-[repeat(auto-fill,minmax(8rem,1fr))] gap-2">
-                            {buttons.map(({ id, label, title, icon, color, enabled, run }) => (
+                        {name && <div class="mb-1.5 text-sm font-semibold">{name}</div>}
+                        <div class="grid grid-cols-[repeat(auto-fill,minmax(8rem,1fr))] gap-1.5">
+                            {buttons.map(({ id, label, title, icon, dot, enabled, run }) => (
                                 <button
                                     key={id}
                                     type="button"
                                     id={id}
-                                    class={`btn h-auto min-h-10 px-2 py-1 [&_svg]:shrink-0 ${color}`}
+                                    class="btn h-auto min-h-11 px-3 py-1 justify-start gap-2 [&_svg]:shrink-0 [&_svg]:size-4"
                                     title={title}
                                     disabled={!enabled}
                                     onClick={(e) => press(e, run)}>
                                     {icon}
-                                    <span class="min-w-0 break-words">{label}</span>
+                                    <span class="flex-1 min-w-0 text-left wrap-anywhere">{label}</span>
+                                    {dot && <span class={`shrink-0 size-2 rounded-full ${dot}`} />}
                                 </button>
                             ))}
                         </div>
@@ -195,7 +197,7 @@ const MacrosPanelElement = {
     id: "macrosPanel",
     content: <MacrosPanel />,
     name: "macros",
-    icon: "Cast",
+    icon: <MacrosIcon />,
     show: "showmacrospanel",
     onstart: "openmacrosonstart",
     settingid: "macros",

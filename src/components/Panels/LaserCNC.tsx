@@ -126,7 +126,7 @@ const LaserPanelElement = {
     id: "laserPanel",
     content: <LaserPanel />,
     name: "CN35",
-    icon: "Loader",
+    icon: <LaserIcon />,
     show: "showlaserpanel",
     onstart: "openlaseronstart",
     settingid: "laser",

@@ -180,7 +180,7 @@ const Input: FunctionalComponent<InputProps> = ({
         // "" (not "block") when visible: keeps the control's own display
         if (document.getElementById(id)) document.getElementById(id)!.style.display = visible ? "" : "none"
         if (document.getElementById(`group-${id}`))
-            document.getElementById(`group-${id}`)!.style.display = visible ? "block" : "none"
+            document.getElementById(`group-${id}`)!.style.display = visible ? "" : "none"
     }, [...dependIds])
     useEffect(() => {
         //to update state when import- but why ?
@@ -331,7 +331,7 @@ const Input: FunctionalComponent<InputProps> = ({
         )
     }
     return (
-        <div class={`join w-full ${inline ? columnClass : ""} ${help ? "tooltip" : ""}`} data-tip={T(help)}>
+        <div class={`join w-full ${inline ? columnClass : ""}`}>
             <label class={`${inputClass} join-item`}>
                 <input
                     disabled={disabled}

@@ -18,11 +18,10 @@
  License along with This code; if not, write to the Free Software
  Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 
- TopBar: menu button, logo (→ About), Upload and run (#55), the target's safety buttons (QuickButtonsBar,
- #47), machine state, notifications (#57), theme, fullscreen, log out; shown on every page. What does not fit
- a narrower bar is at the bottom of the sidebar: fullscreen, and on phones the theme and log out. The widths with @
- are the bar's own, not the window's: the docked sidebar takes a part of the window. On phones (below sm) the state
- stands next to the logo and Quick Stop in the corner, where it is found without looking.
+ TopBar: logo (→ About), machine state, Upload and run (#55), the target's safety buttons (QuickButtonsBar, #47)
+ around notifications (#57), theme and log out; shown on every page. Quick Stop is in the corner, where it is found
+ without looking. On phones the theme and log out are at the bottom of the sidebar, where full screen is on every
+ screen. The widths with @ are the bar's own, not the window's: the docked sidebar takes a part of the window.
  Sidebar: Dashboard, Files, Terminal, Settings and the extra pages, with icons and labels; on large screens it can be
  narrowed to icons only (labels then show as tooltips). The drawer itself is in src/areas/menu.tsx.
  Dock: the same four pages at the bottom of phones and tablets, and Menu for the sidebar (#59).
@@ -155,10 +154,8 @@ const FullscreenSwitch = ({ class: extraClass = "" }: { class?: string }) => {
     )
 }
 
-// ghost button with an icon and a label
-const barButtonClass = "btn btn-ghost sm:px-3 gap-2"
 // icon-only ghost button; on phones 44 px for a finger, less below 380 px so the bar fits 320 px
-const iconButtonClass = "btn btn-ghost btn-square max-sm:size-11 max-[379px]:size-9"
+const iconButtonClass = "btn btn-ghost btn-square max-sm:size-11 max-[379px]:size-9 [&>svg]:size-5"
 
 // onOpen: the question is about to open. The sidebar closes then: open over the page it would cover Quick Stop
 const LogOutButton = ({ class: extraClass = "", onOpen }: { class?: string; onOpen?: () => void }) => {
@@ -201,12 +198,7 @@ const LogOutButton = ({ class: extraClass = "", onOpen }: { class?: string; onOp
     )
 }
 
-interface TopBarProps {
-    // widens or narrows the docked sidebar; undefined where it cannot
-    onMenu: (() => void) | undefined
-}
-
-const TopBar = ({ onMenu }: TopBarProps) => {
+const TopBar = () => {
     const { status } = useTargetContext() as unknown as { status: { state?: string } }
 
     useEffect(() => {
@@ -219,38 +211,31 @@ const TopBar = ({ onMenu }: TopBarProps) => {
     return (
         // Below 380 px: smaller buttons, below 360 px no state badge (the button colours and the alarm banner still show
         // the state), so the bar fits a 320 px screen
-        <header class="@container navbar min-h-12 gap-0.5 xs:gap-1 px-1 xs:px-2 py-0 bg-base-200 border-b border-base-300">
-            <div class="navbar-start w-auto shrink-0 gap-0.5 xs:gap-1">
-                {onMenu && (
-                    <button type="button" class={iconButtonClass} aria-label={T("S226")} onClick={onMenu}>
-                        <MenuIcon />
-                    </button>
-                )}
+        <header class="@container navbar min-h-14 gap-1 px-1 xs:px-2 py-0 bg-base-200 border-b border-base-300">
+            {/* the state gives way, not the buttons: a long word would push Quick Stop off the screen */}
+            <div class="flex items-center gap-1 xs:gap-2 shrink min-w-0">
                 <Link
-                    className="flex items-center px-1 no-underline [&_svg]:h-6 xs:[&_svg]:h-[30px]"
+                    className="flex shrink-0 items-center px-1 no-underline [&_svg]:h-6 xs:[&_svg]:h-[30px]"
                     href="/about"
                     onClick={() => useUiContextFn.haptic()}>
                     <AppLogo bgcolor="var(--color-base-200)" />
                 </Link>
-            </div>
-            <div class="navbar-end gap-0.5 xs:gap-1 w-auto min-w-0 grow">
-                {/* where there is no room for it, the Files page can do the same */}
-                <UploadAndRun class={`${barButtonClass} hidden @min-[1070px]:inline-flex`} />
-                <QuickButtonsBar />
-                {/* the state gives way, not the buttons: a long word would push Quick Stop off the screen */}
                 {status?.state && (
                     <span
-                        class={`badge badge-sm sm:badge-md font-semibold shrink min-w-0 max-[359px]:hidden max-sm:order-first max-sm:me-auto ${stateBadgeClass(status.state)}`}>
+                        class={`badge badge-sm xs:badge-md sm:badge-lg font-bold shrink min-w-0 max-[359px]:hidden ${stateBadgeClass(status.state)}`}>
                         <span class="truncate">{T(status.state)}</span>
                     </span>
                 )}
-                <div class="max-sm:-order-1">
+            </div>
+            <div class="flex flex-1 shrink-0 items-center justify-end gap-0.5 xs:gap-1">
+                {/* where there is no room for it, the Files page can do the same */}
+                <UploadAndRun class="btn btn-ghost gap-2 px-3 hidden @min-[1000px]:inline-flex [&>svg]:size-[1.125rem]" />
+                <QuickButtonsBar>
                     <NotificationsButton class={iconButtonClass} />
-                </div>
-                {/* below these widths they are in the sidebar, so the bar fits a 320 px screen */}
-                <ThemeSwitch class="hidden sm:inline-flex" />
-                <FullscreenSwitch class="hidden @min-[940px]:inline-flex" />
-                <LogOutButton class="hidden sm:inline-flex" />
+                    {/* below this width in the sidebar, so the bar fits a 320 px screen */}
+                    <ThemeSwitch class="hidden sm:inline-flex" />
+                    <LogOutButton class="hidden sm:inline-flex" />
+                </QuickButtonsBar>
             </div>
         </header>
     )
@@ -279,7 +264,7 @@ const usePageLinks = (): NavLinkItem[] => {
 // Icons-only mode names the link in a native title tooltip: daisyUI's tooltip under the is-drawer-close
 // variant would add about 8 KB of CSS.
 const navLinkClass =
-    "btn btn-ghost w-full justify-start gap-3 px-3 no-underline font-normal is-drawer-close:justify-center is-drawer-close:px-0"
+    "btn btn-ghost w-full justify-start gap-3 px-3 no-underline font-normal is-drawer-close:justify-center is-drawer-close:px-0 [&>svg]:size-5"
 
 const Sidebar = ({ onNavigate, onToggleWidth }: SidebarProps) => {
     const links = usePageLinks()
@@ -313,9 +298,8 @@ const Sidebar = ({ onNavigate, onToggleWidth }: SidebarProps) => {
                 {extraPages.length > 0 && <li class="hidden is-drawer-close:block border-t border-base-300 my-1" />}
                 {extraPages.map(renderLink)}
             </ul>
-            {/* what the top bar has no room for; from 1170 px it has 940 px inside, next to the wide sidebar */}
-            <div
-                class={`flex justify-center gap-1 p-2 border-t border-base-300 ${isIOS() ? "sm:hidden" : "min-[1170px]:hidden"}`}>
+            {/* full screen, and what the top bar has no room for */}
+            <div class={`flex justify-center gap-1 p-2 border-t border-base-300 ${isIOS() ? "sm:hidden" : ""}`}>
                 <ThemeSwitch class="sm:hidden" />
                 <FullscreenSwitch />
                 <LogOutButton class="sm:hidden" onOpen={onNavigate} />
@@ -349,7 +333,7 @@ const Dock = ({ isMenuOpen, onMenu }: DockProps) => (
         {usePageLinks().map(({ label, icon, href }) => (
             <Link
                 key={href}
-                className="text-base-content no-underline"
+                className="text-base-content no-underline [&>svg]:size-5"
                 activeClassName="dock-active text-primary!"
                 href={href}
                 onClick={() => useUiContextFn.haptic()}>

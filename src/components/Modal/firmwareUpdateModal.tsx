@@ -168,7 +168,7 @@ const showFirmwareUpdateModal = ({
         modals.addModal({
             id: "firmware-update",
             title: (
-                <div class="text-primary leading-[24px] [&_label]:align-top [&_label]:ml-1">
+                <div class="flex items-center gap-2 [&>svg]:shrink-0 [&>svg]:text-primary">
                     <DownloadIcon />
                     <label>Download Firmware from GitHub</label>
                 </div>

@@ -34,8 +34,8 @@ const JobStrip = () => {
     const left = remaining(job)
     return (
         <div class="bg-base-200 border-b border-base-300 text-sm">
-            <div class="flex items-center gap-3 px-3 py-0.5 tabular-nums">
-                <span class="flex-1 min-w-0 truncate" title={job.path}>
+            <div class="flex items-center gap-3 px-3 py-1 tabular-nums">
+                <span class="flex-1 min-w-0 truncate font-semibold" title={job.path}>
                     {job.name}
                 </span>
                 {job.finishing ? (

@@ -26,7 +26,7 @@ import { Fragment } from "preact"
 import { useEffect, useMemo, useRef, useState } from "preact/hooks"
 import { T } from "../Translations"
 import { PanelCard } from "./Card"
-import { CheckedIcon, NextIcon, PausedIcon, PreviousIcon, SendIcon, TerminalIcon, UncheckedIcon } from "../Icons"
+import { DeleteIcon, NextIcon, PreviousIcon, SendIcon, TerminalIcon } from "../Icons"
 import { useUiContext, useDatasContext, useUiContextFn } from "../../contexts"
 import { useTargetContext, variablesList } from "../../targets"
 import { useHttpQueue, useTargetCommands } from "../../hooks"
@@ -41,19 +41,18 @@ import {
     useStoredState,
 } from "../Helpers"
 import type { CommandInfo, ConsoleLine } from "../Helpers"
-import { ButtonImg } from "../Controls"
-import { Menu as PanelMenu } from "./"
 
 // output box: scrolls vertically, small wrapped text the user can select. relative: line positions count from it
 const outputBoxClass =
     "relative flex flex-col flex-auto p-[5px] overflow-x-hidden overflow-y-scroll border border-base-300 rounded-sm text-sm whitespace-pre-wrap break-all select-text"
 // in a card: fixed 300px high
-const outputClass = `${outputBoxClass} h-[300px] min-h-[300px] m-1 mt-0`
+const outputClass = `${outputBoxClass} h-[300px] min-h-[300px] m-2 mb-0 bg-base-200 border-0 rounded-field font-mono`
+const pageOutputClass = `${outputBoxClass} min-h-0 p-3 border-0 font-mono`
 // one output line
 const lineClass = "my-0 mx-[5px] whitespace-pre-wrap break-all"
 // colour of a line (or of its tag) by message type
 const typeClass = {
-    echo: "text-info",
+    echo: "text-primary",
     error: "text-error font-bold",
     warning: "text-warning font-bold",
     info: "text-success font-bold",
@@ -81,7 +80,8 @@ interface TerminalOptions {
     hideText: string
 }
 
-const defaultOptions: TerminalOptions = { hideOk: false, hideStatus: false, inputAtBottom: false, hideText: "" }
+// status reports come every second or two and bury the answers; how many lines are hidden is always shown
+const defaultOptions: TerminalOptions = { hideOk: false, hideStatus: true, inputAtBottom: true, hideText: "" }
 
 // The options and their switches: the card shows them as a menu, the page as checkboxes. Verbose mode and
 // autoscroll start from the Interface settings, the others are kept in this browser
@@ -117,9 +117,8 @@ const useTerminalOptions = () => {
         { label: "S249", checked: stored.hideStatus, toggle: () => change({ hideStatus: !stored.hideStatus }) },
         {
             label: "S77",
-            checked: isAutoScroll,
-            paused: isPaused,
-            // while paused: go on scrolling
+            // while paused nothing scrolls: no tick, and the first click goes on scrolling
+            checked: isAutoScroll && !isPaused,
             toggle: () => {
                 if (!isPaused) {
                     terminal.isAutoScroll.current = !isAutoScroll
@@ -160,7 +159,8 @@ const useTerminalOptions = () => {
 // FluidNC's commands, asked for at the first Tab
 let commandList: CommandInfo[] = []
 
-const CommandLine: FunctionalComponent<{ atBottom: boolean }> = ({ atBottom }) => {
+// page: the larger one of the Terminal page
+const CommandLine: FunctionalComponent<{ atBottom: boolean; page: boolean }> = ({ atBottom, page }) => {
     const { terminal } = useDatasContext()
     const { processData } = useTargetContext()
     const { targetCommands } = useTargetCommands()
@@ -244,8 +244,11 @@ const CommandLine: FunctionalComponent<{ atBottom: boolean }> = ({ atBottom }) =
     }
 
     return (
-        <div class={`flex flex-col shrink-0 ${atBottom ? "order-last" : ""}`}>
-            <div class="flex join m-2">
+        <div
+            class={`flex flex-col shrink-0 ${atBottom ? "order-last" : ""} ${
+                page ? `p-3 bg-base-200 border-base-300 ${atBottom ? "border-t" : "border-b"}` : "p-2"
+            }`}>
+            <div class="flex join">
                 {/* a phone's keyboard has no arrow keys for the last commands */}
                 {[
                     { label: "S164", icon: <PreviousIcon />, step: 1 },
@@ -261,35 +264,44 @@ const CommandLine: FunctionalComponent<{ atBottom: boolean }> = ({ atBottom }) =
                         {icon}
                     </button>
                 ))}
-                <input
-                    type="text"
-                    class="input join-item flex-1 mobile:h-11"
-                    onInput={(e) => {
-                        terminal.input.current = e.currentTarget.value
-                        setSuggestions(undefined)
-                    }}
-                    onKeyDown={onKeyDown}
-                    onKeyUp={onKeyUp}
-                    ref={inputRef}
-                    value={terminal.input.current}
-                    placeholder={T("S80")}
-                    autocomplete="off"
-                    autocapitalize="off"
-                    spellcheck={false}
-                />
-                <ButtonImg
-                    group
-                    ltooltip
-                    class="mobile:h-11"
-                    data-tip={T("S82")}
-                    label={T("S81")}
-                    icon={<SendIcon />}
-                    onClick={onSend}
-                />
+                <label class={`input join-item flex-1 mobile:h-11 ${page ? "sm:input-lg" : ""}`}>
+                    <span aria-hidden="true" class="font-mono opacity-80">
+                        &gt;
+                    </span>
+                    <input
+                        type="text"
+                        class="grow min-w-0 font-mono"
+                        onInput={(e) => {
+                            terminal.input.current = e.currentTarget.value
+                            setSuggestions(undefined)
+                        }}
+                        onKeyDown={onKeyDown}
+                        onKeyUp={onKeyUp}
+                        ref={inputRef}
+                        value={terminal.input.current}
+                        placeholder={T("S80")}
+                        aria-label={T("S80")}
+                        autocomplete="off"
+                        autocapitalize="off"
+                        spellcheck={false}
+                    />
+                    {/* what these keys do here: complete a $ command, and the last commands */}
+                    {page && <kbd class="kbd kbd-sm max-sm:hidden">Tab</kbd>}
+                    {page && <kbd class="kbd kbd-sm max-sm:hidden">↑</kbd>}
+                </label>
+                <button
+                    type="button"
+                    class={`btn join-item gap-2 mobile:h-11 ${page ? "btn-primary sm:btn-lg" : ""}`}
+                    title={T("S82")}
+                    aria-label={T("S81")}
+                    onClick={onSend}>
+                    <SendIcon size={"1rem" as any} />
+                    <span class="mobile:hidden">{T("S81")}</span>
+                </button>
             </div>
-            {suggestions === null && <div class="mx-2 mb-2 text-sm text-warning">{T("S253")}</div>}
+            {suggestions === null && <div class="mt-2 text-sm text-warning">{T("S253")}</div>}
             {suggestions && (
-                <div class="mx-2 mb-2 max-h-40 overflow-y-auto border border-base-300 rounded-sm">
+                <div class="mt-2 max-h-40 overflow-y-auto border border-base-300 rounded-sm">
                     {suggestions.map(({ name, command }) => (
                         <button
                             key={command.names[0]}
@@ -372,7 +384,14 @@ const TerminalView: FunctionalComponent<TerminalViewProps> = ({ options, page = 
             <pre
                 key={id}
                 data-line={id}
-                class={`${lineClass} ${wholeLineClass(line)} ${id == currentId ? "bg-base-300" : ""}`}>
+                // on the page an answer is indented under its command
+                class={`${lineClass} ${wholeLineClass(line)} ${id == currentId ? "bg-base-300" : ""} ${
+                    page
+                        ? line.type == "echo"
+                            ? "font-semibold before:content-['>'] before:inline-block before:w-6 before:opacity-80"
+                            : "ps-6"
+                        : ""
+                }`}>
                 {text}
             </pre>
         )
@@ -397,17 +416,9 @@ const TerminalView: FunctionalComponent<TerminalViewProps> = ({ options, page = 
 
     return (
         <Fragment>
-            <CommandLine atBottom={options.inputAtBottom} />
+            <CommandLine atBottom={options.inputAtBottom} page={page} />
             {page && (
-                <div class={`flex flex-wrap shrink-0 gap-2 mx-2 mb-2 ${toolsClass}`}>
-                    <input
-                        type="text"
-                        class={`input input-sm flex-1 min-w-52 ${hidePattern === null ? "input-error" : ""}`}
-                        placeholder={T("S251")}
-                        aria-label={T("S251")}
-                        value={hideText}
-                        onInput={(e) => options.change({ hideText: e.currentTarget.value })}
-                    />
+                <div class={`flex flex-wrap shrink-0 gap-2 px-3 pb-3 bg-base-200 ${toolsClass}`}>
                     <div class="flex flex-1 items-center gap-1 min-w-52">
                         <input
                             type="text"
@@ -444,11 +455,19 @@ const TerminalView: FunctionalComponent<TerminalViewProps> = ({ options, page = 
                             </button>
                         ))}
                     </div>
+                    <input
+                        type="text"
+                        class={`input input-sm flex-1 min-w-52 ${hidePattern === null ? "input-error" : ""}`}
+                        placeholder={T("S251")}
+                        aria-label={T("S251")}
+                        value={hideText}
+                        onInput={(e) => options.change({ hideText: e.currentTarget.value })}
+                    />
                 </div>
             )}
             <div
                 ref={output}
-                class={page ? `${outputBoxClass} min-h-0 mx-2` : outputClass}
+                class={page ? pageOutputClass : outputClass}
                 onScroll={(e: TargetedEvent<HTMLDivElement, UIEvent>) => {
                     const el = e.currentTarget
                     const atEnd = Math.abs(el.scrollTop + el.offsetHeight - el.scrollHeight) < 5
@@ -474,8 +493,9 @@ const TerminalView: FunctionalComponent<TerminalViewProps> = ({ options, page = 
                 })}
             </div>
             {lines.length > 0 && hiddenCount > 0 && (
-                <div class="flex shrink-0 items-center justify-between mx-2 text-sm">
-                    <span class="opacity-70 tabular-nums">
+                <div
+                    class={`flex shrink-0 items-center gap-2 px-3 py-1 text-sm ${page ? "bg-base-200 border-t border-base-300" : ""}`}>
+                    <span class="opacity-80 tabular-nums">
                         {T("S285")} {hiddenCount}
                     </span>
                     <button type="button" class="btn btn-ghost btn-xs" onClick={() => options.showAll(page)}>
@@ -489,32 +509,12 @@ const TerminalView: FunctionalComponent<TerminalViewProps> = ({ options, page = 
 
 const TerminalPanel: FunctionalComponent = () => {
     const options = useTerminalOptions()
-    const iconSize = { width: "0.8rem", height: "0.8rem" }
     const menu = [
-        ...options.toggles.map(({ label, checked, paused, toggle }) => ({
-            label: T(label),
-            displayToggle: () => (
-                <span class="align-middle mt-1">
-                    {!checked ? (
-                        <UncheckedIcon style={iconSize} />
-                    ) : paused ? (
-                        <PausedIcon style={iconSize} />
-                    ) : (
-                        <CheckedIcon style={iconSize} />
-                    )}
-                </span>
-            ),
-            onClick: toggle,
-        })),
-        { divider: true },
-        { label: T("S79"), onClick: options.clear, icon: <span aria-hidden="true">✕</span> },
+        ...options.toggles.map(({ label, checked, toggle }) => ({ label: T(label), checked, onClick: toggle })),
+        { label: T("S79"), icon: <DeleteIcon size={"1rem" as any} />, onClick: options.clear },
     ]
     return (
-        <PanelCard
-            id="terminalPanel"
-            icon={<TerminalIcon />}
-            title={T("Terminal")}
-            controls={<PanelMenu items={menu} />}>
+        <PanelCard id="terminalPanel" icon={<TerminalIcon />} title={T("S75")} menu={menu}>
             <TerminalView options={options} />
         </PanelCard>
     )
@@ -524,7 +524,7 @@ const TerminalPanelElement = {
     id: "terminalPanel",
     content: <TerminalPanel />,
     name: "S75",
-    icon: "Terminal",
+    icon: <TerminalIcon />,
     show: "showterminalpanel",
     onstart: "openterminalonstart",
     settingid: "terminal",

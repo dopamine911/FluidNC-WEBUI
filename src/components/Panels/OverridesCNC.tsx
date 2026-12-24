@@ -110,7 +110,7 @@ const OverridesPanelElement = {
     id: "OverridesPanel",
     content: <OverridesPanel />,
     name: "CN65",
-    icon: "Repeat",
+    icon: <OverridesIcon />,
     show: "showoverridespanel",
     onstart: "openoverridesonstart",
     settingid: "overrides",

@@ -21,25 +21,11 @@ import type { FunctionalComponent, ComponentChildren } from "preact"
  * Local const
  *
  */
-interface CenterLeftProps {
-    bordered?: boolean | string
-    children: ComponentChildren
-}
-
-const CenterLeft: FunctionalComponent<CenterLeftProps> = ({ bordered, children }) => {
-    return (
-        <div style="text-align: center">
-            <div
-                class={
-                    bordered
-                        ? `${bordered == "warning" ? "border-2 border-warning" : "border border-base-300"} rounded m-2`
-                        : ""
-                }
-                style="display: inline-block;text-align: left;">
-                {children}
-            </div>
-        </div>
-    )
-}
+// Text aligned to the left in a block that is centred
+const CenterLeft: FunctionalComponent<{ children: ComponentChildren }> = ({ children }) => (
+    <div style="text-align: center">
+        <div style="display: inline-block;text-align: left;">{children}</div>
+    </div>
+)
 
 export default CenterLeft

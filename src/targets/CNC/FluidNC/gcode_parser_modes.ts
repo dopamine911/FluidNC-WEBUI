@@ -55,9 +55,9 @@ const gcode_parser_modes: readonly GCodeParserMode[] = [
     { id: "spindle_mode", values: ["M3", "M4", "M5"], label: "CN55" },
     { id: "tool_change", values: ["M6"], label: "CN109" },
     { id: "coolant_mode", values: ["M7", "M8", "M9"], label: "CN56" },
-    { id: "T", pre: "T", label: "CN58" },
-    { id: "S", pre: "S", label: "CN59" },
-    { id: "F", pre: "F", label: "CN60" },
+    // The ids of words with a number are the ones getStates in filters.ts stores. S and F are not listed: the
+    // Status card has a box for each
+    { id: "active_tool", pre: "T", label: "CN58" },
 ]
 
 export { gcode_parser_modes }

@@ -367,10 +367,6 @@ const ContentContainer: FunctionalComponent = () => {
                             }
                             if (validation.modified && validation.valid) {
                                 element.classList.add("has-modification")
-                                const newDiv = document.createElement("div")
-                                render(validation.message, newDiv)
-                                newDiv.className = `${hintClass} text-center`
-                                element.appendChild(newDiv)
                             } else {
                                 const groupElement = document.getElementById(id_group)
                                 if (groupElement) {
@@ -384,7 +380,8 @@ const ContentContainer: FunctionalComponent = () => {
                                 }
                                 const newDiv = document.createElement("div")
                                 newDiv.innerHTML = T(validation.message)
-                                newDiv.className = `${hintClass} text-center`
+                                // a line of its own under the label and the control of the row
+                                newDiv.className = `${hintClass} basis-full`
 
                                 element.appendChild(newDiv)
                             } else {

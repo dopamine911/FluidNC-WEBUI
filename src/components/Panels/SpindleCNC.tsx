@@ -188,7 +188,7 @@ const SpindlePanelElement = {
     id: "SpindlePanel",
     content: <SpindlePanel />,
     name: "CN36",
-    icon: "Target",
+    icon: <SpindleIcon />,
     show: "showspindlepanel",
     onstart: "openspindleonstart",
     settingid: "spindle",

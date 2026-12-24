@@ -32,6 +32,9 @@ import { espHttpURL, getBrowserTime } from "../components/Helpers"
 import { useUiContextFn, useModalsContext, useToastsContext } from "../contexts"
 import { showModal, showConfirmationModal, showProgressModal } from "../components/Modal"
 import Progress from "../components/Controls/Progress"
+import { UploadProgress } from "../components/Modal/UploadProgress"
+import type { UploadState } from "../components/Modal/UploadProgress"
+import { RunFileButtons, RunFileDetails } from "../components/Panels/RunFileWindow"
 import { useMachineLocks } from "../components/Panels/axisCommands"
 import { files } from "../targets"
 import type { FileEntry, FilesList } from "../types/files.types"
@@ -112,9 +115,7 @@ const useFileActions = () => {
         const [first] = chosen
         if (!first) return
         const cmd = files.command(fs, "upload", path)
-        const label = (index: number) => `${index + 1} / ${chosen.length}: ${chosen[index]?.name}`
-        const progressBar: { update?: (percent: number) => void } = {}
-        let labelElement: HTMLElement | null = null
+        let show: (state: UploadState) => void = () => {}
         let ended = false
         const end = (list?: FilesList) => {
             if (ended) return
@@ -131,19 +132,15 @@ const useFileActions = () => {
                     removeAllRequests()
                     end()
                 },
-                text: T("S28"),
+                text: T("S365"),
             },
             content: (
-                <Fragment>
-                    <div
-                        class="mb-2 text-center break-all"
-                        ref={(element) => {
-                            labelElement = element
-                        }}>
-                        {chosen.length > 1 ? label(0) : first.name}
-                    </div>
-                    <Progress progressBar={progressBar} max={100} />
-                </Fragment>
+                <UploadProgress
+                    names={chosen.map(({ name }) => name)}
+                    connect={(showState) => {
+                        show = showState
+                    }}
+                />
             ),
         })
 
@@ -168,10 +165,7 @@ const useFileActions = () => {
                             showError(`${file.name}: ${T(list.status)}`)
                             end()
                         } else if (index == chosen.length - 1) end(list)
-                        else {
-                            if (labelElement) labelElement.textContent = label(index + 1)
-                            progressBar.update?.(0)
-                        }
+                        else show({ index: index + 1, percent: 0 })
                     },
                     onFail: (error: string) => {
                         if (ended) return
@@ -179,7 +173,7 @@ const useFileActions = () => {
                         showError(error)
                         end()
                     },
-                    onProgress: (percent: number) => progressBar.update?.(percent),
+                    onProgress: (percent: number) => show({ index, percent }),
                 }
             )
         })
@@ -314,14 +308,31 @@ const useFilesManager = () => {
         })
     }
 
-    const askRun = (entry: FileEntry): void =>
-        showConfirmationModal({
-            modals,
+    const askRun = (entry: FileEntry): void => {
+        const id = "runFile"
+        if (modals.getModalIndex(id) != -1) return
+        const close = () => modals.removeModal(modals.getModalIndex(id))
+        modals.addModal({
+            id,
             title: T("S259"),
-            content: <NameList names={[entry.name]} />,
-            button1: { cb: () => runFile(fs, path, entry.name), text: T("S27") },
-            button2: { text: T("S28") },
+            content: (
+                <RunFileDetails
+                    name={entry.name}
+                    size={fileSizeString(entry.size)}
+                    drive={T(drives.find(({ value }) => value == fs)?.name ?? "")}
+                />
+            ),
+            footer: (
+                <RunFileButtons
+                    onCancel={close}
+                    onRun={() => {
+                        close()
+                        runFile(fs, path, entry.name)
+                    }}
+                />
+            ),
         })
+    }
 
     const askDelete = (entry: FileEntry): void =>
         showConfirmationModal({

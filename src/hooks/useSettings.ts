@@ -299,7 +299,8 @@ const useSettings = (): UseSettingsReturn => {
                 }
             },
             onFail: (error: string) => {
-                const preferences = defaultPreferences
+                // a copy: edits and imports would change the defaults themselves, and Refresh would show them again
+                const preferences = JSON.parse(JSON.stringify(defaultPreferences))
                 formatPreferences(preferences.settings)
                 uisettings.set(JSON.parse(JSON.stringify(preferences.settings)))
                 interfaceSettings.current = preferences

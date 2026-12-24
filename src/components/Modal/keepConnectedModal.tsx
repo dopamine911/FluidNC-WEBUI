@@ -56,7 +56,7 @@ const showKeepConnected = (
         modals.addModal({
             id: id,
             title: (
-                <div class="text-primary leading-[24px] [&_label]:align-top [&_label]:ml-1">
+                <div class="flex items-center gap-2 [&>svg]:shrink-0 [&>svg]:text-primary">
                     <QuestionIcon />
                     <label>{T("S145")}</label>
                 </div>

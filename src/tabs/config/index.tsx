@@ -5,11 +5,12 @@
 import type { TargetedKeyboardEvent, TargetedMouseEvent } from "preact"
 import { Fragment } from "preact"
 import { useEffect, useMemo, useRef, useState } from "preact/hooks"
-import { ImportIcon, PowerIcon, RefreshIcon, SaveIcon, UndoIcon } from "../../components/Icons"
-import { ButtonImg, Loading } from "../../components/Controls"
+import { AlertIcon, BackupIcon, ConfigFileIcon, ExportIcon, ImportIcon, RefreshIcon } from "../../components/Icons"
+import { Loading } from "../../components/Controls"
 import { showConfirmationModal } from "../../components/Modal"
 import { useMachineLocks } from "../../components/Panels/axisCommands"
-import { settingsListClass, settingsTabClass } from "../../components/Panels/classes"
+import { SettingsBar, SettingsButton, SettingsCard, SettingsLayout, iconSize } from "../../components/Settings"
+import { useAskFirst } from "../../components/Settings/useAskFirst"
 import { T } from "../../components/Translations"
 import { useModalsContext, useToastsContext, useUiContextFn } from "../../contexts"
 import { useRestartBoard } from "../../hooks"
@@ -120,18 +121,8 @@ const ConfigTab = () => {
         action()
     }
 
-    // For the actions that replace the text in the editor
-    const askFirst = (title: string, action: () => void) => () => {
-        if (!isChanged) action()
-        else
-            showConfirmationModal({
-                modals,
-                title: T(title),
-                content: T("S316"),
-                button1: { cb: action, text: T("S27") },
-                button2: { text: T("S28") },
-            })
-    }
+    // for the actions that replace the text in the editor
+    const askFirst = useAskFirst(isChanged)
 
     const askRestart = () =>
         showConfirmationModal({
@@ -162,50 +153,137 @@ const ConfigTab = () => {
         area.scrollTop = (line - 1) * lineHeight - area.clientHeight / 2
     }
 
+    // the text in the editor, saved or not
+    const downloadFile = () => {
+        if (!file) return
+        const link = document.createElement("a")
+        link.href = URL.createObjectURL(new Blob([text], { type: "text/plain" }))
+        link.download = file.name
+        link.click()
+        // after the browser has started the download
+        setTimeout(() => URL.revokeObjectURL(link.href), 0)
+    }
+
     return (
-        <div class={settingsTabClass}>
-            <input ref={inputFile} type="file" class="hidden" accept=".yaml,.yml,.bak" onChange={importFile} />
-            {!file && <div class={settingsListClass}>{working && <Loading large />}</div>}
-            {file && (
-                <div class="flex flex-col flex-1 min-h-60">
-                    <div class="flex flex-wrap items-center gap-2 py-2">
-                        <strong class="break-all">{file.name}</strong>
-                        {isChanged && <span class="badge badge-warning badge-sm">{T("S318")}</span>}
-                        {file.content === null && <span class="text-sm text-error">{T("S315")}</span>}
-                    </div>
-                    <div class="flex flex-1 min-h-0 border border-base-300 rounded-field bg-base-100 font-mono text-sm/5">
-                        <div
-                            ref={numbers}
-                            aria-hidden="true"
-                            class="shrink-0 overflow-hidden p-2 border-r border-base-300 bg-base-200 text-end">
-                            {text.split("\n").map((_, index) => (
-                                <div
-                                    key={index}
-                                    class={markedLines.has(index + 1) ? "text-error font-bold" : "opacity-60"}>
-                                    {index + 1}
-                                </div>
-                            ))}
-                            {/* room for the text field's horizontal scroll bar */}
-                            <div class="h-5" />
-                        </div>
-                        <textarea
-                            ref={field}
-                            id="configEditor"
-                            class="flex-1 min-w-0 resize-none overflow-auto p-2 outline-none focus:ring-2 focus:ring-primary"
-                            aria-label={file.name}
-                            wrap="off"
-                            spellcheck={false}
-                            autocapitalize="off"
-                            autocomplete="off"
-                            readOnly={working}
-                            value={text}
-                            onKeyDown={onKeyDown}
-                            onInput={(e) => setText(e.currentTarget.value)}
-                            onScroll={(e) => {
-                                if (numbers.current) numbers.current.scrollTop = e.currentTarget.scrollTop
-                            }}
+        <SettingsLayout
+            id="config"
+            fixed
+            title="config.yaml"
+            actions={
+                <Fragment>
+                    <SettingsButton
+                        label={T("S50")}
+                        tip={T("S23")}
+                        icon={<RefreshIcon size={iconSize} />}
+                        disabled={busy || working}
+                        onClick={askFirst("S50", refresh)}
+                    />
+                    {file && (
+                        <SettingsButton
+                            label={T("S54")}
+                            tip={T("S320")}
+                            icon={<ExportIcon size={iconSize} />}
+                            disabled={working}
+                            onClick={askFirst("S54", () => {
+                                if (!inputFile.current) return
+                                inputFile.current.value = ""
+                                inputFile.current.click()
+                            })}
                         />
+                    )}
+                    {file?.hasBackup && (
+                        <SettingsButton
+                            label={T("S307")}
+                            tip={`${T("S308")} (${backupName(file.name)})`}
+                            icon={<BackupIcon size={iconSize} />}
+                            disabled={busy || working}
+                            onClick={askFirst("S307", () => start(async () => setText(await loadBackup(file.name))))}
+                        />
+                    )}
+                </Fragment>
+            }
+            bar={
+                isChanged && (
+                    <SettingsBar
+                        // one file, whatever was changed in it
+                        count={1}
+                        disabled={busy || working || isRefused}
+                        canUndo={!working}
+                        saveTip={T(isRefused ? "S319" : "S62")}
+                        onUndo={() => setText(file?.content ?? "")}
+                        onSave={saveFile}
+                    />
+                )
+            }>
+            <input ref={inputFile} type="file" class="hidden" accept=".yaml,.yml,.bak" onChange={importFile} />
+            {busy && <div class="text-sm text-error">{T("S297")}</div>}
+            {!file && working && <Loading large />}
+            {file && (
+                <Fragment>
+                    <div class="alert alert-warning alert-soft flex flex-wrap shrink-0 gap-x-3 gap-y-2 py-2">
+                        <AlertIcon class="shrink-0" size={iconSize} />
+                        <span class="flex-1 basis-52">{T("S345")}</span>
+                        <button
+                            type="button"
+                            class="btn btn-sm gap-2 mobile:h-11"
+                            title={T("S59")}
+                            disabled={busy || working}
+                            onClick={press(askRestart)}>
+                            <RefreshIcon size={iconSize} />
+                            {T("S58")}
+                        </button>
                     </div>
+                    <SettingsCard
+                        class="flex flex-col flex-1 min-h-40 shrink!"
+                        icon={<ConfigFileIcon size={iconSize} />}
+                        title={file.name}
+                        controls={
+                            <span class="flex items-center gap-2 text-sm">
+                                {file.content === null && <span class="text-error">{T("S315")}</span>}
+                                <span class="badge badge-sm mobile:hidden">{T("S137")}</span>
+                                <button
+                                    type="button"
+                                    class="btn btn-sm btn-ghost gap-2 mobile:h-11"
+                                    onClick={press(downloadFile)}>
+                                    <ImportIcon size={iconSize} />
+                                    {T("S268")}
+                                </button>
+                            </span>
+                        }>
+                        <div class="flex flex-1 min-h-0 border-t border-base-300 font-mono text-sm/5">
+                            <div
+                                ref={numbers}
+                                aria-hidden="true"
+                                class="shrink-0 overflow-hidden p-2 border-r border-base-300 bg-base-200 text-end">
+                                {text.split("\n").map((_, index) => (
+                                    <div
+                                        key={index}
+                                        class={markedLines.has(index + 1) ? "text-error font-bold" : "opacity-60"}>
+                                        {index + 1}
+                                    </div>
+                                ))}
+                                {/* room for the text field's horizontal scroll bar */}
+                                <div class="h-5" />
+                            </div>
+                            <textarea
+                                ref={field}
+                                id="configEditor"
+                                class="flex-1 min-w-0 resize-none overflow-auto p-2 outline-none focus:ring-2 focus:ring-primary"
+                                aria-label={file.name}
+                                wrap="off"
+                                spellcheck={false}
+                                autocapitalize="off"
+                                autocomplete="off"
+                                readOnly={working}
+                                value={text}
+                                onKeyDown={onKeyDown}
+                                onInput={(e) => setText(e.currentTarget.value)}
+                                onScroll={(e) => {
+                                    if (numbers.current) numbers.current.scrollTop = e.currentTarget.scrollTop
+                                }}
+                            />
+                        </div>
+                    </SettingsCard>
                     {problems.length > 0 && (
                         <div id="configProblems" class="shrink-0 max-h-24 overflow-y-auto pt-1 text-sm">
                             {problems.map(({ line, message, fatal }) => (
@@ -219,71 +297,9 @@ const ConfigTab = () => {
                             ))}
                         </div>
                     )}
-                </div>
+                </Fragment>
             )}
-            <div class="shrink-0 pt-2 text-center">
-                {busy && <div class="text-sm text-error">{T("S297")}</div>}
-                <ButtonImg
-                    m2
-                    label={T("S50")}
-                    tooltip
-                    data-tip={T("S23")}
-                    icon={<RefreshIcon />}
-                    disabled={busy || working}
-                    onClick={press(askFirst("S50", refresh))}
-                />
-                {file && (
-                    <Fragment>
-                        <ButtonImg
-                            m2
-                            label={T("S54")}
-                            tooltip
-                            data-tip={T("S320")}
-                            icon={<ImportIcon />}
-                            disabled={working}
-                            onClick={press(
-                                askFirst("S54", () => {
-                                    if (!inputFile.current) return
-                                    inputFile.current.value = ""
-                                    inputFile.current.click()
-                                })
-                            )}
-                        />
-                        {file.hasBackup && (
-                            <ButtonImg
-                                m2
-                                label={T("S307")}
-                                tooltip
-                                data-tip={`${T("S308")} (${backupName(file.name)})`}
-                                icon={<UndoIcon />}
-                                disabled={busy || working}
-                                onClick={press(
-                                    askFirst("S307", () => start(async () => setText(await loadBackup(file.name))))
-                                )}
-                            />
-                        )}
-                        <ButtonImg
-                            m2
-                            label={T("S61")}
-                            tooltip
-                            data-tip={T(isRefused ? "S319" : "S61")}
-                            icon={<SaveIcon />}
-                            disabled={busy || working || !isChanged || isRefused}
-                            onClick={press(saveFile)}
-                        />
-                        <ButtonImg
-                            m2
-                            label={T("S58")}
-                            tooltip
-                            data-tip={T("S59")}
-                            icon={<PowerIcon />}
-                            disabled={busy || working}
-                            onClick={press(askRestart)}
-                        />
-                    </Fragment>
-                )}
-            </div>
-        </div>
+        </SettingsLayout>
     )
 }
 

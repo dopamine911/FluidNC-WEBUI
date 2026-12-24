@@ -31,14 +31,20 @@ type ModalComponent = ReturnType<typeof createComponent> & {
 
 // daisyUI modal (#31), always open while rendered (ModalsContext adds and removes them). The backdrop
 // must come after the box in the markup (daisyUI's grid puts it behind the box).
-// It starts below the top bar (3rem): the backdrop over it kept taps from Quick Stop while a dialog was open.
+// On phones at the bottom, in reach of a thumb. It starts below the top bar (3.5rem): the backdrop over it kept taps from Quick Stop while a dialog was open.
 // Long content: the box stops at 95% of that and only the body scrolls, so the title and the footer buttons
 // stay in view (daisyUI's own box is 100vh and scrolls as a whole).
-const Modal = createComponent("div", "modal modal-open top-12! h-[calc(100dvh-3rem)]!") as ModalComponent
+const Modal = createComponent(
+    "div",
+    "modal modal-open modal-bottom sm:modal-middle top-14! h-[calc(100dvh-3.5rem)]!"
+) as ModalComponent
 Modal.Overlay = createComponent("div", "modal-backdrop")
-Modal.Container = createComponent("div", "modal-box max-h-[calc(95dvh-3rem)] flex flex-col")
-Modal.Header = createComponent("div", "flex items-center justify-between gap-2 mb-3 shrink-0")
-Modal.Body = createComponent("div", "min-h-0 overflow-y-auto")
-Modal.Footer = createComponent("div", "modal-action shrink-0")
+Modal.Container = createComponent("div", "modal-box p-0 max-h-[calc(95dvh-3.5rem)] flex flex-col")
+Modal.Header = createComponent(
+    "div",
+    "flex items-center justify-between gap-2 px-5 py-3 min-h-14 shrink-0 border-b border-base-300"
+)
+Modal.Body = createComponent("div", "min-h-0 overflow-y-auto px-5 py-4")
+Modal.Footer = createComponent("div", "flex justify-end px-5 py-3 shrink-0 bg-base-200 border-t border-base-300")
 
 export default Modal

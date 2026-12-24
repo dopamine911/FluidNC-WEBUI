@@ -76,7 +76,7 @@ const Select: FunctionalComponent<SelectProps> = ({
     inline,
     setValue,
     value,
-    help,
+    help: _help,
     button,
     ...rest
 }) => {
@@ -104,7 +104,7 @@ const Select: FunctionalComponent<SelectProps> = ({
         // "" (not "block") when visible: keeps the select's own display
         if (document.getElementById(id)) document.getElementById(id)!.style.display = visible ? "" : "none"
         if (document.getElementById(`group-${id}`))
-            document.getElementById(`group-${id}`)!.style.display = visible ? "block" : "none"
+            document.getElementById(`group-${id}`)!.style.display = visible ? "" : "none"
         if (setValue) setValue(null, true)
     }, [...dependIds])
 
@@ -114,10 +114,10 @@ const Select: FunctionalComponent<SelectProps> = ({
     }, [value])
 
     return (
-        <div class={`${inline ? columnClass : ""} ${help ? "tooltip tooltip-top" : ""}`} data-tip={T(help)}>
+        <div class={inline ? columnClass : ""}>
             <select
                 // inline (panel rows such as Probe axis + Probe type): content width, smaller start padding
-                class={`select ${controlState} ${inline ? "w-auto ps-2" : "w-full"}`}
+                class={`select pe-8 text-ellipsis ${controlState} ${inline ? "w-auto ps-2" : "w-full"}`}
                 {...props}
                 {...rest}
                 value={value}

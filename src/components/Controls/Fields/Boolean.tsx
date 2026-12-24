@@ -23,7 +23,6 @@ import { useUiContextFn, useSettingsContext } from "../../../contexts"
 import { generateDependIds, checkDependencies } from "../../Helpers"
 import type { DependencyCondition } from "../../../types/dependencies.types"
 
-import { T } from "./../../Translations"
 import type { Validation } from "./FormGroup"
 import { controlState } from "./state"
 
@@ -46,14 +45,14 @@ interface BooleanProps {
 
 const Boolean: FunctionalComponent<BooleanProps> = ({
     id,
-    label,
+    label: _label,
     validation: _validation,
     value = false,
     type: _type,
-    help,
+    help: _help,
     depend,
     setValue,
-    inline,
+    inline: _inline,
     ...rest
 }) => {
     const inputCheckboxProps = {
@@ -76,7 +75,7 @@ const Boolean: FunctionalComponent<BooleanProps> = ({
         // "" (not "block") when visible: daisyUI's toggle needs its own display
         if (document.getElementById(id)) document.getElementById(id)!.style.display = visible ? "" : "none"
         if (document.getElementById(`group-${id}`))
-            document.getElementById(`group-${id}`)!.style.display = visible ? "block" : "none"
+            document.getElementById(`group-${id}`)!.style.display = visible ? "" : "none"
     }, [...dependIds])
 
     useEffect(() => {
@@ -84,17 +83,13 @@ const Boolean: FunctionalComponent<BooleanProps> = ({
         if (setValue) setValue(null, true)
     }, [value])
     return (
-        <label
-            class={`inline-flex items-center gap-2 py-1 cursor-pointer select-none ${help ? "tooltip tooltip-right" : ""}`}
-            data-tip={T(help)}>
-            <input
-                type="checkbox"
-                class={`toggle toggle-primary ${controlState}`}
-                {...inputCheckboxProps}
-                onChange={onChange}
-            />
-            <span class={inline ? "text-base-content" : "hidden"}>{label}</span>
-        </label>
+        // the label and the help are in the row (FormGroup)
+        <input
+            type="checkbox"
+            class={`toggle toggle-primary align-middle ${controlState}`}
+            {...inputCheckboxProps}
+            onChange={onChange}
+        />
     )
 }
 

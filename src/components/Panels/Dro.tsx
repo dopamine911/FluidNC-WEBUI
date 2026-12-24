@@ -11,7 +11,7 @@
 */
 import type { FunctionalComponent } from "preact"
 import { Fragment } from "preact"
-import { AllIcon, HomeIcon } from "../Icons"
+import { HomeIcon } from "../Icons"
 import { useUiContextFn } from "../../contexts"
 import { useTargetContext } from "../../targets"
 import { T } from "../Translations"
@@ -19,42 +19,49 @@ import { buttonStateClass } from "../Helpers"
 import { press, shownAxes, useAxisCommands } from "./axisCommands"
 import { panelTileClass } from "./classes"
 
+// "-99.999": on a phone a longer position needs smaller digits, or the buttons beside it leave the card
+const MAX_LARGE_DIGITS = 7
+
 const AxisRows: FunctionalComponent = () => {
     const { positions, status } = useTargetContext()
     const { home, zero, showMoveToDialog, busy, locked } = useAxisCommands()
     const axes = shownAxes(positions)
     if (axes.length == 0) return null
     const homeEach = useUiContextFn.getValue("homesingleaxis")
+    // one size for all axes, so that their digits stay below each other
+    const isLong = axes.some((letter) => String(positions[`w${letter}`] ?? "").length > MAX_LARGE_DIGITS)
+    const workSize = isLong
+        ? "text-lg @min-[320px]:text-xl @min-[352px]:text-2xl @min-[386px]:text-3xl"
+        : "text-xl @min-[300px]:text-2xl @min-[325px]:text-3xl"
     return (
         // the digits are read from the machine: as large as the card allows
         <div class="@container">
-            <div class="grid grid-cols-[auto_1fr_auto_auto] items-center gap-x-2 gap-y-1">
+            <div class="grid grid-cols-[auto_1fr_auto_auto] items-center gap-x-1 @min-[310px]:gap-x-3 gap-y-1">
                 <span />
                 <span class="text-right text-xs opacity-80">WPos</span>
                 <span class="text-right text-xs opacity-80">MPos</span>
-                <span class="flex justify-end gap-1">
+                <span class={`grid gap-1 ${homeEach ? "grid-cols-2" : "grid-cols-1"}`}>
                     <button
                         type="button"
                         id="btnHAll"
-                        // the position may be lost: homing is the way out
-                        class={`btn btn-xs px-1 mobile:h-10 pointer-coarse:h-10 ${status.state == "Alarm" ? buttonStateClass.changed : ""}`}
+                        // the position may be lost: homing is the way out. Larger on phones: it moves the machine
+                        class={`btn btn-xs gap-1 px-1 mobile:h-10 ${status.state == "Alarm" ? buttonStateClass.changed : ""}`}
                         title={T("CN21")}
                         aria-label={T("CN21")}
                         disabled={busy}
                         onClick={(e) => press(e, () => home(""))}>
-                        <HomeIcon size={"1rem" as any} />
-                        <AllIcon size={"1rem" as any} />
+                        <HomeIcon size={12} />
+                        {T("S358")}
                     </button>
                     <button
                         type="button"
                         id="btnZAll"
-                        class="btn btn-xs px-1 mobile:h-10 pointer-coarse:h-10"
+                        class="btn btn-xs gap-1 px-1 mobile:h-10"
                         title={T("CN20")}
                         aria-label={T("CN20")}
                         disabled={locked}
                         onClick={(e) => press(e, () => zero(""))}>
-                        &Oslash;
-                        <AllIcon size={"1rem" as any} />
+                        &Oslash; {T("S358")}
                     </button>
                 </span>
                 {axes.map((letter) => {
@@ -66,13 +73,13 @@ const AxisRows: FunctionalComponent = () => {
                             <button
                                 type="button"
                                 // disabled:text-base-content: disabled while moving, when the position matters most
-                                class="btn btn-ghost justify-end px-1 font-mono text-2xl @min-[340px]:text-3xl font-semibold tabular-nums disabled:text-base-content"
+                                class={`btn btn-ghost justify-end px-0 @min-[310px]:px-1 font-mono font-semibold tabular-nums disabled:text-base-content ${workSize}`}
                                 title={`${T("S237")} ${name}`}
                                 disabled={locked || work == undefined}
                                 onClick={(e) => press(e, () => showMoveToDialog(letter, work))}>
                                 {work ?? "–"}
                             </button>
-                            <span class="text-right font-mono text-xs tabular-nums opacity-80">
+                            <span class="text-right font-mono text-xs @min-[340px]:text-sm tabular-nums opacity-80">
                                 {positions[letter] ?? "–"}
                             </span>
                             <span class="flex justify-end gap-1">
