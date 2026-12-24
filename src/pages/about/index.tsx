@@ -14,15 +14,7 @@ import {
     useSettingsContextFn,
 } from "../../contexts"
 import { Esp3dVersion, webUIversion } from "../../components/App/version"
-import {
-    DownloadIcon,
-    GithubIcon,
-    HelpIcon,
-    InfoIcon,
-    ReadIcon,
-    RefreshIcon,
-    SendFileIcon,
-} from "../../components/Icons"
+import { DownloadIcon, GithubIcon, HelpIcon, InfoIcon, ReadIcon, RefreshIcon, UpdateIcon } from "../../components/Icons"
 import { webUiUrl, fwUrl, Name, restartdelay } from "../../targets"
 import {
     showConfirmationModal,
@@ -236,7 +228,7 @@ const About: FunctionalComponent = (): JSX.Element => {
 
                         <div>
                             <button class="btn btn-primary btn-lg btn-block" onClick={uploadFromDisk}>
-                                <SendFileIcon size={18} class="mr-2" style="vertical-align: middle;" />
+                                <UpdateIcon size={18} class="mr-2" style="vertical-align: middle;" />
                                 Upload File from Computer
                             </button>
                             <small class="block mt-1 text-center opacity-80">Select a .bin file you already have</small>
@@ -534,7 +526,7 @@ const About: FunctionalComponent = (): JSX.Element => {
                                         inputFilesRef.current.click()
                                     }
                                 }}>
-                                <SendFileIcon size={18} class="mr-2" style="vertical-align: middle;" />
+                                <UpdateIcon size={18} class="mr-2" style="vertical-align: middle;" />
                                 Upload File from Computer
                             </button>
                             <small class="block mt-1 text-center opacity-80">
@@ -862,7 +854,7 @@ const About: FunctionalComponent = (): JSX.Element => {
                                         mx2
                                         tooltip
                                         data-tip={T("S171")}
-                                        icon={<SendFileIcon />}
+                                        icon={<UpdateIcon />}
                                         label={T("S25")}
                                         onClick={onWebUiUpdate}
                                     />
@@ -893,7 +885,7 @@ const About: FunctionalComponent = (): JSX.Element => {
                                         mx2
                                         tooltip
                                         data-tip={T("S172")}
-                                        icon={<SendFileIcon />}
+                                        icon={<UpdateIcon />}
                                         label={T("S25")}
                                         onClick={onFWUpdate}
                                     />
