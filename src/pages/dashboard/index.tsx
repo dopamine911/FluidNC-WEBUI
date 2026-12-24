@@ -244,6 +244,8 @@ const Dashboard: FunctionalComponent = (): JSX.Element => {
                             name: T(String(name)) ?? id,
                             icon: iconOf(icon),
                         }))}
+                    // it would stay hidden behind the one in full screen
+                    onOpen={() => setChosenFullCard(undefined)}
                     onEditLayout={editLayout}
                     onShortcuts={showShortcuts}
                 />

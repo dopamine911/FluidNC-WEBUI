@@ -339,7 +339,8 @@ const useFilesManager = () => {
             modals,
             title: `${T("S37")} ${entry.name}?`,
             id: "deleteFile",
-            content: T("S382"),
+            // FluidNC deletes a folder with all that is in it
+            content: isFolder(entry) ? `${T("S385")} ${T("S382")}` : T("S382"),
             button1: {
                 cb: () => {
                     if (!isBlockedByJob()) request(isFolder(entry) ? "deletedir" : "delete", path, entry.name)
@@ -377,7 +378,6 @@ const useFilesManager = () => {
                         id={nameFieldId}
                         type="text"
                         class="input w-full font-mono"
-                        aria-describedby="nameUsed"
                         value={start}
                         onInput={(e) => {
                             name = e.currentTarget.value.trim()
@@ -385,6 +385,9 @@ const useFilesManager = () => {
                             if (apply) apply.disabled = !isValid() || isUsed()
                             const used = document.getElementById("nameUsed")
                             if (used) used.hidden = !isUsed()
+                            // only while it shows: a screen reader reads a description even if it is hidden
+                            if (isUsed()) e.currentTarget.setAttribute("aria-describedby", "nameUsed")
+                            else e.currentTarget.removeAttribute("aria-describedby")
                         }}
                     />
                     {/* not flex itself: that would show it in spite of "hidden" */}
