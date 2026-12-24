@@ -42,6 +42,8 @@ import type { Layout, SavedLayouts } from "./layout"
 // Number of columns the open cards were last chosen for. Like the open cards it outlives this page: the window
 // can change while another page is shown
 let openedForCount: number | undefined
+// A layout that is being edited: another page may be opened by a single key
+let keptDraft: Layout | "default" | undefined
 
 const headerIconSize = "1rem" as any
 
@@ -70,7 +72,11 @@ const Dashboard: FunctionalComponent = (): JSX.Element => {
     const savePreferences = useSavePreferences()
     const { element, count } = useColumnCount(uisettings.getValue("mobileview"))
     // while editing; "default": the saved layout is dropped on Save
-    const [draft, setDraft] = useState<Layout | "default" | undefined>()
+    const [draft, setDraftState] = useState(keptDraft)
+    const setDraft = (next: Layout | "default" | undefined): void => {
+        keptDraft = next
+        setDraftState(next)
+    }
     const [isSaving, setIsSaving] = useState(false)
 
     // the cards that are switched on in the settings, in the order of the old "panelsorder" setting
