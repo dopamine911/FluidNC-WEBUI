@@ -34,6 +34,7 @@ const supportedFileSystems: SupportedFileType[] = [
     {
         value: "DIRECTSD",
         name: "S190",
+        longName: "S138",
         depend: () => {
             return useUiContextFn.getValue("directsd") && useSettingsContextFn.getValue("SDConnection") != "none"
         },

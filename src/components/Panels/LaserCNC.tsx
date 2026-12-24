@@ -38,7 +38,7 @@ const maximumPower: FieldValue = {}
 const LaserPanel: FunctionalComponent = () => {
     const { accessories } = useTargetContext() as unknown as { accessories?: Accessories }
     const { targetCommands } = useTargetCommands()
-    const { busy, inJob } = useMachineLocks()
+    const { locked, inJob, inAlarm } = useMachineLocks()
     const [, setUpdates] = useState(0)
     const update = (): void => setUpdates((count) => count + 1)
 
@@ -56,8 +56,10 @@ const LaserPanel: FunctionalComponent = () => {
     const isLaserOn = !inJob && commandState("M3", accessories, []) == "on"
 
     return (
-        <PanelCard id="laserPanel" icon={<LaserIcon />} title={T("CN35")}>
+        <PanelCard id="laserPanel" icon={<LaserIcon />} title={T("CN35")} startsCollapsed>
             <div class="flex flex-col gap-3 p-3">
+                {/* M5 is rejected then, and the laser stays as it was unless "off_on_alarm" is set */}
+                {inAlarm && <p class="m-0 text-sm">{T("S381")}</p>}
                 <div class="grid grid-cols-2 gap-x-3 gap-y-2">
                     <NumberField
                         id="maximum_power"
@@ -100,8 +102,8 @@ const LaserPanel: FunctionalComponent = () => {
                         id="laser_test"
                         class={`btn gap-2 ${isLaserOn ? buttonStateClass.on : ""}`}
                         title={T("CN88")}
-                        // sent now it would wait for the job's end (#97)
-                        disabled={busy || hasError}
+                        // sent now it would wait for the job's end (#97), or be rejected in Alarm (error:9)
+                        disabled={locked || hasError}
                         onClick={(e) => press(e, test)}>
                         <LaserTestIcon size={"1rem" as any} />
                         {T("CN86")}
@@ -111,7 +113,7 @@ const LaserPanel: FunctionalComponent = () => {
                         id="laser_off"
                         class="btn gap-2"
                         title={T("CN87")}
-                        disabled={busy}
+                        disabled={locked}
                         onClick={(e) => press(e, () => targetCommands("M5 S0"))}>
                         <PowerIcon size={"1rem" as any} />
                         {T("CN23")}

@@ -310,6 +310,7 @@ const useFilesManager = () => {
 
     const askRun = (entry: FileEntry): void => {
         const id = "runFile"
+        const drive = drives.find(({ value }) => value == fs)
         if (modals.getModalIndex(id) != -1) return
         const close = () => modals.removeModal(modals.getModalIndex(id))
         modals.addModal({
@@ -319,7 +320,7 @@ const useFilesManager = () => {
                 <RunFileDetails
                     name={entry.name}
                     size={fileSizeString(entry.size)}
-                    drive={T(drives.find(({ value }) => value == fs)?.name ?? "")}
+                    drive={T(drive?.longName ?? drive?.name ?? "")}
                 />
             ),
             footer: (

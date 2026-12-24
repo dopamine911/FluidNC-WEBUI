@@ -54,7 +54,7 @@ const SpindlePanel: FunctionalComponent = () => {
         accessories?: Accessories
     }
     const { targetCommands } = useTargetCommands()
-    const { busy, inJob } = useMachineLocks()
+    const { locked, inJob, inAlarm } = useMachineLocks()
     const [, setUpdates] = useState(0)
     const redraw = () => setUpdates((count) => count + 1)
     const isOn = (setting: string): boolean => Boolean(useUiContextFn.getValue(setting))
@@ -112,8 +112,8 @@ const SpindlePanel: FunctionalComponent = () => {
                 type="button"
                 class={`${joinedButtonClass} ${look ? buttonStateClass[look] : ""}`}
                 title={T(tip)}
-                // G-code sent now would run by itself when the job or move ends (#97)
-                disabled={(hasSpeed && !isSpeedValid) || (busy && !runsAtOnce(code, variablesList.commands))}
+                // G-code sent now would run by itself when the job or move ends (#97). In Alarm FluidNC rejects it (error:9)
+                disabled={(hasSpeed && !isSpeedValid) || (locked && !runsAtOnce(code, variablesList.commands))}
                 onClick={(e) => press(e, () => targetCommands(hasSpeed ? `${code} S${spindleSpeed.current}` : code))}>
                 {/* a dot as well: in the dim theme a selected button is green too */}
                 {look == "on" && <span class="shrink-0 size-2 rounded-full bg-current" />}
@@ -126,7 +126,10 @@ const SpindlePanel: FunctionalComponent = () => {
     return (
         <PanelCard id="SpindlePanel" icon={<SpindleIcon />} title={T("CN36")}>
             <div class="flex flex-col gap-2 p-3">
-                {inJob && <p class="m-0 text-sm">{T("S284")}</p>}
+                {/* not in Alarm: FluidNC ignores the Quick Stop that this text names, so the spindle would keep turning */}
+                {inJob && !inAlarm && <p class="m-0 text-sm">{T("S284")}</p>}
+                {/* unless "off_on_alarm" is set, the spindle keeps turning in Alarm, and M5 is rejected */}
+                {inAlarm && <p class="m-0 text-sm">{T("S381")}</p>}
                 <div class={panelRowClass}>
                     <span class="text-sm">{T("CN64")}</span>
                     <NumberField
@@ -155,7 +158,7 @@ const SpindlePanel: FunctionalComponent = () => {
                         type="button"
                         class="btn gap-1.5"
                         title={T("CN109")}
-                        disabled={busy && !runsAtOnce("M6", variablesList.commands)}
+                        disabled={locked && !runsAtOnce("M6", variablesList.commands)}
                         onClick={(e) => press(e, () => targetCommands("M6"))}>
                         <span class="font-mono">M6</span>
                         <span class="text-xs font-normal">{T("CN109")}</span>

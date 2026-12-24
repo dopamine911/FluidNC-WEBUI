@@ -19,6 +19,9 @@ const looks: Record<ToastType, { icon: typeof NotificationsIcon; colour: string 
     notification: { icon: MessageIcon, colour: "text-primary" },
 }
 
+// of "14:22:08"; the seconds are in the tooltip
+const hoursAndMinutes = 5
+
 const NotificationsButton: FunctionalComponent<{ class: string }> = ({ class: buttonClass }) => {
     const { notifications } = useToastsContext()
     const { list, unread, hasUnreadError, markRead, clear } = notifications
@@ -73,7 +76,7 @@ const NotificationsButton: FunctionalComponent<{ class: string }> = ({ class: bu
                     <strong>{label}</strong>
                     <button
                         type="button"
-                        class="btn btn-sm"
+                        class="btn btn-sm btn-ghost"
                         disabled={list.length == 0}
                         onClick={() => {
                             useUiContextFn.haptic()
@@ -93,7 +96,9 @@ const NotificationsButton: FunctionalComponent<{ class: string }> = ({ class: bu
                                     <span class="flex-1 min-w-0 wrap-anywhere">
                                         {typeof content == "string" ? T(content) : content}
                                     </span>
-                                    <span class="shrink-0 text-xs tabular-nums opacity-60 mt-0.5">{time}</span>
+                                    <span class="shrink-0 text-xs tabular-nums opacity-60 mt-0.5" title={time}>
+                                        {time.slice(0, hoursAndMinutes)}
+                                    </span>
                                 </li>
                             )
                         })}
