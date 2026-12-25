@@ -98,6 +98,7 @@ export {
     Save as SaveIcon,
     RefreshCcw as DefaultsIcon,
     Clock as BackupIcon,
+    Copy as CopyIcon,
     RefreshCcw as RefreshIcon,
     Search as SearchIcon,
     Send as SendIcon,

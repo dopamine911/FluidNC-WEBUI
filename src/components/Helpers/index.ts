@@ -18,6 +18,8 @@
 */
 import { espHttpURL, uiBase, uiURL, deviceURL, getCookie, isLimitedEnvironment } from "./http"
 import { getBrowserTime } from "./time"
+import { copyText } from "./clipboard"
+import { compareVersions, versionNumber } from "./versions"
 import {
     applyTheme,
     chooseTheme,
@@ -63,6 +65,9 @@ import { isRealtime, parseConfigMacros, runsAtOnce, splitCommands } from "./macr
 import { completeCommand, matches, parseCommands, searchPattern, splitMatches, trimLines } from "./console"
 
 export {
+    copyText,
+    compareVersions,
+    versionNumber,
     beautifyJSONString,
     capitalize,
     replaceVariables,
