@@ -36,6 +36,7 @@ import {
     NewFolderIcon,
     RefreshIcon,
     RunIcon,
+    ToolpathIcon,
     UpIcon,
     UploadIcon,
 } from "../Icons"
@@ -83,7 +84,7 @@ const FilesView: FunctionalComponent<{ page?: boolean }> = ({ page = false }) =>
 
     const openMenu = (e: TargetedMouseEvent<HTMLElement>, entry: FileEntry) => {
         const { left, right, top, bottom } = e.currentTarget.getBoundingClientRect()
-        const height = isFolder(entry) ? 100 : 180
+        const height = isFolder(entry) ? 100 : 216
         press(e, () =>
             setMenu({
                 entry,
@@ -97,6 +98,17 @@ const FilesView: FunctionalComponent<{ page?: boolean }> = ({ page = false }) =>
         ? [
               ...(manager.canRun(menu.entry)
                   ? [{ label: "S74", icon: <RunIcon size={iconSize} />, action: manager.askRun, disabled: runLocked }]
+                  : []),
+              ...(manager.canRun(menu.entry) && manager.hasToolpath
+                  ? [
+                        {
+                            label: "S434",
+                            icon: <ToolpathIcon size={iconSize} />,
+                            action: manager.showToolpath,
+                            // FluidNC sends no files while the machine moves
+                            disabled: manager.isBusy,
+                        },
+                    ]
                   : []),
               ...(isFolder(menu.entry)
                   ? []

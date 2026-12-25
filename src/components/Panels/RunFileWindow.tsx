@@ -7,6 +7,8 @@ import { AlertIcon, DefaultsIcon, FileIcon, RunIcon } from "../Icons"
 import { useTargetCommands } from "../../hooks/useTargetCommands"
 import { useTargetContext } from "../../targets"
 import { liveCodes, type Accessories } from "../../targets/CNC/FluidNC/liveState"
+import { toolpathFile } from "../Toolpath/toolpathStore"
+import { excessText, useExcess } from "../Toolpath/useExcess"
 import { T } from "../Translations"
 import { press, shownAxes, useMachineLocks } from "./axisCommands"
 
@@ -31,8 +33,38 @@ const Fact: FunctionalComponent<{ label: string; children: ComponentChildren }> 
     </div>
 )
 
-// size and drive as text
-const RunFileDetails: FunctionalComponent<{ name: string; size: string; drive: string }> = ({ name, size, drive }) => {
+// What the path of the file says about it. It is read while the question is open, which stops nobody from starting
+const ToolpathNote: FunctionalComponent<{ path: string }> = ({ path }) => {
+    const file = toolpathFile.value?.path == path ? toolpathFile.value : undefined
+    const { excess } = useExcess(file?.toolpath)
+    if (file?.state == "reading")
+        return (
+            <p class="flex items-center gap-2 m-0 mb-3 text-sm">
+                <span class="loading loading-spinner loading-sm shrink-0" />
+                {T("S456")} {file.percent}%
+            </p>
+        )
+    if (excess.length == 0) return null
+    return (
+        <div role="alert" class="alert alert-warning mb-3">
+            <AlertIcon class="shrink-0" />
+            <div>
+                <strong>{excessText(excess)}</strong> {T("S443")}
+            </div>
+        </div>
+    )
+}
+
+interface RunFileDetailsProps {
+    name: string
+    // as text
+    size: string
+    drive: string
+    // on its drive, with its folder
+    path: string
+}
+
+const RunFileDetails: FunctionalComponent<RunFileDetailsProps> = ({ name, size, drive, path }) => {
     const { positions, states, accessories } = useTargetContext() as unknown as {
         positions: Record<string, string>
         states?: Record<string, { value: string | number } | undefined>
@@ -64,6 +96,7 @@ const RunFileDetails: FunctionalComponent<{ name: string; size: string; drive: s
                     </div>
                 </div>
             )}
+            <ToolpathNote path={path} />
             {axes.length > 0 && (
                 <Fact label={system ? `WPos, ${T("CN46")} ${system}` : "WPos"}>
                     {axes.map((letter) => (

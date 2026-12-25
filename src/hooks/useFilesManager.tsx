@@ -30,7 +30,7 @@ import { useHttpFn } from "./useHttpQueue"
 import { useTargetCommands } from "./useTargetCommands"
 import { eventBus } from "./eventBus"
 import { espHttpURL, getBrowserTime } from "../components/Helpers"
-import { useUiContextFn, useModalsContext, useToastsContext } from "../contexts"
+import { useUiContext, useUiContextFn, useModalsContext, useToastsContext } from "../contexts"
 import { showModal, showConfirmationModal, showProgressModal } from "../components/Modal"
 import Progress from "../components/Controls/Progress"
 import { AlertIcon } from "../components/Icons"
@@ -38,7 +38,9 @@ import { UploadProgress, UploadTitle } from "../components/Modal/UploadProgress"
 import type { UploadState } from "../components/Modal/UploadProgress"
 import { RunFileButtons, RunFileDetails } from "../components/Panels/RunFileWindow"
 import { useMachineLocks } from "../components/Panels/axisCommands"
+import { openCardAtStart, useDashboardActions } from "../components/Panels/dashboardActions"
 import { files } from "../targets"
+import { forgetToolpath, readToolpath, showLocalFile, stopReading } from "../components/Toolpath/toolpathStore"
 import type { FileEntry, FilesList } from "../types/files.types"
 
 // Kept while the card and the page come and go
@@ -47,6 +49,7 @@ const currentPath: Record<string, string> = {}
 const listCache: Record<string, FilesList> = {}
 
 const nameFieldId = "newName"
+const toolpathPanelId = "toolpathPanel"
 const errorIconSize = "1rem" as any
 
 // "SD Card" instead of "SD", for sentences
@@ -90,7 +93,7 @@ const useFileActions = () => {
     const { targetCommands } = useTargetCommands()
     const { modals } = useModalsContext()
     const { toasts } = useToastsContext()
-    const { locked, inJob } = useMachineLocks()
+    const { locked, inJob, busy } = useMachineLocks()
     // Questions stay open and uploads take a while, and a job may start meanwhile: these are asked at the moment
     // something is about to happen. modals: its list of open dialogs is the one from its own render
     const now = useRef({ locked, inJob, modals })
@@ -118,6 +121,8 @@ const useFileActions = () => {
     // if the job was started from another page)
     const runFile = (fs: string, path: string, name: string): void => {
         if (isNotReady()) return
+        // the start does not wait for the drawing
+        stopReading()
         targetCommands(files.command(fs, "play", path, name).cmd, undefined, undefined, { onFail: showError })
     }
 
@@ -148,6 +153,7 @@ const useFileActions = () => {
             content: <UploadProgress names={chosen.map(({ name }) => name)} state={state} />,
         })
 
+        chosen.forEach(({ name }) => forgetToolpath(fs, joinPath(path, name)))
         // one request per file; the queue sends them one after the other
         chosen.forEach((file, index) => {
             const target = joinPath(cmd.args.path, file.name)
@@ -200,6 +206,9 @@ const useFileActions = () => {
                 cb: () => {
                     if (isNotReady()) return
                     upload(fs, path, [file], (list) => {
+                        // it is here already: no need to read it back from the controller
+                        if (list && useUiContextFn.getValue("showtoolpathpanel"))
+                            showLocalFile(fs, joinPath(path, file.name), file)
                         eventBus.emit("filesChanged", { fs, path, list })
                         if (!list) return
                         const arrived = list.files.find(({ name }) => name == file.name)
@@ -214,7 +223,17 @@ const useFileActions = () => {
         })
     }
 
-    return { runFile, upload, askUploadAndRun, runLocked: locked, inJob, isBlockedByJob, showError, closeProgress }
+    return {
+        runFile,
+        upload,
+        askUploadAndRun,
+        runLocked: locked,
+        isBusy: busy,
+        inJob,
+        isBlockedByJob,
+        showError,
+        closeProgress,
+    }
 }
 
 const useFilesManager = () => {
@@ -224,8 +243,10 @@ const useFilesManager = () => {
         currentFS = drives.find(({ value }) => value == preferred)?.value ?? drives[0]?.value ?? ""
     }
     const { createNewRequest, abortRequest } = useHttpFn
+    const { panels } = useUiContext()
+    const dashboard = useDashboardActions()
     const { modals } = useModalsContext()
-    const { runFile, upload, runLocked, inJob, isBlockedByJob, showError, closeProgress } = useFileActions()
+    const { runFile, upload, runLocked, isBusy, inJob, isBlockedByJob, showError, closeProgress } = useFileActions()
     const [isLoading, setIsLoading] = useState(false)
     const [, setChanges] = useState(0)
     const redraw = () => setChanges((changes) => changes + 1)
@@ -314,14 +335,38 @@ const useFilesManager = () => {
         })
     }
 
+    const loadToolpath = ({ name, size }: FileEntry): void =>
+        readToolpath({ fs, path: joinPath(path, name), name }, files.command(fs, "download", path, name).url, size)
+
+    // Opens the card on the dashboard
+    const showToolpath = (entry: FileEntry): void => {
+        loadToolpath(entry)
+        if (panels.initDone) panels.show(toolpathPanelId)
+        else openCardAtStart(toolpathPanelId)
+        // the file list itself may be the only card
+        dashboard?.showOnly(undefined)
+        window.location.hash = "#/dashboard"
+        // the card is there after the next picture
+        setTimeout(() => document.getElementById(toolpathPanelId)?.scrollIntoView({ block: "nearest" }), 100)
+    }
+
     const askRun = (entry: FileEntry): void => {
         const id = "runFile"
         if (modals.getModalIndex(id) != -1) return
+        // for the warning when it leaves the machine's travel
+        if (useUiContextFn.getValue("showtoolpathpanel")) loadToolpath(entry)
         const close = () => modals.removeModal(modals.getModalIndex(id))
         modals.addModal({
             id,
             title: T("S259"),
-            content: <RunFileDetails name={entry.name} size={fileSizeString(entry.size)} drive={driveName(fs)} />,
+            content: (
+                <RunFileDetails
+                    name={entry.name}
+                    size={fileSizeString(entry.size)}
+                    drive={driveName(fs)}
+                    path={joinPath(path, entry.name)}
+                />
+            ),
             footer: (
                 <RunFileButtons
                     onCancel={close}
@@ -343,7 +388,9 @@ const useFilesManager = () => {
             content: isFolder(entry) ? `${T("S385")} ${T("S382")}` : T("S382"),
             button1: {
                 cb: () => {
-                    if (!isBlockedByJob()) request(isFolder(entry) ? "deletedir" : "delete", path, entry.name)
+                    if (isBlockedByJob()) return
+                    forgetToolpath(fs, joinPath(path, entry.name))
+                    request(isFolder(entry) ? "deletedir" : "delete", path, entry.name)
                 },
                 text: T("S37"),
                 isDestructive: true,
@@ -404,7 +451,9 @@ const useFilesManager = () => {
 
     const askRename = (entry: FileEntry): void =>
         askName(T("S256"), T("S257"), T("S256"), entry.name, (name) => {
-            if (!isBlockedByJob()) request("rename", path, entry.name, name)
+            if (isBlockedByJob()) return
+            forgetToolpath(fs, joinPath(path, entry.name))
+            request("rename", path, entry.name, name)
         })
     const askNewFolder = (): void =>
         askName(T("S104"), T("S105"), T("S106"), "", (name) => {
@@ -455,6 +504,7 @@ const useFilesManager = () => {
         isSortedByName: Boolean(useUiContextFn.getValue(drives.find(({ value }) => value == fs)?.sortSetting ?? "")),
         isLoading,
         runLocked,
+        isBusy,
         inJob,
         canRun: (entry: FileEntry): boolean =>
             !isFolder(entry) && Boolean(files.capability(fs, "Process", path, entry.name)),
@@ -464,6 +514,8 @@ const useFilesManager = () => {
         cancel,
         askUpload,
         askRun,
+        showToolpath,
+        hasToolpath: Boolean(useUiContextFn.getValue("showtoolpathpanel")),
         askRename,
         askDelete,
         askNewFolder,

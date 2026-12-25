@@ -47,6 +47,7 @@ export {
     IconSpray as MistIcon,
     IconFocus2 as ProbeIcon,
     IconGauge as OverridesIcon,
+    IconRoute as ToolpathIcon,
 } from "@tabler/icons-preact"
 
 // Pages
@@ -138,6 +139,9 @@ export {
     ChevronsRight as WidenIcon,
     ChevronsLeft as NarrowIcon,
     Maximize as FullScreenIcon,
+    Maximize as FitIcon,
+    Plus as ZoomInIcon,
+    Minus as ZoomOutIcon,
     Minimize as ExitFullScreenIcon,
 } from "preact-feather"
 

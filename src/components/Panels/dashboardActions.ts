@@ -18,4 +18,15 @@ const DashboardActionsContext = createContext<DashboardActions | undefined>(unde
 
 const useDashboardActions = (): DashboardActions | undefined => useContext(DashboardActionsContext)
 
-export { DashboardActionsContext, useDashboardActions }
+// A card that another page asked for before the dashboard was shown for the first time: until then it has no cards
+let cardForStart: string | undefined
+const openCardAtStart = (id: string): void => {
+    cardForStart = id
+}
+const takeCardForStart = (): string | undefined => {
+    const id = cardForStart
+    cardForStart = undefined
+    return id
+}
+
+export { DashboardActionsContext, openCardAtStart, takeCardForStart, useDashboardActions }
