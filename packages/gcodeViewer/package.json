@@ -1,6 +1,6 @@
 {
     "name": "@fluidnc-webui/gcodeviewer",
-    "version": "1.0.3",
+    "version": "1.0.4",
     "private": true,
     "description": "3D view of G-code for 3D printers",
     "license": "LGPL",

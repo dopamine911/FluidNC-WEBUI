@@ -51,7 +51,6 @@ const aboutText = `<div class='modal-content'>
 const element = <T extends HTMLElement = HTMLElement>(id: string): T => document.getElementById(id) as T
 const canvas = element<HTMLCanvasElement>("glCanvas")
 const fileInput = element<HTMLInputElement>("fileInput")
-const progressBar = element("progressBar")
 const startSlider = element<HTMLInputElement>("startLayerSlider")
 const endSlider = element<HTMLInputElement>("endLayerSlider")
 
@@ -80,11 +79,11 @@ const draw = (): void => {
     if (moves.length) drawModel(projection, getCamera(), side, layers)
 }
 
-// percent: from 100 on, the bar is hidden
+// percent: from 100 on, text and bar are hidden
 const showProgress = (text: string, percent: number): void => {
-    progressBar.style.display = percent < 100 ? "block" : "none"
-    progressBar.style.width = `${percent}%`
-    progressBar.textContent = `${text} ${percent.toFixed(1)}%`
+    element("progress").style.display = percent < 100 ? "block" : "none"
+    element("progressText").textContent = `${text} ${percent.toFixed(1)}%`
+    element("progressBar").style.width = `${percent}%`
 }
 
 const showAnimationState = (): void => {
