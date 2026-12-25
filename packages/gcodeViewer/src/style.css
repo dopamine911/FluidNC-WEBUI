@@ -56,11 +56,9 @@ html {
 
 #progressBar {
     width: 0%;
-    height: 30px;
+    height: 8px;
+    border-radius: 4px;
     background-color: var(--color-primary, #4c53af);
-    text-align: center;
-    line-height: 30px;
-    color: var(--color-primary-content, white);
     margin: 5px 0;
 }
 
