@@ -1,9 +1,9 @@
-import type { FunctionalComponent, JSX } from "preact"
+import type { ComponentChildren, FunctionalComponent, JSX } from "preact"
 import { useEffect, useState, useRef } from "preact/hooks"
-import { ButtonImg, Loading, CenterLeft, Progress } from "../../components/Controls"
+import { Loading, CenterLeft, Progress } from "../../components/Controls"
 import { useHttpQueue, useTargetCommands } from "../../hooks"
 import { useWebSocketService } from "../../hooks/useWebSocketService"
-import { espHttpURL, uiBase, uiURL } from "../../components/Helpers"
+import { compareVersions, copyText, espHttpURL, uiBase, uiURL, versionNumber } from "../../components/Helpers"
 import { T } from "../../components/Translations"
 import {
     useUiContext,
@@ -13,9 +13,25 @@ import {
     useSettingsContext,
     useSettingsContextFn,
 } from "../../contexts"
-import { Esp3dVersion, webUIversion } from "../../components/App/version"
-import { DownloadIcon, GithubIcon, HelpIcon, InfoIcon, ReadIcon, RefreshIcon, UpdateIcon } from "../../components/Icons"
-import { webUiUrl, fwUrl, Name, restartdelay } from "../../targets"
+import { webUIversion } from "../../components/App/version"
+import { panelClass, panelHeaderClass, panelTitleClass } from "../../components/Panels/classes"
+import { useMachineLocks } from "../../components/Panels/axisCommands"
+import {
+    AlertIcon,
+    BoardIcon,
+    ConfigFileIcon,
+    CopyIcon,
+    DoneIcon,
+    DownloadIcon,
+    GithubIcon,
+    HelpIcon,
+    InfoIcon,
+    ReadIcon,
+    RefreshIcon,
+    UpdateIcon,
+    WifiIcon,
+} from "../../components/Icons"
+import { fwUrl, Name, restartdelay, webUIbuild } from "../../targets"
 import {
     showConfirmationModal,
     showModal,
@@ -25,67 +41,99 @@ import {
 } from "../../components/Modal"
 import { GitHubService } from "../../Services/GitHubService"
 import type { GitHubRelease } from "../../types/github.types"
-import { VersionBadge } from "../../components/VersionBadge"
-
-interface AboutData {
-    id: string
-    value: string
-}
+import { reportText, sortDetails } from "./details"
+import type { Detail } from "./details"
 
 interface ProgressBar {
     update?: (value: number) => void
 }
 
-let about: AboutData[] = []
+let about: Detail[] = []
 
 const defaultHelpUrl = "http://wiki.fluidnc.com/"
+const firmwareReleasesUrl = "https://github.com/bdring/FluidNC/releases"
 
-const CustomEntry: FunctionalComponent = (): JSX.Element => {
-    const { interfaceSettings } = useSettingsContext()
-    let HelpEntry: JSX.Element | null = null
-    let InfoEntry: JSX.Element | null = null
-    if (
-        interfaceSettings.current.custom &&
-        (interfaceSettings.current.custom.help || interfaceSettings.current.custom.information)
-    ) {
-        if (interfaceSettings.current?.custom?.help) {
-            const helpUrl = interfaceSettings.current.custom.help
-            const onClickHelp = (e: MouseEvent) => {
-                useUiContextFn.haptic()
-                if (helpUrl) (window as any).open(helpUrl, "_blank")
-                ;(e.target as HTMLElement).blur()
-            }
-            HelpEntry = <ButtonImg mx2 icon={<HelpIcon />} label={T("S72")} onClick={onClickHelp} />
-        }
-        if (interfaceSettings.current?.custom?.information) {
-            const infoUrl = interfaceSettings.current.custom.information
-            const onClickInfo = (e: MouseEvent) => {
-                useUiContextFn.haptic()
-                if (infoUrl) (window as any).open(infoUrl, "_blank")
-                ;(e.target as HTMLElement).blur()
-            }
-            InfoEntry = <ButtonImg mx2 icon={<InfoIcon />} label={T("S123")} onClick={onClickInfo} />
-        }
-        return (
-            <li class="[&_label]:align-top [&_label]:ml-1">
-                {HelpEntry} {InfoEntry}
-            </li>
-        )
-    }
+// Where new releases come from. This fork has none of its own yet (#30)
+const releaseRepository = { owner: "michmela44", repo: "ESP3D-WEBUI" }
+const webUiReleasesUrl = `https://github.com/${releaseRepository.owner}/${releaseRepository.repo}/releases`
+// The code of this very WebUI, and its problem reports
+const webUiRepositoryUrl = "https://github.com/dopamine911/FluidNC-WEBUI"
 
-    const onClickHelp = (e: MouseEvent) => {
-        useUiContextFn.haptic()
-        ;(window as any).open(defaultHelpUrl, "_blank")
-        ;(e.target as HTMLElement).blur()
-    }
-    HelpEntry = (
-        <ButtonImg mx2 tooltip data-tip={T("S225")} icon={<ReadIcon />} label="FluidNC Wiki" onClick={onClickHelp} />
-    )
+const iconSize = "1rem" as any
+
+const AboutCard: FunctionalComponent<{ title: string; icon: ComponentChildren; children: ComponentChildren }> = ({
+    title,
+    icon,
+    children,
+}) => (
+    <section class={panelClass}>
+        <div class={panelHeaderClass}>
+            <h2 class={`${panelTitleClass} m-0 text-base`}>
+                {icon}
+                <span class="truncate">{title}</span>
+            </h2>
+        </div>
+        {children}
+    </section>
+)
+
+const DetailRow: FunctionalComponent<{ name: string; children: ComponentChildren }> = ({ name, children }) => (
+    <div class="flex flex-wrap items-baseline justify-between gap-x-5 gap-y-1 px-4 py-2 border-t border-base-300">
+        <dt class="text-sm">{name}</dt>
+        <dd class="m-0 font-semibold tabular-nums wrap-anywhere text-right select-text">{children}</dd>
+    </div>
+)
+
+interface VersionRowProps {
+    name: string
+    // as the program itself says it
+    version: string
+    // undefined: not known, as without internet
+    latest?: string
+    isLocked: boolean
+    onNotes: () => void
+    // undefined: it cannot be updated from here
+    onUpdate?: (e: MouseEvent) => void
+}
+
+const VersionRow: FunctionalComponent<VersionRowProps> = ({ name, version, latest, isLocked, onNotes, onUpdate }) => {
+    const isKnown = Boolean(latest && versionNumber(version))
+    const isOld = isKnown && compareVersions(version, latest ?? "") < 0
     return (
-        <li class="[&_label]:align-top [&_label]:ml-1">
-            <span class="text-primary mr-2">{T("S225")}:</span>
-            {HelpEntry}
-        </li>
+        <div class="flex flex-wrap items-center gap-3 px-4 py-3 border-t border-base-300">
+            <div class="flex-1 min-w-52">
+                <div class="text-sm">{name}</div>
+                <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
+                    <strong class="text-lg tabular-nums wrap-anywhere select-text">{version}</strong>
+                    {isKnown &&
+                        (isOld ? (
+                            <span class="badge badge-warning font-semibold">
+                                {T("S387").replace("$", versionNumber(latest ?? ""))}
+                            </span>
+                        ) : (
+                            <span class="badge badge-success gap-1.5 font-semibold">
+                                <DoneIcon size={14} />
+                                {T("S388")}
+                            </span>
+                        ))}
+                </div>
+            </div>
+            <div class="flex gap-2 max-sm:w-full max-sm:[&>button]:flex-1 max-sm:[&>button]:h-11">
+                <button type="button" class="btn btn-ghost whitespace-nowrap" onClick={onNotes}>
+                    {T("S389")}
+                </button>
+                {onUpdate && (
+                    <button
+                        type="button"
+                        class={`btn gap-2 whitespace-nowrap ${isOld ? "btn-primary" : ""}`}
+                        disabled={isLocked}
+                        onClick={onUpdate}>
+                        {isOld && <DownloadIcon size={iconSize} />}
+                        {T(isOld ? "S25" : "S390")}
+                    </button>
+                )}
+            </div>
+        </div>
     )
 }
 
@@ -98,9 +146,10 @@ const About: FunctionalComponent = (): JSX.Element => {
     const { createNewRequest, abortRequest } = useHttpQueue()
     const { targetCommands } = useTargetCommands()
     const { interfaceSettings, connectionSettings } = useSettingsContext()
+    const { busy } = useMachineLocks()
     const [isLoading, setIsLoading] = useState<boolean>(true)
     const progressBar: ProgressBar = {}
-    const [props, setProps] = useState<AboutData[]>([...about])
+    const [props, setProps] = useState<Detail[]>([...about])
     const [isFwUpdate, setIsFwUpdate] = useState<boolean>(false)
     const [latestRelease, setLatestRelease] = useState<GitHubRelease | null>(null)
     const [availableReleases, setAvailableReleases] = useState<GitHubRelease[]>([])
@@ -152,6 +201,18 @@ const About: FunctionalComponent = (): JSX.Element => {
         return M.join(" ")
     }
 
+    const showFirmwareReleaseNotes = () => {
+        if (availableFirmwareReleases.length === 0) {
+            toasts.addToast({ content: "No firmware release information available", type: "error" })
+            return
+        }
+        showReleaseNotesModal({
+            modals,
+            releases: availableFirmwareReleases.slice(0, 10),
+            githubUrl: firmwareReleasesUrl,
+        })
+    }
+
     const onFWUpdate = (e: MouseEvent) => {
         useUiContextFn.haptic()
         ;(e.target as HTMLElement).blur()
@@ -182,24 +243,7 @@ const About: FunctionalComponent = (): JSX.Element => {
                         inputFilesRef.current.click()
                     }
                 },
-                onViewReleaseNotes: () => {
-                    const releasesToShow =
-                        availableFirmwareReleases.length > 0 ? availableFirmwareReleases.slice(0, 10) : []
-
-                    if (releasesToShow.length === 0) {
-                        toasts.addToast({
-                            content: "No firmware release information available",
-                            type: "error",
-                        })
-                        return
-                    }
-
-                    showReleaseNotesModal({
-                        modals,
-                        releases: releasesToShow,
-                        githubUrl: "https://github.com/bdring/FluidNC/releases",
-                    })
-                },
+                onViewReleaseNotes: showFirmwareReleaseNotes,
             })
         }
 
@@ -241,24 +285,7 @@ const About: FunctionalComponent = (): JSX.Element => {
                                 onClick={(e) => {
                                     e.preventDefault()
                                     useUiContextFn.haptic()
-                                    const releasesToShow =
-                                        availableFirmwareReleases.length > 0
-                                            ? availableFirmwareReleases.slice(0, 10)
-                                            : []
-
-                                    if (releasesToShow.length === 0) {
-                                        toasts.addToast({
-                                            content: "No firmware release information available",
-                                            type: "error",
-                                        })
-                                        return
-                                    }
-
-                                    showReleaseNotesModal({
-                                        modals,
-                                        releases: releasesToShow,
-                                        githubUrl: "https://github.com/bdring/FluidNC/releases",
-                                    })
+                                    showFirmwareReleaseNotes()
                                 }}>
                                 <ReadIcon size={14} style="vertical-align: middle;" /> View Release Notes
                             </a>
@@ -270,28 +297,17 @@ const About: FunctionalComponent = (): JSX.Element => {
             hideclose: false,
         })
     }
-    const onFWGit = (e: MouseEvent) => {
-        useUiContextFn.haptic()
-        const i = useSettingsContextFn.getValue("Screen")
-        let url = ""
-        if (interfaceSettings.current.custom && interfaceSettings.current.custom.fwurl) {
-            url = interfaceSettings.current.custom.fwurl
-        } else if (i && i != "none" && (fwUrl as readonly any[]).length > 1) {
-            url = (fwUrl as readonly any[])[1]
-        } else {
-            url = fwUrl[0] || ""
-        }
-
-        ;(window as any).open(url, "_blank")
-        ;(e.target as HTMLElement).blur()
+    const firmwareUrl = (): string => {
+        const screen = useSettingsContextFn.getValue("Screen")
+        if (interfaceSettings.current.custom?.fwurl) return interfaceSettings.current.custom.fwurl
+        return (screen && screen != "none" ? (fwUrl as readonly string[])[1] : undefined) ?? fwUrl[0]
     }
 
     const checkForUpdates = async () => {
         setIsCheckingUpdates(true)
         try {
             const githubService = new GitHubService({
-                owner: "michmela44",
-                repo: "ESP3D-WEBUI",
+                ...releaseRepository,
                 assetName: "index.html.gz",
             })
             const latest = await githubService.getLatestRelease()
@@ -338,8 +354,7 @@ const About: FunctionalComponent = (): JSX.Element => {
             const selectedRelease = availableReleases[selectedReleaseIndex]
             if (!selectedRelease) return
             const githubService = new GitHubService({
-                owner: "michmela44",
-                repo: "ESP3D-WEBUI",
+                ...releaseRepository,
                 assetName: "index.html.gz",
             })
 
@@ -378,20 +393,6 @@ const About: FunctionalComponent = (): JSX.Element => {
             }
         }
 
-        const compareVersions = (current: string, target: string): string => {
-            const cleanCurrent = current.split(".").slice(0, 3).join(".")
-            const cleanTarget = target.replace(/^v/, "").split(".").slice(0, 3).join(".")
-
-            const currentParts = cleanCurrent.split(".").map(Number)
-            const targetParts = cleanTarget.split(".").map(Number)
-
-            for (let i = 0; i < 3; i++) {
-                if ((currentParts[i] || 0) < (targetParts[i] || 0)) return "upgrade"
-                if ((currentParts[i] || 0) > (targetParts[i] || 0)) return "downgrade"
-            }
-            return "same"
-        }
-
         showModal({
             modals,
             title: "Download Web UI from GitHub",
@@ -406,10 +407,10 @@ const About: FunctionalComponent = (): JSX.Element => {
                             {latestRelease && (
                                 <>
                                     <div style="flex: 1; text-align: center; padding: 0 1rem;">
-                                        {compareVersions(webUIversion, latestRelease.tag_name) === "upgrade" && (
+                                        {compareVersions(webUIversion, latestRelease.tag_name) < 0 && (
                                             <span class="text-success">Upgrade Available</span>
                                         )}
-                                        {compareVersions(webUIversion, latestRelease.tag_name) === "same" && (
+                                        {compareVersions(webUIversion, latestRelease.tag_name) == 0 && (
                                             <span class="opacity-80">Up to date</span>
                                         )}
                                     </div>
@@ -482,7 +483,7 @@ const About: FunctionalComponent = (): JSX.Element => {
         showReleaseNotesModal({
             modals,
             releases: releasesToShow,
-            githubUrl: "https://github.com/michmela44/ESP3D-WEBUI/releases",
+            githubUrl: webUiReleasesUrl,
         })
     }
     const onWebUiUpdate = (e: MouseEvent) => {
@@ -553,16 +554,6 @@ const About: FunctionalComponent = (): JSX.Element => {
             hideclose: false,
         })
     }
-    const onWebUiGit = (e: MouseEvent) => {
-        useUiContextFn.haptic()
-        ;(window as any)
-            .open(
-                webUiUrl,
-                "_blank"
-            )(e.target as HTMLElement)
-            .blur()
-    }
-
     const uploadFiles = (renameToIndexHtml = false): void => {
         const list = inputFilesRef.current?.files
         if (!list) return
@@ -595,7 +586,7 @@ const About: FunctionalComponent = (): JSX.Element => {
             {
                 onSuccess: (_result: any) => {
                     if (progressBar.update && typeof progressBar.update === "function") progressBar.update(100)
-                    modals.removeModal(modals.getModalIndex("upload"))
+                    modals.removeModal(modals.getModalIndex("progression"))
                     webSocketService.disconnect(isFwUpdate ? "restart" : "connecting")
 
                     if (isFwUpdate) {
@@ -605,7 +596,7 @@ const About: FunctionalComponent = (): JSX.Element => {
                     } else window.location.reload()
                 },
                 onFail: (error: any) => {
-                    modals.removeModal(modals.getModalIndex("upload"))
+                    modals.removeModal(modals.getModalIndex("progression"))
                     toasts.addToast({ content: error, type: "error" })
                 },
                 onProgress: (e: number) => {
@@ -625,14 +616,14 @@ const About: FunctionalComponent = (): JSX.Element => {
             content: <Progress progressBar={progressBar} max={100} />,
         })
         const fail = (error: any) => {
-            modals.removeModal(modals.getModalIndex("upload"))
+            modals.removeModal(modals.getModalIndex("progression"))
             toasts.addToast({ content: error, type: "error" })
         }
         const putFile = (i: number): void => {
             const file = files[i]
             if (!file) {
                 if (progressBar.update && typeof progressBar.update === "function") progressBar.update(100)
-                modals.removeModal(modals.getModalIndex("upload"))
+                modals.removeModal(modals.getModalIndex("progression"))
                 webSocketService.disconnect("connecting")
                 window.location.reload()
                 return
@@ -809,121 +800,120 @@ const About: FunctionalComponent = (): JSX.Element => {
         checkForFirmwareUpdates()
     }, [])
 
-    return (
-        <div id="about" class="w-full mx-auto px-2 overflow-x-clip">
-            <input ref={inputFilesRef} type="file" class="hidden" onChange={filesSelected} />
-            <h4>
-                {T("S12").replace(
-                    "%s",
-                    interfaceSettings.current &&
-                        interfaceSettings.current.custom &&
-                        interfaceSettings.current.custom.name
-                        ? interfaceSettings.current.custom.name
-                        : Name
-                )}
-            </h4>
-            {isLoading && <Loading />}
+    const { firmware, board, network } = sortDetails(props)
+    const webUi = `${webUIversion}.${webUIbuild}`
+    const custom = interfaceSettings.current.custom
 
-            {!isLoading && props && (
-                <div>
-                    <hr />
-                    <CenterLeft>
-                        <ul>
-                            <li>
-                                <span class="text-primary mr-2">{T("S150")}: </span>
-                                <span class="text-base-content">
-                                    <Esp3dVersion />
-                                </span>
-                                {latestRelease && (
-                                    <VersionBadge
-                                        current={webUIversion}
-                                        latest={latestRelease.tag_name.replace("v", "")}
-                                    />
-                                )}
-                                <ButtonImg
-                                    sm
-                                    mx2
-                                    tooltip
-                                    data-tip={T("S20")}
-                                    icon={<GithubIcon />}
-                                    onClick={onWebUiGit}
-                                />
-                                {(isFlashFS || isSDFS) && (
-                                    <ButtonImg
-                                        sm
-                                        mx2
-                                        tooltip
-                                        data-tip={T("S171")}
-                                        icon={<UpdateIcon />}
-                                        label={T("S25")}
-                                        onClick={onWebUiUpdate}
-                                    />
-                                )}
-                            </li>
-                            <li>
-                                <span class="text-primary mr-2">{T("FW ver")}:</span>
-                                <span class="text-base-content">
-                                    {props.find((element) => element.id == "FW version") &&
-                                        props.find((element) => element.id == "FW version")?.value}
-                                </span>
-                                {latestFirmwareRelease && props.find((element) => element.id == "FW version") && (
-                                    <VersionBadge
-                                        current={
-                                            props
-                                                .find((element) => element.id == "FW version")
-                                                ?.value.replace(/^FluidNC\s+/i, "")
-                                                .replace(/^v/, "")
-                                                .split(/[-_]/)[0] || ""
-                                        }
-                                        latest={latestFirmwareRelease.tag_name.replace(/^v/, "").split(/[-_]/)[0] ?? ""}
-                                    />
-                                )}
-                                <ButtonImg sm mx2 tooltip data-tip={T("S20")} icon={<GithubIcon />} onClick={onFWGit} />
-                                {connectionSettings.current.WebUpdate == "Enabled" && (
-                                    <ButtonImg
-                                        sm
-                                        mx2
-                                        tooltip
-                                        data-tip={T("S172")}
-                                        icon={<UpdateIcon />}
-                                        label={T("S25")}
-                                        onClick={onFWUpdate}
-                                    />
-                                )}
-                            </li>
-                            <CustomEntry />
-                            <li>
-                                <span class="text-primary mr-2">{T("S18")}:</span>
-                                <span class="text-base-content">{getBrowserInformation()}</span>
-                            </li>
-                            {props.map(({ id, value }: AboutData) => {
-                                if (id != "FW ver")
-                                    return (
-                                        <li key={id}>
-                                            <span class="text-primary mr-2">{T(id)}:</span>
-                                            <span class="text-base-content">{valueTranslated(value)}</span>
-                                        </li>
-                                    )
-                                return null
-                            })}
-                        </ul>
-                    </CenterLeft>
-                    <hr />
-                    <div style="text-align: center;">
-                        <ButtonImg
-                            icon={<RefreshIcon />}
-                            label={T("S50")}
-                            tooltip
-                            data-tip={T("S23")}
-                            onClick={() => {
-                                useUiContextFn.haptic()
-                                getProps()
-                            }}
-                        />
-                    </div>
+    const copyDetails = async (): Promise<void> => {
+        const isCopied = await copyText(reportText(webUi, getBrowserInformation(), props))
+        toasts.addToast({ content: T(isCopied ? "S398" : "S399"), type: isCopied ? "success" : "error" })
+    }
+
+    const links = [
+        { label: T("S225"), icon: <ReadIcon size={iconSize} />, url: custom?.help || defaultHelpUrl },
+        ...(custom?.information
+            ? [{ label: T("S123"), icon: <InfoIcon size={iconSize} />, url: custom.information }]
+            : []),
+        { label: T("S394"), icon: <AlertIcon size={iconSize} />, url: `${webUiRepositoryUrl}/issues` },
+        { label: T("S395"), icon: <ConfigFileIcon size={iconSize} />, url: webUiRepositoryUrl },
+        { label: "FluidNC", icon: <GithubIcon size={iconSize} />, url: firmwareUrl() },
+    ]
+    const rows = (details: Detail[]) =>
+        details.map(({ id, value }, index) => (
+            // an access point next to the WiFi repeats some names
+            <DetailRow key={`${id}${index}`} name={T(id)}>
+                {valueTranslated(value)}
+            </DetailRow>
+        ))
+
+    return (
+        <div id="about" class="@container flex flex-col gap-3 p-2 sm:p-3">
+            <input ref={inputFilesRef} type="file" class="hidden" onChange={filesSelected} />
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <h1 class="m-0 ps-1 text-xl font-semibold">{T("S12").replace("%s", custom?.name || Name)}</h1>
+                <div class="flex gap-2 max-sm:[&>button]:h-11">
+                    <button
+                        type="button"
+                        class="btn gap-2 max-sm:btn-square max-sm:w-11"
+                        title={T("S23")}
+                        aria-label={T("S50")}
+                        disabled={isLoading}
+                        onClick={() => {
+                            useUiContextFn.haptic()
+                            getProps()
+                        }}>
+                        <RefreshIcon size={iconSize} />
+                        <span class="max-sm:hidden">{T("S50")}</span>
+                    </button>
+                    <button
+                        type="button"
+                        class="btn gap-2"
+                        disabled={props.length == 0}
+                        onClick={() => {
+                            useUiContextFn.haptic()
+                            copyDetails()
+                        }}>
+                        <CopyIcon size={iconSize} />
+                        {T("S397")}
+                    </button>
                 </div>
-            )}
-            <br />
+            </div>
+            <div class="grid items-start gap-3 @min-[700px]:grid-cols-2">
+                <div class="flex flex-col gap-3 min-w-0">
+                    <AboutCard title={T("S386")} icon={<UpdateIcon />}>
+                        <VersionRow
+                            name="WebUI"
+                            version={webUIversion}
+                            latest={latestRelease?.tag_name}
+                            isLocked={busy}
+                            onNotes={showReleaseNotes}
+                            onUpdate={isFlashFS || isSDFS ? onWebUiUpdate : undefined}
+                        />
+                        {firmware && (
+                            <VersionRow
+                                name="FluidNC"
+                                version={firmware.replace(/^FluidNC\s+/i, "")}
+                                latest={latestFirmwareRelease?.tag_name}
+                                isLocked={busy}
+                                onNotes={showFirmwareReleaseNotes}
+                                onUpdate={connectionSettings.current.WebUpdate == "Enabled" ? onFWUpdate : undefined}
+                            />
+                        )}
+                        {busy && <p class="m-0 px-4 py-3 border-t border-base-300 text-sm">{T("S391")}</p>}
+                    </AboutCard>
+                    <AboutCard title={T("S72")} icon={<HelpIcon />}>
+                        <div class="flex flex-wrap gap-2 px-4 py-3 border-t border-base-300">
+                            {links.map(({ label, icon, url }) => (
+                                <a
+                                    key={label}
+                                    href={url}
+                                    target="_blank"
+                                    rel="noreferrer"
+                                    class="btn gap-2 no-underline max-sm:h-11">
+                                    {icon}
+                                    {label}
+                                </a>
+                            ))}
+                        </div>
+                        <dl class="m-0">
+                            <DetailRow name={T("S396")}>{getBrowserInformation()}</DetailRow>
+                        </dl>
+                    </AboutCard>
+                </div>
+                <div class="flex flex-col gap-3 min-w-0">
+                    {isLoading && <Loading />}
+                    {!isLoading && board.length > 0 && (
+                        <AboutCard title={T("S392")} icon={<BoardIcon />}>
+                            <dl class="m-0">{rows(board)}</dl>
+                        </AboutCard>
+                    )}
+                    {!isLoading && network.length > 0 && (
+                        <AboutCard title={T("network")} icon={<WifiIcon />}>
+                            <dl class="m-0">{rows(network)}</dl>
+                        </AboutCard>
+                    )}
+                </div>
+            </div>
         </div>
     )
 }

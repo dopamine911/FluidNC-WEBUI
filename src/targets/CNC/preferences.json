@@ -75,6 +75,36 @@
                 "depend": [{ "id": "showprobepanel", "value": true }]
             }
         ],
+        "toolpath": [
+            {
+                "id": "showtoolpathpanel",
+                "type": "boolean",
+                "label": "S63",
+                "value": true
+            },
+            {
+                "id": "opentoolpathonstart",
+                "type": "boolean",
+                "label": "S93",
+                "value": false,
+                "depend": [{ "id": "showtoolpathpanel", "value": true }]
+            }
+        ],
+        "camera": [
+            {
+                "id": "showcamerapanel",
+                "type": "boolean",
+                "label": "S63",
+                "value": true
+            },
+            {
+                "id": "opencameraonstart",
+                "type": "boolean",
+                "label": "S93",
+                "value": false,
+                "depend": [{ "id": "showcamerapanel", "value": true }]
+            }
+        ],
         "laser": [
             {
                 "id": "showlaserpanel",
