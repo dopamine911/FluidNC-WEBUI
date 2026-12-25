@@ -26,14 +26,23 @@ const runsAtOnce = (action: string, names: Variable[]): boolean =>
 // Hold, Soft Reset, safety door and jog cancel, as the character that is sent
 const isStop = (command: string): boolean => command.length == 1 && "!\x18\x84\x85".includes(command)
 
-// Could this command, sent after a stop, move the machine or switch something on? Such as a jog that waited behind a
-// file list. True for all it does not know; false for questions, settings, and for spindle or coolant off
-const startsSomething = (command: string): boolean => {
-    const text = command.trim()
-    if (/^M0?[59](\s*S0?)?$/i.test(text)) return false
-    if (/^\$(J=|Jog=|H[A-Z]?$|Home|X$|.*\/Run)/i.test(text) || /^\[ESP(220|700)\]/i.test(text)) return true
-    return !/^(\$|\[ESP|\?$)/i.test(text)
-}
+// The only commands that may still be sent after a stop. FluidNC has many that move the machine or switch something on
+// ($J, $H, $RM=0, $GO=…), and short and long names for them: so this lists the harmless ones, not the others
+const harmlessCommands = [
+    // spindle and coolant off
+    /^M0?[59](\s*S0?)?$/i,
+    // questions
+    /^\?$/,
+    /^\$([$#AEGILST]|SC|SS|CMD|CD)?$/i,
+    /^\$[\w/]+\/(List\w*|Show\w*|Info|Modes|Offsets|Status|Filename)(=.*)?$/i,
+    // the WebUI's own, except those that run a file
+    /^\[ESP(?!220\]|700\])\d+\]/i,
+]
+
+// Could this command, sent after a stop, start something? Such as a jog that waited behind a file list. True for all
+// it does not know, also for settings: not saving one is better than an unexpected move
+const startsSomething = (command: string): boolean =>
+    !harmlessCommands.some((harmless) => harmless.test(command.trim()))
 
 interface ConfigMacro {
     index: number
