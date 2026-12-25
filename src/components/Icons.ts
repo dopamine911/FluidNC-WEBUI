@@ -60,6 +60,7 @@ export {
     Layers as FeaturesIcon,
     Server as InterfaceIcon,
     Image as ExtraContentIcon,
+    Camera as CameraIcon,
     Server as NetworkIcon,
     Radio as AccessPointIcon,
     Activity as ConnectionIcon,

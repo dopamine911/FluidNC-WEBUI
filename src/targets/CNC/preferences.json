@@ -75,6 +75,21 @@
                 "depend": [{ "id": "showprobepanel", "value": true }]
             }
         ],
+        "camera": [
+            {
+                "id": "showcamerapanel",
+                "type": "boolean",
+                "label": "S63",
+                "value": true
+            },
+            {
+                "id": "opencameraonstart",
+                "type": "boolean",
+                "label": "S93",
+                "value": false,
+                "depend": [{ "id": "showcamerapanel", "value": true }]
+            }
+        ],
         "laser": [
             {
                 "id": "showlaserpanel",

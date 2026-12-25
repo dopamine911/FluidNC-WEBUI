@@ -30,6 +30,7 @@ const sectionTitles: Record<string, string> = {
     spindle: "CN36",
     laser: "CN35",
     overrides: "CN65",
+    camera: "S400",
     macros: "macros",
     extracontents: "extracontents",
 }
