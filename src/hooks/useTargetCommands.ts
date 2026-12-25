@@ -35,6 +35,8 @@ const useTargetCommands = () => {
     const { toasts } = useToastsContext()
 
     const failToast = (error: string) => {
+        // cancelWaitingCommands() says it once for all of them
+        if (error == T("S461")) return
         // the connection lost screen says it already
         if (!getWebSocketService()?.isLost()) toasts.addToast({ content: error, type: "error" })
         console.log(error)
