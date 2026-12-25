@@ -432,6 +432,16 @@ export class WebSocketService {
     }
 
     /**
+     * Sends a character that FluidNC handles at once (Hold, Soft Reset, ...), past the page's queue of HTTP requests.
+     * As text, so from 0x80 on in two bytes: FluidNC decodes UTF-8. False: there is no connection, nothing was sent
+     */
+    sendRealtime(character: string): boolean {
+        if (this.status !== ControllerStatus.CONNECTED || this.isLost() || !this.wsAdapter.isOpen()) return false
+        this.wsAdapter.write(character).catch(console.error)
+        return true
+    }
+
+    /**
      * Sends a command and waits for response. Throws without a connection: an empty response would look like an answer
      */
     async send<T extends Command>(command: T, timeoutMs: number = 0): Promise<T> {

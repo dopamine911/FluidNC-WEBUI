@@ -84,6 +84,26 @@ afterEach(() => {
     vi.restoreAllMocks()
 })
 
+describe("characters that FluidNC handles at once", () => {
+    test("go out while a command still waits for its answer", async () => {
+        const { service } = await connected()
+        void service.send(new Command("$$"))
+        expect(service.sendRealtime("!")).toBe(true)
+        expect(FakeSocket.last().sent.at(-1)).toBe("!")
+    })
+
+    test("are not sent while the connection is lost, nor when it is open again but unproven", async () => {
+        const { service } = await connected()
+        FakeSocket.last().close()
+        expect(service.sendRealtime("\x18")).toBe(false)
+        await seconds(2)
+        FakeSocket.last().accept()
+        await seconds(0)
+        expect(service.sendRealtime("\x18")).toBe(false)
+        expect(FakeSocket.last().sent).not.toContain("\x18")
+    })
+})
+
 describe("a lost connection", () => {
     test("a closed socket is reported at once and replaced by a new one", async () => {
         const { service, last } = await connected()

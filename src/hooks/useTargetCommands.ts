@@ -17,22 +17,37 @@
  Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 */
 
-import { uiURL, replaceVariables } from "../components/Helpers"
+import { uiURL, isRealtime, isStop, replaceVariables, startsSomething } from "../components/Helpers"
+import { T } from "../components/Translations"
 import { useState } from "preact/hooks"
 import { useHttpFn } from "./useHttpQueue"
-import { variablesList, processor } from "../targets"
+import { variablesList, processor, useTargetContextFn } from "../targets"
 import { useToastsContext } from "../contexts/ToastsContext"
 import { getWebSocketService } from "../hooks/useWebSocketService"
 
+// Counts the stops (Hold, Quick Stop, Soft Reset, jog stop), for work of several steps that must not go on after one
+let stopCount = 0
+const getStopCount = (): number => stopCount
+
 const useTargetCommands = () => {
     const [_isLoading, setIsLoading] = useState(false)
-    const { createNewRequest } = useHttpFn
+    const { createNewRequest, createNewTopRequest, cancelCommands } = useHttpFn
     const { toasts } = useToastsContext()
 
     const failToast = (error: string) => {
         // the connection lost screen says it already
         if (!getWebSocketService()?.isLost()) toasts.addToast({ content: error, type: "error" })
         console.log(error)
+    }
+
+    // A stop overtakes what waits in the page. None of that may start anything afterwards: a jog that waited behind a
+    // file list would run with nobody expecting it.
+    // resend: sends the stop again, behind a command that is already on its way
+    const cancelWaitingCommands = (resend: () => void): void => {
+        stopCount++
+        const { count, isOneOnItsWay } = cancelCommands(startsSomething, T("S461"))
+        if (count > 0) toasts.addToast({ content: T("S461"), type: "error" })
+        if (isOneOnItsWay) resend()
     }
 
     // targetsCommands is the primary gateway for sending commands to a controller device.
@@ -106,6 +121,10 @@ const useTargetCommands = () => {
             sessionId = ws.getSessionId()
         }
 
+        // FluidNC handles single characters such as Hold at once, so they need not wait for a file list or an upload that
+        // is on its way: they go over the WebSocket. Only up to the first other command: the order stays as written
+        let canOvertake = true
+
         // Commands is now an object (probaby an array)
         cmdarr.forEach((command: string | (() => string)) => {
             let cmd: string
@@ -116,6 +135,15 @@ const useTargetCommands = () => {
             }
             let replaced = replaceVariables(variablesList.commands, cmd)
 
+            // trimmed before the names are replaced: \xA0 (flood coolant) counts as a space
+            const character = replaceVariables(variablesList.commands, cmd.trim())
+            canOvertake &&= isRealtime([character])
+            const echo =
+                methodID?.echo == undefined || methodID.echo === true
+                    ? replaceVariables(variablesList.commands, cmd, true)
+                    : undefined
+            const isSent = canOvertake && getWebSocketService()?.sendRealtime(character) === true
+
             let args = {
                 cmd: replaced,
             }
@@ -123,12 +151,17 @@ const useTargetCommands = () => {
                 Object.assign(args, { PAGEID: sessionId })
             }
 
-            const hasEcho = methodID?.echo == undefined || methodID.echo === true
+            if (isSent) {
+                console.log(`cmd ${replaced} (at once)`)
+                if (isStop(character))
+                    cancelWaitingCommands(() => createNewTopRequest(uiURL("command", args), { method: "GET" }))
+                if (echo) useTargetContextFn.processData("echo", echo)
+                callbacks?.onSuccess?.("")
+                return
+            }
             // its own object: the queue reads the echo when the command is sent, so with a shared one the terminal
             // showed the last command of a list for each of them
-            const request = hasEcho
-                ? { ...method, echo: replaceVariables(variablesList.commands, cmd, true) }
-                : { ...method }
+            const request = { ...method, command: replaced, ...(echo != undefined && { echo }) }
 
             console.log(`cmd ${replaced}`)
             createNewRequest(uiURL("command", args), request, callbacks)
@@ -158,4 +191,4 @@ const useTargetCommands = () => {
     }
 }
 
-export { useTargetCommands }
+export { getStopCount, useTargetCommands }

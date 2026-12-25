@@ -1,8 +1,8 @@
 /*
  QuickButtonsBar.tsx - safety controls in the top bar, on every page (#47)
 
- Quick Stop sends the "emergencystop" preference (default #SAFETYDOOR#), optionally after a confirmation
- ("confirmquickstop", off by default). Hold / Resume, Soft reset and Unlock ($X) send the same commands as
+ Quick Stop sends the "emergencystop" preference (default #SAFETYDOOR#; in an alarm a soft reset instead), optionally
+ after a confirmation ("confirmquickstop", off by default). Hold / Resume, Soft reset and Unlock ($X) send the same commands as
  the Status panel's buttons.
 
  "do-not-disable": disableUI (Helpers/components.tsx) skips this bar, so the machine can be stopped while
@@ -25,8 +25,8 @@ import { useUiContextFn, useModalsContext } from "../../../../contexts"
 import { T } from "../../../../components/Translations"
 import { showConfirmationModal } from "../../../../components/Modal"
 import { buttonStateClass } from "../../../../components/Helpers"
-import { useTargetContext } from "../../.."
-import { canResume, type Accessories } from "../liveState"
+import { useTargetContext, useTargetContextFn } from "../../.."
+import { canResume, quickStopCommand, type Accessories } from "../liveState"
 import { AlarmText } from "./AlarmText"
 
 // square icons of 44 px on phones (below sm, 601 px), wider icons from there, icon + label where the top bar itself has
@@ -71,7 +71,12 @@ const QuickButtonsBar: FunctionalComponent = ({ children }) => {
     const quickStop = (e: TargetedMouseEvent<HTMLButtonElement>) => {
         useUiContextFn.haptic()
         e.currentTarget.blur()
-        const stop = () => targetCommands(useUiContextFn.getValue("emergencystop"), ";")
+        // an alarm may come while the question is open
+        const stop = () =>
+            targetCommands(
+                quickStopCommand(useUiContextFn.getValue("emergencystop"), useTargetContextFn.hasAlarm()),
+                ";"
+            )
         if (useUiContextFn.getValue("confirmquickstop")) {
             showConfirmationModal({
                 modals,
