@@ -23,6 +23,27 @@ const isRealtime = (commands: string[]): boolean =>
 const runsAtOnce = (action: string, names: Variable[]): boolean =>
     isRealtime(splitCommands(action).map((command) => replaceVariables(names, command)))
 
+// Hold, Soft Reset, safety door and jog cancel, as the character that is sent
+const isStop = (command: string): boolean => command.length == 1 && "!\x18\x84\x85".includes(command)
+
+// The only commands that may still be sent after a stop. FluidNC has many that move the machine or switch something on
+// ($J, $H, $RM=0, $GO=…), and short and long names for them: so this lists the harmless ones, not the others
+const harmlessCommands = [
+    // spindle and coolant off
+    /^M0?[59](\s*S0?)?$/i,
+    // questions
+    /^\?$/,
+    /^\$([$#AEGILST]|SC|SS|CMD|CD)?$/i,
+    /^\$[\w/]+\/(List\w*|Show\w*|Info|Modes|Offsets|Status|Filename)(=.*)?$/i,
+    // the WebUI's own, except those that run a file
+    /^\[ESP(?!220\]|700\])\d+\]/i,
+]
+
+// Could this command, sent after a stop, start something? Such as a jog that waited behind a file list. True for all
+// it does not know, also for settings: not saving one is better than an unexpected move
+const startsSomething = (command: string): boolean =>
+    !harmlessCommands.some((harmless) => harmless.test(command.trim()))
+
 interface ConfigMacro {
     index: number
     gcode: string
@@ -35,5 +56,5 @@ const parseConfigMacros = (answer: string): ConfigMacro[] =>
         return macro?.[2] ? [{ index: Number(macro[1]), gcode: macro[2].trim() }] : []
     })
 
-export { isRealtime, parseConfigMacros, runsAtOnce, splitCommands }
+export { isRealtime, isStop, parseConfigMacros, runsAtOnce, splitCommands, startsSomething }
 export type { ConfigMacro }

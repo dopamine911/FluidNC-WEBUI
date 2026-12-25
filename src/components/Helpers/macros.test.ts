@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vite-plus/test"
-import { parseConfigMacros, runsAtOnce } from "./macros"
+import { isStop, parseConfigMacros, runsAtOnce, startsSomething } from "./macros"
 import realCommandsTable from "../../targets/CNC/FluidNC/realCommandsTable"
 import { formatPreferences } from "../../tabs/interface/importHelper"
 
@@ -18,6 +18,52 @@ describe("only commands FluidNC handles at once may run during a job", () => {
         expect(atOnce("M5")).toBe(false)
         expect(atOnce(" ; ")).toBe(false)
     })
+})
+
+describe("what may still be sent after a stop", () => {
+    test.each([
+        "$J=G91 G21 X10 F500",
+        "$Jog=G91 X1 F100",
+        "$H",
+        "$HX",
+        "$Home/X",
+        "$X",
+        "$Alarm/Disable",
+        "$RM=0",
+        "$G+=5",
+        "$GO=5",
+        "$C",
+        "[ESP220]/part.nc",
+        "$HTTP/Enable=ON",
+        "$SomethingNew",
+        "$SD/Run=/part.nc\n",
+        "$Macros/Run=1",
+        "[ESP700]/macro.nc",
+        "G0 X0",
+        "M3 S1000",
+        "~",
+        "M50",
+    ])("not %s", (command) => expect(startsSomething(command)).toBe(true))
+
+    test.each([
+        "?",
+        "$$",
+        "$#",
+        "$G",
+        "$CMD",
+        "$Settings/List",
+        "$SD/ListJSON=/",
+        "[ESP400]json=yes",
+        "[ESP800]json=yes",
+        "M5",
+        "M5 S0",
+        " M9 ",
+    ])("%s", (command) => expect(startsSomething(command)).toBe(false))
+})
+
+test("Hold, Soft Reset, door and jog cancel are stops, Resume and overrides are not", () => {
+    const stops = realCommandsTable.filter(({ value }) => isStop(value)).map(({ name }) => name)
+    expect(stops).toEqual(["#SOFTRESET#", "#FEEDHOLD#", "#SAFETYDOOR#", "#JOGCANCEL#"])
 })
 
 test("shows the config macros that are set, not the event macros", () => {

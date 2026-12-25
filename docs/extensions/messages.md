@@ -74,6 +74,10 @@ sendMessage({ type: "cmd", id: "mypanel", content: "$I" })
 
 During a job the command waits and runs afterwards. For commands that move the machine, use `query` with `onlyIdle`.
 
+Single characters that FluidNC handles at once, such as `!` (hold), are sent at once, also while a file is uploaded. When
+the user or an extension stops the machine this way, commands that still wait in the page and could start something are
+cancelled, settings too: their answer is an error.
+
 `"success"` means that the controller took the command, not that it is done. With FluidNC `response` is usually empty:
 what the machine writes, such as `ok` or the lines of `$$`, comes as [stream](#messages-that-come-by-themselves).
 

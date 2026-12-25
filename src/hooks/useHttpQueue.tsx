@@ -18,6 +18,7 @@
 */
 import { useState, useRef } from "preact/hooks"
 import { useHttpQueueContext } from "../contexts"
+import type { HttpQueueContextValue } from "../contexts/HttpQueueContext"
 import { generateUID } from "../components/Helpers"
 import { T } from "../components/Translations"
 import { getWebSocketService } from "./useWebSocketService"
@@ -27,6 +28,8 @@ interface HttpRequestParams {
     id?: string
     method?: string
     echo?: string
+    // the command in the URL, for cancelCommands()
+    command?: string
     max?: number
     [key: string]: any
 }
@@ -57,6 +60,8 @@ interface HttpQueueReturn {
 
 interface UseHttpFn {
     createNewRequest: (url: string, params: HttpRequestParams, callbacks?: HttpCallbacks) => void
+    createNewTopRequest: (url: string, params: HttpRequestParams, callbacks?: HttpCallbacks) => void
+    cancelCommands: HttpQueueContextValue["cancelCommands"]
     abortRequest: (id?: string) => void
     removeAllRequests: () => void
 }
@@ -76,8 +81,15 @@ const refuseWhileLost = (onFail: HttpCallbacks["onFail"]): boolean => {
  *
  */
 const useHttpQueue = (): HttpQueueReturn => {
-    const { addInQueue, addInTopQueue, removeRequests, getCurrentRequest, removeAllRequests, processRequests } =
-        useHttpQueueContext()
+    const {
+        addInQueue,
+        addInTopQueue,
+        removeRequests,
+        getCurrentRequest,
+        cancelCommands,
+        removeAllRequests,
+        processRequests,
+    } = useHttpQueueContext()
     const [_killOnUnmount, setKillOnUnmount] = useState<boolean>(true)
     const localRequests = useRef<string[]>([])
 
@@ -161,6 +173,8 @@ const useHttpQueue = (): HttpQueueReturn => {
     }
 
     useHttpFn.createNewRequest = createNewRequest
+    useHttpFn.createNewTopRequest = createNewTopRequest
+    useHttpFn.cancelCommands = cancelCommands
     useHttpFn.abortRequest = abortRequest
     useHttpFn.removeAllRequests = removeAllRequests
 
