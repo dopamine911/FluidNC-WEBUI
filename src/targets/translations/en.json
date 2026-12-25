@@ -545,5 +545,14 @@
     "S454": "Parts of this file are not shown: they use expressions, another coordinate system or places that only the machine knows.",
     "S455": "Path of $1 from above, $2",
     "S456": "Checking the path against the machine's limits",
-    "S457": "This file has no moves that can be drawn: it never says from which place it starts."
+    "S457": "This file has no moves that can be drawn: it never says from which place it starts.",
+    "S458": "Not checked against the machine's limits.",
+    "S459": "Only partly checked against the machine's limits.",
+    "S460": "Files of more than $ MB are not read.",
+    "S462": "The file uses $, which is not the active coordinate system.",
+    "S463": "The place of some moves is not in the file, such as after a new zero, relative moves or expressions.",
+    "S464": "FluidNC has not reported its limits.",
+    "S465": "The position of the machine is not known.",
+    "S466": "$: neither homing nor soft limits are set up.",
+    "S467": "The file was not read."
 }

@@ -58,9 +58,9 @@ const show = async (
     }
 }
 
-// url: as files.command(..., "download", ...) gives it. Nothing happens if the file is shown already
+// url: as files.command(..., "download", ...) gives it. Always read anew: the file may have been replaced from elsewhere,
+// and nothing would tell, as FluidNC reports no dates and the new one can have the same size
 const readToolpath = (file: Pick<ToolpathFile, "fs" | "path" | "name">, url: string, size: number): void => {
-    if (isShown(file.fs, file.path) && toolpathFile.value?.state != "failed") return
     isFromController = true
     show(file, size, async (abortSignal, onPercent) => {
         const response = await fetch(espHttpURL(url), { signal: abortSignal })

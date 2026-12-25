@@ -109,6 +109,49 @@ describe("parseGcode", () => {
         expect(path).toMatchObject({ system: "G54", isPartial: true, travel: { x: { min: 0, max: 3 } } })
     })
 
+    test("a tool length is no move, and Z has another zero after it", async () => {
+        const path = await parseGcode("G0 X0 Y0 Z5\nG43.1 Z-60\nG1 Z-1\nX5")
+        expect(path.travel).toEqual({ x: { min: 0, max: 5 }, y: { min: 0, max: 0 }, z: { min: 5, max: 5 } })
+        expect(path.isPartial).toBe(true)
+        // the usual line at the start changes nothing by itself
+        expect(await parseGcode("G17 G40 G49 G80\nG0 X0 Y0 Z5")).toMatchObject({
+            isPartial: false,
+            endsToolLength: true,
+        })
+    })
+
+    test("moves in machine coordinates are kept for the limits", async () => {
+        const path = await parseGcode("G0 X0 Y0\nG53 G0 X-900 Z0\nG20 G53 G1 X1")
+        expect(path.machineTravel).toEqual({ x: { min: -900, max: 25.4 }, z: { min: 0, max: 0 } })
+        expect(path.travel.x).toEqual({ min: 0, max: 0 })
+    })
+
+    test("a new zero where the tool is, before the file names a place: the shape is known, its place is not", async () => {
+        for (const line of ["G92 X0 Y0", "G10 L20 P0 X0 Y0"]) {
+            const path = await parseGcode(`${line}\nG1 X50 Y0\nY20`)
+            expect(path.travel).toEqual({})
+            expect(path.isPartial).toBe(true)
+            expect(path.drawn.x).toEqual({ min: 50, max: 50 })
+        }
+    })
+
+    test("G10 for another coordinate system changes nothing here", async () => {
+        const other = await parseGcode("G54 G0 X10 Y0\nG10 L20 P2 X0\nG1 X15")
+        expect(other).toMatchObject({ isPartial: false, travel: { x: { min: 10, max: 15 } } })
+        const own = await parseGcode("G54 G0 X10 Y0\nG10 L20 P1 X0\nG1 X15")
+        expect(own).toMatchObject({ isPartial: false, travel: { x: { min: 10, max: 25 } } })
+        // without a name it may be the active one
+        expect((await parseGcode("G0 X10 Y0\nG10 L20 P2 X0\nG1 X15")).isPartial).toBe(true)
+    })
+
+    test("only relative moves: nothing is known, and said", async () => {
+        const path = await parseGcode("G91 G1 X900")
+        expect(path.travel).toEqual({})
+        expect(path.isPartial).toBe(true)
+        // the usual way home does not move from an unknown place to another
+        expect((await parseGcode("G91 G28 Z0\nG90 G0 X1 Y1")).isPartial).toBe(false)
+    })
+
     test("every point knows its place in the file", async () => {
         const { offset, size } = await parseGcode("G0 X0 Y0\nG1 X1\n")
         expect([offset[0], offset[1], size]).toEqual([9, 15, 15])

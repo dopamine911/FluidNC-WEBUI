@@ -11,13 +11,12 @@ import { isJobFile } from "../../targets/CNC/FluidNC/jobProgress"
 import type { Job } from "../../targets/CNC/FluidNC/jobProgress"
 import { drawBase, drawDone, fitView, prepare, toPixel } from "../Toolpath/drawPath"
 import type { Size, View } from "../Toolpath/drawPath"
-import type { AxisLimits } from "../Toolpath/limits"
-import type { AxisName, Range, Toolpath } from "../Toolpath/parseGcode"
+import { CheckResult } from "../Toolpath/LimitNote"
+import type { Range, Toolpath } from "../Toolpath/parseGcode"
 import { findToolIndex } from "../Toolpath/toolPosition"
 import { maxMegabytes, stopReading, toolpathFile } from "../Toolpath/toolpathStore"
 import type { ToolpathFile } from "../Toolpath/toolpathStore"
-import { excessText, useExcess } from "../Toolpath/useExcess"
-import type { AxisOffsets } from "../Toolpath/useExcess"
+import { useLimitCheck } from "../Toolpath/useLimitCheck"
 import { T } from "../Translations"
 import { PanelCard } from "./Card"
 import { press, useMachineLocks } from "./axisCommands"
@@ -28,15 +27,6 @@ const maxZoom = 40
 const followZoom = 3
 
 const extent = (range: Range | undefined): number => (range ? range.max - range.min : 0)
-
-// The machine's travel, seen from the work zero
-const inWorkCoordinates = (limits: AxisLimits, offsets: AxisOffsets): AxisLimits =>
-    Object.fromEntries(
-        (Object.entries(limits) as [AxisName, Range][]).map(([axis, { min, max }]) => {
-            const offset = offsets[axis] ?? 0
-            return [axis, { min: min - offset, max: max - offset }]
-        })
-    )
 
 const Notice: FunctionalComponent<{ icon: ComponentChildren; title: string; children?: ComponentChildren }> = ({
     icon,
@@ -88,8 +78,7 @@ interface PathViewProps {
 }
 
 const PathView: FunctionalComponent<PathViewProps> = ({ file, toolpath, job }) => {
-    const { positions } = useTargetContext() as unknown as { positions: Record<string, string | undefined> }
-    const { excess, limits, offsets } = useExcess(toolpath)
+    const { check, workLimits, tool } = useLimitCheck(toolpath)
     const [size, setSize] = useState<Size>({ width: 0, height: 0 })
     const [zoom, setZoom] = useState(1)
     const [isFollowing, setIsFollowing] = useState(false)
@@ -102,14 +91,13 @@ const PathView: FunctionalComponent<PathViewProps> = ({ file, toolpath, job }) =
     const done = useRef({ key: "", index: 0 })
     const dragFrom = useRef<{ x: number; y: number; view: View } | undefined>(undefined)
 
-    const tool = (["wx", "wy", "wz"] as const).map((axis) => Number(positions[axis])) as [number, number, number]
     const [toolX, toolY] = tool
     const isToolKnown = !isNaN(toolX) && !isNaN(toolY)
-    const whole = fitView(toolpath.travel, size)
+    const whole = fitView(toolpath.drawn, size)
     const place = isFollowing && isToolKnown ? { x: toolX, y: toolY } : (middle ?? whole)
     const view: View = { x: place.x, y: place.y, pixelsPerMm: whole.pixelsPerMm * zoom }
-    const isOutside = excess.length > 0
-    const work = isOutside ? inWorkCoordinates(limits, offsets) : undefined
+    // only what is drawn can be shown outside
+    const work = check?.excess.some(({ axis }) => axis != "z") ? workLimits : undefined
     const theme = document.documentElement.dataset.theme
     const viewKey = [view.x, view.y, view.pixelsPerMm, size.width, size.height, theme].join()
     const limitsKey = work ? JSON.stringify(work) : ""
@@ -172,14 +160,7 @@ const PathView: FunctionalComponent<PathViewProps> = ({ file, toolpath, job }) =
                     {file.name}
                 </strong>
             </div>
-            {isOutside && (
-                <div role="alert" class="alert alert-warning shrink-0">
-                    <AlertIcon class="shrink-0" />
-                    <div>
-                        <strong>{excessText(excess)}</strong> {!job && T("S443")}
-                    </div>
-                </div>
-            )}
+            {check && <CheckResult check={check} isStarted={Boolean(job)} />}
             <div
                 ref={box}
                 class={`relative shrink-0 aspect-4/3 in-[.fills-full-screen]:aspect-auto in-[.fills-full-screen]:flex-1 in-[.fills-full-screen]:min-h-40 bg-base-200 overflow-hidden ${zoom > 1 ? "cursor-grab touch-none" : ""}`}
@@ -346,7 +327,7 @@ const ToolpathPanel: FunctionalComponent = () => {
                 </Notice>
             )
         // no place is ever named in it, such as in a file with only relative moves
-        if (!file.toolpath.travel.x || !file.toolpath.travel.y || file.toolpath.count < 2)
+        if (file.toolpath.count < 2)
             return (
                 <Notice icon={<InfoIcon class="text-primary" size={40} />} title={file.name}>
                     <p class="m-0 max-w-sm text-sm">

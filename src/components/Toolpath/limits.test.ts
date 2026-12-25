@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vite-plus/test"
-import { findExcess, parseAxisLimits } from "./limits"
+import { checkLimits, parseAxisLimits } from "./limits"
 
 // as FluidNC v4.1.1 answers "$/axes", shortened: X and Z with homing, Y and A without
 const answer = `/axes:
@@ -55,30 +55,66 @@ describe("parseAxisLimits", () => {
     })
 })
 
-describe("findExcess", () => {
+describe("checkLimits", () => {
     const limits = parseAxisLimits(answer) ?? {}
-    const travel = { x: { min: 0, max: 60 }, y: { min: 0, max: 20 } }
+    const path = {
+        travel: { x: { min: 0, max: 60 }, y: { min: 0, max: 20 } },
+        machineTravel: {},
+        isPartial: false,
+        endsToolLength: false,
+    }
+    const machine = { limits, offsets: { x: -80, y: -50, z: 20 }, system: "G54", hasToolLength: false }
 
-    test("inside", () => {
-        expect(findExcess({ travel }, limits, { x: -80, y: -50, z: 0 })).toEqual([])
+    test("inside, and nothing left out: only then there is nothing to say", () => {
+        expect(checkLimits(path, machine)).toEqual({ excess: [], gaps: [], isAnyChecked: true })
+        expect(checkLimits({ ...path, system: "G54" }, machine).gaps).toEqual([])
     })
 
     test("past either end, by how much", () => {
-        expect(findExcess({ travel }, limits, { x: -50, y: -50 })).toEqual([
-            { axis: "x", distance: 10, isPastMax: true },
-        ])
-        expect(findExcess({ travel }, limits, { x: -112, y: -50 })).toEqual([
-            { axis: "x", distance: 12, isPastMax: false },
-        ])
+        const at = (x: number) => checkLimits(path, { ...machine, offsets: { ...machine.offsets, x } }).excess
+        expect(at(-50)).toEqual([{ axis: "x", distance: 10, isPastMax: true, dependsOnZero: true }])
+        expect(at(-112)).toEqual([{ axis: "x", distance: 12, isPastMax: false, dependsOnZero: true }])
     })
 
     test("as measured on FluidNC: X-500 without homing raises a soft limit at [-100, 0]", () => {
-        const measured = findExcess({ travel: { x: { min: -500, max: -500 } } }, { x: { min: -100, max: 0 } }, { x: 0 })
-        expect(measured).toEqual([{ axis: "x", distance: 400, isPastMax: false }])
+        const moved = { ...path, travel: { x: { min: -500, max: -500 } } }
+        const measured = checkLimits(moved, { ...machine, limits: { x: { min: -100, max: 0 } }, offsets: { x: 0 } })
+        expect(measured.excess).toEqual([{ axis: "x", distance: 400, isPastMax: false, dependsOnZero: true }])
     })
 
-    test("nothing is claimed while the offset is not known", () => {
-        expect(findExcess({ travel }, limits, {})).toEqual([])
-        expect(findExcess({ travel }, limits, { x: NaN })).toEqual([])
+    test("machine coordinates are compared as they are, also in another system", () => {
+        const moved = { ...path, travel: {}, machineTravel: { x: { min: -900, max: -900 } }, system: "G55" }
+        expect(checkLimits(moved, machine)).toEqual({
+            excess: [{ axis: "x", distance: 800, isPastMax: false, dependsOnZero: false }],
+            gaps: [{ reason: "system", system: "G55" }],
+            isAnyChecked: true,
+        })
+    })
+
+    test.each([
+        ["no answer", path, { ...machine, limits: undefined }, { reason: "noAnswer" }, false],
+        ["another system", { ...path, system: "G55" }, machine, { reason: "system", system: "G55" }, false],
+        ["no position yet", path, { ...machine, offsets: {} }, { reason: "position" }, false],
+        ["parts unknown", { ...path, isPartial: true }, machine, { reason: "partial" }, true],
+        ["no limits at all", path, { ...machine, limits: {} }, { reason: "axes", axes: ["x", "y"] }, false],
+    ] as const)("not checked is said: %s", (_name, file, setup, gap, isAnyChecked) => {
+        expect(checkLimits(file, setup)).toEqual({ excess: [], gaps: [gap], isAnyChecked })
+    })
+
+    test("an axis without limits does not hide the others", () => {
+        const { z: _z, ...without } = limits
+        const deep = { ...path, travel: { ...path.travel, z: { min: -900, max: 0 } } }
+        const checked = checkLimits(deep, { ...machine, limits: without, offsets: { ...machine.offsets, x: -50 } })
+        expect(checked.excess).toHaveLength(1)
+        expect(checked.gaps).toEqual([{ reason: "axes", axes: ["z"] }])
+    })
+
+    test("G49 matters only while a tool length is active", () => {
+        const file = { ...path, travel: { ...path.travel, z: { min: -900, max: 0 } }, endsToolLength: true }
+        expect(checkLimits(file, machine).excess).toHaveLength(1)
+        expect(checkLimits(file, { ...machine, hasToolLength: true })).toMatchObject({
+            excess: [],
+            gaps: [{ reason: "partial" }],
+        })
     })
 })

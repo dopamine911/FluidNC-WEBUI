@@ -40,6 +40,7 @@ import { RunFileButtons, RunFileDetails } from "../components/Panels/RunFileWind
 import { useMachineLocks } from "../components/Panels/axisCommands"
 import { openCardAtStart, useDashboardActions } from "../components/Panels/dashboardActions"
 import { files } from "../targets"
+import { LimitNote } from "../components/Toolpath/LimitNote"
 import { forgetToolpath, readToolpath, showLocalFile, stopReading } from "../components/Toolpath/toolpathStore"
 import type { FileEntry, FilesList } from "../types/files.types"
 
@@ -192,6 +193,9 @@ const useFileActions = () => {
     }
 
     const askUploadAndRun = (fs: string, path: string, file: File): void => {
+        const hasToolpath = Boolean(useUiContextFn.getValue("showtoolpathpanel"))
+        // it is on this computer: no need to read it from the controller
+        if (hasToolpath) showLocalFile(fs, joinPath(path, file.name), file)
         showConfirmationModal({
             modals,
             title: T("S260"),
@@ -199,16 +203,16 @@ const useFileActions = () => {
                 <Fragment>
                     <div>{T("S270")}</div>
                     <NameList names={[file.name]} />
-                    <div>{T("S261")}</div>
+                    <div class="mb-3">{T("S261")}</div>
+                    {hasToolpath && <LimitNote path={joinPath(path, file.name)} />}
                 </Fragment>
             ),
             button1: {
                 cb: () => {
                     if (isNotReady()) return
                     upload(fs, path, [file], (list) => {
-                        // it is here already: no need to read it back from the controller
-                        if (list && useUiContextFn.getValue("showtoolpathpanel"))
-                            showLocalFile(fs, joinPath(path, file.name), file)
+                        // the upload has replaced what was known about a file of this name
+                        if (list && hasToolpath) showLocalFile(fs, joinPath(path, file.name), file)
                         eventBus.emit("filesChanged", { fs, path, list })
                         if (!list) return
                         const arrived = list.files.find(({ name }) => name == file.name)
@@ -219,7 +223,8 @@ const useFileActions = () => {
                 },
                 text: T("S27"),
             },
-            button2: { text: T("S28") },
+            // the file never came to the controller
+            button2: { text: T("S28"), cb: () => forgetToolpath(fs, joinPath(path, file.name)) },
         })
     }
 

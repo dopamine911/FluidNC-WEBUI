@@ -7,8 +7,8 @@ import { AlertIcon, DefaultsIcon, FileIcon, RunIcon } from "../Icons"
 import { useTargetCommands } from "../../hooks/useTargetCommands"
 import { useTargetContext } from "../../targets"
 import { liveCodes, type Accessories } from "../../targets/CNC/FluidNC/liveState"
-import { toolpathFile } from "../Toolpath/toolpathStore"
-import { excessText, useExcess } from "../Toolpath/useExcess"
+import { useUiContextFn } from "../../contexts"
+import { LimitNote } from "../Toolpath/LimitNote"
 import { T } from "../Translations"
 import { press, shownAxes, useMachineLocks } from "./axisCommands"
 
@@ -32,28 +32,6 @@ const Fact: FunctionalComponent<{ label: string; children: ComponentChildren }> 
         <span class="font-mono font-semibold tabular-nums text-right">{children}</span>
     </div>
 )
-
-// What the path of the file says about it. It is read while the question is open, which stops nobody from starting
-const ToolpathNote: FunctionalComponent<{ path: string }> = ({ path }) => {
-    const file = toolpathFile.value?.path == path ? toolpathFile.value : undefined
-    const { excess } = useExcess(file?.toolpath)
-    if (file?.state == "reading")
-        return (
-            <p class="flex items-center gap-2 m-0 mb-3 text-sm">
-                <span class="loading loading-spinner loading-sm shrink-0" />
-                {T("S456")} {file.percent}%
-            </p>
-        )
-    if (excess.length == 0) return null
-    return (
-        <div role="alert" class="alert alert-warning mb-3">
-            <AlertIcon class="shrink-0" />
-            <div>
-                <strong>{excessText(excess)}</strong> {T("S443")}
-            </div>
-        </div>
-    )
-}
 
 interface RunFileDetailsProps {
     name: string
@@ -96,7 +74,7 @@ const RunFileDetails: FunctionalComponent<RunFileDetailsProps> = ({ name, size, 
                     </div>
                 </div>
             )}
-            <ToolpathNote path={path} />
+            {useUiContextFn.getValue("showtoolpathpanel") && <LimitNote path={path} />}
             {axes.length > 0 && (
                 <Fact label={system ? `WPos, ${T("CN46")} ${system}` : "WPos"}>
                     {axes.map((letter) => (

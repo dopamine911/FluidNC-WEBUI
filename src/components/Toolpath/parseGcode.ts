@@ -26,13 +26,19 @@ interface Toolpath {
     offset: Uint32Array
     // of the file, in bytes
     size: number
-    // of all moves, for the machine's limits; without a value: the file never moves this axis
+    // of all moves whose place is known, for the machine's limits; without a value: there is none for this axis
     travel: { x?: Range; y?: Range; z?: Range }
+    // the same for moves in machine coordinates (G53)
+    machineTravel: { x?: Range; y?: Range; z?: Range }
+    // of all that is drawn
+    drawn: { x?: Range; y?: Range; z?: Range }
     // of the cuts, for the size of the part
     cuts: { x?: Range; y?: Range; z?: Range }
     // the coordinate system that the file names first, such as "G54"; the drawing is in this one
     system?: string
-    // something in the file cannot be shown
+    // G49 ends a tool length that may be active before the file starts
+    endsToolLength: boolean
+    // some moves are missing in the drawing or in the travel: their place cannot be known from the file
     isPartial: boolean
 }
 
@@ -51,6 +57,8 @@ const linesPerLook = 100
 
 // The plane's two axes and the one across it, for G17, G18 and G19
 const planes: Record<string, [number, number, number]> = { "17": [0, 1, 2], "18": [2, 0, 1], "19": [1, 2, 0] }
+// G54
+const firstSystem = 54
 const cannedCycle = /^(73|8[1-9])$/
 const word = /([A-Z])\s*([-+]?(?:\d+\.?\d*|\.\d+))/g
 
@@ -110,11 +118,16 @@ const centerFromRadius = (da: number, db: number, radius: number, isClockwise: b
 const parseGcode = async (text: string, isStopped: () => boolean = () => false): Promise<Toolpath> => {
     const points = createPoints()
     const travel: Toolpath["travel"] = {}
+    const machineTravel: Toolpath["machineTravel"] = {}
+    const drawn: Toolpath["drawn"] = {}
     const cuts: Toolpath["cuts"] = {}
+    let endsToolLength = false
     let isPartial = false
     const position: Position = [NaN, NaN, NaN]
     // G92 and G10 L20 rename the place where the tool is; the drawing stays where it is
     const shift: Position = [0, 0, 0]
+    // false: the zero of this axis was moved to a place that is not known. The shape is still right, its place is not
+    const isZeroKnown = [true, true, true]
     let scale = 1
     let isRelative = false
     let plane = planes["17"] ?? [0, 1, 2]
@@ -123,6 +136,7 @@ const parseGcode = async (text: string, isStopped: () => boolean = () => false):
     let system: string | undefined
     // in another coordinate system: where it lies is not in the file
     let isElsewhere = false
+    let hasToolLength = false
     let hasPoint = false
 
     const forget = (): void => {
@@ -130,19 +144,44 @@ const parseGcode = async (text: string, isStopped: () => boolean = () => false):
         hasPoint = false
     }
     const moveTo = (target: Position, isRapid: boolean, at: number): void => {
-        const drawn: Position = [target[0] + shift[0], target[1] + shift[1], target[2] + shift[2]]
+        const place: Position = [target[0] + shift[0], target[1] + shift[1], target[2] + shift[2]]
+        const isDrawn = !isNaN(target[0]) && !isNaN(target[1])
         axisNames.forEach((axis, i) => {
-            const value = drawn[i] ?? NaN
-            if (target[i] !== position[i]) widen(travel, axis, value)
+            const value = place[i] ?? NaN
+            if (target[i] !== position[i] && isZeroKnown[i]) widen(travel, axis, value)
+            if (isDrawn) widen(drawn, axis, value)
             if (!isRapid && hasPoint) {
                 widen(cuts, axis, value)
                 widen(cuts, axis, (position[i] ?? NaN) + (shift[i] ?? 0))
             }
         })
         target.forEach((value, i) => (position[i] = value))
-        if (isNaN(target[0]) || isNaN(target[1])) return
-        points.add(drawn, !hasPoint ? moveKind.none : isRapid ? moveKind.rapid : moveKind.cut, at)
+        if (!isDrawn) return
+        points.add(place, !hasPoint ? moveKind.none : isRapid ? moveKind.rapid : moveKind.cut, at)
         hasPoint = true
+    }
+
+    // The named axes get another zero: where the tool is becomes this value
+    const renamePlace = (words: Record<string, number>): void =>
+        axisNames.forEach((axis, i) => {
+            const value = words[axis.toUpperCase()]
+            if (value == undefined) return
+            const before = position[i] ?? NaN
+            position[i] = value * scale
+            if (!isNaN(before)) shift[i] = (shift[i] ?? 0) + before - value * scale
+            else {
+                isZeroKnown[i] = false
+                isPartial = true
+            }
+        })
+    // Another zero whose place is not in the file
+    const loseZero = (axes: number[]): void => {
+        for (const i of axes) {
+            isZeroKnown[i] = false
+            position[i] = NaN
+        }
+        hasPoint = false
+        isPartial = true
     }
 
     const arcTo = (target: Position, words: Record<string, number>, isClockwise: boolean, at: number): void => {
@@ -150,6 +189,8 @@ const parseGcode = async (text: string, isStopped: () => boolean = () => false):
         const start: Position = [...position]
         const [startA, startB, endA, endB] = [start[a], start[b], target[a], target[b]]
         if ([startA, startB, endA, endB].some((value) => isNaN(value ?? NaN))) {
+            // how far it bulges out is not known
+            isPartial = true
             forget()
             target.forEach((value, i) => (position[i] = value))
             return
@@ -214,28 +255,43 @@ const parseGcode = async (text: string, isStopped: () => boolean = () => false):
             else if (g == "53") isMachinePosition = true
             else if (g == "80") motion = undefined
             else if (g == "4") isMove = false
-            else if (g == "92" || (g == "10" && words["L"] == 20)) {
+            else if (g == "92") {
                 isMove = false
-                axisNames.forEach((axis, i) => {
-                    const value = words[axis.toUpperCase()]
-                    if (value == undefined) return
-                    const before = position[i] ?? NaN
-                    position[i] = value * scale
-                    if (isNaN(before)) isPartial = true
-                    else shift[i] = (shift[i] ?? 0) + before - value * scale
-                })
+                renamePlace(words)
+            } else if (g == "92.1") {
+                isMove = false
+                loseZero([0, 1, 2])
+            } else if (g == "10") {
+                isMove = false
+                const named = [0, 1, 2].filter((i) => words["XYZ"[i] ?? ""] != undefined)
+                // P1 is G54, P2 is G55, ...; P0 is the one that is active
+                const chosen = words["P"] ?? 0
+                const isActive = chosen == 0 || (system != undefined && chosen == Number(system) - firstSystem + 1)
+                // the file does not say which one is active: it may be this one
+                if (!isActive && system == undefined) loseZero(named)
+                else if (isActive && !isElsewhere) {
+                    if (words["L"] == 20) renamePlace(words)
+                    else loseZero(named)
+                }
+            } else if (g == "43.1") {
+                // its Z is the length of the tool, not a place. What it was before is not in the file
+                isMove = false
+                loseZero([0, 1, 2].filter((i) => words["XYZ"[i] ?? ""] != undefined))
+                hasToolLength = true
+            } else if (g == "49") {
+                isMove = false
+                if (hasToolLength) loseZero([2])
+                else endsToolLength = true
             } else if (/^5[4-9](\.\d)?$/.test(g)) {
                 system ??= g
                 if (isElsewhere != (system != g)) forget()
                 isElsewhere = system != g
                 if (isElsewhere) isPartial = true
-            } else if (g == "10" || g == "28" || g == "30" || /^(92|28|30)\.\d$/.test(g) || /^38\.\d$/.test(g)) {
+            } else if (g == "28.1" || g == "30.1") isMove = false
+            else if (g == "28" || g == "30" || /^38\.\d$/.test(g)) {
                 // to a place that is stored in the machine, or that only the probe finds
                 isMove = false
-                if (g != "28.1" && g != "30.1") {
-                    if (g == "10" || g.startsWith("92")) isPartial = true
-                    forget()
-                }
+                forget()
             } else if (cannedCycle.test(g)) {
                 isPartial = true
                 isMove = false
@@ -253,8 +309,14 @@ const parseGcode = async (text: string, isStopped: () => boolean = () => false):
             const value = words[axis.toUpperCase()]
             if (value == undefined) return
             // machine coordinates are not in the drawing's
-            if (isMachinePosition) target[i] = NaN
-            else target[i] = isRelative ? (position[i] ?? NaN) + value * scale : value * scale
+            if (isMachinePosition) {
+                widen(machineTravel, axis, value * scale)
+                target[i] = NaN
+                return
+            }
+            // from a place that is not known to another one
+            if (isRelative && isNaN(position[i] ?? NaN)) isPartial = true
+            target[i] = isRelative ? (position[i] ?? NaN) + value * scale : value * scale
         })
         if (isMachinePosition) {
             target.forEach((value, i) => (position[i] = value))
@@ -278,7 +340,17 @@ const parseGcode = async (text: string, isStopped: () => boolean = () => false):
             turnStart = performance.now()
         }
     }
-    return { ...points.result(), size: text.length, travel, cuts, system: system && `G${system}`, isPartial }
+    return {
+        ...points.result(),
+        size: text.length,
+        travel,
+        machineTravel,
+        drawn,
+        cuts,
+        system: system && `G${system}`,
+        endsToolLength,
+        isPartial,
+    }
 }
 
 export { moveKind, parseGcode }

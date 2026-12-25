@@ -37,24 +37,87 @@ interface Excess {
     // mm
     distance: number
     isPastMax: boolean
+    // another zero would help: it is not a move in machine coordinates (G53)
+    dependsOnZero: boolean
 }
 
-// offsets: machine position minus work position
-const findExcess = (
-    { travel }: Pick<Toolpath, "travel">,
-    limits: AxisLimits,
+// What the machine reported, in mm. Undefined: not known
+interface MachineSetup {
+    limits?: AxisLimits
+    // machine position minus work position
     offsets: Partial<Record<AxisName, number>>
-): Excess[] =>
-    axisNames.flatMap((axis) => {
-        const range = travel[axis]
+    // the active coordinate system, such as "G54"
+    system?: string
+    hasToolLength: boolean
+}
+
+// Why (a part of) the path was not compared with the limits. Without this an unchecked file would look like a safe one
+type Gap =
+    | { reason: "noAnswer" | "position" | "partial" }
+    | { reason: "system"; system: string }
+    // these axes have no limits
+    | { reason: "axes"; axes: AxisName[] }
+
+interface LimitCheck {
+    excess: Excess[]
+    gaps: Gap[]
+    // false: nothing at all was compared
+    isAnyChecked: boolean
+}
+
+const checkLimits = (
+    path: Pick<Toolpath, "travel" | "machineTravel" | "isPartial" | "system" | "endsToolLength">,
+    { limits, offsets, system, hasToolLength }: MachineSetup
+): LimitCheck => {
+    if (!limits) return { excess: [], gaps: [{ reason: "noAnswer" }], isAnyChecked: false }
+    const excess: Excess[] = []
+    const gaps: Gap[] = []
+    const withoutLimits: AxisName[] = []
+    let isPositionMissing = false
+    let isAnyChecked = false
+    // the zero of the other system is not known here
+    const isOtherSystem = path.system != undefined && system != undefined && path.system != system
+    // the file ends a tool length that is active now: its heights will be others
+    const isHeightUnknown = path.endsToolLength && hasToolLength
+
+    for (const axis of axisNames) {
+        const machine = path.machineTravel[axis]
+        const work = isOtherSystem || (axis == "z" && isHeightUnknown) ? undefined : path.travel[axis]
         const limit = limits[axis]
         const offset = offsets[axis]
-        if (!range || !limit || offset == undefined || isNaN(offset)) return []
-        return [
-            { axis, distance: limit.min - (range.min + offset), isPastMax: false },
-            { axis, distance: range.max + offset - limit.max, isPastMax: true },
-        ].filter(({ distance }) => distance > tolerance)
-    })
+        if (!machine && !work) continue
+        if (!limit) {
+            withoutLimits.push(axis)
+            continue
+        }
+        const isOffsetKnown = offset != undefined && !isNaN(offset)
+        if (work && !isOffsetKnown) isPositionMissing = true
+        const shifted = work && isOffsetKnown ? { min: work.min + offset, max: work.max + offset } : undefined
+        const ranges = [
+            { range: machine, dependsOnZero: false },
+            { range: shifted, dependsOnZero: true },
+        ].flatMap(({ range, dependsOnZero }) => (range ? [{ ...range, dependsOnZero }] : []))
+        if (ranges.length == 0) continue
+        isAnyChecked = true
+        // the farther one of the two
+        const past = [false, true].map((isPastMax) =>
+            ranges
+                .map(({ min, max, dependsOnZero }) => ({
+                    axis,
+                    distance: isPastMax ? max - limit.max : limit.min - min,
+                    isPastMax,
+                    dependsOnZero,
+                }))
+                .reduce((a, b) => (b.distance > a.distance ? b : a))
+        )
+        excess.push(...past.filter(({ distance }) => distance > tolerance))
+    }
+    if (isOtherSystem) gaps.push({ reason: "system", system: path.system ?? "" })
+    if (path.isPartial || (isHeightUnknown && path.travel.z)) gaps.push({ reason: "partial" })
+    if (isPositionMissing) gaps.push({ reason: "position" })
+    if (withoutLimits.length > 0) gaps.push({ reason: "axes", axes: withoutLimits })
+    return { excess, gaps, isAnyChecked }
+}
 
-export { findExcess, parseAxisLimits }
-export type { AxisLimits, Excess }
+export { checkLimits, parseAxisLimits }
+export type { AxisLimits, Excess, Gap, LimitCheck }
