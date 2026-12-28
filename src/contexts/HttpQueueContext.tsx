@@ -20,6 +20,7 @@ import type { FunctionalComponent } from "preact"
 import { createContext } from "preact"
 import { useContext, useRef } from "preact/hooks"
 import { httpAdapter } from "../adapters"
+import { commandInURL } from "../components/Helpers/macros"
 import { useUiContext } from "./UiContext"
 import { getWebSocketService } from "../hooks/useWebSocketService"
 import { useTargetContext } from "../targets"
@@ -36,11 +37,19 @@ interface HttpRequest {
     onRemoved?: (reason?: string) => void
 }
 
+interface CancelledCommands {
+    // how many were waiting
+    count: number
+    // one of them is on its way and may still arrive
+    isOneOnItsWay: boolean
+}
+
 interface HttpQueueContextValue {
     addInQueue: (request: HttpRequest) => void
     addInTopQueue: (request: HttpRequest) => void
     removeRequests: (requestIds: string | string[]) => void
     getCurrentRequest: () => any
+    cancelCommands: (isCancelled: (command: string) => boolean, reason: string) => CancelledCommands
     removeAllRequests: (reason?: string) => void
     processRequests: () => void
 }
@@ -66,6 +75,7 @@ const useHttpQueueContext = (): HttpQueueContextValue => {
             addInTopQueue: () => {},
             removeRequests: () => {},
             getCurrentRequest: () => null,
+            cancelCommands: () => ({ count: 0, isOneOnItsWay: false }),
             removeAllRequests: () => {},
             processRequests: () => {},
         }
@@ -78,6 +88,7 @@ const HttpQueueContextProvider: FunctionalComponent<HttpQueueContextProviderProp
     const requestQueue = useRef<HttpRequest[]>([]) // Http queue for every components
     const isBusy = useRef<boolean>(false)
     const currentRequest = useRef<any>(undefined)
+    const requestBeingSent = useRef<HttpRequest | undefined>(undefined)
     const { connection } = useUiContext()
 
     //Add new Request to queue
@@ -116,6 +127,20 @@ const HttpQueueContextProvider: FunctionalComponent<HttpQueueContextProviderProp
         return currentRequest.current
     }
 
+    // Takes waiting commands out of the queue. reason: for whoever sent them. It looks at the address, so that no
+    // sender, such as an extension, can forget to say that its request is a command
+    const cancelCommands = (isCancelled: (command: string) => boolean, reason: string): CancelledCommands => {
+        const matches = ({ url }: HttpRequest): boolean => {
+            const command = commandInURL(url)
+            return command != undefined && isCancelled(command)
+        }
+        const sending = isBusy.current ? requestBeingSent.current : undefined
+        const cancelled = requestQueue.current.filter((request) => request !== sending && matches(request))
+        requestQueue.current = requestQueue.current.filter((request) => !cancelled.includes(request))
+        cancelled.forEach((request) => request.onRemoved?.(reason))
+        return { count: cancelled.length, isOneOnItsWay: sending != undefined && matches(sending) }
+    }
+
     //Remove all request from queue
     const removeAllRequests = (reason?: string) => {
         // the one being sent ends through its onFail
@@ -140,6 +165,7 @@ const HttpQueueContextProvider: FunctionalComponent<HttpQueueContextProviderProp
             return
         }
         isBusy.current = true
+        requestBeingSent.current = request
         const { url, params, onSuccess, onFail, onProgress } = request
         let is401Error = false
         const isFileRequest = params.body != undefined || /\/(files|upload)(\?|$)/.test(url)
@@ -200,6 +226,7 @@ const HttpQueueContextProvider: FunctionalComponent<HttpQueueContextProviderProp
                 addInTopQueue,
                 removeRequests,
                 getCurrentRequest,
+                cancelCommands,
                 removeAllRequests,
                 processRequests,
             }}>
@@ -209,4 +236,4 @@ const HttpQueueContextProvider: FunctionalComponent<HttpQueueContextProviderProp
 }
 
 export { HttpQueueContextProvider, useHttpQueueContext }
-export type { HttpQueueContextValue, HttpRequest }
+export type { CancelledCommands, HttpQueueContextValue, HttpRequest }

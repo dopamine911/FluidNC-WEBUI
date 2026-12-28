@@ -27,7 +27,7 @@ import { useEffect, useRef, useState } from "preact/hooks"
 import { signal } from "@preact/signals"
 import { T } from "../components/Translations"
 import { useHttpFn } from "./useHttpQueue"
-import { useTargetCommands } from "./useTargetCommands"
+import { getStopCount, useTargetCommands } from "./useTargetCommands"
 import { eventBus } from "./eventBus"
 import { espHttpURL, getBrowserTime } from "../components/Helpers"
 import { useUiContextFn, useModalsContext, useToastsContext } from "../contexts"
@@ -118,7 +118,7 @@ const useFileActions = () => {
     // if the job was started from another page)
     const runFile = (fs: string, path: string, name: string): void => {
         if (isNotReady()) return
-        targetCommands(files.command(fs, "play", path, name).cmd, undefined, undefined, { onFail: showError })
+        targetCommands(files.command(fs, "play", path, name).cmd)
     }
 
     // onDone gets the folder's list after the last file, or nothing if the upload failed or was cancelled
@@ -199,12 +199,13 @@ const useFileActions = () => {
             button1: {
                 cb: () => {
                     if (isNotReady()) return
+                    const stopsBefore = getStopCount()
                     upload(fs, path, [file], (list) => {
                         eventBus.emit("filesChanged", { fs, path, list })
                         if (!list) return
                         const arrived = list.files.find(({ name }) => name == file.name)
                         if (arrived?.size != file.size) showError(T("S263"))
-                        else if (now.current.locked) showError(T("S262"))
+                        else if (now.current.locked || getStopCount() != stopsBefore) showError(T("S262"))
                         else runFile(fs, path, file.name)
                     })
                 },

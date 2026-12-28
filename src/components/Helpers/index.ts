@@ -59,7 +59,7 @@ import {
 } from "./html"
 import { parseFilesList, sortedFilesList, sortFiles } from "./filters"
 import { useStoredState } from "./storedState"
-import { isRealtime, parseConfigMacros, runsAtOnce, splitCommands } from "./macros"
+import { isRealtime, isStop, parseConfigMacros, runsAtOnce, splitCommands, startsSomething } from "./macros"
 import { completeCommand, matches, parseCommands, searchPattern, splitMatches, trimLines } from "./console"
 
 export {
@@ -110,6 +110,8 @@ export {
     BitsArray,
     useStoredState,
     isRealtime,
+    isStop,
+    startsSomething,
     runsAtOnce,
     parseConfigMacros,
     splitCommands,

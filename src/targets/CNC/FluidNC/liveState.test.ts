@@ -8,11 +8,36 @@ import {
     commandState,
     getAccessories,
     getOperatorMessage,
+    isAlarmActive,
     isKnownStill,
     isQuestion,
     keepOperatorMessage,
     liveCodes,
+    quickStopCommand,
 } from "./liveState"
+
+describe("Quick Stop", () => {
+    // the states one after the other, as the machine reports them
+    const sentAfter = (states: string[], setting = "#SAFETYDOOR#") =>
+        quickStopCommand(setting, states.reduce(isAlarmActive, false))
+
+    test("resets in an alarm, also when a safety door or an error hides it", () => {
+        expect(sentAfter(["Run", "Alarm"])).toBe("#SOFTRESET#")
+        expect(sentAfter(["Run", "Alarm", "Door", "Door"])).toBe("#SOFTRESET#")
+        expect(sentAfter(["Alarm", "Error"])).toBe("#SOFTRESET#")
+        expect(sentAfter(["Alarm"], " #SAFETYDOOR# ")).toBe("#SOFTRESET#")
+    })
+
+    test("is a safety door everywhere else, also pressed twice and after an alarm has ended", () => {
+        expect(sentAfter(["Run"])).toBe("#SAFETYDOOR#")
+        expect(sentAfter(["Run", "Door"])).toBe("#SAFETYDOOR#")
+        expect(sentAfter(["Alarm", "Idle", "Run", "Door"])).toBe("#SAFETYDOOR#")
+    })
+
+    test("a command the user chose is never replaced", () => {
+        expect(sentAfter(["Alarm"], "!;M5")).toBe("!;M5")
+    })
+})
 
 const accessories = (report: string) => getAccessories(getStatus(report))
 
