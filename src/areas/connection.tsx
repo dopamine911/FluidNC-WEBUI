@@ -27,6 +27,7 @@ import { T } from "../components/Translations"
 import { uiURL } from "../components/Helpers"
 import { restartdelay } from "../targets"
 import { ConnectionLost } from "./connectionLost"
+import { HeldMachine } from "./heldMachine"
 
 /*
  * Local const
@@ -162,7 +163,7 @@ const ConnectionContainer: FunctionalComponent = () => {
                     </div>
                 )
                 contentSubtitle = T("S60")
-                contentAction = ""
+                contentAction = connection.connectionState.page == "connecting" ? <HeldMachine /> : ""
         }
         return (
             <div class="h-screen text-center text-base-content/50 bg-base-200 rounded py-16 px-8">
