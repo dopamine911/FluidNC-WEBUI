@@ -76,7 +76,8 @@ During a job the command waits and runs afterwards. For commands that move the m
 
 Single characters that FluidNC handles at once, such as `!` (hold), are sent at once, also while a file is uploaded. When
 the user or an extension stops the machine this way, commands that still wait in the page and could start something are
-cancelled, settings too: their answer is an error.
+cancelled, settings too: their answer is an error. This also holds for commands sent with `query`, but not for requests
+that an extension makes itself, with `fetch`: never send commands that way.
 
 `"success"` means that the controller took the command, not that it is done. With FluidNC `response` is usually empty:
 what the machine writes, such as `ok` or the lines of `$$`, comes as [stream](#messages-that-come-by-themselves).

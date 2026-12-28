@@ -20,6 +20,7 @@ import type { FunctionalComponent } from "preact"
 import { createContext } from "preact"
 import { useContext, useRef } from "preact/hooks"
 import { httpAdapter } from "../adapters"
+import { commandInURL } from "../components/Helpers/macros"
 import { useUiContext } from "./UiContext"
 import { getWebSocketService } from "../hooks/useWebSocketService"
 import { useTargetContext } from "../targets"
@@ -126,9 +127,13 @@ const HttpQueueContextProvider: FunctionalComponent<HttpQueueContextProviderProp
         return currentRequest.current
     }
 
-    // Takes waiting commands (params.command) out of the queue. reason: for whoever sent them
+    // Takes waiting commands out of the queue. reason: for whoever sent them. It looks at the address, so that no
+    // sender, such as an extension, can forget to say that its request is a command
     const cancelCommands = (isCancelled: (command: string) => boolean, reason: string): CancelledCommands => {
-        const matches = ({ params }: HttpRequest): boolean => params.command != undefined && isCancelled(params.command)
+        const matches = ({ url }: HttpRequest): boolean => {
+            const command = commandInURL(url)
+            return command != undefined && isCancelled(command)
+        }
         const sending = isBusy.current ? requestBeingSent.current : undefined
         const cancelled = requestQueue.current.filter((request) => request !== sending && matches(request))
         requestQueue.current = requestQueue.current.filter((request) => !cancelled.includes(request))

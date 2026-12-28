@@ -28,8 +28,6 @@ interface HttpRequestParams {
     id?: string
     method?: string
     echo?: string
-    // the command in the URL, for cancelCommands()
-    command?: string
     max?: number
     [key: string]: any
 }
@@ -62,6 +60,7 @@ interface UseHttpFn {
     createNewRequest: (url: string, params: HttpRequestParams, callbacks?: HttpCallbacks) => void
     createNewTopRequest: (url: string, params: HttpRequestParams, callbacks?: HttpCallbacks) => void
     cancelCommands: HttpQueueContextValue["cancelCommands"]
+    removeRequests: HttpQueueContextValue["removeRequests"]
     abortRequest: (id?: string) => void
     removeAllRequests: () => void
 }
@@ -175,6 +174,7 @@ const useHttpQueue = (): HttpQueueReturn => {
     useHttpFn.createNewRequest = createNewRequest
     useHttpFn.createNewTopRequest = createNewTopRequest
     useHttpFn.cancelCommands = cancelCommands
+    useHttpFn.removeRequests = removeRequests
     useHttpFn.abortRequest = abortRequest
     useHttpFn.removeAllRequests = removeAllRequests
 

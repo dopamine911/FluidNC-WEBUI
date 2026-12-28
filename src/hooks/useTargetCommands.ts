@@ -29,9 +29,14 @@ import { getWebSocketService } from "../hooks/useWebSocketService"
 let stopCount = 0
 const getStopCount = (): number => stopCount
 
+// The second copy of a Hold or safety door, which Resume takes back. Not that of a reset or jog stop: a move that was on
+// its way must not run after those, also if Resume is pressed
+const resentHoldId = "resent-hold"
+const isHold = (command: string): boolean => command == "!" || command == "\x84"
+
 const useTargetCommands = () => {
     const [_isLoading, setIsLoading] = useState(false)
-    const { createNewRequest, createNewTopRequest, cancelCommands } = useHttpFn
+    const { createNewRequest, createNewTopRequest, cancelCommands, removeRequests } = useHttpFn
     const { toasts } = useToastsContext()
 
     const failToast = (error: string) => {
@@ -155,15 +160,21 @@ const useTargetCommands = () => {
 
             if (isSent) {
                 console.log(`cmd ${replaced} (at once)`)
+                if (character == "~") removeRequests(resentHoldId)
                 if (isStop(character))
-                    cancelWaitingCommands(() => createNewTopRequest(uiURL("command", args), { method: "GET" }))
+                    cancelWaitingCommands(() =>
+                        createNewTopRequest(uiURL("command", args), {
+                            method: "GET",
+                            ...(isHold(character) && { id: resentHoldId }),
+                        })
+                    )
                 if (echo) useTargetContextFn.processData("echo", echo)
                 callbacks?.onSuccess?.("")
                 return
             }
             // its own object: the queue reads the echo when the command is sent, so with a shared one the terminal
             // showed the last command of a list for each of them
-            const request = { ...method, command: replaced, ...(echo != undefined && { echo }) }
+            const request = { ...method, ...(echo != undefined && { echo }) }
 
             console.log(`cmd ${replaced}`)
             createNewRequest(uiURL("command", args), request, callbacks)
@@ -177,9 +188,8 @@ const useTargetCommands = () => {
                 if (updateUI) updateUI(result)
             },
             onFail: (error: string) => {
-                console.log("Error:", error)
                 setIsLoading(false)
-                toasts.addToast({ content: error, type: "error" })
+                failToast(error)
                 processor.stopCatchResponse()
             },
         }

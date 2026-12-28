@@ -118,7 +118,7 @@ const useFileActions = () => {
     // if the job was started from another page)
     const runFile = (fs: string, path: string, name: string): void => {
         if (isNotReady()) return
-        targetCommands(files.command(fs, "play", path, name).cmd, undefined, undefined, { onFail: showError })
+        targetCommands(files.command(fs, "play", path, name).cmd)
     }
 
     // onDone gets the folder's list after the last file, or nothing if the upload failed or was cancelled
