@@ -26,6 +26,8 @@ import { ProbePanelElement } from "../../../components/Panels/ProbeCNC"
 import { LaserPanelElement } from "../../../components/Panels/LaserCNC"
 import { SpindlePanelElement } from "../../../components/Panels/SpindleCNC"
 import { OverridesPanelElement } from "../../../components/Panels/OverridesCNC"
+import { CameraPanelElement } from "../../../components/Panels/Camera"
+import { ToolpathPanelElement } from "../../../components/Panels/Toolpath"
 
 const defaultPanelsList = [
     FilesPanelElement,
@@ -37,6 +39,8 @@ const defaultPanelsList = [
     LaserPanelElement,
     SpindlePanelElement,
     OverridesPanelElement,
+    ToolpathPanelElement,
+    CameraPanelElement,
 ] as const
 
 export { defaultPanelsList }

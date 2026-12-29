@@ -7,6 +7,8 @@ import { AlertIcon, DefaultsIcon, FileIcon, RunIcon } from "../Icons"
 import { useTargetCommands } from "../../hooks/useTargetCommands"
 import { useTargetContext } from "../../targets"
 import { liveCodes, type Accessories } from "../../targets/CNC/FluidNC/liveState"
+import { useUiContextFn } from "../../contexts"
+import { LimitNote } from "../Toolpath/LimitNote"
 import { T } from "../Translations"
 import { press, shownAxes, useMachineLocks } from "./axisCommands"
 
@@ -31,8 +33,16 @@ const Fact: FunctionalComponent<{ label: string; children: ComponentChildren }> 
     </div>
 )
 
-// size and drive as text
-const RunFileDetails: FunctionalComponent<{ name: string; size: string; drive: string }> = ({ name, size, drive }) => {
+interface RunFileDetailsProps {
+    name: string
+    // as text
+    size: string
+    drive: string
+    // on its drive, with its folder
+    path: string
+}
+
+const RunFileDetails: FunctionalComponent<RunFileDetailsProps> = ({ name, size, drive, path }) => {
     const { positions, states, accessories } = useTargetContext() as unknown as {
         positions: Record<string, string>
         states?: Record<string, { value: string | number } | undefined>
@@ -64,6 +74,7 @@ const RunFileDetails: FunctionalComponent<{ name: string; size: string; drive: s
                     </div>
                 </div>
             )}
+            {useUiContextFn.getValue("showtoolpathpanel") && <LimitNote path={path} />}
             {axes.length > 0 && (
                 <Fact label={system ? `WPos, ${T("CN46")} ${system}` : "WPos"}>
                     {axes.map((letter) => (

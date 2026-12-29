@@ -58,8 +58,6 @@ const defaultPreferences = mergeJSON(
     defaultPreferencesSubTarget
 )
 
-const webUiUrl = "https://github.com/michmela44/ESP3D-WEBUI/tree/3.0-FluidNCDev"
-
 export {
     MachineSettings,
     machineSettings,
@@ -69,7 +67,6 @@ export {
     processor,
     defaultPanelsList,
     fwUrl,
-    webUiUrl,
     Name,
     iconsTarget,
     restartdelay,

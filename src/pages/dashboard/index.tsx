@@ -29,7 +29,7 @@ import { T } from "../../components/Translations"
 import { ExitFullScreenIcon, KeyboardIcon, LayoutIcon } from "../../components/Icons"
 import { iconsFeather } from "../../components/Images"
 import { defaultPanelsList, iconsTarget } from "../../targets"
-import { DashboardActionsContext } from "../../components/Panels/dashboardActions"
+import { DashboardActionsContext, takeCardForStart } from "../../components/Panels/dashboardActions"
 import { ExtraPanelElement } from "../../components/Panels/ExtraPanel"
 import { exportPreferencesSection } from "../../tabs/interface/exportHelper"
 import { CardList } from "./CardList"
@@ -145,7 +145,8 @@ const Dashboard: FunctionalComponent = (): JSX.Element => {
 
     useEffect(() => {
         if (!panels.initDone && panels.list.length != 0) {
-            openCardsOf(layout)
+            const wanted = takeCardForStart()
+            openCardsOf({ ...layout, hidden: layout.hidden.filter((id) => id != wanted) })
             panels.setInitDone(true)
         } else {
             //now remove if any visible that is not in list

@@ -47,6 +47,7 @@ export {
     IconSpray as MistIcon,
     IconFocus2 as ProbeIcon,
     IconGauge as OverridesIcon,
+    IconRoute as ToolpathIcon,
 } from "@tabler/icons-preact"
 
 // Pages
@@ -60,6 +61,7 @@ export {
     Layers as FeaturesIcon,
     Server as InterfaceIcon,
     Image as ExtraContentIcon,
+    Camera as CameraIcon,
     Server as NetworkIcon,
     Radio as AccessPointIcon,
     Activity as ConnectionIcon,
@@ -98,6 +100,7 @@ export {
     Save as SaveIcon,
     RefreshCcw as DefaultsIcon,
     Clock as BackupIcon,
+    Copy as CopyIcon,
     RefreshCcw as RefreshIcon,
     Search as SearchIcon,
     Send as SendIcon,
@@ -136,6 +139,9 @@ export {
     ChevronsRight as WidenIcon,
     ChevronsLeft as NarrowIcon,
     Maximize as FullScreenIcon,
+    Maximize as FitIcon,
+    Plus as ZoomInIcon,
+    Minus as ZoomOutIcon,
     Minimize as ExitFullScreenIcon,
 } from "preact-feather"
 

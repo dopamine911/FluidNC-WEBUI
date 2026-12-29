@@ -20,6 +20,7 @@ import { useUiContextFn } from "../../contexts"
 import type { GitHubRelease } from "../../types/github.types"
 import type { ModalManager } from "../../types/modals.types"
 import { DownloadIcon } from "../Icons"
+import { compareVersions } from "../Helpers"
 
 interface FirmwareUpdateModalParams {
     modals: ModalManager
@@ -135,32 +136,6 @@ const showFirmwareUpdateModal = ({
         }
     }
 
-    const compareVersions = (current: string, target: string): string => {
-        // Remove 'FluidNC ' prefix, 'v' prefix and any prerelease suffix
-        // Examples: "FluidNC v3.9.9" -> "3.9.9", "v3.9.9" -> "3.9.9", "v3.7-rc4" -> "3.7"
-        // split always returns at least one item
-        const [cleanCurrent = ""] = current
-            .replace(/^FluidNC\s+/i, "")
-            .replace(/^v/, "")
-            .split(/[-_]/)
-        const [cleanTarget = ""] = target
-            .replace(/^FluidNC\s+/i, "")
-            .replace(/^v/, "")
-            .split(/[-_]/)
-
-        const currentParts = cleanCurrent.split(".").map(Number)
-        const targetParts = cleanTarget.split(".").map(Number)
-
-        for (let i = 0; i < Math.max(currentParts.length, targetParts.length); i++) {
-            const currentPart = currentParts[i] || 0
-            const targetPart = targetParts[i] || 0
-
-            if (currentPart < targetPart) return "upgrade"
-            if (currentPart > targetPart) return "downgrade"
-        }
-        return "same"
-    }
-
     const filteredReleases = getFilteredReleases()
     const latestRelease = filteredReleases.length > 0 ? filteredReleases[0] : null
 
@@ -185,13 +160,13 @@ const showFirmwareUpdateModal = ({
                             {latestRelease && (
                                 <>
                                     <div style="flex: 1; text-align: center; padding: 0 1rem;">
-                                        {compareVersions(currentVersion, latestRelease.tag_name) === "upgrade" && (
+                                        {compareVersions(currentVersion, latestRelease.tag_name) < 0 && (
                                             <span class="text-success">Upgrade Available</span>
                                         )}
-                                        {compareVersions(currentVersion, latestRelease.tag_name) === "same" && (
+                                        {compareVersions(currentVersion, latestRelease.tag_name) == 0 && (
                                             <span class="opacity-80">Up to date</span>
                                         )}
-                                        {compareVersions(currentVersion, latestRelease.tag_name) === "downgrade" && (
+                                        {compareVersions(currentVersion, latestRelease.tag_name) > 0 && (
                                             <span class="text-warning">Downgrade</span>
                                         )}
                                     </div>
