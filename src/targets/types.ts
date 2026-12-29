@@ -26,7 +26,8 @@ export interface TargetContextFn {
     isStaId: (subsectionId: string, label: string, fieldData: any) => boolean
     // true if the data completed a status report
     processData: (type: string, data: any) => boolean
-    dropPartialLine: () => void
+    // a new socket is open
+    startConnection: () => void
     isIdle: () => boolean
     // also while a safety door hides the alarm
     hasAlarm: () => boolean

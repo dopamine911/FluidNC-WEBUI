@@ -40,8 +40,9 @@ export interface ServiceContext {
     abortRequests?: () => void
     // tells the browser's other tabs that this one has the connection now
     announceTakeover?: () => void
-    // a new socket is open: what a data listener kept of a line cut off by the loss must not be put in front of new data
-    dropPartialLine?: () => void
+    // a new socket is open: what a data listener kept of a line cut off by the loss must not be put in front of new data,
+    // and the machine may have restarted
+    startConnection?: () => void
     modalsCleared?: () => void
     extensionsNotify?: (type: string, data: any, targetId?: string) => void
     uiSettings?: {
@@ -152,7 +153,7 @@ export class WebSocketService {
         this.unansweredPings = 0
         // the rest of a line cut off by the loss will not come
         this.buffer = ""
-        this.serviceContext?.dropPartialLine?.()
+        this.serviceContext?.startConnection?.()
         this._startPing()
         this.serviceContext?.announceTakeover?.()
         // After a loss the page waits for a status report, see _noteStatusReport()

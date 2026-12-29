@@ -1,11 +1,14 @@
 import { describe, expect, test } from "vite-plus/test"
 import {
     homingAxes,
+    isAlarmUnseen,
     lostAfterAlarm,
     lostAfterMessage,
     noteActiveAlarm,
     noteAlarm,
+    noteConnection,
     noteMessage,
+    noteState,
     notHomed,
     parseActiveAlarm,
     parseHomingAxes,
@@ -15,7 +18,8 @@ const all = "xyzabcuvw"
 
 describe("lostAfterAlarm", () => {
     test("alarms that lose the position", () => {
-        for (const code of [1, 3, 6, 7, 8, 9, 13, 14]) expect(lostAfterAlarm("", code, false), String(code)).toBe(all)
+        for (const code of [1, 3, 6, 7, 8, 9, 13, 14, 18])
+            expect(lostAfterAlarm("", code, false), String(code)).toBe(all)
     })
 
     test("soft limit, probe and other alarms keep what was known", () => {
@@ -25,11 +29,9 @@ describe("lostAfterAlarm", () => {
         }
     })
 
-    test("spindle and probe hit: only if they stop a move", () => {
-        for (const code of [10, 18]) {
-            expect(lostAfterAlarm("", code, true), String(code)).toBe(all)
-            expect(lostAfterAlarm("y", code, false), String(code)).toBe("y")
-        }
+    test("spindle: only if it stops a move", () => {
+        expect(lostAfterAlarm("", 10, true)).toBe(all)
+        expect(lostAfterAlarm("y", 10, false)).toBe("y")
     })
 
     test("a move refused because of Y does not take X for unhomed", () => {
@@ -79,14 +81,68 @@ describe("notHomed", () => {
         expect(notHomed.value).toEqual(["x", "y", "z"])
     })
 
-    test("a page opened during the alarm does not trust what it knew before", () => {
+    const unhomed = "Active alarm: 14 (Unhomed)\n"
+    const homeAll = () => noteMessage("Homed:XYZ")
+    // the page connects, and the first report says that there is an alarm
+    const connectInAlarm = () => {
+        noteConnection()
+        noteState("Alarm")
+    }
+
+    test("connected during the alarm of a start: what was homed before does not count", () => {
+        homingAxes.value = "xyz"
+        homeAll()
+        // seen by the page, and then the board restarts
+        noteAlarm(5, false)
+        noteState("Alarm")
+        expect(notHomed.value).toEqual([])
+        connectInAlarm()
+        noteActiveAlarm(unhomed)
+        expect(notHomed.value).toEqual(["x", "y", "z"])
+    })
+
+    test("connected during another alarm: what is known stays", () => {
         homingAxes.value = "xyz"
         noteAlarm(1, true)
         noteMessage("Homed:X")
+        connectInAlarm()
         noteActiveAlarm("Active alarm: 5 (Probe Fail Contact)\n")
         expect(notHomed.value).toEqual(["y", "z"])
-        noteActiveAlarm("Active alarm: 14 (Unhomed)\n")
-        expect(notHomed.value).toEqual(["x", "y", "z"])
+    })
+
+    test("homing one axis does not make it unhomed again, though FluidNC goes back to alarm 14", () => {
+        homingAxes.value = "xyz"
+        connectInAlarm()
+        expect(isAlarmUnseen.value).toBe(true)
+        noteActiveAlarm(unhomed)
+        noteState("Home")
+        noteMessage("Homed:Z")
+        noteState("Alarm")
+        expect(isAlarmUnseen.value).toBe(false)
+        noteActiveAlarm(unhomed)
+        expect(notHomed.value).toEqual(["x", "y"])
+    })
+
+    test("asks once, and not for an alarm that it was told", () => {
+        connectInAlarm()
+        noteActiveAlarm(unhomed)
+        expect(isAlarmUnseen.value).toBe(false)
+        connectInAlarm()
+        noteAlarm(9, true)
+        expect(isAlarmUnseen.value).toBe(false)
+        noteConnection()
+        noteAlarm(9, true)
+        noteState("Alarm")
+        expect(isAlarmUnseen.value).toBe(false)
+    })
+
+    test("an answer that comes when the alarm is over is too late", () => {
+        homingAxes.value = "xyz"
+        homeAll()
+        connectInAlarm()
+        noteState("Idle")
+        noteActiveAlarm(unhomed)
+        expect(notHomed.value).toEqual([])
     })
 
     test("a machine without homing gets no warning, one that is not known does", () => {

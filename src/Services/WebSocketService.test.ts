@@ -193,7 +193,7 @@ describe("a lost connection", () => {
         const calls: string[] = []
         service.setServiceContext({
             dialogs: { setShowKeepConnected: () => {} },
-            dropPartialLine: () => calls.push("drop"),
+            startConnection: () => calls.push("drop"),
         })
         service.addDataListener((_type, data) => {
             calls.push(data)

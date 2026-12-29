@@ -23,7 +23,7 @@ import { signal, type Signal } from "@preact/signals"
 import { dispatchToExtensions, beautifyJSONString, isBusyState } from "../../../components/Helpers"
 import { useDatasContext, useSettingsContextFn } from "../../../contexts"
 import { processor } from "./processor"
-import { noteAlarm, noteMessage } from "./homing"
+import { noteAlarm, noteConnection, noteMessage, noteState } from "./homing"
 import { updateJob, type Job } from "./jobProgress"
 import { isVerboseOnly, lineKind } from "./stream"
 import { eventsList, variablesList } from "."
@@ -248,6 +248,7 @@ const TargetContextProvider = ({ children }: TargetContextProviderProps) => {
                 lastReportAt.value = Date.now()
                 if (response.status) {
                     setStatus(response.status)
+                    noteState(response.status.state)
                     if (response.status.state == "Door") eventsList.emit("door", data)
                     if ((lastStatus as any).current !== response.status) {
                         ;(lastStatus as any).current = response.status
@@ -442,8 +443,10 @@ const TargetContextProvider = ({ children }: TargetContextProviderProps) => {
     }
 
     useTargetContextFn.processData = processData
-    useTargetContextFn.dropPartialLine = () => {
+    useTargetContextFn.startConnection = () => {
+        // the rest of a line cut off by a loss does not come
         dataBuffer.current.stream = ""
+        noteConnection()
     }
     // a job reports Idle while it dwells
     useTargetContextFn.isIdle = () => status.peek().state == "Idle" && !job.peek()

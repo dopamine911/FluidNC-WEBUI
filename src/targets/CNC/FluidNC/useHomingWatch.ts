@@ -4,14 +4,14 @@
 import { useEffect } from "preact/hooks"
 import { isBusyState, uiURL } from "../../../components/Helpers"
 import { useHttpFn } from "../../../hooks/useHttpQueue"
-import { homingAxes, noteActiveAlarm, notHomed, parseHomingAxes } from "./homing"
+import { homingAxes, isAlarmUnseen, noteActiveAlarm, notHomed, parseHomingAxes } from "./homing"
 import { useTargetContext } from "."
 
 const ask = (command: string, id: string, onSuccess: (answer: string) => void): void =>
     useHttpFn.createNewRequest(uiURL("command", { plain: command }), { method: "GET", id, max: 1 }, { onSuccess })
 
 const useHomingWatch = (): void => {
-    const { status, job, alarmCode } = useTargetContext()
+    const { status, job } = useTargetContext()
     // FluidNC does not answer while the machine moves
     const canAsk = status.state != "?" && !job && !isBusyState(status.state)
     const isWanted = homingAxes.value == undefined
@@ -23,8 +23,8 @@ const useHomingWatch = (): void => {
             ask("$/axes", "homingAxes", (answer) => (homingAxes.value = parseHomingAxes(answer) ?? homingAxes.value))
     }, [canAsk, isWanted, hasWarning])
 
-    // the alarm came before the page was opened, such as the one at each start of a machine that must be homed
-    const isAlarmUnknown = status.state == "Alarm" && alarmCode == 0
+    // such as the alarm at each start of a machine that must be homed
+    const isAlarmUnknown = isAlarmUnseen.value
     useEffect(() => {
         if (isAlarmUnknown) ask("$A", "activeAlarm", noteActiveAlarm)
     }, [isAlarmUnknown])
