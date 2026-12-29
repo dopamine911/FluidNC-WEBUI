@@ -15,6 +15,7 @@ import { HomeIcon } from "../Icons"
 import { useUiContextFn } from "../../contexts"
 import { useTargetContext } from "../../targets"
 import { notHomed } from "../../targets/CNC/FluidNC/homing"
+import { useAlarmStep } from "../../targets/CNC/FluidNC/useAlarmStep"
 import { T } from "../Translations"
 import { buttonStateClass } from "../Helpers"
 import { press, shownAxes, useAxisCommands } from "./axisCommands"
@@ -26,8 +27,10 @@ const MAX_LARGE_DIGITS = 7
 const AxisRows: FunctionalComponent = () => {
     const { positions, status } = useTargetContext()
     const { home, zero, showMoveToDialog, busy, locked } = useAxisCommands()
+    const { action } = useAlarmStep()
     const axes = shownAxes(positions)
     if (axes.length == 0) return null
+    const isHomingNext = status.state == "Alarm" ? action == "home" : notHomed.value.length > 0
     const homeEach = useUiContextFn.getValue("homesingleaxis")
     // one size for all axes, so that their digits stay below each other
     const isLong = axes.some((letter) => String(positions[`w${letter}`] ?? "").length > MAX_LARGE_DIGITS)
@@ -46,7 +49,7 @@ const AxisRows: FunctionalComponent = () => {
                         type="button"
                         id="btnHAll"
                         // the position may be lost: homing is the way out. Larger on phones: it moves the machine
-                        class={`btn btn-xs gap-1 px-1 mobile:h-10 ${status.state == "Alarm" || notHomed.value.length > 0 ? buttonStateClass.changed : ""}`}
+                        class={`btn btn-xs gap-1 px-1 mobile:h-10 ${isHomingNext ? buttonStateClass.changed : ""}`}
                         title={T("CN21")}
                         aria-label={T("CN21")}
                         disabled={busy}

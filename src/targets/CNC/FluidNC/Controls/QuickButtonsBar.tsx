@@ -13,6 +13,7 @@ import { Fragment } from "preact"
 import {
     AlertIcon,
     HoldIcon,
+    HomeIcon,
     MessageIcon,
     QuickStopIcon,
     ResumeIcon,
@@ -27,6 +28,7 @@ import { showConfirmationModal } from "../../../../components/Modal"
 import { buttonStateClass } from "../../../../components/Helpers"
 import { useTargetContext, useTargetContextFn } from "../../.."
 import { canResume, quickStopCommand, type Accessories } from "../liveState"
+import { useAlarmStep } from "../useAlarmStep"
 import { AlarmText } from "./AlarmText"
 
 // square icons of 44 px on phones (below sm, 601 px), wider icons from there, icon + label where the top bar itself has
@@ -61,6 +63,7 @@ const QuickButtonsBar: FunctionalComponent = ({ children }) => {
     const isResumable = canResume(status ?? {})
     const holdLook = canHold && isMoving ? "btn-warning" : state == "Hold" ? buttonStateClass.held : ""
     const inAlarm = state == "Alarm"
+    const { action } = useAlarmStep()
 
     const send = (e: TargetedMouseEvent<HTMLButtonElement>, cmd: string) => {
         useUiContextFn.haptic()
@@ -116,7 +119,7 @@ const QuickButtonsBar: FunctionalComponent = ({ children }) => {
                 <Divider />
                 <button
                     type="button"
-                    class={barButtonClass}
+                    class={`${barButtonClass} ${inAlarm && action == "reset" ? "btn-warning" : ""}`}
                     title={T("CN41")}
                     aria-label={T("CN41")}
                     onClick={(e) => send(e, "#SOFTRESET#")}>
@@ -126,7 +129,7 @@ const QuickButtonsBar: FunctionalComponent = ({ children }) => {
                 {/* on phones only in the alarm banner, so the bar has room for large buttons */}
                 <button
                     type="button"
-                    class={`${barButtonClass} ${inAlarm ? "btn-warning" : ""} hidden sm:inline-flex`}
+                    class={`${barButtonClass} ${inAlarm && action == "unlock" ? "btn-warning" : ""} hidden sm:inline-flex`}
                     title={T("CN42")}
                     aria-label={T("CN42")}
                     disabled={!inAlarm}
@@ -156,15 +159,31 @@ const QuickButtonsBar: FunctionalComponent = ({ children }) => {
 
 const buttonIconSize = "1rem" as any
 
-// Shown under the top bar while the machine is in Alarm: the alarm's text, Unlock and Soft reset. Some
-// alarms only clear with a reset (FluidNC answers $X after a soft-limit alarm with "Reset to continue").
+// Shown under the top bar while the machine is in Alarm: what happened, what to do next, and the buttons for it. Only
+// the light moves between the buttons, never their place: Soft Reset leads from a limit alarm to "not homed", and a second
+// tap must not land on Home
 const AlarmBanner = () => {
     const { targetCommands } = useTargetCommands()
     const { status, alarmCode } = useTargetContext() as unknown as {
         status: { state?: string }
         alarmCode: number
     }
+    const { action, texts, canHome } = useAlarmStep()
     if (status?.state != "Alarm") return null
+    const buttons = [
+        ...(canHome
+            ? [
+                  {
+                      id: "home",
+                      cmd: useUiContextFn.getValue("homecmd").replace("#", ""),
+                      icon: <HomeIcon size={buttonIconSize} />,
+                      label: T("CN17"),
+                  },
+              ]
+            : []),
+        { id: "unlock", cmd: "$X", icon: <UnlockIcon size={buttonIconSize} />, label: T("CN42") },
+        { id: "reset", cmd: "#SOFTRESET#", icon: <SoftResetIcon size={buttonIconSize} />, label: T("CN41") },
+    ]
     return (
         // flex-wrap: below 601 px the text fills the row next to the icon and the buttons go below it
         <div
@@ -172,16 +191,13 @@ const AlarmBanner = () => {
             class="do-not-disable alert alert-error rounded-none py-2 px-3 flex flex-wrap items-center gap-x-3 gap-y-2">
             <AlertIcon class="shrink-0" />
             <span class="flex-1 basis-[calc(100%-3rem)] sm:basis-60 min-w-0">
-                <AlarmText code={alarmCode} />
+                <AlarmText code={alarmCode} /> <strong>{texts.map((key) => T(key)).join(" ")}</strong>
             </span>
-            {[
-                { cmd: "$X", icon: <UnlockIcon size={buttonIconSize} />, label: T("CN42") },
-                { cmd: "#SOFTRESET#", icon: <SoftResetIcon size={buttonIconSize} />, label: T("CN41") },
-            ].map(({ cmd, icon, label }) => (
+            {buttons.map(({ id, cmd, icon, label }) => (
                 <button
-                    key={cmd}
+                    key={id}
                     type="button"
-                    class="btn sm:btn-sm max-sm:h-11 max-sm:flex-1"
+                    class={`btn sm:btn-sm max-sm:h-11 max-sm:flex-1 ${id == action ? "btn-warning" : ""}`}
                     onClick={(e: TargetedMouseEvent<HTMLButtonElement>) => {
                         useUiContextFn.haptic()
                         e.currentTarget.blur()

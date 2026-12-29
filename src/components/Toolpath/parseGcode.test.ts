@@ -157,9 +157,18 @@ describe("parseGcode", () => {
         expect([offset[0], offset[1], size]).toEqual([9, 15, 15])
     })
 
+    test("every point knows its line, also of empty lines, comments, arcs and what follows the end", async () => {
+        const path = await parseGcode("(head)\r\n\r\nG0 X10 Y0\r\nG4 P1\r\nG2 X10 Y0 I-10 J0\r\nM30\r\nX1\r\nX2")
+        expect(new Set(path.line.slice(0, path.count))).toEqual(new Set([3, 5]))
+        expect(path.lineCount).toBe(8)
+        expect((await parseGcode("G0 X0 Y0\nG1 X1\n")).lineCount).toBe(2)
+        expect((await parseGcode("")).lineCount).toBe(0)
+    })
+
     test("more points than the first arrays hold", async () => {
         const path = await parseGcode(Array.from({ length: 50000 }, (_, i) => `G1 X${i} Y1`).join("\n"))
         expect(path.count).toBe(50000)
         expect(path.x[49999]).toBe(49999)
+        expect([path.line[0], path.line[49999]]).toEqual([1, 50000])
     })
 })

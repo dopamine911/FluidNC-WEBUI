@@ -43,10 +43,10 @@ const BackgroundContainer = () => {
     // Only when the alarm/error code changes: keyed on status too, the same toast came again
     // whenever something else in the status changed while the machine stayed in Alarm.
     useEffect(() => {
-        if (alarmCode != 0 || errorCode != 0) {
+        if (alarmCode > 0 || errorCode != 0) {
             toasts.addToast({
                 type: "error",
-                content: alarmCode != 0 ? <AlarmText code={alarmCode} /> : T(`error:${errorCode}`),
+                content: alarmCode > 0 ? <AlarmText code={alarmCode} /> : T(`error:${errorCode}`),
             })
         }
     }, [alarmCode, errorCode])

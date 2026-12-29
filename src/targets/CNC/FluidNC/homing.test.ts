@@ -12,6 +12,7 @@ import {
     notHomed,
     parseActiveAlarm,
     parseHomingAxes,
+    unnamedAlarm,
 } from "./homing"
 
 const all = "xyzabcuvw"
@@ -65,8 +66,10 @@ test("parseHomingAxes: only axes that can be homed and say so", () => {
 
 test("parseActiveAlarm: the active one, not the list that follows", () => {
     expect(parseActiveAlarm("Active alarm: 14 (Unhomed)\n0: None\n1: Hard Limit\n")).toBe(14)
-    // after a limit alarm FluidNC only sends the list
-    expect(parseActiveAlarm("0: None\n1: Hard Limit\n")).toBeUndefined()
+    // in an alarm that needs a reset FluidNC only sends the list
+    expect(parseActiveAlarm("0: None\n1: Hard Limit\n")).toBe(unnamedAlarm)
+    expect(parseActiveAlarm("Configuration alarm is active. Check.\n0: None\n1: Hard Limit\n")).toBeUndefined()
+    expect(parseActiveAlarm("error:8")).toBeUndefined()
 })
 
 describe("notHomed", () => {

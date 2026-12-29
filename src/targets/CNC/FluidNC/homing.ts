@@ -41,10 +41,14 @@ const parseHomingAxes = (answer: string): string | undefined => {
         .join("")
 }
 
-// From the answer to "$A", for a page that has not seen the alarm. FluidNC does not name every alarm
+// FluidNC names only the alarms that Unlock ends; in one that needs a reset it sends just the list of all alarms
+const unnamedAlarm = -1
+// From the answer to "$A", for a page that has not seen the alarm. Undefined: this is not the answer, or the alarm is
+// about the configuration
 const parseActiveAlarm = (answer: string): number | undefined => {
     const code = /^Active alarm: (\d+)/m.exec(answer)?.[1]
-    return code == undefined ? undefined : Number(code)
+    if (code != undefined) return Number(code)
+    return /^1: /m.test(answer) && !/^Configuration alarm/m.test(answer) ? unnamedAlarm : undefined
 }
 
 const storageKey = "lostAxes"
@@ -108,6 +112,7 @@ export {
     isAlarmUnseen,
     lostAfterAlarm,
     lostAfterMessage,
+    lostAlarms,
     noteActiveAlarm,
     noteAlarm,
     noteConnection,
@@ -116,4 +121,5 @@ export {
     notHomed,
     parseActiveAlarm,
     parseHomingAxes,
+    unnamedAlarm,
 }

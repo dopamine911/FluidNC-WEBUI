@@ -24,8 +24,11 @@ interface Toolpath {
     kind: Uint8Array
     // position in the file, in bytes, after the line that a point comes from
     offset: Uint32Array
-    // of the file, in bytes
+    // number of that line, from 1
+    line: Uint32Array
+    // of the file, in bytes and in lines
     size: number
+    lineCount: number
     // of all moves whose place is known, for the machine's limits; without a value: there is none for this axis
     travel: { x?: Range; y?: Range; z?: Range }
     // the same for moves in machine coordinates (G53)
@@ -70,12 +73,13 @@ const createPoints = () => {
     let z = new Float32Array(capacity)
     let kind = new Uint8Array(capacity)
     let offset = new Uint32Array(capacity)
+    let line = new Uint32Array(capacity)
     const longer = <List extends Float32Array | Uint8Array | Uint32Array>(list: List, empty: List): List => {
         empty.set(list)
         return empty
     }
     return {
-        add: (position: Position, how: number, at: number): void => {
+        add: (position: Position, how: number, at: number, lineNumber: number): void => {
             if (count == capacity) {
                 capacity *= 2
                 x = longer(x, new Float32Array(capacity))
@@ -83,15 +87,17 @@ const createPoints = () => {
                 z = longer(z, new Float32Array(capacity))
                 kind = longer(kind, new Uint8Array(capacity))
                 offset = longer(offset, new Uint32Array(capacity))
+                line = longer(line, new Uint32Array(capacity))
             }
             x[count] = position[0]
             y[count] = position[1]
             z[count] = position[2]
             kind[count] = how
             offset[count] = at
+            line[count] = lineNumber
             count++
         },
-        result: () => ({ count, x, y, z, kind, offset }),
+        result: () => ({ count, x, y, z, kind, offset, line }),
     }
 }
 
@@ -138,6 +144,8 @@ const parseGcode = async (text: string, isStopped: () => boolean = () => false):
     let isElsewhere = false
     let hasToolLength = false
     let hasPoint = false
+    // that were run
+    let lines = 0
 
     const forget = (): void => {
         position.fill(NaN)
@@ -157,7 +165,7 @@ const parseGcode = async (text: string, isStopped: () => boolean = () => false):
         })
         target.forEach((value, i) => (position[i] = value))
         if (!isDrawn) return
-        points.add(place, !hasPoint ? moveKind.none : isRapid ? moveKind.rapid : moveKind.cut, at)
+        points.add(place, !hasPoint ? moveKind.none : isRapid ? moveKind.rapid : moveKind.cut, at, lines + 1)
         hasPoint = true
     }
 
@@ -332,7 +340,6 @@ const parseGcode = async (text: string, isStopped: () => boolean = () => false):
     }
 
     let start = 0
-    let lines = 0
     let turnStart = performance.now()
     while (start < text.length) {
         const lineEnd = text.indexOf("\n", start)
@@ -345,9 +352,17 @@ const parseGcode = async (text: string, isStopped: () => boolean = () => false):
             turnStart = performance.now()
         }
     }
+    let lineCount = lines
+    // what follows the end of the program
+    while (start < text.length) {
+        const lineEnd = text.indexOf("\n", start)
+        start = lineEnd < 0 ? text.length : lineEnd + 1
+        lineCount++
+    }
     return {
         ...points.result(),
         size: text.length,
+        lineCount,
         travel,
         machineTravel,
         drawn,
