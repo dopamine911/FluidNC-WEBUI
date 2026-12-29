@@ -137,5 +137,8 @@
     "S339": "Options and search",
     "P65": "Move X to",
     "P66": "Move Y to",
-    "P75": "Move Z to"
+    "P75": "Move Z to",
+    "S478": "Not homed",
+    "S479": "The position may be wrong. Home this axis.",
+    "S480": "The position may be wrong. Home the machine before you start."
 }

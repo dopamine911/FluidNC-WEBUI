@@ -14,6 +14,7 @@ import { Fragment } from "preact"
 import { HomeIcon } from "../Icons"
 import { useUiContextFn } from "../../contexts"
 import { useTargetContext } from "../../targets"
+import { notHomed } from "../../targets/CNC/FluidNC/homing"
 import { T } from "../Translations"
 import { buttonStateClass } from "../Helpers"
 import { press, shownAxes, useAxisCommands } from "./axisCommands"
@@ -45,7 +46,7 @@ const AxisRows: FunctionalComponent = () => {
                         type="button"
                         id="btnHAll"
                         // the position may be lost: homing is the way out. Larger on phones: it moves the machine
-                        class={`btn btn-xs gap-1 px-1 mobile:h-10 ${status.state == "Alarm" ? buttonStateClass.changed : ""}`}
+                        class={`btn btn-xs gap-1 px-1 mobile:h-10 ${status.state == "Alarm" || notHomed.value.length > 0 ? buttonStateClass.changed : ""}`}
                         title={T("CN21")}
                         aria-label={T("CN21")}
                         disabled={busy}
@@ -79,8 +80,16 @@ const AxisRows: FunctionalComponent = () => {
                                 onClick={(e) => press(e, () => showMoveToDialog(letter, work))}>
                                 {work ?? "–"}
                             </button>
-                            <span class="text-right font-mono text-xs @min-[340px]:text-sm tabular-nums opacity-80">
-                                {positions[letter] ?? "–"}
+                            <span class="text-right font-mono text-xs @min-[340px]:text-sm tabular-nums">
+                                <span class="opacity-80">{positions[letter] ?? "–"}</span>
+                                {/* below the machine position, where it takes no room from the digits or buttons */}
+                                {notHomed.value.includes(letter) && (
+                                    <span
+                                        class="badge badge-warning badge-sm px-1.5 font-sans whitespace-nowrap"
+                                        title={T("S479")}>
+                                        {T("S478")}
+                                    </span>
+                                )}
                             </span>
                             <span class="flex justify-end gap-1">
                                 {homeEach && (

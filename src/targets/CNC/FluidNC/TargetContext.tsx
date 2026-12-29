@@ -23,6 +23,7 @@ import { signal, type Signal } from "@preact/signals"
 import { dispatchToExtensions, beautifyJSONString, isBusyState } from "../../../components/Helpers"
 import { useDatasContext, useSettingsContextFn } from "../../../contexts"
 import { processor } from "./processor"
+import { noteAlarm, noteConnection, noteMessage, noteState } from "./homing"
 import { updateJob, type Job } from "./jobProgress"
 import { isVerboseOnly, lineKind } from "./stream"
 import { eventsList, variablesList } from "."
@@ -247,6 +248,7 @@ const TargetContextProvider = ({ children }: TargetContextProviderProps) => {
                 lastReportAt.value = Date.now()
                 if (response.status) {
                     setStatus(response.status)
+                    noteState(response.status.state)
                     if (response.status.state == "Door") eventsList.emit("door", data)
                     if ((lastStatus as any).current !== response.status) {
                         ;(lastStatus as any).current = response.status
@@ -303,6 +305,7 @@ const TargetContextProvider = ({ children }: TargetContextProviderProps) => {
             //ALARM
             if (isAlarm(data)) {
                 const response = getAlarm(data)
+                noteAlarm(response as number, isBusyState(status.peek().state) || Boolean(job.peek()))
                 alarmCode.value = response as number
                 errorCode.value = 0
                 message.value = ""
@@ -329,6 +332,7 @@ const TargetContextProvider = ({ children }: TargetContextProviderProps) => {
                 if (isMessage(data)) {
                     const response = getMessage(data)
                     message.value = response as string
+                    noteMessage(response as string)
                     const text = getOperatorMessage(response as string)
                     if (text) operatorMessage.value = text
                 }
@@ -439,8 +443,10 @@ const TargetContextProvider = ({ children }: TargetContextProviderProps) => {
     }
 
     useTargetContextFn.processData = processData
-    useTargetContextFn.dropPartialLine = () => {
+    useTargetContextFn.startConnection = () => {
+        // the rest of a line cut off by a loss does not come
         dataBuffer.current.stream = ""
+        noteConnection()
     }
     // a job reports Idle while it dwells
     useTargetContextFn.isIdle = () => status.peek().state == "Idle" && !job.peek()
