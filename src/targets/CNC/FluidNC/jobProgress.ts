@@ -116,9 +116,10 @@ const formatDuration = (ms: number): string => {
 }
 
 // path: a file's path on its drive as the file list has it ("/parts/plate.nc"); FluidNC reports the job's path with
-// the drive in front ("/sd/parts/plate.nc")
+// the drive in front ("/sd/parts/plate.nc"), and its Linux simulator as "native_sd/parts/plate.nc"
 const isJobFile = (job: Job | null | undefined, path: string): boolean =>
-    job != undefined && `/${job.path.replace(/^\/(sd|littlefs|localfs|spiffs)(?=\/)/i, "").replace(/^\//, "")}` == path
+    job != undefined &&
+    `/${job.path.replace(/^(\/|native_)(sd|littlefs|localfs|spiffs)(?=\/)/i, "").replace(/^\//, "")}` == path
 
 export { isJobFile, updateJob, remainingMs, formatDuration }
 export type { Job }
