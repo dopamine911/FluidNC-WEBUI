@@ -162,7 +162,10 @@ const startExtension = (options: ExtensionOptions): void => {
 
     // The WebUI knows the frame only after its load event
     window.addEventListener("load", () => {
-        window.addEventListener("message", ({ data }: MessageEvent<Answer>) => {
+        window.addEventListener("message", ({ data, source }: MessageEvent<Answer>) => {
+            // Any page that is shown next to this one can send messages too. A false answer could change the settings or
+            // bring in code, and the WebUI would obey what this extension sends then
+            if (source != window.parent) return
             if (!hasIcons) {
                 if (data.type == "icon" && data.id) onIcon(data.id, data.content.response)
             } else if (data.type) onAnswer(data)

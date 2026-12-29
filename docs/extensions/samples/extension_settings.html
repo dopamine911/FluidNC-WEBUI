@@ -17,6 +17,7 @@
   }
 
   function processMessage(eventMsg) {
+    if (eventMsg.source !== window.parent) return; // only the WebUI
     if (eventMsg.data.type === "extensionsData") {
       const response = eventMsg.data.content.response;
       const resultPanel = document.getElementById("output");
