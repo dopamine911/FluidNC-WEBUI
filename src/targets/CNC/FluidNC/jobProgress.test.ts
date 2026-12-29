@@ -24,6 +24,15 @@ describe("isJobFile", () => {
     test("a path without a drive or slash is in the top folder", () => {
         expect(isJobFile(joined([0, { processed: "1", name: "plate.nc" }]), "/plate.nc")).toBe(true)
     })
+
+    test("the simulator names its drives native_sd and native_localfs, without a slash in front", () => {
+        const isRunning = (name: string, path: string) => isJobFile(joined([0, { processed: "1", name }]), path)
+        expect(isRunning("native_sd/parts/plate.nc", "/parts/plate.nc")).toBe(true)
+        expect(isRunning("native_localfs/plate.nc", "/plate.nc")).toBe(true)
+        // a folder of that name on a board stays part of the path
+        expect(isRunning("/sd/native_sd/plate.nc", "/native_sd/plate.nc")).toBe(true)
+        expect(isRunning("/sd/native_sd/plate.nc", "/plate.nc")).toBe(false)
+    })
 })
 
 describe("updateJob", () => {
