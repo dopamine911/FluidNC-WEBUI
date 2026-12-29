@@ -51,6 +51,21 @@ describe("findToolIndex", () => {
         expect(findToolIndex(path, 100, [4, 5, 12], 3)).toBe(4)
     })
 
+    test("an arc is followed while it is the last line read, however FluidNC rounds the percentage", async () => {
+        const circles = [20, 17, 14, 11, 8].map((radius) => `G0 X${radius} Y0\nG2 X${radius} Y0 I-${radius} J0 F300\n`)
+        const text = `G90 G21\n${circles.join("")}`
+        const path = await parseGcode(text)
+        let end = "G90 G21\n".length
+        for (const [i, radius] of [20, 17, 14, 11, 8].entries()) {
+            end += circles[i]?.length ?? 0
+            const reported = Number(((100 * end) / text.length).toFixed(2))
+            // three quarters of the way round
+            const index = findToolIndex(path, reported, [0, radius, 0])
+            // to the end of the short line that the tool is on
+            expect(Math.hypot(path.x[index] ?? NaN, (path.y[index] ?? NaN) - radius)).toBeLessThan(2)
+        }
+    })
+
     test("an empty path", async () => {
         expect(findToolIndex(await parseGcode(""), 50, [0, 0, 0])).toBe(0)
     })

@@ -33,6 +33,11 @@ const pointAfter = ({ offset, count }: Toolpath, position: number): number => {
     return low
 }
 
+// Index of the last point that FluidNC can have read. It reports two decimals: rounded down, the place is just before the
+// end of the line, and of an arc only the first point would count as read
+const lastRead = (path: Toolpath, percent: number): number =>
+    Math.min(path.count - 1, pointAfter(path, (path.size * (percent + 0.005)) / 100))
+
 // Where the move that ends in this point is closest to the tool. part: 0 at its start, 1 at its end; along: the same in
 // mm. sideways and height: how far the tool is from there
 const closestOnMove = (
@@ -78,7 +83,7 @@ const placeOnMove = (path: Toolpath, index: number, tool: Place): [number, numbe
 // Of the moves under the tool it is the one at its height, and of those the first: a line can be cut twice, or cross
 // another. Too early an answer is made up for by the next one, too late a one stays
 const findToolIndex = (path: Toolpath, percent: number, tool: Place, done = 0, doneAlong = 0): number => {
-    const last = Math.min(path.count - 1, pointAfter(path, (path.size * percent) / 100))
+    const last = lastRead(path, percent)
     // the tool can be elsewhere, as in a macro that the file calls
     let best = done
     let bestHeight = Infinity
@@ -97,7 +102,7 @@ const findToolIndex = (path: Toolpath, percent: number, tool: Place, done = 0, d
 // Without knowing where the tool was before: the latest one of the moves that are closest to it. If a line is cut
 // several times, the first pass would be wrong for longer, and the drawing would stay behind until the end of the job
 const findLatestIndex = (path: Toolpath, percent: number, tool: Place, done: number): number => {
-    const last = Math.min(path.count - 1, pointAfter(path, (path.size * percent) / 100))
+    const last = lastRead(path, percent)
     let best = done
     let bestDistance = Infinity
     for (let index = Math.max(1, done, last - lookBack + 1); index <= last; index++) {
