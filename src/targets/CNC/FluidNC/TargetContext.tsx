@@ -49,7 +49,14 @@ import {
     isStreamingStatus,
     getStreamingStatus,
 } from "./filters"
-import { getAccessories, getOperatorMessage, isQuestion, keepOperatorMessage, type Accessories } from "./liveState"
+import {
+    getAccessories,
+    getOperatorMessage,
+    isAlarmActive,
+    isQuestion,
+    keepOperatorMessage,
+    type Accessories,
+} from "./liveState"
 
 const lastStatus: Record<string, any> = {}
 const lastStates: Record<string, any> = {}
@@ -87,6 +94,12 @@ const grblSettings = signal<Record<string, any>>({})
 // that is changed in place later must be passed as a copy, or its changes go unnoticed
 const update = <T,>(target: Signal<T>, value: T): void => {
     if (JSON.stringify(value) != JSON.stringify(target.peek())) target.value = value
+}
+
+let hasAlarm = false
+const setStatus = (value: Record<string, any>): void => {
+    hasAlarm = isAlarmActive(hasAlarm, value.state)
+    update(status, value)
 }
 
 // Reading a property while a component renders subscribes that component to it, and to nothing else:
@@ -228,7 +241,7 @@ const TargetContextProvider = ({ children }: TargetContextProviderProps) => {
                 }
                 lastReportAt.value = Date.now()
                 if (response.status) {
-                    update(status, response.status)
+                    setStatus(response.status)
                     if (response.status.state == "Door") eventsList.emit("door", data)
                     if ((lastStatus as any).current !== response.status) {
                         ;(lastStatus as any).current = response.status
@@ -286,7 +299,7 @@ const TargetContextProvider = ({ children }: TargetContextProviderProps) => {
                 alarmCode.value = response as number
                 errorCode.value = 0
                 message.value = ""
-                update(status, { state: "Alarm" })
+                setStatus({ state: "Alarm" })
                 eventsList.emit("alarm", data)
             }
 
@@ -296,7 +309,7 @@ const TargetContextProvider = ({ children }: TargetContextProviderProps) => {
                 errorCode.value = response as number
                 alarmCode.value = 0
                 message.value = ""
-                update(status, { state: "Error" })
+                setStatus({ state: "Error" })
                 eventsList.emit("error", data)
             }
             //prefiltering
@@ -424,6 +437,7 @@ const TargetContextProvider = ({ children }: TargetContextProviderProps) => {
     }
     // a job reports Idle while it dwells
     useTargetContextFn.isIdle = () => status.peek().state == "Idle" && !job.peek()
+    useTargetContextFn.hasAlarm = () => hasAlarm
     useTargetContextFn.isBusy = () => isBusyState(status.peek().state) || Boolean(job.peek())
 
     return <Fragment>{children}</Fragment>

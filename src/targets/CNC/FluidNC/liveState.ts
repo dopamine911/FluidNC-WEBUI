@@ -57,6 +57,26 @@ const keepOperatorMessage = (
 const canResume = ({ state, code }: MachineStatus): boolean =>
     state == "Hold" || state == "Tool" || (state == "Door" && !["1", "2", "3"].includes(code ?? ""))
 
+// Does it wait for Resume or a reset?
+const isHeld = ({ state }: MachineStatus): boolean => state == "Hold" || state == "Tool" || state == "Door"
+
+// As after a soft reset: nothing moves and the spindle is off. A report that does not mention the spindle proves nothing
+const isAtRest = (report: StatusReport & { status: MachineStatus }): boolean => {
+    const accessories = getAccessories(report)
+    return ["Idle", "Alarm"].includes(report.status.state ?? "") && accessories != undefined && !accessories.spindle
+}
+
+// Is there still an alarm? The safety door sent in a limit alarm hides it: FluidNC then reports Door, but goes on turning
+// the spindle, and only a reset ends that. A refused command also hides it, until the next report (Error)
+const isAlarmActive = (wasActive: boolean, state: string | undefined): boolean =>
+    state == "Alarm" || (wasActive && (state == "Door" || state == "Error"))
+
+const defaultQuickStop = "#SAFETYDOOR#"
+
+// The safety door does not stop the spindle in an alarm, a soft reset does (#123). A command the user chose stays as it is
+const quickStopCommand = (setting: string, hasAlarm: boolean): string =>
+    hasAlarm && setting.trim() == defaultQuickStop ? "#SOFTRESET#" : setting
+
 // How a spindle or coolant button of the Spindle card looks. modes: the parser modes, used only until the first report
 // that says what really runs
 const commandState = (
@@ -111,6 +131,7 @@ const isKnownStill = ({ isBusy, accessories, lastReportAt, lastCommandAt = 0 }: 
     lastCommandAt < lastReportAt
 
 export {
+    isAlarmActive,
     isKnownStill,
     isQuestion,
     canResume,
@@ -118,6 +139,9 @@ export {
     liveCodes,
     getAccessories,
     getOperatorMessage,
+    isAtRest,
+    isHeld,
     keepOperatorMessage,
+    quickStopCommand,
 }
 export type { Accessories }

@@ -28,6 +28,8 @@ export interface TargetContextFn {
     processData: (type: string, data: any) => boolean
     dropPartialLine: () => void
     isIdle: () => boolean
+    // also while a safety door hides the alarm
+    hasAlarm: () => boolean
     isBusy: () => boolean
     [key: string]: any
 }
