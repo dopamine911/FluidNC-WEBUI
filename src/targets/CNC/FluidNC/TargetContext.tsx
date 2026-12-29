@@ -23,6 +23,7 @@ import { signal, type Signal } from "@preact/signals"
 import { dispatchToExtensions, beautifyJSONString, isBusyState } from "../../../components/Helpers"
 import { useDatasContext, useSettingsContextFn } from "../../../contexts"
 import { processor } from "./processor"
+import { noteAlarm, noteMessage } from "./homing"
 import { updateJob, type Job } from "./jobProgress"
 import { isVerboseOnly, lineKind } from "./stream"
 import { eventsList, variablesList } from "."
@@ -303,6 +304,7 @@ const TargetContextProvider = ({ children }: TargetContextProviderProps) => {
             //ALARM
             if (isAlarm(data)) {
                 const response = getAlarm(data)
+                noteAlarm(response as number, isBusyState(status.peek().state) || Boolean(job.peek()))
                 alarmCode.value = response as number
                 errorCode.value = 0
                 message.value = ""
@@ -329,6 +331,7 @@ const TargetContextProvider = ({ children }: TargetContextProviderProps) => {
                 if (isMessage(data)) {
                     const response = getMessage(data)
                     message.value = response as string
+                    noteMessage(response as string)
                     const text = getOperatorMessage(response as string)
                     if (text) operatorMessage.value = text
                 }

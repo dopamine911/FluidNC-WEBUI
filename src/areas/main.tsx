@@ -33,6 +33,7 @@ import TerminalPage from "../pages/terminal"
 import ExtraPage from "../pages/extrapages"
 import { FooterContainer } from "./footer"
 import { processor, BackgroundContainer } from "../targets"
+import { useHomingWatch } from "../targets/CNC/FluidNC/useHomingWatch"
 import type { RoutesMap, ExtraContent } from "../types/routes.types"
 
 const mainRoutes: { current: RoutesMap } = { current: {} }
@@ -63,6 +64,7 @@ const defRoutes: RoutesMap = {
 const MainContainer: FunctionalComponent = () => {
     const { uisettings } = useUiContext()
     useToolTracking()
+    useHomingWatch()
     const [routes, setRoutes] = useState<RoutesMap>({ ...defRoutes })
     mainRoutes.current = { ...defRoutes }
 

@@ -11,23 +11,42 @@ const axisNames: AxisName[] = ["x", "y", "z"]
 // mm; less than this is rounding
 const tolerance = 0.05
 
+interface AxisBlock {
+    // lower case
+    axis: string
+    // its part of the answer, and the homing section in it
+    block: string
+    homing?: string
+}
+
+// The axes in the answer to "$/axes". Undefined: this is not the answer
+const axisBlocks = (answer: string): AxisBlock[] | undefined => {
+    if (!/^\/axes:/m.test(answer)) return undefined
+    // each axis is a block two spaces in, up to the next line that is not further in
+    const blocks = answer.matchAll(/^ {2}([XYZABCUVW]):[ \t]*\r?\n((?:(?: {3}.*)?\r?\n)*)/gim)
+    return [...blocks].map(([, letter = "", block = ""]) => ({
+        axis: letter.toLowerCase(),
+        block,
+        homing: /^ {4}homing:[ \t]*\r?\n((?: {6}.*\r?\n?)*)/im.exec(block)?.[1],
+    }))
+}
+
 // From the answer to "$/axes", as limitsMinPosition and limitsMaxPosition do it in FluidNC (Limit.cpp). Without homing the
 // travel goes from machine zero to the negative side; it counts only if soft limits are on, as there is no fixed place
 // where the axis ends. Undefined: this is not the answer
 const parseAxisLimits = (answer: string): AxisLimits | undefined => {
-    if (!/^\/axes:/m.test(answer)) return undefined
+    const blocks = axisBlocks(answer)
+    if (!blocks) return undefined
     const limits: AxisLimits = {}
-    // each axis is a block two spaces in, up to the next line that is not further in
-    for (const [, letter = "", block = ""] of answer.matchAll(/^ {2}([XYZ]):[ \t]*\r?\n((?:(?: {3}.*)?\r?\n)*)/gim)) {
-        const homing = /^ {4}homing:[ \t]*\r?\n((?: {6}.*\r?\n?)*)/im.exec(block)?.[1]
+    for (const { axis, block, homing } of blocks) {
+        const name = axisNames.find((known) => known == axis)
+        if (!name) continue
         const travel = Number(/^ {4}max_travel_mm:\s*([-\d.]+)/im.exec(block)?.[1])
         const hasSoftLimits = /^ {4}soft_limits:\s*true/im.test(block)
         if (!(travel > 0) || (homing == undefined && !hasSoftLimits)) continue
         const home = Number(/mpos_mm:\s*([-\d.]+)/i.exec(homing ?? "")?.[1] ?? 0)
         const isPositive = homing == undefined || /positive_direction:\s*true/i.test(homing)
-        limits[letter.toLowerCase() as AxisName] = isPositive
-            ? { min: home - travel, max: home }
-            : { min: home, max: home + travel }
+        limits[name] = isPositive ? { min: home - travel, max: home } : { min: home, max: home + travel }
     }
     return limits
 }
@@ -119,5 +138,5 @@ const checkLimits = (
     return { excess, gaps, isAnyChecked }
 }
 
-export { checkLimits, parseAxisLimits }
+export { axisBlocks, checkLimits, parseAxisLimits }
 export type { AxisLimits, Excess, Gap, LimitCheck }

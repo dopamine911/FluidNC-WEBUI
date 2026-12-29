@@ -6,6 +6,7 @@ import type { ComponentChildren, FunctionalComponent } from "preact"
 import { AlertIcon, DefaultsIcon, FileIcon, RunIcon } from "../Icons"
 import { useTargetCommands } from "../../hooks/useTargetCommands"
 import { useTargetContext } from "../../targets"
+import { notHomed } from "../../targets/CNC/FluidNC/homing"
 import { liveCodes, type Accessories } from "../../targets/CNC/FluidNC/liveState"
 import { useUiContextFn } from "../../contexts"
 import { LimitNote } from "../Toolpath/LimitNote"
@@ -50,6 +51,7 @@ const RunFileDetails: FunctionalComponent<RunFileDetailsProps> = ({ name, size, 
     }
     const changed = useChangedOverrides()
     const axes = shownAxes(positions)
+    const lost = axes.filter((axis) => notHomed.value.includes(axis))
     const system = states?.coordinate_system_select?.value
     const tool = states?.active_tool?.value
     // "M5" alone says little
@@ -65,6 +67,17 @@ const RunFileDetails: FunctionalComponent<RunFileDetailsProps> = ({ name, size, 
                     <div class="text-sm">{[size, drive].filter(Boolean).join(", ")}</div>
                 </div>
             </div>
+            {lost.length > 0 && (
+                <div role="alert" class="alert alert-warning mb-3">
+                    <AlertIcon class="shrink-0" />
+                    <div>
+                        <strong>
+                            {T("S478")}: {lost.join(", ").toUpperCase()}.
+                        </strong>{" "}
+                        {T("S480")}
+                    </div>
+                </div>
+            )}
             {changed.length > 0 && (
                 <div role="alert" class="alert alert-warning mb-3">
                     <AlertIcon class="shrink-0" />
