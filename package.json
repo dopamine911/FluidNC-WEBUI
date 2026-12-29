@@ -12,6 +12,7 @@
         "test": "vp test",
         "dev": "vp dev",
         "dev:sim": "vp dev --mode sim",
+        "dev:extensions": "npm run build:extensions && node ./config/devExtensions.mts",
         "build": "tsc -b && vp build",
         "build:extensions": "tsc -b && npm run build --workspaces --if-present",
         "package": "node ./config/pack.mts",
