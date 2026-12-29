@@ -46,6 +46,14 @@ npm run dev:sim
 Same dev server without the fake machine: requests go to port 8080 and the WebSocket to 8090. Forward a
 real board or the FluidNC simulator there first (in this project: `firmware/sim/webui-sim.sh dev`).
 
+```
+npm run dev:extensions
+```
+
+Builds the [extensions](packages), copies them to the fake machine's flash and adds them to the menu of the WebUI. Run
+it again after changing one, also while the dev server runs, then reload the page. For another flash, such as the
+simulator's, name its folder: `npm run dev:extensions -- ../../sim/native_localfs`.
+
 ### Check and test
 
 ```

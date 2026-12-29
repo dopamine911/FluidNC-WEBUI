@@ -45,6 +45,9 @@ Copy the folder `packages/click2go`, give it another name in its `package.json` 
 `npm run build` in its folder writes `dist/<name>.html.gz`: everything in one packed file, because the controller has
 little space.
 
+To try it without a controller, start `npm run dev` in the main folder, and run `npm run dev:extensions` there after each
+change. It builds all extensions and adds them to the menu of the WebUI. Then reload the page.
+
 `@fluidnc-webui/extension-kit` does what every extension needs, with types:
 
 ```ts
