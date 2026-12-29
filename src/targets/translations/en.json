@@ -553,5 +553,8 @@
     "S464": "FluidNC has not reported its limits.",
     "S465": "The position of the machine is not known.",
     "S466": "$: neither homing nor soft limits are set up.",
-    "S467": "The file was not read."
+    "S467": "The file was not read.",
+    "S475": "Line",
+    "S476": "$1 of $2",
+    "S477": "Tool Z"
 }

@@ -66,6 +66,11 @@ const closestOnMove = (
     }
 }
 
+const isOnMove = (path: Toolpath, index: number, tool: Place): boolean => {
+    const { sideways, height } = closestOnMove(path, index, tool)
+    return sideways <= sidewaysTolerance && height <= sidewaysTolerance
+}
+
 // How far the move that ends in this point is done, seen from above. undefined: the tool is not on it, as in a macro
 // that the file calls
 const placeOnMove = (path: Toolpath, index: number, tool: Place): [number, number] | undefined => {
@@ -117,6 +122,18 @@ const findLatestIndex = (path: Toolpath, percent: number, tool: Place, done: num
     return best
 }
 
+// Index of the only move that the tool can be on, from this one on. undefined: there is none, or more than one
+const findOnlyIndex = (path: Toolpath, percent: number, tool: Place, from: number): number | undefined => {
+    const last = lastRead(path, percent)
+    let only: number | undefined
+    for (let index = Math.max(1, from, last - lookBack + 1); index <= last; index++) {
+        if (path.kind[index] == moveKind.none || !isOnMove(path, index, tool)) continue
+        if (only != undefined) return undefined
+        only = index
+    }
+    return only
+}
+
 interface Progress {
     // of the point that the tool is moving to: all before it is done
     index: number
@@ -125,6 +142,10 @@ interface Progress {
     // on the way to the first point: how far it still was, in mm. The file does not say where that way starts, and it
     // can lead over any line of the path
     toStart?: number
+    // the same up or down, once it is above or below that point
+    toHeight?: number
+    // the tool was not followed all the time, and several moves lead over its place
+    isGuess?: boolean
 }
 
 // along: kept while the tool is elsewhere
@@ -138,11 +159,22 @@ const progressAt = (path: Toolpath, tool: Place, index: number, before?: Progres
 // before: the last answer in this job; undefined: it has just started
 const followTool = (path: Toolpath, percent: number, tool: Place, before?: Progress): Progress => {
     const toStart = Math.hypot(tool[0] - (path.x[0] ?? 0), tool[1] - (path.y[0] ?? 0))
+    const isAbove = toStart <= sidewaysTolerance
+    // a height that is not known counts as reached
+    const toHeight = isAbove ? Math.abs(tool[2] - (path.z[0] ?? NaN)) : undefined
     // farther away than before: it was there between two reports
+    const isCloser = (now: number, last = Infinity): boolean => now < last + sidewaysTolerance
     const isOnTheWay =
-        toStart > sidewaysTolerance &&
-        (!before || (before.toStart != undefined && toStart < before.toStart + sidewaysTolerance))
-    if (isOnTheWay) return { index: 0, along: 0, toStart: Math.min(toStart, before?.toStart ?? toStart) }
+        (!before || before.toStart != undefined) &&
+        isCloser(toStart, before?.toStart) &&
+        (toHeight == undefined || (toHeight > sidewaysTolerance && isCloser(toHeight, before?.toHeight)))
+    if (isOnTheWay)
+        return {
+            index: 0,
+            along: 0,
+            toStart: Math.min(toStart, before?.toStart ?? toStart),
+            toHeight: toHeight && Math.min(toHeight, before?.toHeight ?? toHeight),
+        }
     return progressAt(path, tool, findToolIndex(path, percent, tool, before?.index, before?.along), before)
 }
 
@@ -170,11 +202,30 @@ const trackJob = (
     if (loops || isNaN(tool[0]) || isNaN(tool[1])) return known
     const percent = job.isRead ? 100 : job.percent
     const isFollowed = known ? at - known.at < longestGap : startedAt != undefined && at - startedAt < startTime
-    const progress = isFollowed
-        ? followTool(toolpath, percent, tool, known?.progress)
-        : progressAt(toolpath, tool, findLatestIndex(toolpath, percent, tool, known?.progress.index ?? 0))
-    return { toolpath, startedAt, at, tool, progress }
+    const last = known?.progress
+    const locate = (): Progress => {
+        if (isFollowed && !last?.isGuess) return followTool(toolpath, percent, tool, last)
+        // a guess can be too far
+        const only = findOnlyIndex(toolpath, percent, tool, last?.isGuess ? 0 : (last?.index ?? 0))
+        if (only != undefined) return progressAt(toolpath, tool, only)
+        const guess = isFollowed
+            ? followTool(toolpath, percent, tool, last)
+            : progressAt(toolpath, tool, findLatestIndex(toolpath, percent, tool, last?.index ?? 0))
+        return { ...guess, isGuess: true }
+    }
+    return { toolpath, startedAt, at, tool, progress: locate() }
 }
 
-export { findToolIndex, followTool, placeOnMove, trackJob }
+// Number of the line in the file that the tool is on. While it stands, that is the line of its last move: a dwell, a tool
+// change or a spindle start has no place in the path. undefined: not known, and then no line is better than a wrong one
+const lineAt = ({ toolpath, tool, progress }: Tracked): number | undefined => {
+    const { index, along, isGuess } = progress
+    // a part that is missing can lead over the same places. 0: on the way to the start
+    if (toolpath.isPartial || isGuess || index < 1) return undefined
+    // elsewhere, as in a macro that the file calls
+    if (!isOnMove(toolpath, index, tool)) return undefined
+    return toolpath.line[along <= heightTolerance ? index - 1 : index]
+}
+
+export { findToolIndex, followTool, lineAt, placeOnMove, trackJob }
 export type { Progress, Tracked }
