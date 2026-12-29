@@ -16,6 +16,12 @@ Only compatible with [ESP3DLib 3.0](https://github.com/luc-github/ESP3DLib/tree/
 > The software is provided 'as is,' without any warranty of any kind, expressed or implied, including but not limited to the warranties of merchantability, fitness for a particular purpose, and non-infringement. In no event shall the authors or copyright holders be liable for any claim, damages, or other liability, whether in an action of contract, tort, or otherwise, arising from, out of, or in connection with the software or the use or other dealings in the software.
 > It is essential that you carefully read and understand this disclaimer before using this software and its components. If you do not agree with any part of this disclaimer, please refrain from using the software.
 
+### Browsers
+
+Tested with Chrome 109 and Firefox 115, the last versions for Windows 7 and 8, and with current Chrome. Older ones are
+not tested. To keep it so, the build writes all theme colours in an old notation (`config/plainColors.mts`), and
+`src/components/Helpers/popover.ts` opens the menus in browsers that have no popovers.
+
 ### Setup development tools
 
 The toolchain is [Vite+](https://viteplus.dev) (`vp`): Vite for dev and build, oxlint, oxfmt and Vitest.

@@ -123,6 +123,28 @@
     --color-error-content: #fff;
 }
 
+/* Browsers without color-mix (#83): config/plainColors.mts replaces the simple mixes. In these, daisyUI falls back to
+   the full colour, and the text on it has the same one: the jog card's Stop was a red block without a word */
+@supports not (color: color-mix(in lab, red, red)) {
+    .btn-soft {
+        --btn-bg: var(--color-base-100);
+    }
+    .alert-soft {
+        background: var(--color-base-100);
+    }
+}
+
+/* Browsers without popovers: Helpers/popover.ts opens the menus there */
+@supports not selector(:popover-open) {
+    [popover] {
+        position: fixed;
+        z-index: 999;
+    }
+    [popover]:not([open]) {
+        display: none;
+    }
+}
+
 @layer base {
     /* The app fills the window and scrolls inside #main; no text selection outside fields and the
        terminal (Panels/Terminal.tsx sets select-text) */
@@ -260,7 +282,7 @@
 
     /* daisyUI's plain button is as dark as a card's header, so there it looks like a hole: a thin outline makes it a
        button. Not for one that has a colour, which is its state (Helpers/buttonState.ts). !important: daisyUI's button
-       sits in a later layer. The first line is for browsers without color-mix (#83) */
+       sits in a later layer */
     .btn:not(
         .btn-ghost,
         .btn-primary,
@@ -272,7 +294,6 @@
         :disabled,
         [class*="border-"]
     ) {
-        border-color: var(--color-base-300) !important;
         border-color: color-mix(in oklab, var(--color-base-content) 15%, transparent) !important;
     }
 

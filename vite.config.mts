@@ -5,6 +5,7 @@ import { viteSingleFile } from "vite-plugin-singlefile"
 import { visualizer } from "rollup-plugin-visualizer"
 import { fakeMachine } from "./config/fakeMachine.mts"
 import { gzipHtml } from "./config/gzipHtml.mts"
+import { plainColors } from "./config/plainColors.mts"
 
 export default defineConfig(({ mode }) => ({
     fmt: {
@@ -139,6 +140,7 @@ export default defineConfig(({ mode }) => ({
     plugins: lazyPlugins(() => [
         preact(),
         tailwindcss(),
+        plainColors(),
         viteSingleFile(),
         gzipHtml(import.meta.dirname, "index.html.gz"),
         // `npm run dev`: the fake machine answers the page's requests (config/fakeMachine.mts)

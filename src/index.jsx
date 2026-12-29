@@ -20,5 +20,8 @@
 // preact/debug is loaded in development by @preact/preset-vite (vite.config.mts)
 import { h, render } from "preact"
 import { App } from "./components/App"
+import { addPopovers } from "./components/Helpers/popover"
 import "./style/tailwind.css"
+
+addPopovers()
 render(<App />, document.body)
