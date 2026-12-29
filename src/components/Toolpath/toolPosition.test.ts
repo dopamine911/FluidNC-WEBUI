@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vite-plus/test"
 import { parseGcode } from "./parseGcode"
-import { findToolIndex, followTool, placeOnMove, trackJob, type Progress, type Tracked } from "./toolPosition"
+import { findToolIndex, followTool, lineAt, placeOnMove, trackJob, type Progress, type Tracked } from "./toolPosition"
 
 // two rows, the same at two depths
 const code = "G0 X0 Y0 Z0\nG1 Z-1\nX10\nY5\nX0\nY0\nZ-2\nX10\nY5\nX0\n"
@@ -169,5 +169,127 @@ describe("placeOnMove", () => {
 
     test("a move that only goes down stays at its place", async () => {
         expect(placeOnMove(await parseGcode(code), 6, [0, 0, -1.5])).toEqual([0, 0])
+    })
+})
+
+describe("lineAt", () => {
+    type Report = [seconds: number, x: number, y: number, z: number, change?: object]
+    const linesOf = async (code: string, ...reports: Report[]): Promise<(number | undefined)[]> => {
+        const path = await parseGcode(code)
+        let tracked: Tracked | undefined
+        return reports.map(([seconds, x, y, z, change]) => {
+            const job = { startedAt: 0, lastSeen: seconds * 1000, percent: 100, isRead: true, loops: false, ...change }
+            tracked = trackJob(tracked, path, job, [x, y, z])
+            return tracked && lineAt(tracked)
+        })
+    }
+    // 1 lift, 2 to the start, 3 spindle, 4 down, 5 cut, 6 dwell, 7 up, 8 back, 9 down deeper, 10 cut
+    const job = "G0 Z5\nG0 X0 Y0\nM3 S1000\nG1 Z-1 F300\nX20\nG4 P2\nG0 Z5\nX0\nG1 Z-2\nX20\n"
+
+    test("two passes at two depths", async () => {
+        const reports: Report[] = [
+            [0, 8, 0, 5],
+            [1, 0, 0, 5],
+            [2, 0, 0, 2],
+            [3, 9, 0, -1],
+            [4, 20, 0, -1],
+            [5, 20, 0, 3],
+            [6, 9, 0, 5],
+            [7, 0, 0, -1.5],
+            [8, 9, 0, -2],
+        ]
+        expect(await linesOf(job, ...reports)).toEqual([undefined, 2, 4, 5, 5, 7, 8, 9, 10])
+    })
+
+    test("started at the zero: the way up is not the way down to the first cut", async () => {
+        const reports: Report[] = [
+            [0, 0, 0, 0],
+            [0.5, 0, 0, 2],
+            [1, 0, 0, 4],
+            [2, 0, 0, 5],
+            [3, 0, 0, 1],
+            [4, 5, 0, -1],
+        ]
+        expect(await linesOf(job, ...reports)).toEqual([undefined, undefined, undefined, 2, 4, 5])
+    })
+
+    test("notices that the height of the start was passed between two reports", async () => {
+        const reports: Report[] = [
+            [0, 0, 0, 4],
+            [1, 0, 0, 3],
+            [2, 0, 0, 1],
+        ]
+        expect(await linesOf(job, ...reports)).toEqual([undefined, 4, 4])
+    })
+
+    test("notices a slow way down from the height of the start", async () => {
+        const reports = [4, 4.8, 4.74, 4.68, 4.62].map((z, i): Report => [i, 0, 0, z])
+        expect((await linesOf(job, ...reports)).at(-1)).toBe(4)
+    })
+
+    test("a dwell shows the move before it", async () => {
+        const reports: Report[] = [
+            [0, 0, 0, 5],
+            [1, 9, 0, -1],
+            [2, 20, 0, -1],
+            [4, 20, 0, -1],
+        ]
+        expect((await linesOf(job, ...reports)).slice(1)).toEqual([5, 5, 5])
+    })
+
+    test("none while the tool is elsewhere, beside the path or above it", async () => {
+        const reports: Report[] = [
+            [0, 0, 0, 5],
+            [1, 9, 0, -1],
+            [2, 9, 7, -1],
+            [3, 9, 0, 1],
+            [4, 11, 0, -1],
+        ]
+        expect((await linesOf(job, ...reports)).slice(1)).toEqual([5, undefined, undefined, 5])
+    })
+
+    test("none in a file with parts that are not drawn", async () => {
+        expect(await linesOf("G0 X0 Y0\nG1 X20\n#1=5\nG1 X20 Y9\n", [0, 0, 0, 0], [1, 9, 0, 0])).toEqual([
+            undefined,
+            undefined,
+        ])
+    })
+
+    // 2, 3 and 4 lie on each other, 5 does not
+    const passes = "G0 X0 Y0\nG1 X20\nX0\nX20\nY20\nX0\n"
+
+    test("not known after a time without reports, until only one line is possible", async () => {
+        const reports: Report[] = [
+            [0, 0, 0, 0],
+            [1, 5, 0, 0],
+            [30, 8, 0, 0],
+            [31, 12, 0, 0],
+            [32, 20, 9, 0],
+            [33, 9, 20, 0],
+        ]
+        expect((await linesOf(passes, ...reports)).slice(1)).toEqual([2, undefined, undefined, 5, 6])
+    })
+
+    test("after a time without reports, what was done before is not possible any more", async () => {
+        const reports: Report[] = [
+            [0, 0, 0, 0],
+            [1, 9, 0, 0],
+            [2, 20, 9, 0],
+            [3, 9, 20, 0],
+            [4, 0, 9, 0],
+            [30, 9, 0, 0],
+        ]
+        expect((await linesOf("G0 X0 Y0\nG1 X20\nY20\nX0\nY0\nX20\n", ...reports)).slice(1)).toEqual([2, 3, 4, 5, 6])
+    })
+
+    test("a guess that was too far is taken back", async () => {
+        // first seen in the middle: the first line is cut again at the end
+        const path = await parseGcode("G0 X0 Y0\nG1 X20\nY20\nX0\nY0\nX20\n")
+        const late = { startedAt: undefined, percent: 100, isRead: true, loops: false }
+        const guess = trackJob(undefined, path, { ...late, lastSeen: 60000 }, [9, 0, 0])
+        expect(guess?.progress).toMatchObject({ index: 5, isGuess: true })
+        const known = trackJob(guess, path, { ...late, lastSeen: 60500 }, [20, 8, 0])
+        expect(known?.progress.index).toBe(2)
+        expect(known && lineAt(known)).toBe(3)
     })
 })
