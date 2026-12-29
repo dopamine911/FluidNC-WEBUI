@@ -21,7 +21,9 @@ ones, see the [guide](README.md#write-one).
 <script>
     const sendMessage = (message) => window.parent.postMessage({ target: "webui", ...message }, "*")
 
-    const processMessage = ({ data }) => {
+    const processMessage = ({ data, source }) => {
+        // only the WebUI: another page that is shown next to this one could send false answers
+        if (source != window.parent) return
         if (data.type == "query" && data.id == "mypanel") console.log(data.content)
     }
 
@@ -32,6 +34,10 @@ ones, see the [guide](README.md#write-one).
     })
 </script>
 ```
+
+The WebUI obeys only messages that come from the extension's own frame, while it shows the file from the controller. It
+ignores those of a frame inside the extension, of a page from another address, and of a file that was added with another
+type than "Extension".
 
 To the WebUI:
 

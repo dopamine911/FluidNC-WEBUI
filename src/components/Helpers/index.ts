@@ -54,6 +54,7 @@ import {
 import { limitArr, mergeJSON, removeEntriesByIDs, addObjectItem, removeObjectItem, BitsArray } from "./arrays"
 import {
     dispatchToExtensions,
+    isFromExtension,
     isFullscreenActive,
     isFullscreenSupported,
     getFullscreenElement,
@@ -75,6 +76,7 @@ export {
     createComponent,
     disableUI,
     dispatchToExtensions,
+    isFromExtension,
     invalidateIframeCache,
     isFullscreenActive,
     isFullscreenSupported,

@@ -84,6 +84,7 @@
 
   // Handle message from parent
   function handleMessage(eventMsg) {
+    if (eventMsg.source !== window.parent) return; // only the WebUI
     if (
       eventMsg.data.type &&
       (!eventMsg.data.id || eventMsg.data.id === "modalpanel")

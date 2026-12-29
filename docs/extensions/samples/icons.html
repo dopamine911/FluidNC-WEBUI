@@ -8,6 +8,7 @@
   }
 
   function processMessage(eventMsg) {
+    if (eventMsg.source !== window.parent) return; // only the WebUI
     if (!iconsLoaded) {
       if (eventMsg.data.type && eventMsg.data.id && iconsToLoad.includes(eventMsg.data.id)) {
         if (eventMsg.data.type === "icon") {

@@ -22,7 +22,8 @@ Two are in this repository:
    `/sd/click2go.html.gz` on the SD card. Choose "Panel" or "Page".
 5. Save.
 
-The file must be on the controller. A page from another address (`http://…`) is shown, but gets no styles.
+The file must be on the controller. A page from another address (`http://…`) is shown, but gets no styles,
+and the WebUI ignores its messages.
 
 ## Try a sample
 
