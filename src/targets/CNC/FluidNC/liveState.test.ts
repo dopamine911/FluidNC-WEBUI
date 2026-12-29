@@ -9,6 +9,7 @@ import {
     getAccessories,
     getOperatorMessage,
     isAlarmActive,
+    isAtRest,
     isKnownStill,
     isQuestion,
     keepOperatorMessage,
@@ -173,4 +174,13 @@ test("isQuestion: polling is not taken for a command that starts something", () 
     expect(
         ["$J=G91 X10", "$H", "M3 S1000", "~", "$SD/Run=/a.nc", "[ESP700]/a.nc", "[ESP220]/a.nc"].map(isQuestion)
     ).toEqual(Array(7).fill(false))
+})
+
+test("isAtRest: only a report that shows the spindle off proves that a reset worked", () => {
+    const restAfter = (report: string) => isAtRest(getStatus(report))
+    expect(restAfter("<Idle|MPos:0,0,0|FS:0,0|Ov:100,100,100>")).toBe(true)
+    expect(restAfter("<Alarm|MPos:0,0,0|FS:0,0|Ov:100,100,100>")).toBe(true)
+    expect(restAfter("<Idle|MPos:0,0,0|FS:0,1000|Ov:100,100,100|A:S>")).toBe(false)
+    expect(restAfter("<Idle|MPos:0,0,0|FS:0,1000|WCO:0,0,0>")).toBe(false)
+    expect(restAfter("<Door:0|MPos:0,0,0|FS:0,0|Ov:100,100,100>")).toBe(false)
 })

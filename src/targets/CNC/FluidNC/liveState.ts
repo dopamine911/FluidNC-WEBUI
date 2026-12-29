@@ -57,6 +57,15 @@ const keepOperatorMessage = (
 const canResume = ({ state, code }: MachineStatus): boolean =>
     state == "Hold" || state == "Tool" || (state == "Door" && !["1", "2", "3"].includes(code ?? ""))
 
+// Does it wait for Resume or a reset?
+const isHeld = ({ state }: MachineStatus): boolean => state == "Hold" || state == "Tool" || state == "Door"
+
+// As after a soft reset: nothing moves and the spindle is off. A report that does not mention the spindle proves nothing
+const isAtRest = (report: StatusReport & { status: MachineStatus }): boolean => {
+    const accessories = getAccessories(report)
+    return ["Idle", "Alarm"].includes(report.status.state ?? "") && accessories != undefined && !accessories.spindle
+}
+
 // Is there still an alarm? The safety door sent in a limit alarm hides it: FluidNC then reports Door, but goes on turning
 // the spindle, and only a reset ends that. A refused command also hides it, until the next report (Error)
 const isAlarmActive = (wasActive: boolean, state: string | undefined): boolean =>
@@ -130,6 +139,8 @@ export {
     liveCodes,
     getAccessories,
     getOperatorMessage,
+    isAtRest,
+    isHeld,
     keepOperatorMessage,
     quickStopCommand,
 }
