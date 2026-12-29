@@ -23,7 +23,7 @@ import { signal, type Signal } from "@preact/signals"
 import { dispatchToExtensions, beautifyJSONString, isBusyState } from "../../../components/Helpers"
 import { useDatasContext, useSettingsContextFn } from "../../../contexts"
 import { processor } from "./processor"
-import { noteAlarm, noteMessage } from "./homing"
+import { noteActiveAlarm, noteAlarm, noteMessage, parseActiveAlarm } from "./homing"
 import { updateJob, type Job } from "./jobProgress"
 import { isVerboseOnly, lineKind } from "./stream"
 import { eventsList, variablesList } from "."
@@ -444,6 +444,14 @@ const TargetContextProvider = ({ children }: TargetContextProviderProps) => {
     useTargetContextFn.processData = processData
     useTargetContextFn.dropPartialLine = () => {
         dataBuffer.current.stream = ""
+    }
+    // The answer to "$A", for an alarm that came before the page was opened
+    useTargetContextFn.noteActiveAlarm = (answer: string) => {
+        const code = parseActiveAlarm(answer)
+        // it may have ended, or been reported, in the meantime
+        if (!code || status.peek().state != "Alarm" || alarmCode.peek() != 0) return
+        alarmCode.value = code
+        noteActiveAlarm(code)
     }
     // a job reports Idle while it dwells
     useTargetContextFn.isIdle = () => status.peek().state == "Idle" && !job.peek()

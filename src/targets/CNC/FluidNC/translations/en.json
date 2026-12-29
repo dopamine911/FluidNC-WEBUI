@@ -140,5 +140,13 @@
     "P75": "Move Z to",
     "S478": "Not homed",
     "S479": "The position may be wrong. Home this axis.",
-    "S480": "The position may be wrong. Home the machine before you start."
+    "S480": "The position may be wrong. Home the machine before you start.",
+    "S481": "The spindle is still on. Soft Reset stops it.",
+    "S482": "Press Soft Reset. The position is kept.",
+    "S483": "Press Soft Reset, then home the machine.",
+    "S484": "Press Soft Reset, then set the zero again.",
+    "S485": "Press Unlock to go on.",
+    "S486": "Home the machine before you go on.",
+    "S487": "Press Unlock and set the zero again.",
+    "S488": "Press Soft Reset. Unlock does not end this alarm."
 }
