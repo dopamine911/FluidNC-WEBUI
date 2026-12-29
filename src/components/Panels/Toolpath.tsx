@@ -16,6 +16,7 @@ import type { Range, Toolpath } from "../Toolpath/parseGcode"
 import { maxMegabytes, stopReading, toolpathFile } from "../Toolpath/toolpathStore"
 import type { ToolpathFile } from "../Toolpath/toolpathStore"
 import { useLimitCheck } from "../Toolpath/useLimitCheck"
+import { lineAt } from "../Toolpath/toolPosition"
 import { trackedJob } from "../Toolpath/useToolTracking"
 import { T } from "../Translations"
 import { PanelCard } from "./Card"
@@ -43,7 +44,7 @@ const Notice: FunctionalComponent<{ icon: ComponentChildren; title: string; chil
 const Fact: FunctionalComponent<{ name: string; children: ComponentChildren }> = ({ name, children }) => (
     <div class="flex items-baseline gap-2">
         <span class="text-sm">{name}</span>
-        <strong class="font-mono text-sm tabular-nums">{children}</strong>
+        <strong class="font-mono text-sm tabular-nums whitespace-pre">{children}</strong>
     </div>
 )
 
@@ -120,6 +121,7 @@ const PathView: FunctionalComponent<PathViewProps> = ({ file, toolpath, job }) =
     useLayoutEffect(() => drawAll.current(), [toolpath, viewKey, showRapids, limitsKey])
 
     // Only what is new since the last report is drawn: a large file has hundreds of thousands of lines
+    // after a jump back in the file, neither the percentage nor the drawing tells the place
     const isProgressKnown = job && !job.loops
     const tracked = job && trackedJob.value?.toolpath == toolpath ? trackedJob.value : undefined
     const drawProgress = useRef(() => {})
@@ -127,10 +129,11 @@ const PathView: FunctionalComponent<PathViewProps> = ({ file, toolpath, job }) =
         const canvas = top.current
         if (!canvas || !size.width) return
         const key = [viewKey, tracked && "job", tracked?.startedAt].join()
-        const isNew = drawn.current.key != key
+        const { index } = tracked?.progress ?? { index: 0 }
+        // back: a guess was too far
+        const isNew = drawn.current.key != key || index < drawn.current.index
         const context = isNew ? prepare(canvas, size) : canvas.getContext("2d")
         const from = isNew ? 0 : drawn.current.index
-        const { index } = tracked?.progress ?? { index: 0 }
         drawn.current = { key, index }
         if (tracked && context) drawDone(canvas, context, toolpath, view, size, from, index, tracked.tool)
     }
@@ -140,6 +143,8 @@ const PathView: FunctionalComponent<PathViewProps> = ({ file, toolpath, job }) =
     const isMarkInView =
         isToolKnown && markLeft >= 0 && markTop >= 0 && markLeft <= size.width && markTop <= size.height
     const part = `${extent(toolpath.cuts.x).toFixed(1)} × ${extent(toolpath.cuts.y).toFixed(1)} mm`
+    const line = isProgressKnown && tracked ? lineAt(tracked) : undefined
+    const lineCount = String(toolpath.lineCount)
     const zoomTo = (next: number): void => {
         // the place in the middle stays there
         if (!middle && next > 1) setMiddle({ x: view.x, y: view.y })
@@ -261,6 +266,15 @@ const PathView: FunctionalComponent<PathViewProps> = ({ file, toolpath, job }) =
             </div>
             <div class="flex shrink-0 flex-wrap gap-x-5 gap-y-1 pt-3 border-t border-base-300">
                 <Fact name={T("S266")}>{part}</Fact>
+                {/* always there and as wide as they can get, so that nothing jumps when a job starts or ends */}
+                {!toolpath.isPartial && (
+                    <Fact name={T("S475")}>
+                        {T("S476")
+                            .replace("$1", String(line ?? "–").padStart(lineCount.length))
+                            .replace("$2", lineCount)}
+                    </Fact>
+                )}
+                {!isNaN(tool[2]) && <Fact name={T("S477")}>{tool[2].toFixed(3).padStart(8)} mm</Fact>}
                 {toolpath.cuts.z && <Fact name={T("S453")}>{toolpath.cuts.z.min.toFixed(3)} mm</Fact>}
             </div>
             {toolpath.isPartial && <p class="m-0 shrink-0 text-sm">{T("S454")}</p>}
