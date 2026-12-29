@@ -60,6 +60,27 @@ describe("updateJob", () => {
         expect(run(...sent, [13, {}, "Idle"])).toBeNull()
     })
 
+    test("a file is read when its report disappears before the last moves, and keeps its percent", () => {
+        const short: Report[] = [
+            [0, at(20)],
+            [1, {}, "Run"],
+        ]
+        expect(run(...short.slice(0, 1))).toMatchObject({ isRead: false })
+        expect(run(...short)).toMatchObject({ isRead: true, percent: 20 })
+        expect(run(...short, [2, {}, "Hold"])).toMatchObject({ isRead: true })
+        expect(run([0, at(20)], [1, { sent: true, name: "plate.nc" }])).toMatchObject({ isRead: true })
+    })
+
+    test("a file is not read while a macro or file called from it runs, starts or ends", () => {
+        const calling: Report[] = [
+            [0, at(20)],
+            [1, { status: "starting" }],
+        ]
+        expect(run(...calling)).toMatchObject({ isRead: false, percent: 20 })
+        expect(run(...calling, [2, { processed: "50", name: "macro0" }])).toMatchObject({ isRead: false })
+        expect(run(...calling, [3, { sent: true, name: "macro0" }])).toMatchObject({ isRead: false })
+    })
+
     test("a macro called from the file keeps the job's name, percent and start", () => {
         const macro: Report[] = [
             [0, at(0)],

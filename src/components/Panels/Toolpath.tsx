@@ -13,7 +13,8 @@ import { drawBase, drawDone, fitView, prepare, toPixel } from "../Toolpath/drawP
 import type { Size, View } from "../Toolpath/drawPath"
 import { CheckResult } from "../Toolpath/LimitNote"
 import type { Range, Toolpath } from "../Toolpath/parseGcode"
-import { findToolIndex } from "../Toolpath/toolPosition"
+import { followTool } from "../Toolpath/toolPosition"
+import type { Progress } from "../Toolpath/toolPosition"
 import { maxMegabytes, stopReading, toolpathFile } from "../Toolpath/toolpathStore"
 import type { ToolpathFile } from "../Toolpath/toolpathStore"
 import { useLimitCheck } from "../Toolpath/useLimitCheck"
@@ -88,7 +89,7 @@ const PathView: FunctionalComponent<PathViewProps> = ({ file, toolpath, job }) =
     const box = useRef<HTMLDivElement>(null)
     const base = useRef<HTMLCanvasElement>(null)
     const top = useRef<HTMLCanvasElement>(null)
-    const done = useRef({ key: "", index: 0 })
+    const done = useRef<{ key: string; progress?: Progress }>({ key: "" })
     const dragFrom = useRef<{ x: number; y: number; view: View } | undefined>(undefined)
 
     const [toolX, toolY] = tool
@@ -120,7 +121,7 @@ const PathView: FunctionalComponent<PathViewProps> = ({ file, toolpath, job }) =
     useLayoutEffect(() => drawAll.current(), [toolpath, viewKey, showRapids, limitsKey])
 
     // Only what is new since the last report is drawn: a large file has hundreds of thousands of lines
-    const percent = job && !job.loops ? job.percent : undefined
+    const percent = job && !job.loops ? (job.isRead ? 100 : job.percent) : undefined
     const drawProgress = useRef(() => {})
     drawProgress.current = () => {
         const canvas = top.current
@@ -129,13 +130,13 @@ const PathView: FunctionalComponent<PathViewProps> = ({ file, toolpath, job }) =
         const isNewView = done.current.key != key
         const isSameJob = done.current.key.endsWith([file.path, job?.startedAt].join())
         const context = isNewView ? prepare(canvas, size) : canvas.getContext("2d")
-        const last = isSameJob ? done.current.index : 0
-        done.current = { key, index: last }
+        const before = isSameJob ? done.current.progress : undefined
+        done.current = { key, progress: before }
         if (percent == undefined || !isToolKnown || !context) return
         // never backwards: FluidNC does not run a line twice without a loop
-        const index = Math.max(last, findToolIndex(toolpath, percent, tool))
-        drawDone(canvas, context, toolpath, view, size, isNewView ? 0 : last, index, [toolX, toolY])
-        done.current.index = index
+        const progress = followTool(toolpath, percent, tool, before)
+        drawDone(canvas, context, toolpath, view, size, isNewView ? 0 : (before?.index ?? 0), progress.index, tool)
+        done.current.progress = progress
     }
     const toolKey = tool.join()
     useLayoutEffect(() => drawProgress.current(), [toolpath, viewKey, percent, toolKey])

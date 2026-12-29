@@ -4,7 +4,9 @@
  FluidNC reports "SD:<percent>,<path>" while it reads a file (percent = position in the file) and,
  briefly, "SD: <name>: Sent" after the last line. It reports no start time, elapsed or remaining time, so
  those come from the browser's clock. What the reports do during one job:
- - after the last line the SD field disappears while the last moves run: the job stays until then
+ - after the last line the SD field disappears while the last moves run: the job stays until then. "Sent" is easily
+   missed, and a short file is read at once: its last percent can be far below 100
+ - when a macro or file is called, the field is empty until its first line is read
  - a macro or file called from the file reports its own name and percent: the job keeps its own
  - a reset aborts the job without a word about it: TargetContext clears the job when FluidNC greets again
  - an O-code loop (repeat, while, do) jumps back in the file: the percent stays at the highest one, and
@@ -18,8 +20,10 @@ interface Job {
     path: string
     name: string
     percent: number
-    // the file is read to the end; the last moves are still running
+    // the end was reported, by 100% or "Sent"; the last moves are still running
     finishing: boolean
+    // FluidNC has read all of the file, whatever the last percent was
+    isRead: boolean
     // when the job started; undefined if the page was opened in the middle of it
     startedAt?: number
     // time spent moving since the job was first seen, and its value at the last report with a percentage
@@ -37,6 +41,8 @@ interface SdReport {
     processed?: string
     name?: string
     sent?: boolean
+    // "starting": the field is there, but empty
+    status?: string
 }
 
 // a first report up to this percent counts as seeing the job start
@@ -59,7 +65,9 @@ const updateJob = (job: Job | null | undefined, sd: SdReport, state: string, now
         if (!job || !busyStates.includes(state)) return null
         // the end of a macro or file called from the job is not the job's end
         const ended = sd.sent && baseName(sd.name ?? "") == job.name
-        return { ...job, activeMs, lastSeen: now, ...(ended ? { percent: 100, finishing: true } : {}) }
+        // FluidNC leaves the field out only when no file or macro is open any more
+        const isRead = ended || (!sd.sent && !sd.status)
+        return { ...job, activeMs, lastSeen: now, isRead, ...(ended ? { percent: 100, finishing: true } : {}) }
     }
     if (job && job.path == sd.name) {
         const baseline = job.baseline ?? (activeMs >= baselineMs ? { percent, ms: activeMs } : undefined)
@@ -67,6 +75,7 @@ const updateJob = (job: Job | null | undefined, sd: SdReport, state: string, now
             ...job,
             percent: Math.max(percent, job.percent),
             finishing: percent >= 100,
+            isRead: percent >= 100,
             loops: job.loops || percent < job.percent,
             activeMs,
             readMs: activeMs,
@@ -85,6 +94,7 @@ const updateJob = (job: Job | null | undefined, sd: SdReport, state: string, now
         name: baseName(sd.name),
         percent,
         finishing: percent >= 100,
+        isRead: percent >= 100,
         startedAt: seenStart ? now : undefined,
         activeMs: 0,
         readMs: 0,

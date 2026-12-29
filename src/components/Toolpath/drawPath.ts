@@ -4,6 +4,7 @@
 import type { AxisLimits } from "./limits"
 import { moveKind } from "./parseGcode"
 import type { Range, Toolpath } from "./parseGcode"
+import { placeOnMove } from "./toolPosition"
 
 // What the canvas shows: the place in its middle, in mm, and its scale
 interface View {
@@ -188,7 +189,7 @@ const drawBase = (
     }
 }
 
-// The cuts from one point to another, and from there to the tool
+// The cuts up to a point, and the part of the move to it that the tool has done
 const drawDone = (
     canvas: HTMLCanvasElement,
     context: CanvasRenderingContext2D,
@@ -197,16 +198,17 @@ const drawDone = (
     size: Size,
     from: number,
     to: number,
-    tool: [number, number]
+    tool: [number, number, number]
 ): void => {
     context.strokeStyle = themeColor(canvas, "primary")
     context.lineJoin = context.lineCap = "round"
     context.lineWidth = 3
     context.beginPath()
     trace(context, path, view, size, moveKind.cut, from, to)
-    if (path.kind[to] == moveKind.cut) {
+    const place = path.kind[to] == moveKind.cut ? placeOnMove(path, to, tool) : undefined
+    if (place) {
         context.moveTo(...toPixel(view, size, path.x[to - 1] ?? 0, path.y[to - 1] ?? 0))
-        context.lineTo(...toPixel(view, size, ...tool))
+        context.lineTo(...toPixel(view, size, ...place))
     }
     context.stroke()
 }
