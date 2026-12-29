@@ -33,6 +33,9 @@ ones, see the [guide](README.md#write-one).
 </script>
 ```
 
+The WebUI obeys only messages that come from the extension's own frame, while it shows the file from the controller. It
+ignores those of a frame inside the extension, and of a page from another address.
+
 To the WebUI:
 
 | Field | |

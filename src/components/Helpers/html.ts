@@ -99,6 +99,16 @@ function setupIframeObserver(): void {
     })
 }
 
+// Only extensions may give orders to the page, and through it to the machine (#135). Two checks: the frame, as any window
+// can send a message here; and the address, as a frame can go on to a page from elsewhere. The frame is looked up now
+// and not in the cache: an extension may send before it has loaded
+const isFromExtension = ({ source, origin }: Pick<MessageEvent, "source" | "origin">): boolean =>
+    source != null &&
+    origin == window.location.origin &&
+    Array.from(document.querySelectorAll<HTMLIFrameElement>("iframe.extensionContainer")).some(
+        ({ contentWindow }) => contentWindow == source
+    )
+
 interface MessageData {
     type: string
     content: any
@@ -171,5 +181,12 @@ const isFullscreenActive = (): boolean => {
     )
 }
 
-export { dispatchToExtensions, getFullscreenElement, isFullscreenSupported, isFullscreenActive, invalidateIframeCache }
+export {
+    dispatchToExtensions,
+    getFullscreenElement,
+    isFromExtension,
+    isFullscreenSupported,
+    isFullscreenActive,
+    invalidateIframeCache,
+}
 export type { IframeCache, MessageData }

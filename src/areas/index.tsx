@@ -39,7 +39,7 @@ import { useEffect } from "preact/hooks"
 import { Field, FieldGroup } from "../components/Controls"
 import { hintClass } from "../components/Controls/Fields/state"
 import { showKeepConnected, showModal } from "../components/Modal"
-import { espHttpURL, deviceURL, dispatchToExtensions } from "../components/Helpers"
+import { espHttpURL, deviceURL, dispatchToExtensions, isFromExtension } from "../components/Helpers"
 import { T, baseLangRessource } from "../components/Translations"
 import { LayoutIcon, QuestionIcon } from "../components/Icons"
 
@@ -77,7 +77,8 @@ const ContentContainer: FunctionalComponent = () => {
     const { modals } = useModalsContext()
 
     const processExtensionMessage = (eventMsg: any) => {
-        if (eventMsg.data.type && eventMsg.data.target == "webui") {
+        if (!isFromExtension(eventMsg)) return
+        if (eventMsg.data?.type && eventMsg.data.target == "webui") {
             switch (eventMsg.data.type) {
                 case "response":
                     //TBD: if need real both way communication
