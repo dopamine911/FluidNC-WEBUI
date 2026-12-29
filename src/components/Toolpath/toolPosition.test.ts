@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vite-plus/test"
 import { parseGcode } from "./parseGcode"
-import { findToolIndex, followTool, placeOnMove, type Progress } from "./toolPosition"
+import { findToolIndex, followTool, placeOnMove, trackJob, type Progress, type Tracked } from "./toolPosition"
 
 // two rows, the same at two depths
 const code = "G0 X0 Y0 Z0\nG1 Z-1\nX10\nY5\nX0\nY0\nZ-2\nX10\nY5\nX0\n"
@@ -78,6 +78,67 @@ describe("followTool", () => {
 
     test("back at the start, the job is not at its beginning again", async () => {
         expect(await follow([0, 0], [15, 0], [20, 15], [5, 20], [0, 8], [0, 0])).toEqual([1, 1, 2, 3, 4, 4])
+    })
+})
+
+describe("trackJob", () => {
+    // the same line there and back, three times
+    const passes = `G0 X0 Y0\n${"G1 X20\nX0\n".repeat(3)}`
+    const job = (seconds: number, change = {}) => ({
+        startedAt: 0,
+        lastSeen: seconds * 1000,
+        percent: 100,
+        isRead: true,
+        loops: false,
+        ...change,
+    })
+    type Report = [seconds: number, x: number, change?: object]
+    const track = async (code: string, ...reports: Report[]): Promise<(number | undefined)[]> => {
+        const path = await parseGcode(code)
+        let tracked: Tracked | undefined
+        return reports.map(([seconds, x, change]) => {
+            tracked = trackJob(tracked, path, job(seconds, change), [x, 0, 0])
+            return tracked?.progress.index
+        })
+    }
+
+    test("follows each pass from the start of the job", async () => {
+        const reports: Report[] = [0, 10, 20, 10, 0, 10, 20].map((x, i) => [i, x])
+        expect(await track(passes, ...reports)).toEqual([1, 1, 1, 2, 2, 3, 3])
+    })
+
+    test("notices a slow way back over the same line", async () => {
+        const reports: Report[] = [0, 20, 19.94, 19.88, 19.82].map((x, i) => [i, x])
+        expect(await track(passes, ...reports)).toEqual([1, 1, 1, 2, 2])
+    })
+
+    test("a job that is first seen when it is under way does not wait for the start, and takes the latest pass", async () => {
+        expect(await track(passes, [60, 10], [61, 5])).toEqual([6, 6])
+        // the page was opened during the job
+        expect(await track(passes, [0, 10, { startedAt: undefined }])).toEqual([6])
+    })
+
+    test("so it does after a time without reports", async () => {
+        expect(await track(passes, [0, 0], [1, 10], [2, 15], [30, 10])).toEqual([1, 1, 1, 6])
+        // on the way to the start when they stopped
+        expect(await track(passes, [0, -30], [1, -20], [30, 10])).toEqual([0, 0, 6])
+    })
+
+    test("another run of the file starts from the beginning", async () => {
+        const again = { startedAt: 9000 }
+        expect(await track(passes, [0, 0], [1, 10], [2, 20], [3, 10], [9, 10, again], [10, 0, again])).toEqual([
+            1, 1, 1, 2, 0, 1,
+        ])
+    })
+
+    test("a loop, or a tool at an unknown place, changes nothing", async () => {
+        expect(await track(passes, [0, 0], [1, 10], [2, 10, { loops: true }], [3, NaN])).toEqual([1, 1, 1, 1])
+        expect(await track(passes, [0, 0, { loops: true }])).toEqual([undefined])
+    })
+
+    test("what is not read yet cannot be done", async () => {
+        const change = { percent: 45, isRead: false }
+        expect(await track(passes, [60, 10, change])).toEqual([2])
     })
 })
 

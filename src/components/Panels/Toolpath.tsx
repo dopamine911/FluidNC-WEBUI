@@ -13,11 +13,10 @@ import { drawBase, drawDone, fitView, prepare, toPixel } from "../Toolpath/drawP
 import type { Size, View } from "../Toolpath/drawPath"
 import { CheckResult } from "../Toolpath/LimitNote"
 import type { Range, Toolpath } from "../Toolpath/parseGcode"
-import { followTool } from "../Toolpath/toolPosition"
-import type { Progress } from "../Toolpath/toolPosition"
 import { maxMegabytes, stopReading, toolpathFile } from "../Toolpath/toolpathStore"
 import type { ToolpathFile } from "../Toolpath/toolpathStore"
 import { useLimitCheck } from "../Toolpath/useLimitCheck"
+import { trackedJob } from "../Toolpath/useToolTracking"
 import { T } from "../Translations"
 import { PanelCard } from "./Card"
 import { press, useMachineLocks } from "./axisCommands"
@@ -89,7 +88,7 @@ const PathView: FunctionalComponent<PathViewProps> = ({ file, toolpath, job }) =
     const box = useRef<HTMLDivElement>(null)
     const base = useRef<HTMLCanvasElement>(null)
     const top = useRef<HTMLCanvasElement>(null)
-    const done = useRef<{ key: string; progress?: Progress }>({ key: "" })
+    const drawn = useRef({ key: "", index: 0 })
     const dragFrom = useRef<{ x: number; y: number; view: View } | undefined>(undefined)
 
     const [toolX, toolY] = tool
@@ -121,25 +120,21 @@ const PathView: FunctionalComponent<PathViewProps> = ({ file, toolpath, job }) =
     useLayoutEffect(() => drawAll.current(), [toolpath, viewKey, showRapids, limitsKey])
 
     // Only what is new since the last report is drawn: a large file has hundreds of thousands of lines
-    const percent = job && !job.loops ? (job.isRead ? 100 : job.percent) : undefined
+    const isProgressKnown = job && !job.loops
+    const tracked = job && trackedJob.value?.toolpath == toolpath ? trackedJob.value : undefined
     const drawProgress = useRef(() => {})
     drawProgress.current = () => {
         const canvas = top.current
         if (!canvas || !size.width) return
-        const key = [viewKey, file.path, job?.startedAt].join()
-        const isNewView = done.current.key != key
-        const isSameJob = done.current.key.endsWith([file.path, job?.startedAt].join())
-        const context = isNewView ? prepare(canvas, size) : canvas.getContext("2d")
-        const before = isSameJob ? done.current.progress : undefined
-        done.current = { key, progress: before }
-        if (percent == undefined || !isToolKnown || !context) return
-        // never backwards: FluidNC does not run a line twice without a loop
-        const progress = followTool(toolpath, percent, tool, before)
-        drawDone(canvas, context, toolpath, view, size, isNewView ? 0 : (before?.index ?? 0), progress.index, tool)
-        done.current.progress = progress
+        const key = [viewKey, tracked && "job", tracked?.startedAt].join()
+        const isNew = drawn.current.key != key
+        const context = isNew ? prepare(canvas, size) : canvas.getContext("2d")
+        const from = isNew ? 0 : drawn.current.index
+        const { index } = tracked?.progress ?? { index: 0 }
+        drawn.current = { key, index }
+        if (tracked && context) drawDone(canvas, context, toolpath, view, size, from, index, tracked.tool)
     }
-    const toolKey = tool.join()
-    useLayoutEffect(() => drawProgress.current(), [toolpath, viewKey, percent, toolKey])
+    useLayoutEffect(() => drawProgress.current(), [toolpath, viewKey, tracked])
 
     const [markLeft, markTop] = toPixel(view, size, toolX, toolY)
     const isMarkInView =
@@ -260,8 +255,8 @@ const PathView: FunctionalComponent<PathViewProps> = ({ file, toolpath, job }) =
                 </div>
             </div>
             <div class="flex shrink-0 flex-wrap gap-x-3 gap-y-1 text-xs">
-                {percent != undefined && <LegendLine label={T("S449")} width={3} class="text-primary" />}
-                <LegendLine label={T(percent != undefined ? "S450" : "S449")} width={1.5} class="opacity-60" />
+                {isProgressKnown && <LegendLine label={T("S449")} width={3} class="text-primary" />}
+                <LegendLine label={T(isProgressKnown ? "S450" : "S449")} width={1.5} class="opacity-60" />
                 {showRapids && <LegendLine label={T("S451")} width={1} dash="4 4" class="opacity-60" />}
             </div>
             <div class="flex shrink-0 flex-wrap gap-x-5 gap-y-1 pt-3 border-t border-base-300">

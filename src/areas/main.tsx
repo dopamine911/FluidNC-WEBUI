@@ -22,6 +22,7 @@ import type { FunctionalComponent } from "preact"
 
 import { useState, useEffect } from "preact/hooks"
 import { Router } from "../components/Router"
+import { useToolTracking } from "../components/Toolpath/useToolTracking"
 import { Shortcuts } from "../components/Shortcuts"
 import { useUiContext } from "../contexts"
 import About from "../pages/about"
@@ -61,6 +62,7 @@ const defRoutes: RoutesMap = {
 
 const MainContainer: FunctionalComponent = () => {
     const { uisettings } = useUiContext()
+    useToolTracking()
     const [routes, setRoutes] = useState<RoutesMap>({ ...defRoutes })
     mainRoutes.current = { ...defRoutes }
 
