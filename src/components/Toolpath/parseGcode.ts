@@ -288,8 +288,13 @@ const parseGcode = async (text: string, isStopped: () => boolean = () => false):
                 isElsewhere = system != g
                 if (isElsewhere) isPartial = true
             } else if (g == "28.1" || g == "30.1") isMove = false
-            else if (g == "28" || g == "30" || /^38\.\d$/.test(g)) {
-                // to a place that is stored in the machine, or that only the probe finds
+            else if (g == "28" || g == "30") {
+                // to a place that is stored in the machine
+                isMove = false
+                forget()
+            } else if (/^38\.\d$/.test(g)) {
+                // where the probe touches is not in the file, and without a touch it goes on to the end
+                isPartial = true
                 isMove = false
                 forget()
             } else if (cannedCycle.test(g)) {

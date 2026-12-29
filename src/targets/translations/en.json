@@ -547,7 +547,7 @@
     "S457": "This file has no moves that can be drawn: it never says from which place it starts.",
     "S458": "Not checked against the machine's limits.",
     "S459": "Only partly checked against the machine's limits.",
-    "S460": "Files of more than $ MB are not read.",
+    "S474": "Files of more than $ MB are not read.",
     "S462": "The file uses $, which is not the active coordinate system.",
     "S463": "The place of some moves is not in the file, such as after a new zero, relative moves or expressions.",
     "S464": "FluidNC has not reported its limits.",

@@ -22,9 +22,15 @@ const knownLimits = signal<AxisLimits | undefined>(undefined)
 // FluidNC reports positions in inches with "report_inches" ($13); its limits are always in mm
 const mmPerUnit = signal<number | undefined>(undefined)
 
-// Where the work zero was before the job. The file itself may give the place another name (G92, G10): the reported work
-// position then jumps, and the drawing does not
-let offsetsBeforeJob: AxisValues = {}
+// Machine position minus work position, in mm
+const offsetsOf = (positions: Record<string, string | undefined>, unit: number): AxisValues => {
+    const offsets: AxisValues = {}
+    for (const axis of axisNames) {
+        const offset = (Number(positions[axis]) - Number(positions[`w${axis}`])) * unit
+        if (!isNaN(offset)) offsets[axis] = offset
+    }
+    return offsets
+}
 
 interface MachineView {
     check: LimitCheck | undefined
@@ -37,8 +43,9 @@ interface MachineView {
 const useLimitCheck = (toolpath: Toolpath | undefined): MachineView => {
     const { createNewRequest } = useHttpQueue()
     const { busy } = useMachineLocks()
-    const { positions, states, job } = useTargetContext() as unknown as {
+    const { positions, positionsBeforeJob, states, job } = useTargetContext() as unknown as {
         positions: Record<string, string | undefined>
+        positionsBeforeJob: Record<string, string | undefined>
         states?: Record<string, { value: string | number } | undefined>
         job?: object | null
     }
@@ -60,14 +67,9 @@ const useLimitCheck = (toolpath: Toolpath | undefined): MachineView => {
     }, [wanted])
 
     const unit = mmPerUnit.value ?? 1
-    const offsets: AxisValues = {}
-    for (const axis of axisNames) {
-        const offset = (Number(positions[axis]) - Number(positions[`w${axis}`])) * unit
-        if (!isNaN(offset)) offsets[axis] = offset
-    }
-    if (!job) offsetsBeforeJob = offsets
+    const beforeJob = offsetsOf(positionsBeforeJob, unit)
     // the page may have been opened during the job
-    const start = Object.keys(offsetsBeforeJob).length > 0 ? offsetsBeforeJob : offsets
+    const start = job && Object.keys(beforeJob).length > 0 ? beforeJob : offsetsOf(positions, unit)
 
     const check =
         toolpath &&

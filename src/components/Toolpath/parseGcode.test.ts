@@ -87,7 +87,7 @@ describe("parseGcode", () => {
         expect(path.isPartial).toBe(false)
     })
 
-    test.each(["G1 X#1", "G1 X[1+2]", "O100 while [#1 LT 3]", "G81 X5 Y5 Z-1 R1", "G10 L2 P1 X5"])(
+    test.each(["G38.2 Z-500", "G1 X#1", "G1 X[1+2]", "O100 while [#1 LT 3]", "G81 X5 Y5 Z-1 R1", "G10 L2 P1 X5"])(
         "%s: what cannot be known is left out, and said",
         async (line) => {
             const path = await parseGcode(`G54 G0 X0 Y0\n${line}\nG1 X1 Y1\nX2`)

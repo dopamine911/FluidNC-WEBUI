@@ -68,6 +68,8 @@ const lastPins: Record<string, any> = {}
  */
 // The machine's state. One page talks to one machine, so these live outside the components
 const positions = signal<Record<string, any>>({ x: "?", y: "?", z: "?" })
+// As before the job: the file itself may give the place another name (G92, G10), and the reported work position then jumps
+const positionsBeforeJob = signal<Record<string, any>>({})
 const status = signal<{ state: string; [key: string]: any }>({ state: "?" })
 const overrides = signal<Record<string, any>>({})
 const pinsStates = signal<Record<string, any>>({})
@@ -107,6 +109,9 @@ const setStatus = (value: Record<string, any>): void => {
 const machine = {
     get positions() {
         return positions.value
+    },
+    get positionsBeforeJob() {
+        return positionsBeforeJob.value
     },
     get status() {
         return status.value
@@ -288,6 +293,8 @@ const TargetContextProvider = ({ children }: TargetContextProviderProps) => {
                 if (response.sd) {
                     update(streamStatus, response.sd)
                     job.value = updateJob(job.peek(), response.sd, response.status.state, Date.now())
+                    // only now: the first report of a job may already have the new zero
+                    if (!job.peek() && response.positions) update(positionsBeforeJob, response.positions)
                 }
                 //more to set+
                 //....

@@ -59,7 +59,7 @@ const LimitNote: FunctionalComponent<{ path: string }> = ({ path }) => {
     const failure = !file
         ? T("S467")
         : file.state == "large"
-          ? T("S460").replace("$", String(maxMegabytes))
+          ? T("S474").replace("$", String(maxMegabytes))
           : `${T("S441")}.`
     return (
         <div class="flex flex-col gap-3 mb-3 empty:hidden">
