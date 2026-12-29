@@ -9,17 +9,17 @@ import { computed, signal } from "@preact/signals"
 import { axisBlocks } from "../../../components/Toolpath/limits"
 
 const allAxes = "xyzabcuvw"
-// 1 hard limit, 3 reset during a move, 6 to 9 failed homing, 13 fault or E-stop pin
-const lostAlarms = [1, 3, 6, 7, 8, 9, 13]
-// They stop the motors at once too (mc_critical), but only a move that is running is hurt by it: 10 spindle, 18 probe hit
-const lostWhileMovingAlarms = [10, 18]
+// 1 hard limit, 3 reset during a move, 6 to 9 failed homing, 13 fault or E-stop pin, 18 probe hit during a move
+const lostAlarms = [1, 3, 6, 7, 8, 9, 13, 18]
+// It stops the motors at once too (mc_critical), but it also comes at rest, where nothing is lost
+const spindleAlarm = 10
 const unhomedAlarm = 14
 
 // lost: letters of the axes, such as "xy"
 const lostAfterAlarm = (lost: string, code: number, isMoving: boolean): string => {
     // also for a move with only some axes unhomed: those are known then
     if (code == unhomedAlarm) return lost || allAxes
-    return lostAlarms.includes(code) || (isMoving && lostWhileMovingAlarms.includes(code)) ? allAxes : lost
+    return lostAlarms.includes(code) || (isMoving && code == spindleAlarm) ? allAxes : lost
 }
 
 // message: the text inside [MSG:...]: "Homed:XY", or "INFO: Unhomed axes: Z" just before alarm 14
@@ -66,6 +66,20 @@ const homingAxes = signal<string | undefined>(undefined)
 // letters of the axes to warn of
 const notHomed = computed(() => [...lostAxes.value].filter((axis) => homingAxes.value?.includes(axis) ?? true))
 
+// FluidNC was in an alarm already when the page connected, also after a loss: it may have restarted in the meantime. The
+// page has to ask which one. In an alarm that came while it was connected it knows more than FluidNC tells
+const isAlarmUnseen = signal(false)
+let isFirstState = true
+const noteConnection = (): void => {
+    isFirstState = true
+}
+// state: from a status report
+const noteState = (state: string): void => {
+    if (state != "Alarm") isAlarmUnseen.value = false
+    else if (isFirstState) isAlarmUnseen.value = true
+    isFirstState = false
+}
+
 const setLost = (lost: string): void => {
     lostAxes.value = lost
     try {
@@ -76,25 +90,34 @@ const setLost = (lost: string): void => {
 }
 // Starts from what is warned of: axes that the machine does not have never report that they are homed
 const known = (): string => notHomed.peek().join("")
-const noteAlarm = (code: number, isMoving: boolean): void => setLost(lostAfterAlarm(known(), code, isMoving))
+const noteAlarm = (code: number, isMoving: boolean): void => {
+    isAlarmUnseen.value = false
+    isFirstState = false
+    setLost(lostAfterAlarm(known(), code, isMoving))
+}
 const noteMessage = (message: string): void => {
     const lost = lostAfterMessage(known(), message)
     if (lost != known()) setLost(lost)
 }
-// For an alarm that came before the page was opened. What was homed by then is not known: after a restart it is none
-const noteActiveAlarm = (code: number): void => {
-    const lost = lostAfterAlarm("", code, false)
+// The answer to "$A". What was homed before the page connected does not count: after a restart it is none
+const noteActiveAlarm = (answer: string): void => {
+    if (!isAlarmUnseen.peek()) return
+    isAlarmUnseen.value = false
+    const lost = lostAfterAlarm("", parseActiveAlarm(answer) ?? 0, false)
     if (lost) setLost(lost)
 }
 
 export {
     homingAxes,
+    isAlarmUnseen,
     lostAfterAlarm,
     lostAfterMessage,
     lostAlarms,
     noteActiveAlarm,
     noteAlarm,
+    noteConnection,
     noteMessage,
+    noteState,
     notHomed,
     parseActiveAlarm,
     parseHomingAxes,

@@ -23,7 +23,7 @@ describe("alarmStep", () => {
     test("Home when the position is lost, but not where homing would refuse again", () => {
         const others = codes.filter((code) => ![...needReset, 12].includes(code))
         expect(codesFor("home", lost)).toEqual(others)
-        expect(codesFor("home", homed)).toEqual([3, 6, 7, 8, 9])
+        expect(codesFor("home", homed)).toEqual([3, 6, 7, 8, 9, 18])
     })
 
     test("no Home on a machine without homing", () => {

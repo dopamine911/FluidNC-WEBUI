@@ -23,7 +23,7 @@ import { signal, type Signal } from "@preact/signals"
 import { dispatchToExtensions, beautifyJSONString, isBusyState } from "../../../components/Helpers"
 import { useDatasContext, useSettingsContextFn } from "../../../contexts"
 import { processor } from "./processor"
-import { noteActiveAlarm, noteAlarm, noteMessage, parseActiveAlarm } from "./homing"
+import { noteActiveAlarm, noteAlarm, noteConnection, noteMessage, noteState, parseActiveAlarm } from "./homing"
 import { updateJob, type Job } from "./jobProgress"
 import { isVerboseOnly, lineKind } from "./stream"
 import { eventsList, variablesList } from "."
@@ -248,6 +248,7 @@ const TargetContextProvider = ({ children }: TargetContextProviderProps) => {
                 lastReportAt.value = Date.now()
                 if (response.status) {
                     setStatus(response.status)
+                    noteState(response.status.state)
                     if (response.status.state == "Door") eventsList.emit("door", data)
                     if ((lastStatus as any).current !== response.status) {
                         ;(lastStatus as any).current = response.status
@@ -442,16 +443,19 @@ const TargetContextProvider = ({ children }: TargetContextProviderProps) => {
     }
 
     useTargetContextFn.processData = processData
-    useTargetContextFn.dropPartialLine = () => {
+    useTargetContextFn.startConnection = () => {
+        // the rest of a line cut off by a loss does not come
         dataBuffer.current.stream = ""
+        noteConnection()
+        // the machine may have restarted, and be in another alarm now
+        alarmCode.value = 0
     }
-    // The answer to "$A", for an alarm that came before the page was opened
+    // The answer to "$A", for an alarm that the page was not told
     useTargetContextFn.noteActiveAlarm = (answer: string) => {
+        noteActiveAlarm(answer)
         const code = parseActiveAlarm(answer)
         // it may have ended, or been reported, in the meantime
-        if (!code || status.peek().state != "Alarm" || alarmCode.peek() != 0) return
-        alarmCode.value = code
-        noteActiveAlarm(code)
+        if (code && status.peek().state == "Alarm" && alarmCode.peek() == 0) alarmCode.value = code
     }
     // a job reports Idle while it dwells
     useTargetContextFn.isIdle = () => status.peek().state == "Idle" && !job.peek()

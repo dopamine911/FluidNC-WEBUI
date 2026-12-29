@@ -4,7 +4,7 @@
 import { useEffect } from "preact/hooks"
 import { isBusyState, uiURL } from "../../../components/Helpers"
 import { useHttpFn } from "../../../hooks/useHttpQueue"
-import { homingAxes, notHomed, parseHomingAxes } from "./homing"
+import { homingAxes, isAlarmUnseen, notHomed, parseHomingAxes } from "./homing"
 import { useTargetContext, useTargetContextFn } from "."
 
 const ask = (command: string, id: string, onSuccess: (answer: string) => void): void =>
@@ -23,8 +23,8 @@ const useHomingWatch = (): void => {
             ask("$/axes", "homingAxes", (answer) => (homingAxes.value = parseHomingAxes(answer) ?? homingAxes.value))
     }, [canAsk, isWanted, hasWarning])
 
-    // the alarm came before the page was opened, such as the one at each start of a machine that must be homed
-    const isAlarmUnknown = status.state == "Alarm" && alarmCode == 0
+    // such as the alarm at each start of a machine that must be homed. A refused command also hides its code
+    const isAlarmUnknown = isAlarmUnseen.value || (status.state == "Alarm" && alarmCode == 0)
     useEffect(() => {
         if (isAlarmUnknown) ask("$A", "activeAlarm", (answer) => useTargetContextFn.noteActiveAlarm(answer))
     }, [isAlarmUnknown])

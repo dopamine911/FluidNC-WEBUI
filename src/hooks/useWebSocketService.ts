@@ -57,7 +57,7 @@ export function useWebSocketService(): WebSocketService {
                 modalsCleared: () => modals.clearModals(),
                 abortRequests: () => removeAllRequests(T("S10")),
                 announceTakeover: () => otherTabs.postMessage("connected"),
-                dropPartialLine: () => useTargetContextFn.dropPartialLine(),
+                startConnection: () => useTargetContextFn.startConnection(),
                 extensionsNotify: (type, data, targetId) => dispatchToExtensions(type, data, targetId),
                 uiSettings: uisettings,
             })
