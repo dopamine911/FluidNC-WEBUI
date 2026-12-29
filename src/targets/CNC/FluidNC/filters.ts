@@ -115,6 +115,10 @@ const getStatus = (str: string): StatusResponse => {
             // everything after the first comma: a file name may contain commas
             res.sd.name = comma < 0 ? undefined : sd.slice(comma + 1)
         }
+    } else if (/\|(?=[|>])/.test(str)) {
+        //an empty field: a macro or file was just opened, and none of its lines is read yet
+        res.sd.type = "SD"
+        res.sd.status = "starting"
     }
     //buffer state
     if ((result = bf_patern.exec(str)) !== null) {

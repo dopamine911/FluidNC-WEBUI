@@ -32,6 +32,29 @@ const offsetsOf = (positions: Record<string, string | undefined>, unit: number):
     return offsets
 }
 
+interface MachinePositions {
+    positions: Record<string, string | undefined>
+    positionsBeforeJob: Record<string, string | undefined>
+    job?: object | null
+}
+
+// The zero that the drawing is in. During a job the one before it: the file may name its places anew
+const zeroOf = ({ positions, positionsBeforeJob, job }: MachinePositions, unit: number): AxisValues => {
+    const beforeJob = offsetsOf(positionsBeforeJob, unit)
+    // the page may have been opened during the job
+    return job && Object.keys(beforeJob).length > 0 ? beforeJob : offsetsOf(positions, unit)
+}
+
+// Where the tool is in the drawing; NaN: not known
+const toolPlace = (machine: MachinePositions): [number, number, number] => {
+    const unit = mmPerUnit.value ?? 1
+    const zero = zeroOf(machine, unit)
+    const [x = NaN, y = NaN, z = NaN] = axisNames.map(
+        (axis) => Number(machine.positions[axis]) * unit - (zero[axis] ?? NaN)
+    )
+    return [x, y, z]
+}
+
 interface MachineView {
     check: LimitCheck | undefined
     // of the axes, in work coordinates
@@ -43,12 +66,10 @@ interface MachineView {
 const useLimitCheck = (toolpath: Toolpath | undefined): MachineView => {
     const { createNewRequest } = useHttpQueue()
     const { busy } = useMachineLocks()
-    const { positions, positionsBeforeJob, states, job } = useTargetContext() as unknown as {
-        positions: Record<string, string | undefined>
-        positionsBeforeJob: Record<string, string | undefined>
+    const machine = useTargetContext() as unknown as MachinePositions & {
         states?: Record<string, { value: string | number } | undefined>
-        job?: object | null
     }
+    const { states } = machine
     // FluidNC does not answer while the machine moves
     const wanted = busy ? undefined : toolpath
 
@@ -66,10 +87,7 @@ const useLimitCheck = (toolpath: Toolpath | undefined): MachineView => {
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [wanted])
 
-    const unit = mmPerUnit.value ?? 1
-    const beforeJob = offsetsOf(positionsBeforeJob, unit)
-    // the page may have been opened during the job
-    const start = job && Object.keys(beforeJob).length > 0 ? beforeJob : offsetsOf(positions, unit)
+    const start = zeroOf(machine, mmPerUnit.value ?? 1)
 
     const check =
         toolpath &&
@@ -86,8 +104,8 @@ const useLimitCheck = (toolpath: Toolpath | undefined): MachineView => {
         const offset = start[axis]
         if (limit && offset != undefined) workLimits[axis] = { min: limit.min - offset, max: limit.max - offset }
     }
-    const tool = axisNames.map((axis) => Number(positions[axis]) * unit - (start[axis] ?? NaN))
-    return { check, workLimits, tool: tool as [number, number, number] }
+    return { check, workLimits, tool: toolPlace(machine) }
 }
 
-export { useLimitCheck }
+export { toolPlace, useLimitCheck }
+export type { MachinePositions }
